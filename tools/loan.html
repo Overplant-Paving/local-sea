@@ -3,87 +3,186 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mortgage &amp; Loan Workbench · Local Suite 5</title>
+<title>Mortgage &amp; Loan Workbench · Local Sea</title>
 <link rel="stylesheet" href="../core/suite.css" data-suite-inline>
 <style>
-  /* tool accents: chart palette (3-layer, same pattern as core)
-     Phase 4 a11y: light --interest deepened #c07f2d -> #875510 — as text it was
-     3.27:1 on the card and 2.77:1 on the .verdict.bad color-mix background. */
-  :root { --principal: #2f6f6a; --interest: #875510; --extra: #7a5ea8; }
-  @media (prefers-color-scheme: dark) {
-    :root { --principal: #6fb5ae; --interest: #d9a153; --extra: #a891d0; }
+  /* Local Sea Money tool accents: Seapunk Abyssal default, Sunlit Reef light, Calm override */
+  :root,
+  :root[data-theme="dark"] {
+    --principal: var(--accent);
+    --interest: var(--danger);
+    --extra: var(--ok);
+    --grid: rgba(0, 245, 212, 0.22);
   }
-  :root[data-theme="light"] { --principal: #2f6f6a; --interest: #875510; --extra: #7a5ea8; }
-  :root[data-theme="dark"] { --principal: #6fb5ae; --interest: #d9a153; --extra: #a891d0; }
+  :root[data-theme="light"] {
+    --grid: rgba(0, 118, 114, 0.22);
+  }
+  @media (prefers-color-scheme: light) {
+    :root[data-theme="system"] {
+      --grid: rgba(0, 118, 114, 0.22);
+    }
+  }
+  :root[data-calm="on"] {
+    --grid: var(--line);
+  }
 
-  .tabs { display: flex; gap: .4rem; margin-bottom: 1.15rem; flex-wrap: wrap; background: var(--surface-muted); border: 1px solid var(--line); padding: .28rem; border-radius: var(--radius-md); width: fit-content; max-width: 100%; }
-  .tab { border: 1px solid transparent; background: transparent; color: var(--muted); border-radius: var(--radius-sm); padding: .45rem .95rem; cursor: pointer; font: inherit; font-size: .88rem; font-weight: 550; transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out); }
-  .tab:hover { color: var(--ink); }
-  .tab.on { background: var(--accent); border-color: var(--accent); color: var(--bg); box-shadow: var(--shadow-xs); }
+  .app-bar {
+    background: var(--bar-money) top left / 100% 4px no-repeat, var(--chrome-bg);
+    padding-top: calc(var(--space-3) + 4px);
+  }
 
-  /* Card block layout */
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 1.15rem 1.25rem; box-shadow: var(--shadow-xs); margin-bottom: 1.1rem; display: block; flex-direction: row; gap: normal; }
-  .card h2 { font-size: .78rem; font-weight: 650; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin-bottom: .9rem; }
-  .card-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .6rem; margin-bottom: .85rem; }
-  .card-head h2 { margin: 0; }
+  .tabs {
+    display: flex; gap: .35rem; margin-bottom: 1.15rem; flex-wrap: wrap;
+    background: var(--well-bg); border: 2px inset var(--bevel-mid);
+    padding: .28rem; border-radius: var(--radius-sm); width: fit-content; max-width: 100%;
+  }
+  .tab {
+    border: 2px outset var(--bevel-mid); background: var(--surface-2); color: var(--muted);
+    border-radius: var(--radius-xs); padding: .42rem .92rem; cursor: pointer;
+    font-family: var(--font-mono); font-size: .82rem; font-weight: 700;
+    transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+  }
+  .tab:hover { color: var(--ink); border-color: var(--accent); }
+  .tab.on { background: var(--accent); border-color: var(--bevel-light); color: var(--on-accent); box-shadow: var(--shadow-sm); }
+
+  /* 90's OS Money window cards */
+  .card {
+    background: var(--bar-money) top left / 100% 4px no-repeat, var(--card);
+    border: 2px outset var(--bevel-mid); border-radius: var(--radius-md);
+    padding: 1.25rem 1.25rem 1.15rem; box-shadow: var(--shadow);
+    margin-bottom: 1.1rem; display: block; flex-direction: row; gap: normal;
+  }
+  .card h2 {
+    font-family: var(--font-mono); font-size: .78rem; font-weight: 800;
+    text-transform: uppercase; letter-spacing: .07em; color: var(--accent);
+    margin-bottom: .9rem; padding-bottom: .45rem;
+    border-bottom: 1px dashed color-mix(in srgb, var(--line) 70%, transparent);
+  }
+  .card-head {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+    gap: .6rem; margin-bottom: .85rem; padding-bottom: .5rem;
+    border-bottom: 1px dashed color-mix(in srgb, var(--line) 70%, transparent);
+  }
+  .card-head h2 { margin: 0; padding: 0; border-bottom: 0; }
   .card-actions { display: flex; gap: .45rem; flex-wrap: wrap; align-items: center; }
 
   .inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: .85rem; }
-  .field label { display: block; font-size: .76rem; font-weight: 600; color: var(--muted); margin-bottom: .3rem; letter-spacing: .02em; }
-  .field .in { display: flex; align-items: center; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg); overflow: hidden; transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out); }
-  .field .in span { padding: 0 .55rem; color: var(--muted); font-size: .88rem; user-select: none; }
-  .field input, .field select { flex: 1; width: 100%; padding: .5rem .6rem; font-size: .95rem; color: var(--ink); border: 0; background: transparent; outline: none; font-variant-numeric: tabular-nums; }
-  .field .in:focus-within { border-color: var(--accent); box-shadow: var(--focus-ring); }
-  .field > input, .field select { border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg); }
-  /* a11y (Phase 4): bare month input and selects keep an explicit focus indicator */
+  .field label {
+    display: block; font-family: var(--font-mono); font-size: .72rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: .3rem;
+  }
+  .field .in {
+    display: flex; align-items: center; border: 2px inset var(--bevel-mid);
+    border-radius: var(--radius-sm); background: var(--well-bg); overflow: hidden;
+    transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+  }
+  .field .in span { padding: 0 .55rem; color: var(--muted); font-family: var(--font-mono); font-size: .85rem; user-select: none; }
+  .field input, .field select {
+    flex: 1; width: 100%; padding: .5rem .6rem; font-family: var(--font-mono); font-size: .92rem;
+    color: var(--ink); border: 0; background: transparent; outline: none; font-variant-numeric: tabular-nums;
+  }
+  .field .in:focus-within { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+  .field > input, .field select { border: 2px inset var(--bevel-mid); border-radius: var(--radius-sm); background: var(--well-bg); }
   .field > input:focus-visible, .field select:focus-visible {
-    outline: 2px solid var(--accent); outline-offset: 2px; border-color: var(--accent);
+    outline: 2px solid var(--ok); outline-offset: 2px; border-color: var(--accent);
   }
 
-  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: .85rem 1.25rem; margin: .2rem 0 1.15rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line-subtle); }
-  .stat b { font-size: 1.5rem; font-weight: 700; display: block; line-height: 1.15; color: var(--accent); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
-  .stat span { font-size: .73rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; display: block; margin-top: .2rem; }
+  .stats {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    gap: .85rem 1.25rem; margin: .2rem 0 1.15rem; padding-bottom: 1rem;
+    border-bottom: 1px dashed color-mix(in srgb, var(--line) 70%, transparent);
+  }
+  .stat b { font-family: var(--font-mono); font-size: 1.48rem; font-weight: 800; display: block; line-height: 1.15; color: var(--accent); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+  .stat span { font-family: var(--font-mono); font-size: .72rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; display: block; margin-top: .2rem; }
 
   .split-strip { margin-bottom: 1rem; }
-  .split-bar { display: flex; height: 8px; border-radius: var(--radius-pill); overflow: hidden; background: var(--surface-muted); gap: 2px; }
+  .split-bar {
+    display: flex; height: 10px; border-radius: var(--radius-xs); overflow: hidden;
+    background: var(--well-bg); border: 1px inset var(--bevel-mid); gap: 2px;
+  }
   .split-seg-p { background: var(--principal); height: 100%; }
   .split-seg-i { background: var(--interest); height: 100%; }
-  .split-meta { display: flex; justify-content: space-between; font-size: .78rem; color: var(--muted); margin-top: .35rem; font-variant-numeric: tabular-nums; }
+  .split-meta { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: .76rem; color: var(--muted); margin-top: .38rem; font-variant-numeric: tabular-nums; }
 
-  canvas { width: 100%; height: auto; display: block; }
-  .legend { display: flex; gap: 1.2rem; flex-wrap: wrap; margin-top: .75rem; font-size: .82rem; color: var(--muted); }
-  .legend i { display: inline-block; width: .8rem; height: .8rem; border-radius: 3px; margin-right: .35rem; vertical-align: -1px; }
+  canvas#chart {
+    width: 100%; height: auto; display: block;
+    background: var(--well-bg); border: 2px inset var(--bevel-mid); border-radius: var(--radius-sm);
+  }
+  .legend { display: flex; gap: 1.2rem; flex-wrap: wrap; margin-top: .75rem; font-family: var(--font-mono); font-size: .78rem; color: var(--muted); }
+  .legend i { display: inline-block; width: .85rem; height: .85rem; border-radius: var(--radius-xs); margin-right: .35rem; vertical-align: -2px; border: 1px solid var(--bevel-dark); }
 
-  .btn { border: 1px solid var(--accent); background: var(--accent); color: var(--bg); border-radius: var(--radius-sm); padding: .45rem .85rem; cursor: pointer; font: inherit; font-size: .86rem; font-weight: 550; display: inline-flex; align-items: center; gap: .35rem; }
-  .btn.ghost { background: var(--card); color: var(--accent); border-color: var(--line); }
-  .btn.ghost:hover { border-color: var(--accent); background: var(--accent-soft); }
-  .btn:hover { filter: brightness(1.04); }
+  .btn {
+    border: 2px outset var(--bevel-light); background: var(--accent); color: var(--on-accent);
+    border-radius: var(--radius-sm); padding: .45rem .85rem; cursor: pointer;
+    font-family: var(--font-mono); font-size: .82rem; font-weight: 700;
+    display: inline-flex; align-items: center; gap: .35rem; box-shadow: var(--shadow-sm);
+  }
+  .btn:hover { background: var(--accent-hover); color: var(--on-accent); }
+  .btn.ghost { background: var(--surface-2); color: var(--ink); border-color: var(--bevel-mid); }
+  .btn.ghost:hover { border-color: var(--accent); background: var(--surface-3); color: var(--accent); }
+  .btn[aria-pressed="true"] { background: var(--accent); border-color: var(--bevel-light); color: var(--on-accent); }
 
-  .scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius-md); max-height: 460px; overflow-y: auto; }
-  table.sched { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: .86rem; }
-  table.sched th, table.sched td { padding: .45rem .75rem; text-align: right; border-bottom: 1px solid var(--line-subtle); white-space: nowrap; }
-  table.sched th { position: sticky; top: 0; background: var(--surface-muted); color: var(--muted); font-weight: 600; font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; z-index: 1; border-bottom: 1px solid var(--line); }
+  .scroll {
+    overflow-x: auto; border: 2px inset var(--bevel-mid); border-radius: var(--radius-sm);
+    max-height: 460px; overflow-y: auto; background: var(--surface-2);
+  }
+  table.sched { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: .84rem; }
+  table.sched th, table.sched td { padding: .48rem .75rem; text-align: right; border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent); white-space: nowrap; }
+  table.sched th {
+    position: sticky; top: 0; background: var(--well-bg); color: var(--accent);
+    font-weight: 700; font-size: .71rem; text-transform: uppercase; letter-spacing: .06em;
+    z-index: 1; border-bottom: 2px solid var(--bevel-mid);
+  }
   table.sched td:first-child, table.sched th:first-child { text-align: left; }
-  table.sched tr.yearend td { background: var(--accent-soft); font-weight: 600; }
+  table.sched tr.yearend td { background: var(--accent-soft); font-weight: 700; }
 
   .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 1.15rem; }
   @media (max-width: 700px) { .compare { grid-template-columns: 1fr; } }
-  .compare-col-title { font-weight: 650; font-size: .88rem; margin-bottom: .55rem; text-transform: uppercase; letter-spacing: .04em; }
-  .kv { display: flex; justify-content: space-between; padding: .4rem 0; border-bottom: 1px dashed var(--line); font-size: .92rem; gap: .5rem; }
+  .compare-col-title { font-family: var(--font-mono); font-weight: 800; font-size: .82rem; margin-bottom: .55rem; text-transform: uppercase; letter-spacing: .05em; }
+  .kv { display: flex; justify-content: space-between; padding: .42rem 0; border-bottom: 1px dashed color-mix(in srgb, var(--line) 75%, transparent); font-size: .9rem; gap: .5rem; }
   .kv:last-child { border-bottom: 0; }
-  .kv b { font-variant-numeric: tabular-nums; }
-  .verdict { margin-top: 1rem; padding: .9rem 1.1rem; border-radius: var(--radius-md); background: var(--accent-soft); color: var(--accent); font-size: .94rem; line-height: 1.45; }
-  .verdict.bad { background: color-mix(in srgb, var(--interest) 16%, transparent); color: var(--interest); }
+  .kv b { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  .verdict {
+    margin-top: 1rem; padding: .9rem 1.1rem; border-radius: var(--radius-sm);
+    border: 1px solid var(--accent); border-left: 4px solid var(--accent);
+    background: var(--accent-soft); color: var(--ink); font-size: .92rem; line-height: 1.48;
+  }
+  .verdict b { color: var(--accent); }
+  .verdict.bad {
+    background: var(--danger-soft); border-color: var(--danger); border-left-color: var(--danger);
+    color: var(--ink);
+  }
+  .verdict.bad b { color: var(--danger); }
   .hidden { display: none !important; }
-  .savings { padding: .9rem 1.1rem; border-radius: var(--radius-md); background: var(--accent-soft); color: var(--accent); margin-top: 1rem; font-size: .94rem; line-height: 1.45; }
-  .savings b { font-variant-numeric: tabular-nums; }
+  .savings {
+    padding: .9rem 1.1rem; border-radius: var(--radius-sm);
+    border: 1px solid var(--ok); border-left: 4px solid var(--ok);
+    background: var(--ok-soft); color: var(--ink); margin-top: 1rem; font-size: .92rem; line-height: 1.48;
+  }
+  .savings b { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ok); }
+
+  :root[data-calm="on"] .app-bar,
+  :root[data-calm="on"] .card {
+    background: var(--card); border: 1px solid var(--border); box-shadow: none;
+  }
+  :root[data-calm="on"] .app-bar { padding-top: var(--space-3); }
+  :root[data-calm="on"] .tabs,
+  :root[data-calm="on"] .tab,
+  :root[data-calm="on"] .btn,
+  :root[data-calm="on"] .scroll,
+  :root[data-calm="on"] canvas#chart,
+  :root[data-calm="on"] .field .in,
+  :root[data-calm="on"] .field > input,
+  :root[data-calm="on"] .field select {
+    border-style: solid; border-width: 1px; box-shadow: none;
+  }
 </style>
 </head>
 <body>
 <div class="tool-shell tool-shell--wide wrap">
   <header class="app-bar topbar">
     <div class="app-bar-top">
-      <a class="back" href="index.html">← suite</a>
+      <a class="back" href="index.html">← Local Sea</a>
       <div class="app-bar-title">
         <h1>Mortgage &amp; Loan Workbench</h1>
       </div>
@@ -206,9 +305,8 @@
 
 Suite.theme.init();
 const esc = Suite.esc;
-/* v1's toggle also redrew the chart so its cssVar() colors follow the theme;
-   Suite.theme.init registered its toggle first, so this fires after the flip. */
-document.getElementById("themeBtn").addEventListener("click", () => drawChart(lastSchedule));
+window.addEventListener("suite:themechange", () => drawChart(lastSchedule));
+window.addEventListener("suite:calmchange", () => drawChart(lastSchedule));
 
 const $ = id => document.getElementById(id);
 const KEY = "suite.loan.v1";
@@ -337,11 +435,14 @@ function drawChart(sch) {
   const y = v => padT + H - (v / yMax) * H;
 
   // grid + y labels
-  ctx.strokeStyle = cssVar("--line"); ctx.fillStyle = cssVar("--muted");
-  ctx.lineWidth = 1; ctx.font = "11px ui-sans-serif, system-ui, sans-serif"; ctx.textAlign = "right";
+  const gridCol = cssVar("--grid") || cssVar("--line");
+  const mutedCol = cssVar("--muted");
+  const isGlow = Suite.theme.active() === "dark" && !Suite.calm.isOn();
+  ctx.strokeStyle = gridCol; ctx.fillStyle = mutedCol;
+  ctx.lineWidth = 1; ctx.font = "11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"; ctx.textAlign = "right";
   for (let g = 0; g <= 4; g++) {
     const v = yMax * g / 4, yy = y(v);
-    ctx.globalAlpha = .5; ctx.beginPath(); ctx.moveTo(padL, yy); ctx.lineTo(padL + W, yy); ctx.stroke(); ctx.globalAlpha = 1;
+    ctx.beginPath(); ctx.moveTo(padL, yy); ctx.lineTo(padL + W, yy); ctx.stroke();
     ctx.fillText("$" + Math.round(v/1000) + "k", padL - 8, yy + 3);
   }
   // x labels (years)
@@ -354,13 +455,23 @@ function drawChart(sch) {
   }
 
   const plot = (key, color, width) => {
-    ctx.strokeStyle = color; ctx.lineWidth = width; ctx.beginPath();
+    ctx.save();
+    ctx.strokeStyle = color; ctx.lineWidth = width;
+    ctx.lineJoin = "round"; ctx.lineCap = "round";
+    if (isGlow) { ctx.shadowColor = color; ctx.shadowBlur = 7; }
+    ctx.beginPath();
     rows.forEach((r, i) => { const px = x(i), py = y(r[key]); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); });
     ctx.stroke();
+    const last = rows[n - 1];
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(x(n - 1), y(last[key]), 3.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
   };
-  plot("cumI", cssVar("--interest"), 2);
-  plot("cumP", cssVar("--extra"), 2);
-  plot("bal", cssVar("--principal"), 2.4);
+  plot("cumI", cssVar("--interest"), 2.2);
+  plot("cumP", cssVar("--extra"), 2.2);
+  plot("bal", cssVar("--principal"), 2.6);
 }
 
 /* ---- Schedule actions ---- */

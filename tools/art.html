@@ -3,13 +3,34 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Museum Postcard · Local Suite 5</title>
+<title>Museum Postcard · Local Sea</title>
 <link rel="stylesheet" href="../core/suite.css" data-suite-inline>
 <style>
-  :root { --fav-on: #c0552d; }
-  @media (prefers-color-scheme: dark) { :root { --fav-on: #e0766a; } }
-  :root[data-theme="light"] { --fav-on: #c0552d; }
-  :root[data-theme="dark"] { --fav-on: #e0766a; }
+  /* Local Sea favorite rose accent (WCAG AA >= 5.5:1 across dark, light, system, calm) */
+  :root,
+  :root[data-theme="dark"] {
+    --fav-on: #ff6b8b;
+  }
+  :root[data-theme="light"] {
+    --fav-on: #c4105c;
+  }
+  @media (prefers-color-scheme: light) {
+    :root[data-theme="system"] {
+      --fav-on: #c4105c;
+    }
+  }
+  :root[data-calm="on"] {
+    --fav-on: var(--danger);
+  }
+
+  .app-bar {
+    background: var(--bar-media) top left / 100% 4px no-repeat, var(--chrome-bg);
+    padding-top: calc(var(--space-3) + 4px);
+  }
+  :root[data-calm="on"] .app-bar {
+    background: var(--chrome-bg);
+    padding-top: var(--space-3);
+  }
 
   .tabs {
     display: flex;
@@ -18,27 +39,33 @@
     flex-wrap: wrap;
   }
   .tab {
-    border: 1px solid var(--border-default);
-    background: var(--bg-elevated);
+    border: 2px outset var(--bevel-mid);
+    background: var(--surface-2);
     color: var(--text-secondary);
-    border-radius: var(--radius-full);
-    padding: 0.4rem 1rem;
-    font: inherit;
-    font-size: var(--text-sm);
-    font-weight: 500;
+    border-radius: var(--radius-sm);
+    padding: 0.38rem 0.95rem;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    box-shadow: var(--shadow-sm);
     cursor: pointer;
-    transition: all var(--duration-fast) var(--ease-out);
+    transition: border-color var(--duration-fast) var(--ease-out),
+                background var(--duration-fast) var(--ease-out),
+                color var(--duration-fast) var(--ease-out);
   }
   .tab:hover {
     border-color: var(--accent);
     color: var(--text-primary);
-    background: var(--bg-subtle);
+    background: var(--surface-3);
+  }
+  .tab:active {
+    border-style: inset;
+    transform: translate(1px, 1px);
   }
   .tab.on {
     background: var(--accent);
-    border-color: var(--accent);
+    border-color: var(--bevel-light);
     color: var(--on-accent);
-    font-weight: 600;
   }
 
   .searchrow {
@@ -60,21 +87,22 @@
   }
 
   .postcard {
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-md);
+    background: var(--bar-media) top left / 100% 4px no-repeat, var(--bg-elevated);
+    border: 2px outset var(--bevel-mid);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow);
+    padding-top: 4px;
     margin-top: var(--space-4);
     overflow: hidden;
   }
   .frame {
-    background: var(--bg-subtle);
+    background: var(--well-bg);
     display: flex;
     align-items: center;
     justify-content: center;
     min-height: 240px;
     position: relative;
-    border-bottom: 1px solid var(--border-subtle);
+    border-bottom: 2px solid var(--bevel-mid);
   }
   .frame img {
     width: 100%;
@@ -101,22 +129,23 @@
   .caption .label {
     font-family: var(--font-mono);
     font-size: var(--text-xs);
-    font-weight: 600;
+    font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.08em;
     color: var(--text-muted);
   }
   .caption h2 {
+    font-family: var(--font-display);
     font-size: var(--text-xl);
-    font-weight: 700;
+    font-weight: 800;
     line-height: 1.25;
     margin: 0.3rem 0 0.15rem;
-    letter-spacing: -0.015em;
+    letter-spacing: 0.01em;
     color: var(--text-primary);
   }
   .caption .artist {
     color: var(--accent-text);
-    font-weight: 600;
+    font-weight: 700;
     font-size: var(--text-base);
   }
   .caption .meta {
@@ -125,6 +154,7 @@
     margin-top: 0.35rem;
   }
   .caption .src {
+    font-family: var(--font-mono);
     color: var(--text-muted);
     font-size: var(--text-xs);
     margin-top: 0.65rem;
@@ -141,56 +171,63 @@
     align-items: center;
     justify-content: center;
     gap: 0.35rem;
-    border: 1px solid var(--border-default);
-    background: var(--bg-elevated);
+    border: 2px outset var(--bevel-mid);
+    background: var(--surface-2);
     color: var(--text-primary);
     border-radius: var(--radius-sm);
-    padding: 0.5rem 0.95rem;
+    padding: 0.46rem 0.9rem;
     cursor: pointer;
-    font: inherit;
-    font-size: var(--text-sm);
-    font-weight: 500;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    font-weight: 700;
     text-decoration: none;
-    transition: all var(--duration-fast) var(--ease-out);
+    box-shadow: var(--shadow-sm);
+    transition: border-color var(--duration-fast) var(--ease-out),
+                background var(--duration-fast) var(--ease-out),
+                color var(--duration-fast) var(--ease-out);
   }
   button.act:hover, a.act:hover {
     border-color: var(--accent);
     color: var(--accent-text);
-    background: var(--bg-subtle);
+    background: var(--surface-3);
     text-decoration: none;
+  }
+  button.act:active, a.act:active {
+    border-style: inset;
+    transform: translate(1px, 1px);
   }
   button.act.primary {
     background: var(--accent);
-    border-color: var(--accent);
+    border-color: var(--bevel-light);
     color: var(--on-accent);
-    font-weight: 600;
   }
   button.act.primary:hover {
     background: var(--accent-hover);
-    border-color: var(--accent-hover);
+    border-color: var(--bevel-light);
     color: var(--on-accent);
   }
   button.act.fav.on {
     color: var(--fav-on);
     border-color: var(--fav-on);
-    background: color-mix(in srgb, var(--fav-on) 10%, var(--bg-elevated));
+    background: var(--danger-soft);
   }
 
   section.favs {
     margin-top: var(--space-8);
     padding-top: var(--space-5);
-    border-top: 1px solid var(--border-subtle);
+    border-top: 2px dashed var(--bevel-mid);
   }
   section.favs h2 {
+    font-family: var(--font-display);
     font-size: var(--text-lg);
-    font-weight: 650;
+    font-weight: 800;
     display: flex;
     align-items: baseline;
     gap: 0.5rem;
   }
   section.favs h2 .n {
-    color: var(--text-muted);
-    font-weight: 500;
+    color: var(--accent-text);
+    font-weight: 700;
     font-size: var(--text-sm);
     font-family: var(--font-mono);
   }
@@ -201,26 +238,26 @@
     margin-top: var(--space-3);
   }
   .fav-item {
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-md);
+    border: 2px outset var(--bevel-mid);
+    border-radius: var(--radius-sm);
     overflow: hidden;
     background: var(--bg-elevated);
     cursor: pointer;
     position: relative;
-    box-shadow: var(--shadow-xs);
+    box-shadow: var(--shadow-sm);
     transition: border-color var(--duration-fast) var(--ease-out),
                 transform var(--duration-fast) var(--ease-out);
   }
   .fav-item:hover {
     border-color: var(--accent);
-    transform: translateY(-1px);
+    transform: translate(-1px, -1px);
   }
   .fav-item img {
     width: 100%;
     height: 120px;
     object-fit: cover;
     display: block;
-    background: var(--bg-subtle);
+    background: var(--well-bg);
   }
   .fav-item .cap {
     padding: 0.45rem 0.55rem;
@@ -246,26 +283,44 @@
     position: absolute;
     top: 6px;
     right: 6px;
-    background: rgba(18, 21, 25, 0.72);
-    color: #fffdf9;
-    border: none;
-    border-radius: 50%;
+    background: rgba(1, 16, 23, 0.85);
+    color: #ebffff;
+    border: 1px solid var(--bevel-mid);
+    border-radius: var(--radius-xs);
     width: 24px;
     height: 24px;
     cursor: pointer;
+    font-family: var(--font-mono);
     font-size: 0.78rem;
+    font-weight: 700;
     line-height: 1;
     display: inline-flex;
     align-items: center;
     justify-content: center;
   }
   .fav-item .rm:hover {
-    background: var(--danger);
+    background: var(--alert-red);
+    border-color: var(--vapor-pink);
+    color: #ffffff;
   }
   .fav-empty {
     color: var(--text-muted);
     font-size: var(--text-sm);
     margin-top: var(--space-2);
+  }
+
+  :root[data-calm="on"] .postcard,
+  :root[data-calm="on"] .fav-item {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    box-shadow: none;
+  }
+  :root[data-calm="on"] .tab,
+  :root[data-calm="on"] button.act,
+  :root[data-calm="on"] a.act {
+    border-style: solid;
+    border-width: 1px;
+    box-shadow: none;
   }
 </style>
 </head>
@@ -273,7 +328,7 @@
 <div class="tool-shell wrap">
   <header class="app-bar topbar">
     <div class="app-bar-top">
-      <a class="back suite-link" href="index.html">← suite</a>
+      <a class="back suite-link" href="index.html">← Local Sea</a>
       <div class="app-bar-title">
         <h1>Museum Postcard</h1>
       </div>

@@ -1,11 +1,11 @@
 {
-  "name": "Local Suite 5",
-  "short_name": "Local Suite 5",
-  "description": "Small, calm, self-contained tools. No accounts, no tracking.",
+  "name": "Local Sea",
+  "short_name": "Local Sea",
+  "description": "106 self-contained Seapunk single-file tools. Zero tracking, local-first.",
   "start_url": "index.html",
   "display": "standalone",
-  "background_color": "#f6f5f0",
-  "theme_color": "#1c6b64",
+  "background_color": "#021820",
+  "theme_color": "#00f5d4",
   "icons": [
     {
       "src": "icons/icon-192.png",

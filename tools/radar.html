@@ -3,83 +3,75 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Radar &amp; Satellite Viewer · Local Suite</title>
+<title>Radar &amp; Satellite Viewer · Local Sea</title>
 <link rel="stylesheet" href="../core/suite.css" data-suite-inline>
 <style>
-  /* tool accent: first-run error note (3-layer, same pattern as core) —
-     Phase 4 a11y: one hex for both themes failed WCAG AA on the dark card */
-  :root { --errnote: #c0392b; }
-  @media (prefers-color-scheme: dark) { :root { --errnote: #cf695e; } }
-  :root[data-theme="light"] { --errnote: #c0392b; }
-  :root[data-theme="dark"] { --errnote: #cf695e; }
+  /* tool accent: Abyssal Seapunk (default dark) + Sunlit Reef 99 (light) error note */
+  :root, :root[data-theme="dark"] { --errnote: #ff6b8b; }
+  :root[data-theme="light"] { --errnote: #c4105c; }
+  @media (prefers-color-scheme: light) {
+    :root[data-theme="system"] { --errnote: #c4105c; }
+  }
 
   .locbar {
     display: flex; align-items: center; gap: .5rem; flex-wrap: wrap;
     margin: .2rem 0 1rem; color: var(--text-secondary); font-size: .88rem;
-    padding: .6rem .9rem; background: var(--bg-elevated);
-    border: 1px solid var(--border-subtle); border-radius: var(--radius-md);
+    padding: .6rem .9rem; background: var(--card);
+    border: 2px outset var(--bevel-mid); border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
   }
-  .locbar .loclabel { color: var(--text-primary); font-weight: 600; }
+  .locbar .loclabel { color: var(--text-primary); font-weight: 700; }
   .linklike {
     background: none; border: none; color: var(--accent); cursor: pointer;
-    font-size: .84rem; padding: 0; text-decoration: underline; font-weight: 500;
+    font-family: var(--font-mono); font-size: .82rem; padding: 0; text-decoration: underline; font-weight: 700;
   }
   .tabs { display: flex; gap: .45rem; margin-bottom: 1rem; flex-wrap: wrap; }
-  .tab {
-    border: 1px solid var(--border-subtle); background: var(--bg-elevated); color: var(--text-secondary);
-    border-radius: var(--radius-full); padding: .38rem 1rem; cursor: pointer; font-size: .88rem; font-weight: 600;
-  }
-  .tab.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
   .panel {
-    background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-xs); padding: 1.05rem 1.15rem 1.2rem;
+    padding: 1.05rem 1.15rem 1.2rem;
+  }
+  .panel .p-label {
+    background: var(--bar-sky);
+    margin: -1.05rem -1.15rem .95rem;
   }
   .panel + .panel { margin-top: 1rem; }
   .ctrls { display: flex; flex-wrap: wrap; gap: .6rem; align-items: flex-end; margin-bottom: .9rem; }
   label.fld {
-    display: flex; flex-direction: column; gap: .25rem; font-size: .72rem;
-    text-transform: uppercase; letter-spacing: .06em; color: var(--text-secondary); font-weight: 600;
+    display: flex; flex-direction: column; gap: .25rem; font-family: var(--font-mono); font-size: .72rem;
+    text-transform: uppercase; letter-spacing: .06em; color: var(--text-secondary); font-weight: 700;
   }
-  select, .field input {
-    padding: .5rem .65rem; font-size: .92rem; color: var(--text-primary);
-    border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-subtle); max-width: 100%;
-  }
-  select:focus, .field input:focus { outline: none; border-color: var(--accent); background: var(--bg-elevated); }
   .imgwrap {
-    position: relative; border-radius: var(--radius-md); overflow: hidden;
-    background: #0b1420; min-height: 240px; display: grid; place-items: center;
-    border: 1px solid var(--border-subtle);
+    position: relative; border-radius: var(--radius-sm); overflow: hidden;
+    background: #011017; min-height: 240px; display: grid; place-items: center;
+    border: 2px inset var(--bevel-mid);
   }
   .imgwrap img { display: block; width: 100%; height: auto; }
-  .imgwrap .load { position: absolute; color: #cdd6e4; font-size: .9rem; }
-  .imgwrap .err { color: #ec8c7c; font-size: .9rem; text-align: center; padding: 2rem; }
+  .imgwrap .load { position: absolute; font-family: var(--font-mono); color: #9ad8e6; font-size: .88rem; }
+  .imgwrap .err { font-family: var(--font-mono); color: #ff6b8b; font-size: .88rem; text-align: center; padding: 2rem; }
   .capt {
-    margin-top: .65rem; font-size: .84rem; color: var(--text-secondary);
+    margin-top: .65rem; font-family: var(--font-mono); font-size: .82rem; color: var(--text-secondary);
     display: flex; flex-wrap: wrap; gap: .3rem .9rem; align-items: center;
   }
-  .capt .stn { color: var(--text-primary); font-weight: 600; font-family: var(--font-mono); }
+  .capt .stn { color: var(--accent); font-weight: 700; font-family: var(--font-mono); }
   .btn {
-    border: 1px solid transparent; border-radius: var(--radius-md); padding: .52rem 1rem; cursor: pointer;
-    font-size: .88rem; font-weight: 600; background: var(--accent); color: var(--on-accent);
+    background: var(--accent); border-color: var(--bevel-light); color: var(--on-accent);
   }
-  .btn.ghost { background: var(--bg-elevated); border: 1px solid var(--border-subtle); color: var(--text-primary); }
-  .btn.ghost:hover { border-color: var(--border-strong); background: var(--bg-subtle); }
-  .btn.sm { padding: .38rem .75rem; font-size: .8rem; }
+  .btn:hover { background: var(--accent-hover); border-color: var(--bevel-light); color: var(--on-accent); }
+  .btn.ghost { background: var(--surface-2); border-color: var(--bevel-mid); color: var(--ink); }
+  .btn.ghost:hover { border-color: var(--accent); background: var(--surface-3); color: var(--ink); }
+  .btn.sm { padding: .35rem .72rem; font-size: .78rem; }
+  .app-bar-actions .btn.sm { height: 2.2rem; }
   .row { display: flex; gap: .6rem; flex-wrap: wrap; align-items: center; }
   .card-msg { text-align: center; color: var(--text-secondary); padding: 1.4rem; }
-  .card-msg .big { font-size: 1.1rem; color: var(--text-primary); margin-bottom: .4rem; font-weight: 600; }
+  .card-msg .big { font-family: var(--font-display); font-size: 1.1rem; color: var(--text-primary); margin-bottom: .4rem; font-weight: 800; }
   .field { margin: .8rem auto; max-width: 320px; text-align: left; }
-  .field label { display: block; font-size: .8rem; color: var(--text-secondary); margin-bottom: .3rem; }
+  .field label { display: block; font-family: var(--font-mono); font-size: .76rem; text-transform: uppercase; color: var(--text-secondary); margin-bottom: .3rem; font-weight: 700; }
   .field input { width: 100%; }
   .coord-row {
     display: grid; grid-template-columns: 1fr 1fr auto; gap: .45rem;
     max-width: 320px; margin: .6rem auto 0; align-items: end; text-align: left;
   }
-  .coord-row label { display: block; font-size: .74rem; color: var(--text-secondary); margin-bottom: .2rem; }
-  .coord-row input {
-    width: 100%; padding: .45rem .6rem; font-size: .88rem; color: var(--text-primary);
-    border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-subtle);
-  }
+  .coord-row label { display: block; font-family: var(--font-mono); font-size: .72rem; text-transform: uppercase; color: var(--text-secondary); margin-bottom: .2rem; }
+  .coord-row input { width: 100%; }
   .notice { font-size: .82rem; color: var(--text-secondary); margin-top: .5rem; }
   .hint { font-size: .8rem; color: var(--text-secondary); margin-top: .4rem; }
   @media (max-width: 600px) {
@@ -88,13 +80,19 @@
     .app-bar-actions { margin-left: auto; }
   }
   footer { font-size: .8rem; padding-top: 1.2rem; color: var(--text-secondary); }
+
+  :root[data-calm="on"] .locbar,
+  :root[data-calm="on"] .imgwrap {
+    border: 1px solid var(--border);
+    box-shadow: none;
+  }
 </style>
 </head>
 <body>
 <div class="tool-shell tool-shell--wide wrap">
   <header class="app-bar topbar">
     <div class="app-bar-top">
-      <a class="back" href="index.html">← Suite</a>
+      <a class="back" href="index.html">← Local Sea</a>
       <div class="app-bar-title"><h1>Radar &amp; Satellite Viewer</h1></div>
       <div class="app-bar-actions">
         <button class="btn ghost sm" id="copyUrlBtn" type="button" title="Copy current imagery URL">Copy URL</button>
@@ -206,6 +204,7 @@ function renderRadar() {
 
   mainEl.innerHTML =
     `<div class="panel">
+      <div class="p-label"><span>NWS RIDGE Radar Loop</span></div>
       <div class="ctrls">
         <label class="fld">Radar station
           <select id="stnSel">${opts}</select>
@@ -255,6 +254,7 @@ function renderSat() {
 
   mainEl.innerHTML =
     `<div class="panel">
+      <div class="p-label"><span>GOES-19 Satellite Imagery</span></div>
       <div class="ctrls">
         <label class="fld">Region
           <select id="secSel">${secOpts}</select>

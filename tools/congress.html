@@ -3,53 +3,62 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Congress Tracker · Local Suite 5</title>
+<title>Congress Tracker · Local Sea</title>
 <link rel="stylesheet" href="../core/suite.css" data-suite-inline>
 <style>
-  /* tool accents: party + passage palette (3-layer, WCAG AA verified) */
-  :root { --dem: #2e5f9e; --rep: #a63a24; --ind: #5a6270; --pass: #2b6b35; }
-  @media (prefers-color-scheme: dark) {
-    :root { --dem: #6d9fd6; --rep: #e07d66; --ind: #9aa0a8; --pass: #7dc487; }
+  /* Local Sea Civic tool accents: Seapunk party dots + passage badge */
+  :root,
+  :root[data-theme="dark"] {
+    --dem: #00bbf9;
+    --rep: #ff6b8b;
+    --ind: #9ad8e6;
+    --pass: var(--ok);
   }
-  :root[data-theme="light"] { --dem: #2e5f9e; --rep: #a63a24; --ind: #5a6270; --pass: #2b6b35; }
-  :root[data-theme="dark"] { --dem: #6d9fd6; --rep: #e07d66; --ind: #9aa0a8; --pass: #7dc487; }
-
-  .topbar .spacer { flex: 1; }
-  .back { white-space: nowrap; }
-
-  header {
-    margin: .85rem 0 1.15rem; padding-bottom: .95rem; border-bottom: 1px solid var(--line);
+  :root[data-theme="light"] {
+    --dem: #005f99;
+    --rep: #c4105c;
+    --ind: #3c5966;
   }
-  header h1 {
-    font-size: clamp(1.45rem, 2.4vw, 1.9rem); font-weight: 640;
-    letter-spacing: -.025em; line-height: 1.15;
+  @media (prefers-color-scheme: light) {
+    :root[data-theme="system"] {
+      --dem: #005f99;
+      --rep: #c4105c;
+      --ind: #3c5966;
+    }
   }
-  header .tag { color: var(--muted); margin-top: .3rem; max-width: 62ch; font-size: .92rem; }
 
-  .tabs { display: flex; flex-wrap: wrap; gap: .4rem; margin: 1rem 0 .4rem; }
+  .app-bar {
+    background: var(--bar-civic) top left / 100% 4px no-repeat, var(--chrome-bg);
+    padding-top: calc(var(--space-3) + 4px);
+  }
+
+  .tabs {
+    display: flex; flex-wrap: wrap; gap: .38rem; margin: 1rem 0 .5rem;
+    background: var(--well-bg); border: 2px inset var(--bevel-mid);
+    padding: .28rem; border-radius: var(--radius-sm); width: fit-content; max-width: 100%;
+  }
   .tab {
-    font-family: var(--font-sans); font-weight: 500;
-    border: 1px solid var(--line); background: var(--card); color: var(--muted);
-    border-radius: var(--radius-pill); padding: .36rem .95rem; font-size: .85rem;
-    cursor: pointer; user-select: none; transition: none;
+    font-family: var(--font-mono); font-weight: 700;
+    border: 2px outset var(--bevel-mid); background: var(--surface-2); color: var(--muted);
+    border-radius: var(--radius-xs); padding: .38rem .92rem; font-size: .8rem;
+    cursor: pointer; user-select: none; box-shadow: var(--shadow-sm);
   }
-  .tab:hover { color: var(--ink); border-color: var(--border-strong); }
-  /* Phase 4 a11y audit: var(--bg) passes AA contrast on both palettes */
-  .tab.on { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 600; }
+  .tab:hover { color: var(--ink); border-color: var(--accent); background: var(--surface-3); }
+  .tab.on { background: var(--accent); border-color: var(--bevel-light); color: var(--on-accent); }
 
   .toolrow {
     display: flex; flex-wrap: wrap; gap: .6rem; align-items: center;
-    margin: .75rem 0 .4rem; padding: .65rem .85rem;
-    background: var(--surface-inset); border: 1px solid var(--line-subtle);
-    border-radius: var(--radius-md);
+    margin: .75rem 0 .4rem; padding: .68rem .85rem;
+    background: var(--card); border: 2px outset var(--bevel-mid);
+    border-radius: var(--radius-md); box-shadow: var(--shadow);
   }
   .filter-group {
     display: flex; flex-wrap: wrap; gap: .5rem; align-items: center;
   }
   #stateSel, #billSearch, #chamberSel {
     width: auto;
-    font: inherit; font-size: .86rem; color: var(--ink); background: var(--card);
-    border: 1px solid var(--line); border-radius: var(--radius-md); padding: .38rem .65rem;
+    font-family: var(--font-mono); font-size: .84rem; color: var(--ink); background: var(--well-bg);
+    border: 2px inset var(--bevel-mid); border-radius: var(--radius-sm); padding: .38rem .65rem;
   }
   #billSearch { min-width: 220px; }
   @media (max-width: 640px) {
@@ -58,90 +67,108 @@
   }
   .stamp { font-family: var(--font-mono); font-size: .75rem; color: var(--muted); }
   .count-pill {
-    font-family: var(--font-mono); font-size: .73rem; color: var(--muted);
-    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-pill);
-    padding: .16rem .55rem;
+    font-family: var(--font-mono); font-size: .73rem; font-weight: 700; color: var(--accent);
+    background: var(--well-bg); border: 1px solid var(--bevel-mid); border-radius: var(--radius-xs);
+    padding: .18rem .55rem;
   }
   .toolrow-actions {
     display: flex; gap: .4rem; align-items: center; margin-left: auto; flex-wrap: wrap;
   }
 
-  .list { margin-top: .95rem; display: flex; flex-direction: column; gap: .7rem; }
+  .list { margin-top: .95rem; display: flex; flex-direction: column; gap: .75rem; }
   .bill, .member {
-    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg);
-    padding: .95rem 1.1rem; box-shadow: var(--shadow);
-    transition: border-color var(--dur-fast);
+    background: var(--bar-civic) top left / 100% 3px no-repeat, var(--card);
+    border: 2px outset var(--bevel-mid); border-radius: var(--radius-md);
+    padding: 1.05rem 1.15rem .95rem; box-shadow: var(--shadow);
+    transition: border-color var(--dur-fast) var(--ease);
   }
-  .bill:hover { border-color: var(--border-strong); }
+  .bill:hover { border-color: var(--accent); }
   .bill-top { display: flex; align-items: center; justify-content: space-between; gap: .5rem; flex-wrap: wrap; }
   .bill .num {
-    font-family: var(--font-mono); font-size: .74rem; font-weight: 600;
-    color: var(--accent); letter-spacing: .03em;
+    font-family: var(--font-mono); font-size: .74rem; font-weight: 800;
+    color: var(--accent); letter-spacing: .04em;
   }
-  .bill h3 { font-size: .98rem; line-height: 1.38; margin-top: .25rem; font-weight: 600; }
+  .bill h3 { font-size: .98rem; line-height: 1.4; margin-top: .28rem; font-weight: 700; }
   .bill h3 a { color: var(--ink); text-decoration: none; }
   .bill h3 a:hover { color: var(--accent); text-decoration: underline; }
-  .bill .action { font-size: .83rem; color: var(--muted); margin-top: .45rem; line-height: 1.42; }
+  .bill .action { font-size: .84rem; color: var(--ink-2); margin-top: .45rem; line-height: 1.45; }
   .bill .passbadge {
-    display: inline-block; font-family: var(--font-mono); font-size: .68rem; font-weight: 600;
-    text-transform: uppercase; letter-spacing: .04em; color: var(--bg); background: var(--pass);
-    border-radius: var(--radius-sm); padding: .12rem .48rem; margin-left: .45rem; vertical-align: middle;
+    display: inline-block; font-family: var(--font-mono); font-size: .68rem; font-weight: 800;
+    text-transform: uppercase; letter-spacing: .05em; color: var(--on-accent); background: var(--pass);
+    border-radius: var(--radius-xs); padding: .14rem .5rem; margin-left: .45rem; vertical-align: middle;
   }
 
   .member { cursor: pointer; }
   .member:hover { border-color: var(--accent); }
   .member-head { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; flex-wrap: wrap; }
-  .member .name { font-size: 1rem; font-weight: 620; color: var(--ink); }
-  .member .expand-hint { font-family: var(--font-mono); font-size: .72rem; color: var(--muted); }
-  .member .meta { font-size: .82rem; color: var(--muted); margin-top: .2rem; }
+  .member .name { font-family: var(--font-display); font-size: 1.02rem; font-weight: 800; color: var(--ink); }
+  .member .expand-hint { font-family: var(--font-mono); font-size: .72rem; font-weight: 700; color: var(--accent); }
+  .member .meta { font-family: var(--font-mono); font-size: .8rem; color: var(--muted); margin-top: .22rem; }
   .party {
-    display: inline-block; width: .62rem; height: .62rem; border-radius: 50%;
+    display: inline-block; width: .66rem; height: .66rem; border-radius: 50%;
     margin-right: .45rem; vertical-align: baseline;
   }
-  .party.D { background: var(--dem); }
-  .party.R { background: var(--rep); }
+  .party.D { background: var(--dem); box-shadow: 0 0 6px var(--dem); }
+  .party.R { background: var(--rep); box-shadow: 0 0 6px var(--rep); }
   .party.I { background: var(--ind); }
+  :root[data-theme="light"] .party,
+  :root[data-calm="on"] .party { box-shadow: none; }
   .member .sponsored {
-    margin-top: .75rem; border-top: 1px dashed var(--line); padding-top: .65rem; display: none;
+    margin-top: .75rem; border-top: 1px dashed color-mix(in srgb, var(--line) 75%, transparent);
+    padding-top: .65rem; display: none;
   }
   .member.open .sponsored { display: block; }
   .member .sponsored .sb {
-    font-size: .85rem; margin-top: .45rem; padding: .4rem .55rem;
-    background: var(--surface-inset); border-radius: var(--radius-sm);
+    font-size: .85rem; margin-top: .45rem; padding: .48rem .65rem;
+    background: var(--surface-2); border: 1px solid var(--bevel-mid); border-radius: var(--radius-sm);
   }
-  .member .sponsored .sb a { color: var(--ink); text-decoration: none; font-weight: 500; }
+  .member .sponsored .sb a { color: var(--ink); text-decoration: none; font-weight: 600; }
   .member .sponsored .sb a:hover { color: var(--accent); text-decoration: underline; }
-  .member .sponsored .sb .sa { color: var(--muted); font-size: .77rem; margin-top: .15rem; }
+  .member .sponsored .sb .sa { color: var(--muted); font-size: .78rem; margin-top: .18rem; }
 
   .card-msg {
-    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg);
-    padding: 1.3rem 1.25rem; box-shadow: var(--shadow); color: var(--muted);
+    background: var(--bar-civic) top left / 100% 4px no-repeat, var(--card);
+    border: 2px outset var(--bevel-mid); border-radius: var(--radius-md);
+    padding: 1.35rem 1.25rem; box-shadow: var(--shadow); color: var(--ink-2);
   }
-  .card-msg h3 { color: var(--ink); font-size: 1.05rem; margin-bottom: .45rem; font-weight: 620; }
+  .card-msg h3 { font-family: var(--font-display); color: var(--ink); font-size: 1.08rem; margin-bottom: .45rem; font-weight: 800; }
   .card-msg p { margin-bottom: .6rem; font-size: .9rem; line-height: 1.5; }
   .card-msg .keyrow { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .65rem; }
   .card-msg input { flex: 1; min-width: 200px; }
   .card-msg .key-links {
     display: flex; flex-wrap: wrap; gap: 1rem; align-items: center;
-    margin-top: .75rem; font-size: .85rem;
+    margin-top: .75rem; font-family: var(--font-mono); font-size: .82rem;
   }
 
   button.primary {
-    border: 1px solid var(--accent); background: var(--accent); color: var(--bg);
-    border-radius: var(--radius-md); padding: .45rem 1rem; cursor: pointer;
-    font: inherit; font-size: .88rem; font-weight: 600;
+    border: 2px outset var(--bevel-light); background: var(--accent); color: var(--on-accent);
+    border-radius: var(--radius-sm); padding: .48rem 1rem; cursor: pointer;
+    font-family: var(--font-mono); font-size: .84rem; font-weight: 700; box-shadow: var(--shadow-sm);
   }
-  button.primary:hover { filter: brightness(1.06); }
+  button.primary:hover { background: var(--accent-hover); }
   button.ghost {
-    border: 1px solid var(--line); background: var(--card); color: var(--accent);
-    border-radius: var(--radius-pill); padding: .26rem .72rem; cursor: pointer;
-    font: inherit; font-size: .78rem; font-weight: 500;
+    border: 2px outset var(--bevel-mid); background: var(--surface-2); color: var(--ink-2);
+    border-radius: var(--radius-sm); padding: .28rem .72rem; cursor: pointer;
+    font-family: var(--font-mono); font-size: .76rem; font-weight: 700; box-shadow: var(--shadow-sm);
   }
-  button.ghost:hover { border-color: var(--accent); background: var(--accent-soft); }
+  button.ghost:hover { border-color: var(--accent); background: var(--surface-3); color: var(--accent); }
 
-  footer {
-    margin-top: 2.25rem; padding-top: 1rem; border-top: 1px solid var(--line);
-    font-size: .8rem; color: var(--muted);
+  :root[data-calm="on"] .app-bar,
+  :root[data-calm="on"] .toolrow,
+  :root[data-calm="on"] .bill,
+  :root[data-calm="on"] .member,
+  :root[data-calm="on"] .card-msg {
+    background: var(--card); border: 1px solid var(--border); box-shadow: none;
+  }
+  :root[data-calm="on"] .app-bar { padding-top: var(--space-3); }
+  :root[data-calm="on"] .tabs,
+  :root[data-calm="on"] .tab,
+  :root[data-calm="on"] button.primary,
+  :root[data-calm="on"] button.ghost,
+  :root[data-calm="on"] #stateSel,
+  :root[data-calm="on"] #billSearch,
+  :root[data-calm="on"] #chamberSel {
+    border-style: solid; border-width: 1px; box-shadow: none;
   }
 </style>
 </head>
@@ -149,7 +176,7 @@
 <div class="tool-shell tool-shell--wide wrap">
   <header class="app-bar topbar">
     <div class="app-bar-top">
-      <a class="back" href="index.html">← suite</a>
+      <a class="back" href="index.html">← Local Sea</a>
       <div class="app-bar-title">
         <span class="dot ok" id="statusDot" title="Ready" aria-hidden="true"></span>
         <h1>Congress Tracker</h1>

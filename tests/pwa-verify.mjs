@@ -42,17 +42,20 @@ page.on("pageerror", (e) => die("pageerror: " + e.message));
 
 const coexistV3Cache = "suite-v3-coexistence-fixture";
 const coexistV4Cache = "suite-v4-coexistence-fixture";
-const obsoleteV5Cache = "suite-v5-obsolete-fixture";
+const coexistV5Cache = "suite-v5-coexistence-fixture";
+const obsoleteSeaCache = "local-sea-v1-obsolete-fixture";
 if (MODE === "coexist") {
   await page.goto(`http://127.0.0.1:${PORT}/__cache-seed.html`);
-  await page.evaluate(async ({ v3, v4, v5 }) => {
+  await page.evaluate(async ({ v3, v4, v5, oldSea }) => {
     const foreignV3 = await caches.open(v3);
     await foreignV3.put("v3-offline.html", new Response("v3 offline shell"));
     const foreignV4 = await caches.open(v4);
     await foreignV4.put("v4-offline.html", new Response("v4 offline shell"));
-    const obsolete = await caches.open(v5);
-    await obsolete.put("v5-old.html", new Response("obsolete v5 shell"));
-  }, { v3: coexistV3Cache, v4: coexistV4Cache, v5: obsoleteV5Cache });
+    const foreignV5 = await caches.open(v5);
+    await foreignV5.put("v5-offline.html", new Response("v5 offline shell"));
+    const obsolete = await caches.open(oldSea);
+    await obsolete.put("sea-old.html", new Response("obsolete local-sea shell"));
+  }, { v3: coexistV3Cache, v4: coexistV4Cache, v5: coexistV5Cache, oldSea: obsoleteSeaCache });
 }
 
 await page.goto(`http://127.0.0.1:${PORT}/index.html`);
@@ -67,26 +70,28 @@ await page.waitForFunction(async (exp) => {
 const cacheKeys = await page.evaluate(() => caches.keys());
 log(`sw ready; caches: ${JSON.stringify(cacheKeys)} (expected ${expectedCache})`);
 if (MODE === "coexist") {
-  const state = await page.evaluate(async ({ current, v3, v4, v5 }) => {
+  const state = await page.evaluate(async ({ current, v3, v4, v5, oldSea }) => {
     const keys = await caches.keys();
     const foreignV3 = await caches.open(v3);
     const foreignV4 = await caches.open(v4);
+    const foreignV5 = await caches.open(v5);
     return {
       keys,
       currentEntries: (await (await caches.open(current)).keys()).length,
       v3Body: await (await foreignV3.match("v3-offline.html")).text(),
       v4Body: await (await foreignV4.match("v4-offline.html")).text(),
-      obsoleteV5Present: keys.includes(v5),
+      v5Body: await (await foreignV5.match("v5-offline.html")).text(),
+      obsoleteSeaPresent: keys.includes(oldSea),
     };
-  }, { current: expectedCache, v3: coexistV3Cache, v4: coexistV4Cache, v5: obsoleteV5Cache });
-  log(`coexistence state after v5 activation: ${JSON.stringify(state)}`);
-  if (!state.keys.includes(expectedCache) || !state.keys.includes(coexistV3Cache) || !state.keys.includes(coexistV4Cache))
-    die("coexistence: current v5 or seeded v3/v4 cache missing");
-  if (state.obsoleteV5Present) die("coexistence: obsolete v5 cache was not deleted");
-  if (state.v3Body !== "v3 offline shell" || state.v4Body !== "v4 offline shell")
-    die("coexistence: seeded v3/v4 cache entry was changed");
-  if (state.currentEntries !== expectedCount) die("coexistence: current v5 precache incomplete");
-  log("V3/V4/V5 CACHE COEXISTENCE OK");
+  }, { current: expectedCache, v3: coexistV3Cache, v4: coexistV4Cache, v5: coexistV5Cache, oldSea: obsoleteSeaCache });
+  log(`coexistence state after local-sea activation: ${JSON.stringify(state)}`);
+  if (!state.keys.includes(expectedCache) || !state.keys.includes(coexistV3Cache) || !state.keys.includes(coexistV4Cache) || !state.keys.includes(coexistV5Cache))
+    die("coexistence: current local-sea or seeded v3/v4/v5 cache missing");
+  if (state.obsoleteSeaPresent) die("coexistence: obsolete local-sea cache was not deleted");
+  if (state.v3Body !== "v3 offline shell" || state.v4Body !== "v4 offline shell" || state.v5Body !== "v5 offline shell")
+    die("coexistence: seeded v3/v4/v5 cache entry was changed");
+  if (state.currentEntries !== expectedCount) die("coexistence: current local-sea precache incomplete");
+  log("V3/V4/V5/LOCAL-SEA CACHE COEXISTENCE OK");
   await browser.close(); server.close(); process.exit(0);
 }
 if (MODE === "update") {

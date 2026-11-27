@@ -1,18 +1,76 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- Local Suite icon — suite design language: teal accent on warm paper.
-       Full-bleed background (maskable-safe); the tool-grid glyph sits inside
-       the central 66% safe zone. Rendered to PNG by make-icons.mjs. -->
-  <rect width="512" height="512" fill="#f5f3ee"/>
-  <g>
-    <!-- 3x3 grid of tool tiles, 84px tiles on a 108px pitch, centered -->
-    <rect x="94"  y="94"  width="84" height="84" rx="18" fill="#2f6f6a"/>
-    <rect x="214" y="94"  width="84" height="84" rx="18" fill="#2f6f6a" opacity=".78"/>
-    <rect x="334" y="94"  width="84" height="84" rx="18" fill="#2f6f6a" opacity=".56"/>
-    <rect x="94"  y="214" width="84" height="84" rx="18" fill="#2f6f6a" opacity=".78"/>
-    <rect x="214" y="214" width="84" height="84" rx="18" fill="#2f6f6a"/>
-    <rect x="334" y="214" width="84" height="84" rx="18" fill="#2f6f6a" opacity=".78"/>
-    <rect x="94"  y="334" width="84" height="84" rx="18" fill="#2f6f6a" opacity=".56"/>
-    <rect x="214" y="334" width="84" height="84" rx="18" fill="#2f6f6a" opacity=".78"/>
-    <rect x="334" y="334" width="84" height="84" rx="18" fill="#2f6f6a"/>
+  <!-- Local Sea icon — Seapunk x 90's retrofuturist wireframe dolphin & neon horizon grid.
+       Full-bleed abyssal canvas (maskable-safe); emblem sits cleanly in the central 66% safe zone.
+       Rendered to PNG by core/icons/make-icons.mjs. -->
+  <defs>
+    <radialGradient id="abyss" cx="50%" cy="38%" r="72%">
+      <stop offset="0%" stop-color="#063e52"/>
+      <stop offset="55%" stop-color="#021e29"/>
+      <stop offset="100%" stop-color="#010e14"/>
+    </radialGradient>
+    <linearGradient id="sun" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#b5ff00"/>
+      <stop offset="48%" stop-color="#00f5d4"/>
+      <stop offset="100%" stop-color="#ff2a85"/>
+    </linearGradient>
+    <linearGradient id="chrome" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ebffff"/>
+      <stop offset="45%" stop-color="#00f5d4"/>
+      <stop offset="100%" stop-color="#00bbf9"/>
+    </linearGradient>
+    <clipPath id="gridClip">
+      <rect x="64" y="294" width="384" height="154" rx="16"/>
+    </clipPath>
+  </defs>
+
+  <!-- Full-bleed abyssal backdrop -->
+  <rect width="512" height="512" fill="url(#abyss)"/>
+
+  <!-- Retro 90's beveled outer sea frame (subtle outside safe zone) -->
+  <rect x="28" y="28" width="456" height="456" rx="34" fill="none" stroke="#1d6f82" stroke-width="6"/>
+  <rect x="40" y="40" width="432" height="432" rx="26" fill="none" stroke="#00f5d4" stroke-opacity="0.35" stroke-width="3"/>
+
+  <!-- Vaporwave segmented sun disc inside safe zone -->
+  <g opacity="0.92">
+    <circle cx="256" cy="240" r="118" fill="url(#sun)"/>
+    <rect x="130" y="238" width="252" height="7" fill="#021820"/>
+    <rect x="130" y="258" width="252" height="9" fill="#021820"/>
+    <rect x="130" y="280" width="252" height="12" fill="#021820"/>
+    <rect x="130" y="304" width="252" height="16" fill="#021820"/>
+  </g>
+
+  <!-- Neon turquoise perspective wireframe grid floor -->
+  <g clip-path="url(#gridClip)" stroke="#00f5d4" stroke-width="3" fill="none" opacity="0.9">
+    <rect x="64" y="294" width="384" height="154" fill="#021820" fill-opacity="0.72" stroke="none"/>
+    <!-- Horizontal receding lines -->
+    <line x1="64" y1="296" x2="448" y2="296" stroke="#ff2a85" stroke-width="4"/>
+    <line x1="64" y1="318" x2="448" y2="318"/>
+    <line x1="64" y1="346" x2="448" y2="346"/>
+    <line x1="64" y1="382" x2="448" y2="382"/>
+    <line x1="64" y1="426" x2="448" y2="426"/>
+    <!-- Perspective rays -->
+    <line x1="256" y1="296" x2="256" y2="448"/>
+    <line x1="216" y1="296" x2="152" y2="448"/>
+    <line x1="296" y1="296" x2="360" y2="448"/>
+    <line x1="176" y1="296" x2="72" y2="448"/>
+    <line x1="336" y1="296" x2="440" y2="448"/>
+  </g>
+
+  <!-- Leaping wireframe Seapunk dolphin silhouette (central safe zone) -->
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M126 294 C152 204, 240 144, 330 184 C354 195, 376 206, 390 218 C362 224, 340 220, 322 228 C288 246, 246 270, 188 296 C168 305, 148 320, 130 330 C136 312, 134 302, 126 294 Z"
+          fill="#021820" fill-opacity="0.78" stroke="url(#chrome)" stroke-width="11"/>
+    <!-- Dorsal fin -->
+    <path d="M222 178 L250 128 L272 172" fill="#021820" fill-opacity="0.78" stroke="url(#chrome)" stroke-width="10"/>
+    <!-- Pectoral fin -->
+    <path d="M224 256 L206 298 L254 268" fill="#021820" fill-opacity="0.78" stroke="#00f5d4" stroke-width="9"/>
+    <!-- Tail fluke -->
+    <path d="M132 328 L96 340 M132 328 L148 362" fill="none" stroke="#00f5d4" stroke-width="10"/>
+    <!-- Glowing eye & neon wave underline -->
+    <circle cx="328" cy="198" r="7" fill="#b5ff00"/>
+    <path d="M116 372 C154 348, 192 348, 230 372 C268 396, 306 396, 344 372 C368 358, 386 358, 404 368"
+          fill="none" stroke="#00f5d4" stroke-width="8"/>
+    <path d="M136 402 C170 384, 204 384, 238 402 C272 420, 306 420, 340 402 C360 392, 374 392, 390 400"
+          fill="none" stroke="#ff2a85" stroke-width="6"/>
   </g>
 </svg>

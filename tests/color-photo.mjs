@@ -16,8 +16,9 @@ import { chromium } from "playwright";
 import { createServer } from "node:http";
 import { readFile, mkdir, writeFile } from "node:fs/promises";
 import { extname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const REPO = new URL("..", import.meta.url).pathname.replace(/\/$/, "");
+const REPO = fileURLToPath(new URL("..", import.meta.url));
 const DIST = join(REPO, "dist");
 const OUT = join(REPO, "tests/evidence/color/csp-blob");
 

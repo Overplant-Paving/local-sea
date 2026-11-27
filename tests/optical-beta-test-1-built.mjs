@@ -27,11 +27,12 @@ const distHtml = readdirSync(join(ROOT, "dist")).filter(file => file.endsWith(".
 const generatedHtml = distHtml.filter(file => !bundledArcadeGames.includes(file));
 const precache = JSON.parse(serviceWorker.match(/const PRECACHE = (\[[^\]]+\])/s)?.[1] || "[]");
 
-// v5.0.0 re-pin: optical.html was re-skinned for the v5 design system (markup/CSS only; its
-// tool <script> is byte-identical to v4.3.5). Any further change must re-pin deliberately.
+// Local Sea v1.0.0 re-pin: optical.html was re-skinned for the Local Sea design system
+// (markup/CSS only; its tool <script> is verified byte-identical to Local Suite v5.0.0 / v4.3.5).
+// Any further change must re-pin deliberately.
 const protectedHashes = {
-  "tools/optical.html": "794c9998a641f9eaae6e2d9de418a1d4aa178aa9706cbfb2936d7b8bd5493451",
-  "dist/optical.html": "afaff0c2c10b261d25df9c5ea489dddf192cb3a57211d5b5f62fa06e51e228c8",
+  "tools/optical.html": "68f84ac01c0ede61a3740b0d8a477340ce842415061474a302f29ee70ae7431f",
+  "dist/optical.html": "01fc15c7aa1f54a5e0259094554facddc0d68b491b00457fc567eb910f8944ac",
   "tests/optical-built.mjs": "b816d5bbde73cb80cf6fa36d74dd25d8626273024a72526dfedebc2167436257",
   "OPTICAL-TRANSFER.md": "6f28067cdf1669d56311100c7037389e1ddf4066ee910d7530bfbc64d4128ec5",
 };
@@ -59,12 +60,12 @@ check("stable and existing beta optical identities remain distinct",
 check("PWA app-shell cache includes optical-beta-test-1.html", precache.includes("optical-beta-test-1.html"));
 check("generated artifact is self-contained", !/<script[^>]+src=|<link[^>]+stylesheet/.test(built));
 check("built page identifies itself as Optical Transfer Beta Test 1",
-  /<title>Optical Transfer Beta Test 1 . Local Suite( 5)?<\/title>/.test(built) &&
+  /<title>Optical Transfer Beta Test 1 . (Local Sea|Local Suite( 5)?)<\/title>/.test(built) &&
   /<h1[^>]*>Optical Transfer Beta Test 1<\/h1>/.test(built));
-check("current product metadata is v5.0.0 in primary docs",
-  read("README.md").includes("Current release: **v5.0.0**") &&
-  read("CLAUDE.md").includes("Current project state (v5.0.0") &&
-  read("ROADMAP.md").includes("Local Suite v5.0.0") &&
+check("current product metadata is Local Sea v1.0.0 in primary docs",
+  read("README.md").includes("Current release: **Local Sea v1.0.0**") &&
+  read("CLAUDE.md").includes("Current project state (Local Sea v1.0.0") &&
+  read("ROADMAP.md").includes("Local Sea v1.0.0") &&
   buildPy.includes("RELEASE_TOOL_COUNT = 106"));
 
 check("builder exact allowlist recognizes only the new H8 filename",

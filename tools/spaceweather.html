@@ -3,118 +3,122 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Space Weather &amp; Aurora Station · Local Suite</title>
+<title>Space Weather &amp; Aurora Station · Local Sea</title>
 <link rel="stylesheet" href="../core/suite.css" data-suite-inline>
 <style>
-  /* tool accents (3-layer, same pattern as core) — the Kp/NOAA-scale severity ramp.
-     Phase 4 a11y: light-theme values darkened to WCAG AA (4.5:1) against the card;
-     these vars color TEXT (Kp value, G-label, scale letters), not just graphics. */
-  :root { --quiet: #39833c; --unsettled: #827521; --minor: #a66723; --storm: #cd483b; --severe: #8b61bc; --errnote: #c0392b; }
-  @media (prefers-color-scheme: dark) {
-    :root { --quiet: #5cb85c; --unsettled: #d6c34a; --minor: #e2a24f; --storm: #e0685a; --severe: #a17bd6; --errnote: #cf695e; }
+  /* tool accents: Abyssal Seapunk (default dark) + Sunlit Reef 99 (light) Kp/NOAA severity ramp. */
+  :root, :root[data-theme="dark"] {
+    --quiet: #b5ff00; --unsettled: #ffe66d; --minor: #ffbe0b; --storm: #ff6b8b; --severe: #d09bff; --errnote: #ff6b8b;
   }
-  :root[data-theme="light"] { --quiet: #39833c; --unsettled: #827521; --minor: #a66723; --storm: #cd483b; --severe: #8b61bc; --errnote: #c0392b; }
-  :root[data-theme="dark"] { --quiet: #5cb85c; --unsettled: #d6c34a; --minor: #e2a24f; --storm: #e0685a; --severe: #a17bd6; --errnote: #cf695e; }
+  :root[data-theme="light"] {
+    --quiet: #1b6b2d; --unsettled: #735c00; --minor: #9c4d00; --storm: #c4105c; --severe: #6c27b0; --errnote: #c4105c;
+  }
+  @media (prefers-color-scheme: light) {
+    :root[data-theme="system"] {
+      --quiet: #1b6b2d; --unsettled: #735c00; --minor: #9c4d00; --storm: #c4105c; --severe: #6c27b0; --errnote: #c4105c;
+    }
+  }
 
   .locbar {
     display: flex; align-items: center; gap: .5rem; flex-wrap: wrap;
     margin: .2rem 0 1.15rem; color: var(--text-secondary); font-size: .88rem;
-    padding: .6rem .9rem; background: var(--bg-elevated);
-    border: 1px solid var(--border-subtle); border-radius: var(--radius-md);
+    padding: .6rem .9rem; background: var(--card);
+    border: 2px outset var(--bevel-mid); border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
   }
-  .locbar .loclabel { color: var(--text-primary); font-weight: 600; }
+  .locbar .loclabel { color: var(--text-primary); font-weight: 700; }
   .linklike {
     background: none; border: none; color: var(--accent); cursor: pointer;
-    font-size: .84rem; padding: 0; text-decoration: underline; font-weight: 500;
+    font-family: var(--font-mono); font-size: .82rem; padding: 0; text-decoration: underline; font-weight: 700;
   }
-  .updated { font-size: .78rem; color: var(--text-secondary); margin-left: auto; font-variant-numeric: tabular-nums; }
+  .updated { font-family: var(--font-mono); font-size: .78rem; color: var(--text-secondary); margin-left: auto; font-variant-numeric: tabular-nums; }
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
   @media (max-width: 680px) { .grid { grid-template-columns: 1fr; } }
   .panel {
-    background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-xs); padding: 1.1rem 1.15rem 1.2rem;
+    padding: 1.1rem 1.15rem 1.2rem;
   }
-  .p-label {
-    font-size: .72rem; text-transform: uppercase; letter-spacing: .08em;
-    color: var(--text-secondary); margin-bottom: .75rem; font-weight: 600;
+  .panel .p-label {
+    background: var(--bar-sky);
+    margin: -1.1rem -1.15rem .9rem;
   }
   .aurora { grid-column: 1 / -1; display: flex; align-items: center; gap: 1.1rem; flex-wrap: wrap; }
   .aurora .emoji { font-size: 2.5rem; flex: none; }
-  .aurora .verdict { font-size: 1.22rem; font-weight: 700; letter-spacing: -.01em; color: var(--text-primary); }
+  .aurora .verdict { font-family: var(--font-display); font-size: 1.22rem; font-weight: 800; letter-spacing: .01em; color: var(--text-primary); }
   .aurora .sub { color: var(--text-secondary); font-size: .89rem; margin-top: .2rem; line-height: 1.45; }
   .aurora .oval-chip {
-    margin-left: auto; font-size: .78rem; font-family: var(--font-mono);
-    background: var(--bg-subtle); border: 1px solid var(--border-subtle);
-    padding: .3rem .65rem; border-radius: var(--radius-full); color: var(--text-secondary);
+    margin-left: auto; font-size: .78rem; font-family: var(--font-mono); font-weight: 700;
+    background: var(--well-bg); border: 2px inset var(--bevel-mid);
+    padding: .3rem .65rem; border-radius: var(--radius-sm); color: var(--accent);
   }
   .gauge-wrap { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
   .gauge { flex: none; }
-  .gauge-read .kp { font-size: 2.75rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
-  .gauge-read .kp small { font-size: .88rem; color: var(--text-secondary); font-weight: 600; }
-  .gauge-read .glabel { font-size: .98rem; font-weight: 700; margin-top: .2rem; }
-  .gauge-read .gwhen { font-size: .78rem; color: var(--text-secondary); }
-  .spark { margin-top: .8rem; }
-  .spark .sl { font-size: .68rem; text-transform: uppercase; letter-spacing: .06em; color: var(--text-secondary); margin-bottom: .25rem; }
+  .gauge-read .kp { font-family: var(--font-mono); font-size: 2.75rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+  .gauge-read .kp small { font-size: .88rem; color: var(--text-secondary); font-weight: 700; }
+  .gauge-read .glabel { font-family: var(--font-display); font-size: .98rem; font-weight: 800; margin-top: .2rem; }
+  .gauge-read .gwhen { font-family: var(--font-mono); font-size: .76rem; color: var(--text-secondary); }
+  .spark { margin-top: .8rem; background: var(--well-bg); border: 2px inset var(--bevel-mid); border-radius: var(--radius-sm); padding: .5rem .65rem; }
+  .spark .sl { font-family: var(--font-mono); font-size: .68rem; text-transform: uppercase; letter-spacing: .06em; color: var(--text-secondary); margin-bottom: .25rem; }
   .scales { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: .6rem; }
   @media (max-width: 480px) { .scales { grid-template-columns: 1fr; } }
   .sc {
-    border: 1px solid var(--border-subtle); background: var(--bg-subtle);
-    border-radius: var(--radius-md); padding: .65rem; text-align: center;
+    border: 2px outset var(--bevel-mid); background: var(--surface-2);
+    border-radius: var(--radius-sm); padding: .7rem; text-align: center;
+    box-shadow: var(--shadow-sm);
   }
-  .sc .lv { font-size: 1.45rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
-  .sc .nm { font-size: .68rem; text-transform: uppercase; letter-spacing: .06em; color: var(--text-secondary); margin-top: .25rem; font-weight: 600; }
+  .sc .lv { font-family: var(--font-mono); font-size: 1.5rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+  .sc .nm { font-family: var(--font-mono); font-size: .68rem; text-transform: uppercase; letter-spacing: .06em; color: var(--text-secondary); margin-top: .28rem; font-weight: 700; }
   .sc .tx { font-size: .75rem; color: var(--text-secondary); margin-top: .15rem; }
   .wind {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--border-subtle);
-    border: 1px solid var(--border-subtle); border-radius: var(--radius-md); overflow: hidden;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--bevel-mid);
+    border: 2px inset var(--bevel-mid); border-radius: var(--radius-sm); overflow: hidden;
   }
-  .wcell { background: var(--bg-elevated); padding: .8rem .85rem; }
-  .wcell .k { font-size: .68rem; text-transform: uppercase; letter-spacing: .06em; color: var(--text-secondary); font-weight: 600; }
-  .wcell .v { font-size: 1.45rem; font-weight: 700; margin-top: .12rem; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+  .wcell { background: var(--surface-2); padding: .8rem .85rem; }
+  .wcell .k { font-family: var(--font-mono); font-size: .68rem; text-transform: uppercase; letter-spacing: .06em; color: var(--text-secondary); font-weight: 700; }
+  .wcell .v { font-family: var(--font-mono); font-size: 1.45rem; font-weight: 800; margin-top: .12rem; color: var(--accent); font-variant-numeric: tabular-nums; }
   .wcell .v small { font-size: .72rem; color: var(--text-secondary); font-weight: 500; }
   .card-msg { text-align: center; color: var(--text-secondary); padding: 1.2rem; }
-  .card-msg .big { font-size: 1.1rem; color: var(--text-primary); margin-bottom: .4rem; font-weight: 600; }
+  .card-msg .big { font-family: var(--font-display); font-size: 1.1rem; color: var(--text-primary); margin-bottom: .4rem; font-weight: 800; }
   .btn {
-    border: 1px solid transparent; border-radius: var(--radius-md); padding: .55rem 1rem; cursor: pointer;
-    font-size: .88rem; font-weight: 600; background: var(--accent); color: var(--on-accent);
+    background: var(--accent); border-color: var(--bevel-light); color: var(--on-accent);
   }
-  .btn.ghost { background: var(--bg-elevated); border: 1px solid var(--border-subtle); color: var(--text-primary); }
-  .btn.ghost:hover { border-color: var(--border-strong); background: var(--bg-subtle); }
-  .btn.sm { padding: .35rem .7rem; font-size: .8rem; }
+  .btn:hover { background: var(--accent-hover); border-color: var(--bevel-light); color: var(--on-accent); }
+  .btn.ghost { background: var(--surface-2); border-color: var(--bevel-mid); color: var(--ink); }
+  .btn.ghost:hover { border-color: var(--accent); background: var(--surface-3); color: var(--ink); }
+  .btn.sm { padding: .35rem .7rem; font-size: .78rem; }
+  .app-bar-actions .btn.sm { height: 2.2rem; }
   .field { margin: .8rem auto; max-width: 320px; text-align: left; }
-  .field label { display: block; font-size: .8rem; color: var(--text-secondary); margin-bottom: .3rem; }
-  .field input {
-    width: 100%; padding: .55rem .75rem; font-size: .95rem; color: var(--text-primary);
-    border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-subtle);
-  }
-  .field input:focus { outline: none; border-color: var(--accent); background: var(--bg-elevated); }
+  .field label { display: block; font-family: var(--font-mono); font-size: .76rem; text-transform: uppercase; color: var(--text-secondary); margin-bottom: .3rem; font-weight: 700; }
+  .field input { width: 100%; }
   .coord-row {
     display: grid; grid-template-columns: 1fr 1fr auto; gap: .45rem;
     max-width: 320px; margin: .6rem auto 0; align-items: end; text-align: left;
   }
-  .coord-row label { display: block; font-size: .74rem; color: var(--text-secondary); margin-bottom: .2rem; }
-  .coord-row input {
-    width: 100%; padding: .45rem .6rem; font-size: .88rem; color: var(--text-primary);
-    border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-subtle);
-  }
+  .coord-row label { display: block; font-family: var(--font-mono); font-size: .72rem; text-transform: uppercase; color: var(--text-secondary); margin-bottom: .2rem; }
+  .coord-row input { width: 100%; }
   .row { display: flex; gap: .6rem; flex-wrap: wrap; justify-content: center; }
   .notice { font-size: .8rem; color: var(--text-secondary); margin-top: .6rem; }
-  .skel { background: var(--bg-subtle); border-radius: var(--radius-md); animation: pulse 1.3s ease-in-out infinite; }
-  @keyframes pulse { 50% { opacity: .5; } }
-  @media (prefers-reduced-motion: reduce) { .skel { animation: none; } }
   @media (max-width: 600px) {
     .app-bar-top { flex-wrap: wrap; }
     .app-bar-title { flex: 1 1 60%; }
     .app-bar-actions { margin-left: auto; }
   }
   footer { margin-top: 2rem; font-size: .8rem; padding-top: 1rem; color: var(--text-secondary); }
+
+  :root[data-calm="on"] .locbar,
+  :root[data-calm="on"] .aurora .oval-chip,
+  :root[data-calm="on"] .spark,
+  :root[data-calm="on"] .sc,
+  :root[data-calm="on"] .wind {
+    border: 1px solid var(--border);
+    box-shadow: none;
+  }
 </style>
 </head>
 <body>
 <div class="tool-shell tool-shell--wide wrap">
   <header class="app-bar topbar">
     <div class="app-bar-top">
-      <a class="back" href="index.html">← Suite</a>
+      <a class="back" href="index.html">← Local Sea</a>
       <div class="app-bar-title"><h1>Space Weather &amp; Aurora Station</h1></div>
       <div class="app-bar-actions">
         <button class="btn ghost sm" id="refreshBtn" type="button" title="Refresh SWPC data">↻ Refresh</button>
@@ -259,8 +263,8 @@ function skeleton() {
   mainEl.innerHTML =
     `<div class="grid">
       <div class="panel aurora"><div class="skel" style="height:70px;width:100%"></div></div>
-      <div class="panel"><div class="p-label">Planetary K-index</div><div class="skel" style="height:120px"></div></div>
-      <div class="panel"><div class="p-label">Solar wind</div><div class="skel" style="height:120px"></div></div>
+      <div class="panel"><div class="p-label"><span>Planetary K-index</span></div><div class="skel" style="height:120px"></div></div>
+      <div class="panel"><div class="p-label"><span>Solar wind</span></div><div class="skel" style="height:120px"></div></div>
     </div>`;
 }
 
@@ -294,7 +298,7 @@ function render(model, stampMs) {
       </div>
 
       <div class="panel">
-        <div class="p-label">Planetary K-index</div>
+        <div class="p-label"><span>Planetary K-index</span></div>
         <div class="gauge-wrap">
           ${kpGauge(kp)}
           <div class="gauge-read">
@@ -310,7 +314,7 @@ function render(model, stampMs) {
       </div>
 
       <div class="panel">
-        <div class="p-label">Solar wind &amp; magnetic field</div>
+        <div class="p-label"><span>Solar wind &amp; magnetic field</span></div>
         <div class="wind">
           <div class="wcell"><div class="k">Speed</div><div class="v">${esc(num(wind.speed))} <small>km/s</small></div></div>
           <div class="wcell"><div class="k">Bt (field)</div><div class="v">${esc(num(wind.bt, 1))} <small>nT</small></div></div>
@@ -321,7 +325,7 @@ function render(model, stampMs) {
       </div>
 
       <div class="panel" style="grid-column:1 / -1">
-        <div class="p-label">NOAA storm scales · current</div>
+        <div class="p-label"><span>NOAA storm scales · current</span></div>
         <div class="scales">
           ${scaleCell("R", "Radio blackout", scales.R)}
           ${scaleCell("S", "Solar radiation", scales.S)}

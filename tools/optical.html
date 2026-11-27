@@ -3,117 +3,129 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Optical Transfer · Local Suite 5</title>
+<title>Optical Transfer · Local Sea</title>
 <link rel="stylesheet" href="../core/suite.css" data-suite-inline>
 <style>
-  :root { --warn: #8a5a16; --bad: #a83b2e; --good: #2f6f51; }
-  @media (prefers-color-scheme: dark) { :root { --warn: #e0a44f; --bad: #ee8171; --good: #72c999; } }
-  :root[data-theme="light"] { --warn: #8a5a16; --bad: #a83b2e; --good: #2f6f51; }
-  :root[data-theme="dark"] { --warn: #e0a44f; --bad: #ee8171; --good: #72c999; }
+  :root { --bad: var(--danger); }
   body { padding: 1.4rem 1.25rem 4rem; }
   .tool-shell.wrap { max-width: 1040px; margin: 0 auto; padding: 0; }
   .privacy {
     margin: .5rem 0 1rem; padding: .85rem 1rem;
-    border: 1px solid color-mix(in srgb, var(--warn) 45%, var(--border-subtle, var(--line)));
-    border-left: 4px solid var(--warn); border-radius: var(--radius-md, 10px);
-    background: color-mix(in srgb, var(--warn) 9%, var(--surface-raised, var(--card)));
-    line-height: 1.5; font-size: .92rem;
+    border: 2px outset var(--bevel-mid);
+    border-left: 4px solid var(--warn); border-radius: var(--radius-sm);
+    background: var(--warn-soft); color: var(--ink);
+    box-shadow: var(--shadow-sm);
+    line-height: 1.5; font-size: .9rem;
   }
   .privacy strong { color: var(--warn); }
   .tabs {
-    display: grid; grid-template-columns: 1fr 1fr; gap: .45rem; margin: 1rem 0;
-    padding: 4px; background: var(--surface-inset, var(--card-2));
-    border: 1px solid var(--border-subtle, var(--line)); border-radius: var(--radius-md, 12px);
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 1rem 0;
+    padding: 4px; background: var(--well-bg);
+    border: 2px inset var(--bevel-mid); border-radius: var(--radius-sm);
   }
   .tab, .primary, .secondary {
-    min-height: 44px; border-radius: var(--radius-md, 10px); padding: .62rem 1rem;
-    font: inherit; font-weight: 600; cursor: pointer;
-    transition: background var(--dur-fast, 120ms), color var(--dur-fast, 120ms), border-color var(--dur-fast, 120ms);
+    min-height: 44px; border-radius: var(--radius-sm); padding: .58rem 1rem;
+    font-family: var(--font-mono); font-size: .86rem; font-weight: 700; cursor: pointer;
+    transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
   }
-  .tab { border: 1px solid transparent; color: var(--text-secondary, var(--muted)); background: transparent; border-radius: calc(var(--radius-md, 12px) - 3px); }
+  .tab { border: 1px solid transparent; color: var(--muted); background: transparent; border-radius: var(--radius-xs); }
+  .tab:hover { color: var(--ink); }
   .tab[aria-selected="true"] {
-    border-color: var(--accent-primary, var(--accent));
-    color: var(--accent-primary-ink, var(--bg));
-    background: var(--accent-primary, var(--accent));
-    box-shadow: var(--shadow-xs);
+    border-color: var(--bevel-light);
+    color: var(--on-accent);
+    background: var(--accent);
+    box-shadow: none;
   }
+  .panel, :root[data-calm="on"] .panel { background: transparent; border: none; box-shadow: none; overflow: visible; }
   .panel[hidden] { display: none; }
   .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, .86fr); gap: 1rem; align-items: start; }
   .card {
-    padding: 1.05rem 1.15rem; display: block;
-    background: var(--surface-raised, var(--card));
-    border: 1px solid var(--border-subtle, var(--line));
-    border-radius: var(--radius-lg, 14px);
-    box-shadow: var(--shadow-sm, var(--shadow));
+    padding: 1.1rem 1.15rem; display: block;
+    background: var(--card);
+    border: 3px outset var(--bevel-mid);
+    border-top: 4px solid var(--accent);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow);
   }
-  .card h2 { font-size: 1.06rem; margin-bottom: .3rem; }
-  .hint, .status { color: var(--text-secondary, var(--muted)); font-size: .88rem; line-height: 1.5; }
+  :root[data-calm="on"] .card,
+  :root[data-calm="on"] .privacy {
+    border: 1px solid var(--border);
+    box-shadow: none;
+  }
+  .card h2 { font-family: var(--font-display); font-size: 1.06rem; font-weight: 800; margin-bottom: .35rem; color: var(--ink); }
+  .hint, .status { color: var(--muted); font-size: .86rem; line-height: 1.5; }
   .status {
     min-height: 2.75rem; margin-top: .75rem; padding: .65rem .78rem;
-    background: var(--surface-inset, var(--bg)); border: 1px solid var(--border-subtle, var(--line));
-    border-radius: var(--radius-sm, 8px);
+    background: var(--well-bg); border: 2px inset var(--bevel-mid);
+    border-radius: var(--radius-sm); font-family: var(--font-mono); color: var(--ink-2);
   }
-  .status.error { color: var(--bad); border-left: 3px solid var(--bad); }
-  .status.good { color: var(--good); border-left: 3px solid var(--good); }
+  .status.error { color: var(--bad); background: var(--danger-soft); border-color: var(--danger-border); border-left: 4px solid var(--alert-red); }
+  .status.good { color: var(--good); background: var(--ok-soft); border-color: var(--ok-border); border-left: 4px solid var(--ok); }
   .mode { display: flex; gap: .45rem; margin: .8rem 0; }
   .mode label { flex: 1; position: relative; }
   .mode input { position: absolute; opacity: 0; }
   .mode span {
-    display: block; border: 1px solid var(--border-default, var(--line));
-    border-radius: var(--radius-sm, 9px); padding: .55rem; text-align: center;
-    cursor: pointer; color: var(--text-secondary, var(--muted)); font-weight: 500;
+    display: block; border: 2px outset var(--bevel-mid);
+    border-radius: var(--radius-sm); padding: .52rem; text-align: center;
+    cursor: pointer; background: var(--surface-2); color: var(--muted);
+    font-family: var(--font-mono); font-size: .84rem; font-weight: 700;
   }
   .mode input:checked + span {
-    border-color: var(--accent-primary, var(--accent));
-    color: var(--accent-primary, var(--accent));
-    background: var(--accent-primary-subtle, var(--accent-soft));
-    font-weight: 600;
+    border-color: var(--bevel-light);
+    color: var(--on-accent);
+    background: var(--accent);
   }
-  .mode input:focus-visible + span { outline: 3px solid color-mix(in srgb, var(--accent-primary, var(--accent)) 45%, transparent); outline-offset: 2px; }
-  label.field { display: block; color: var(--text-secondary, var(--muted)); font-size: .83rem; margin-top: .8rem; font-weight: 500; }
+  .mode input:focus-visible + span { outline: 2px solid var(--ok); outline-offset: 2px; }
+  label.field { display: block; color: var(--muted); font-family: var(--font-mono); font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; margin-top: .8rem; font-weight: 700; }
   input[type="file"], textarea, select {
-    width: 100%; margin-top: .32rem; padding: .62rem .68rem;
-    border: 1px solid var(--border-default, var(--line)); border-radius: var(--radius-sm, 9px);
-    color: var(--text-primary, var(--ink)); background: var(--surface-inset, var(--bg)); font: inherit;
+    width: 100%; margin-top: .32rem; padding: .58rem .68rem;
+    border: 2px inset var(--bevel-mid); border-radius: var(--radius-sm);
+    color: var(--ink); background: var(--well-bg); font-family: var(--font-mono); font-size: .86rem;
   }
   textarea { resize: vertical; min-height: 130px; line-height: 1.5; }
   .actions { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: .85rem; }
   .primary {
-    border: 1px solid var(--accent-primary, var(--accent));
-    color: var(--accent-primary-ink, var(--bg));
-    background: var(--accent-primary, var(--accent));
+    border: 2px outset var(--bevel-light);
+    color: var(--on-accent);
+    background: var(--accent);
+    box-shadow: var(--shadow-sm);
   }
+  .primary:hover:not(:disabled) { background: var(--accent-hover); }
   .secondary {
-    border: 1px solid var(--border-default, var(--line));
-    color: var(--text-primary, var(--ink));
-    background: var(--surface-raised, var(--card));
+    border: 2px outset var(--bevel-mid);
+    color: var(--ink);
+    background: var(--surface-2);
+    box-shadow: var(--shadow-sm);
   }
-  .secondary:hover:not(:disabled) { border-color: var(--accent-primary, var(--accent)); color: var(--accent-primary, var(--accent)); }
-  button:disabled { cursor: not-allowed; opacity: .55; }
-  details { margin-top: .85rem; }
-  summary { color: var(--accent-primary, var(--accent)); cursor: pointer; font-weight: 600; }
+  .secondary:hover:not(:disabled) { border-color: var(--accent); background: var(--surface-3); color: var(--accent); }
+  .primary:active:not(:disabled), .secondary:active:not(:disabled) { border-style: inset; transform: translate(1px, 1px); }
+  button:disabled { cursor: not-allowed; opacity: .5; }
+  details { margin-top: .85rem; padding-top: .65rem; border-top: 1px dashed var(--bevel-mid); }
+  summary { color: var(--accent); cursor: pointer; font-family: var(--font-mono); font-size: .84rem; font-weight: 700; }
   .settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; margin-top: .55rem; }
-  .settings-grid label { color: var(--text-secondary, var(--muted)); font-size: .78rem; }
-  #stage { margin-top: .9rem; background: #fff; border: 1px solid var(--border-subtle, var(--line)); border-radius: 12px; padding: 10px; text-align: center; }
+  .settings-grid label { color: var(--muted); font-family: var(--font-mono); font-size: .76rem; font-weight: 700; }
+  /* QR Safety Zone: strictly exact white surround + black modules */
+  #stage { margin-top: .9rem; background: #fff; border: 2px solid var(--bevel-mid); border-radius: var(--radius-sm); padding: 10px; text-align: center; }
   #sendQr { display: block; max-width: 100%; height: auto; margin: 0 auto; image-rendering: pixelated; background: #fff; }
-  .stream-meta { margin-top: .45rem; color: #263038; font-size: .78rem; font-variant-numeric: tabular-nums; font-family: var(--font-mono, monospace); }
+  .stream-meta { margin-top: .45rem; color: #111827; font-size: .78rem; font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
   .camera-note { margin-bottom: .8rem; }
-  #cameraPreview { position: relative; aspect-ratio: 4 / 3; border-radius: 12px; overflow: hidden; background: #101418; border: 1px solid var(--border-subtle, var(--line)); }
+  #cameraPreview { position: relative; aspect-ratio: 4 / 3; border-radius: var(--radius-sm); overflow: hidden; background: #101418; border: 2px inset var(--bevel-mid); }
   #cameraPreview[hidden] { display: none; }
   #cameraVideo { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .hud { position: absolute; inset: auto 0 0; padding: 2.5rem .75rem .75rem; background: linear-gradient(transparent, rgba(0,0,0,.86)); color: #fff; }
-  .progress { height: 11px; border-radius: 999px; overflow: hidden; background: rgba(255,255,255,.22); margin-top: .35rem; }
-  .progress > div { height: 100%; width: 0; background: #73cfc5; transition: width .16s linear; }
+  .hud { position: absolute; inset: auto 0 0; padding: 2.5rem .75rem .75rem; background: linear-gradient(transparent, rgba(0,0,0,.86)); color: #fff; font-family: var(--font-mono); font-size: .82rem; }
+  .progress { height: 11px; border-radius: var(--radius-xs); overflow: hidden; background: rgba(255,255,255,.22); margin-top: .35rem; }
+  .progress > div { height: 100%; width: 0; background: #00f5d4; transition: width .16s linear; }
   .progress.error > div { background: var(--bad); }
   .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; margin-top: .7rem; }
-  .metric { padding: .5rem; border: 1px solid var(--border-subtle, var(--line)); border-radius: 8px; background: var(--surface-inset, var(--bg)); }
-  .metric b { display: block; font-variant-numeric: tabular-nums; font-family: var(--font-mono, monospace); }
-  .metric span { color: var(--text-secondary, var(--muted)); font-size: .72rem; }
+  .metric { padding: .5rem .6rem; border: 1px solid var(--bevel-mid); border-radius: var(--radius-xs); background: var(--well-bg); }
+  .metric b { display: block; font-variant-numeric: tabular-nums; font-family: var(--font-mono); color: var(--accent); }
+  .metric span { color: var(--muted); font-family: var(--font-mono); font-size: .7rem; text-transform: uppercase; letter-spacing: .04em; }
   #result { margin-top: .8rem; }
-  .result-box { padding: .85rem; border: 1px solid var(--border-subtle, var(--line)); border-radius: 10px; background: var(--surface-inset, var(--bg)); }
-  .result-box.verified { border-color: color-mix(in srgb, var(--good) 60%, var(--border-subtle, var(--line))); }
-  .received-text { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 18rem; overflow: auto; margin-top: .6rem; font-family: var(--font-mono, monospace); font-size: .88rem; }
-  .download { display: inline-flex; align-items: center; min-height: 44px; margin-top: .7rem; padding: .6rem .85rem; border-radius: 9px; background: var(--accent-primary, var(--accent)); color: var(--accent-primary-ink, var(--bg)); text-decoration: none; font-weight: 600; }
+  .result-box { padding: .85rem; border: 2px solid var(--bevel-mid); border-radius: var(--radius-sm); background: var(--well-bg); }
+  .result-box.verified { border-color: var(--ok); background: var(--ok-soft); }
+  .received-text { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 18rem; overflow: auto; margin-top: .6rem; font-family: var(--font-mono); font-size: .88rem; }
+  .download { display: inline-flex; align-items: center; min-height: 44px; margin-top: .7rem; padding: .56rem .9rem; border: 2px outset var(--bevel-light); border-radius: var(--radius-sm); background: var(--accent); color: var(--on-accent); text-decoration: none; font-family: var(--font-mono); font-weight: 700; box-shadow: var(--shadow-sm); }
+  .download:hover { background: var(--accent-hover); color: var(--on-accent); text-decoration: none; }
   .architecture { margin-top: 1rem; }
   .architecture p { margin-top: .45rem; }
   footer { margin-top: 2rem; line-height: 1.55; }
@@ -126,7 +138,7 @@
 <div class="tool-shell wrap">
   <header class="app-bar topbar">
     <div class="app-bar-top">
-      <a class="back" href="index.html">← Suite</a>
+      <a class="back" href="index.html">← Local Sea</a>
       <div class="app-bar-title">
         <h1>Optical Transfer</h1>
       </div>

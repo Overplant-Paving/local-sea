@@ -3,108 +3,129 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Forecast Discussion Reader · Local Suite</title>
+<title>Forecast Discussion Reader · Local Sea</title>
 <link rel="stylesheet" href="../core/suite.css" data-suite-inline>
 <style>
   .tag { color: var(--text-secondary); margin: 0 0 .9rem; max-width: 48rem; font-size: .92rem; }
   [hidden] { display: none !important; } /* .card sets display:flex, which would defeat the UA rule */
 
   /* ---- meta card: office, issuance, freshness, earlier-discussion picker ---- */
+  #metaCard {
+    border-top: 4px solid var(--accent);
+  }
   .meta { display: flex; align-items: flex-start; gap: .8rem; flex-wrap: wrap; }
   .office {
     font-family: var(--font-mono);
-    font-size: .92rem; font-weight: 700; letter-spacing: .06em;
-    background: var(--accent-subtle); color: var(--accent);
-    padding: .35rem .7rem; border-radius: var(--radius-md);
+    font-size: .92rem; font-weight: 800; letter-spacing: .06em;
+    background: var(--well-bg); color: var(--accent);
+    border: 2px inset var(--bevel-mid);
+    padding: .32rem .7rem; border-radius: var(--radius-sm);
   }
   .meta-text { min-width: 0; flex: 1; }
-  #officeLine { font-weight: 600; overflow-wrap: break-word; color: var(--text-primary); }
-  #issuedLine { color: var(--text-secondary); font-size: .84rem; margin-top: .1rem; font-variant-numeric: tabular-nums; }
+  #officeLine { font-weight: 700; overflow-wrap: break-word; color: var(--text-primary); }
+  #issuedLine { font-family: var(--font-mono); color: var(--text-secondary); font-size: .8rem; margin-top: .12rem; font-variant-numeric: tabular-nums; }
   .linkbtn {
     background: none; border: none; color: var(--accent); cursor: pointer;
-    font-size: .84rem; text-decoration: underline; text-underline-offset: 2px;
-    padding: .2rem 0; white-space: nowrap; font-weight: 500;
+    font-family: var(--font-mono); font-size: .82rem; text-decoration: underline; text-underline-offset: 2px;
+    padding: .2rem 0; white-space: nowrap; font-weight: 700;
   }
-  .stamp { font-size: .78rem; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+  .stamp { font-family: var(--font-mono); font-size: .78rem; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
   .stamp.stale {
-    color: var(--text-primary);
-    background: color-mix(in srgb, #c47f2d 16%, var(--bg-elevated));
-    border: 1px solid color-mix(in srgb, #c47f2d 45%, transparent);
-    border-radius: var(--radius-sm); padding: .3rem .6rem; align-self: flex-start;
+    color: var(--warn);
+    background: var(--warn-soft);
+    border: 1px solid var(--warn);
+    border-radius: var(--radius-xs); padding: .3rem .6rem; align-self: flex-start;
+    font-weight: 700;
   }
   .picker { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
-  .picker label { font-size: .84rem; color: var(--text-secondary); white-space: nowrap; font-weight: 500; }
+  .picker label { font-family: var(--font-mono); font-size: .76rem; text-transform: uppercase; letter-spacing: .05em; color: var(--text-secondary); white-space: nowrap; font-weight: 700; }
   .picker select {
     flex: 1; min-width: 0; max-width: 22rem;
-    padding: .48rem .7rem; border: 1px solid var(--border-subtle); border-radius: var(--radius-md);
-    background: var(--bg-subtle); color: var(--text-primary); font-size: .88rem;
   }
-  .picker select:focus { outline: none; border-color: var(--accent); background: var(--bg-elevated); }
   .sec-tools { margin-left: auto; display: flex; gap: .4rem; flex-wrap: wrap; }
 
-  /* ---- the discussion itself: collapsible sections ---- */
-  #afd { margin-top: 1rem; display: flex; flex-direction: column; gap: .6rem; }
+  /* ---- the discussion itself: collapsible 90's OS window sections ---- */
+  #afd { margin-top: 1rem; display: flex; flex-direction: column; gap: .75rem; }
   #afd details {
-    background: var(--bg-elevated); border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-lg); box-shadow: var(--shadow-xs);
+    background: var(--card); border: 3px outset var(--bevel-mid);
+    border-radius: var(--radius-md); box-shadow: var(--shadow); overflow: hidden;
   }
   #afd summary {
-    cursor: pointer; padding: .8rem 1.05rem; list-style: none;
-    display: flex; align-items: baseline; gap: .6rem; flex-wrap: wrap;
+    cursor: pointer; padding: .52rem .8rem; list-style: none;
+    display: flex; align-items: center; gap: .55rem; flex-wrap: wrap;
+    background: var(--surface-2); border-bottom: 1px solid transparent;
+  }
+  #afd details[open] summary {
+    background: var(--bar-sky);
+    border-bottom: 2px solid var(--bevel-dark);
   }
   #afd summary::-webkit-details-marker { display: none; }
-  #afd summary::before { content: "▸"; color: var(--text-secondary); font-size: .8rem; }
-  #afd details[open] summary::before { content: "▾"; }
-  .sec-name { font-weight: 700; letter-spacing: .05em; font-size: .92rem; color: var(--text-primary); }
-  .sec-time { color: var(--text-secondary); font-size: .78rem; letter-spacing: .03em; }
-  .sec-body { padding: 0 1.05rem 1.05rem; border-top: 1px dashed var(--border-subtle); }
+  #afd summary::before {
+    content: "▸"; color: var(--accent); font-family: var(--font-mono); font-size: .8rem; font-weight: 800;
+    background: var(--titlebar-plate-bg); border: 1px solid var(--bevel-mid);
+    padding: .05rem .32rem; line-height: 1.2;
+  }
+  #afd details[open] summary::before {
+    content: "▾"; border-color: var(--titlebar-plate-border); color: var(--titlebar-plate-fg);
+  }
+  .sec-name {
+    font-family: var(--font-mono); font-weight: 800; letter-spacing: .05em; font-size: .82rem;
+    color: var(--text-primary);
+  }
+  #afd details[open] .sec-name {
+    background: var(--titlebar-plate-bg); color: var(--titlebar-plate-fg);
+    border: 1px solid var(--titlebar-plate-border); padding: .14rem .5rem;
+  }
+  .sec-time {
+    font-family: var(--font-mono); color: var(--text-secondary); font-size: .74rem; letter-spacing: .03em;
+  }
+  #afd details[open] .sec-time {
+    background: var(--titlebar-plate-bg); color: var(--accent);
+    border: 1px solid var(--titlebar-plate-border); padding: .12rem .45rem;
+  }
+  .sec-body { padding: .35rem 1.05rem 1.05rem; }
   .sec-body p { margin: .65rem 0 0; max-width: 72ch; overflow-wrap: break-word; line-height: 1.62; color: var(--text-primary); font-size: .92rem; }
   .sec-body pre {
     margin: .65rem 0 0; overflow-x: auto;
     font-family: var(--font-mono);
     font-size: .8rem; line-height: 1.6;
-    background: var(--bg-subtle); border-radius: var(--radius-md); padding: .7rem .85rem;
-    border: 1px solid var(--border-subtle);
+    background: var(--well-bg); border-radius: var(--radius-sm); padding: .75rem .9rem;
+    border: 2px inset var(--bevel-mid); color: var(--ink);
   }
   #afd > pre { /* headerless-product fallback: whole text, preformatted, never blank */
     overflow-x: auto; font-family: var(--font-mono);
-    font-size: .8rem; background: var(--bg-elevated); border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-lg); padding: .9rem 1rem;
+    font-size: .8rem; background: var(--well-bg); border: 2px inset var(--bevel-mid);
+    border-radius: var(--radius-md); padding: .9rem 1rem; color: var(--ink);
   }
 
   /* ---- states ---- */
   #state { margin-top: 1rem; }
-  #state .card h2 { font-size: 1.1rem; color: var(--text-primary); }
+  #state .card h2 { font-family: var(--font-display); font-size: 1.1rem; font-weight: 800; color: var(--accent); }
   #state .card p { color: var(--text-secondary); font-size: .9rem; max-width: 60ch; }
   .detail { font-size: .78rem; }
   .btn {
-    border: 1px solid transparent; background: var(--accent); color: var(--on-accent);
-    border-radius: var(--radius-md); padding: .52rem 1rem; cursor: pointer;
-    font-weight: 600; font-size: .88rem; align-self: flex-start;
+    background: var(--accent); border-color: var(--bevel-light); color: var(--on-accent);
+    align-self: flex-start;
   }
-  .btn:hover { filter: brightness(1.08); }
-  .btn.ghost { background: var(--bg-elevated); border: 1px solid var(--border-subtle); color: var(--text-primary); }
-  .btn.ghost:hover { border-color: var(--border-strong); background: var(--bg-subtle); }
+  .btn:hover { background: var(--accent-hover); border-color: var(--bevel-light); color: var(--on-accent); }
+  .btn.ghost { background: var(--surface-2); border-color: var(--bevel-mid); color: var(--ink); }
+  .btn.ghost:hover { border-color: var(--accent); background: var(--surface-3); color: var(--ink); }
   .btn.sm { padding: .32rem .68rem; font-size: .78rem; }
+  .app-bar-actions .btn.sm { height: 2.2rem; }
   .ziprow { display: flex; gap: .5rem; }
   .ziprow input { flex: 1; min-width: 0; }
   .hint { font-size: .8rem; color: var(--text-secondary); }
-  .skel {
-    height: .9rem; border-radius: 6px;
-    background: linear-gradient(90deg, var(--bg-subtle) 0%, color-mix(in srgb, var(--text-primary) 8%, var(--bg-elevated)) 50%, var(--bg-subtle) 100%);
-    background-size: 200% 100%; animation: sh 1.3s infinite;
-  }
-  @keyframes sh { to { background-position: -200% 0; } }
-  .loadnote { font-size: .85rem; color: var(--text-secondary); }
+  .skel { height: .9rem; }
+  .loadnote { font-family: var(--font-mono); font-size: .84rem; color: var(--text-secondary); }
   .glossary {
     margin-top: 1.25rem; font-size: .8rem; color: var(--text-secondary);
-    background: var(--bg-elevated); border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-md); padding: .6rem .9rem;
+    background: var(--card); border: 2px outset var(--bevel-mid);
+    border-radius: var(--radius-md); padding: .65rem .95rem; box-shadow: var(--shadow-sm);
   }
-  .glossary summary { cursor: pointer; font-weight: 600; color: var(--text-primary); }
-  .glossary dl { display: grid; grid-template-columns: auto 1fr; gap: .25rem .75rem; margin-top: .5rem; }
-  .glossary dt { font-family: var(--font-mono); font-weight: 600; color: var(--accent); }
-  .glossary dd { margin: 0; }
+  .glossary summary { cursor: pointer; font-family: var(--font-mono); font-weight: 700; color: var(--accent); }
+  .glossary dl { display: grid; grid-template-columns: auto 1fr; gap: .25rem .75rem; margin-top: .55rem; }
+  .glossary dt { font-family: var(--font-mono); font-weight: 700; color: var(--accent); }
+  .glossary dd { margin: 0; color: var(--text-primary); }
   @media (max-width: 600px) {
     .app-bar-top { flex-wrap: wrap; }
     .app-bar-title { flex: 1 1 60%; }
@@ -112,13 +133,33 @@
   }
 
   footer { font-size: .8rem; line-height: 1.6; margin-top: 1.5rem; color: var(--text-secondary); }
+
+  :root[data-calm="on"] #afd details,
+  :root[data-calm="on"] .glossary,
+  :root[data-calm="on"] .office,
+  :root[data-calm="on"] .sec-body pre,
+  :root[data-calm="on"] #afd > pre {
+    border: 1px solid var(--border);
+    box-shadow: none;
+  }
+  :root[data-calm="on"] #afd details[open] summary {
+    background: var(--titlebar-grad);
+    border-bottom: 1px solid var(--border);
+  }
+  :root[data-calm="on"] #afd details[open] .sec-name,
+  :root[data-calm="on"] #afd details[open] .sec-time,
+  :root[data-calm="on"] #afd summary::before {
+    background: transparent;
+    border-color: transparent;
+    color: var(--ink);
+  }
 </style>
 </head>
 <body>
 <div class="tool-shell wrap">
   <header class="app-bar topbar">
     <div class="app-bar-top">
-      <a class="back" href="index.html">← Suite</a>
+      <a class="back" href="index.html">← Local Sea</a>
       <div class="app-bar-title"><h1>Forecast Discussion Reader</h1></div>
       <div class="app-bar-actions">
         <button class="btn ghost sm" id="refreshBtn" type="button" title="Refresh discussion">↻ Refresh</button>

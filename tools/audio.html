@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<title>Audio Transfer · Local Suite 5</title>
+<title>Audio Transfer · Local Sea</title>
 <link rel="stylesheet" href="../core/suite.css" data-suite-inline>
 <style>
   :root {
@@ -18,40 +18,42 @@
   .warning {
     margin: 0 0 1.1rem;
     padding: 0.85rem 1rem;
-    border: 1px solid var(--warn-border);
+    border: 2px outset var(--bevel-mid);
     border-left: 4px solid var(--warn);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     background: var(--warn-soft);
     color: var(--ink);
+    box-shadow: var(--shadow-sm);
     line-height: 1.5;
     font-size: 0.875rem;
   }
   .warning strong {
     color: var(--warn);
-    font-weight: 650;
+    font-weight: 700;
   }
   .tabs {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 0.35rem;
+    gap: 4px;
     margin: 0 0 1.15rem;
-    padding: 0.28rem;
-    background: var(--surface-2);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-md);
+    padding: 4px;
+    background: var(--well-bg);
+    border: 2px inset var(--bevel-mid);
+    border-radius: var(--radius-sm);
   }
   .tab, .primary, .secondary {
     min-height: 42px;
     border-radius: var(--radius-sm);
     padding: 0.55rem 1rem;
-    font: inherit;
-    font-size: 0.875rem;
-    font-weight: 600;
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
+    font-weight: 700;
     cursor: pointer;
-    transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+    transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
   }
   .tab {
     border: 1px solid transparent;
+    border-radius: var(--radius-xs);
     color: var(--muted);
     background: transparent;
   }
@@ -59,11 +61,12 @@
     color: var(--ink);
   }
   .tab[aria-selected="true"] {
-    border-color: var(--border-strong);
-    color: var(--ink);
-    background: var(--surface);
-    box-shadow: var(--shadow-sm);
+    border-color: var(--bevel-light);
+    color: var(--on-accent);
+    background: var(--accent);
+    box-shadow: none;
   }
+  .panel, :root[data-calm="on"] .panel { background: transparent; border: none; box-shadow: none; overflow: visible; }
   .panel[hidden], [hidden] {
     display: none !important;
   }
@@ -76,22 +79,39 @@
   .card {
     padding: 1.15rem;
     display: block;
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-sm);
+    background: var(--card);
+    border: 3px outset var(--bevel-mid);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
   }
+  .card::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 4px;
+    background: var(--bar-beta);
+  }
+  :root[data-calm="on"] .card,
+  :root[data-calm="on"] .warning {
+    border: 1px solid var(--border);
+    box-shadow: none;
+  }
+  :root[data-calm="on"] .card::before { display: none; }
   .card-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 0.65rem;
-    margin-bottom: 0.35rem;
+    margin-bottom: 0.45rem;
   }
   .card h2 {
-    font-size: 1rem;
-    font-weight: 650;
-    letter-spacing: -0.015em;
+    font-family: var(--font-display);
+    font-size: 1.04rem;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    color: var(--ink);
     margin: 0;
   }
   .hint, .status {
@@ -103,9 +123,10 @@
     min-height: 2.75rem;
     margin-top: 0.85rem;
     padding: 0.65rem 0.8rem;
-    background: var(--surface-2);
-    border: 1px solid var(--line);
+    background: var(--well-bg);
+    border: 2px inset var(--bevel-mid);
     border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
     color: var(--ink-2);
     overflow-wrap: anywhere;
   }
@@ -113,42 +134,45 @@
     color: var(--danger);
     background: var(--danger-soft);
     border-color: var(--danger-border);
-    border-left: 3px solid var(--danger);
+    border-left: 4px solid var(--alert-red);
   }
   .status.good {
     color: var(--ok);
     background: var(--ok-soft);
     border-color: var(--ok-border);
-    border-left: 3px solid var(--ok);
+    border-left: 4px solid var(--ok);
   }
   label.field {
     display: block;
-    color: var(--ink-2);
-    font-size: 0.8125rem;
-    font-weight: 600;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 700;
     margin-top: 0.9rem;
   }
   input[type="file"] {
     width: 100%;
     margin-top: 0.35rem;
-    padding: 0.58rem 0.7rem;
-    border: 1px solid var(--border-strong);
+    padding: 0.56rem 0.7rem;
+    border: 2px inset var(--bevel-mid);
     border-radius: var(--radius-sm);
     color: var(--ink);
-    background: var(--surface-2);
-    font: inherit;
-    font-size: 0.84rem;
+    background: var(--well-bg);
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
   }
   input[type="file"]::file-selector-button {
     margin-right: 0.65rem;
-    padding: 0.35rem 0.7rem;
-    border: 1px solid var(--border-strong);
+    padding: 0.32rem 0.68rem;
+    border: 2px outset var(--bevel-mid);
     border-radius: var(--radius-xs);
-    background: var(--surface);
+    background: var(--surface-2);
     color: var(--ink);
-    font: inherit;
-    font-size: 0.78rem;
-    font-weight: 600;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 700;
     cursor: pointer;
   }
   .actions {
@@ -158,31 +182,39 @@
     margin-top: 0.9rem;
   }
   .primary {
-    border: 1px solid var(--accent);
+    border: 2px outset var(--bevel-light);
     color: var(--on-accent);
     background: var(--accent);
+    box-shadow: var(--shadow-sm);
   }
   .primary:hover:not(:disabled) {
     background: var(--accent-hover);
-    border-color: var(--accent-hover);
+    border-color: var(--bevel-light);
   }
   .secondary {
-    border: 1px solid var(--border-strong);
+    border: 2px outset var(--bevel-mid);
     color: var(--ink);
     background: var(--surface-2);
+    box-shadow: var(--shadow-sm);
   }
   .secondary:hover:not(:disabled) {
+    border-color: var(--accent);
     background: var(--surface-3);
+    color: var(--accent);
+  }
+  .primary:active:not(:disabled), .secondary:active:not(:disabled) {
+    border-style: inset;
+    transform: translate(1px, 1px);
   }
   .btn-compact {
     min-height: 32px;
-    padding: 0.3rem 0.65rem;
-    font-size: 0.76rem;
+    padding: 0.28rem 0.65rem;
+    font-size: 0.74rem;
     border-radius: var(--radius-xs);
   }
   button:disabled {
     cursor: not-allowed;
-    opacity: 0.5;
+    opacity: 0.45;
   }
   .progress-wrap {
     margin-top: 0.95rem;
@@ -192,20 +224,21 @@
     justify-content: space-between;
     gap: 1rem;
     color: var(--muted);
-    font-size: 0.78rem;
-    font-weight: 500;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 700;
     font-variant-numeric: tabular-nums;
   }
   .progress-label span:last-child {
     font-family: var(--font-mono);
-    color: var(--ink-2);
+    color: var(--accent);
   }
   .progress {
-    height: 10px;
-    border-radius: var(--radius-pill);
+    height: 11px;
+    border-radius: var(--radius-xs);
     overflow: hidden;
-    background: var(--surface-2);
-    border: 1px solid var(--line);
+    background: var(--well-bg);
+    border: 2px inset var(--bevel-mid);
     margin-top: 0.38rem;
   }
   .progress > div {
@@ -221,19 +254,20 @@
     margin-top: 0.75rem;
     padding: 0.55rem 0.75rem;
     border-radius: var(--radius-sm);
-    border: 1px solid var(--line);
-    background: var(--surface-2);
+    border: 2px inset var(--bevel-mid);
+    background: var(--well-bg);
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem;
-    font-size: 0.78rem;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
     color: var(--muted);
   }
   .schedule-pill b {
     font-family: var(--font-mono);
-    color: var(--ink);
-    font-weight: 600;
+    color: var(--accent);
+    font-weight: 700;
   }
   .metrics {
     display: grid;
@@ -242,25 +276,27 @@
     margin-top: 0.75rem;
   }
   .metric {
-    padding: 0.6rem 0.65rem;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-sm);
-    background: var(--surface-2);
+    padding: 0.55rem 0.65rem;
+    border: 1px solid var(--bevel-mid);
+    border-radius: var(--radius-xs);
+    background: var(--well-bg);
     min-width: 0;
   }
   .metric b {
     display: block;
-    font-size: 0.86rem;
-    font-weight: 650;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    font-weight: 700;
     font-variant-numeric: tabular-nums;
-    color: var(--ink);
+    color: var(--accent);
     overflow-wrap: anywhere;
   }
   .metric span {
     display: block;
     margin-top: 0.15rem;
     color: var(--muted);
-    font-size: 0.68rem;
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
     text-transform: uppercase;
     letter-spacing: 0.04em;
   }
@@ -274,13 +310,14 @@
     margin-top: 0.85rem;
   }
   .state {
-    border: 1px solid var(--line);
-    border-radius: var(--radius-pill);
-    padding: 0.25rem 0.65rem;
-    background: var(--surface-2);
+    border: 1px solid var(--bevel-mid);
+    border-radius: var(--radius-xs);
+    padding: 0.24rem 0.62rem;
+    background: var(--well-bg);
     color: var(--muted);
-    font-size: 0.75rem;
-    font-weight: 550;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 700;
   }
   .state::before {
     content: "";
@@ -289,23 +326,23 @@
     height: 0.48rem;
     margin-right: 0.38rem;
     border-radius: 50%;
-    background: var(--border-strong);
+    background: var(--bevel-mid);
   }
   .state.on {
-    color: var(--ink);
+    color: var(--ok);
     background: var(--ok-soft);
-    border-color: var(--ok-border);
+    border-color: var(--ok);
   }
   .state.on::before {
     background: var(--ok);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 20%, transparent);
+    box-shadow: 0 0 6px var(--ok);
   }
   .signal {
-    height: 9px;
-    border-radius: var(--radius-pill);
+    height: 10px;
+    border-radius: var(--radius-xs);
     overflow: hidden;
-    background: var(--surface-2);
-    border: 1px solid var(--line);
+    background: var(--well-bg);
+    border: 2px inset var(--bevel-mid);
     margin-top: 0.8rem;
   }
   .signal > div {
@@ -324,18 +361,21 @@
     border-collapse: collapse;
     margin-top: 0.85rem;
     font-size: 0.78rem;
+    background: var(--well-bg);
+    border: 2px inset var(--bevel-mid);
   }
   .processing th, .processing td {
-    padding: 0.48rem 0.4rem;
+    padding: 0.46rem 0.5rem;
     text-align: left;
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid color-mix(in srgb, var(--bevel-mid) 60%, transparent);
   }
   .processing th {
-    color: var(--muted);
-    font-weight: 600;
-    font-size: 0.7rem;
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 0.68rem;
     text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.05em;
   }
   .processing td:not(:first-child), .processing th:not(:first-child) {
     text-align: center;
@@ -352,8 +392,8 @@
     margin-top: 0.25rem;
     padding: 0.5rem 0.65rem;
     border-radius: var(--radius-xs);
-    border: 1px solid var(--line);
-    background: var(--surface-2);
+    border: 2px inset var(--bevel-mid);
+    background: var(--well-bg);
     font: 0.74rem/1.45 var(--font-mono);
     color: var(--ink-2);
     overflow-wrap: anywhere;
@@ -361,21 +401,22 @@
   .integrity {
     margin-top: 0.85rem;
     padding: 0.7rem 0.8rem;
-    border: 1px solid var(--line);
+    border: 2px solid var(--bevel-mid);
     border-radius: var(--radius-sm);
-    background: var(--surface-2);
-    font-size: 0.82rem;
+    background: var(--well-bg);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
     overflow-wrap: anywhere;
   }
   .integrity.verified {
     color: var(--ok);
     background: var(--ok-soft);
-    border-color: var(--ok-border);
+    border-color: var(--ok);
   }
   .integrity.failed {
     color: var(--danger);
     background: var(--danger-soft);
-    border-color: var(--danger-border);
+    border-color: var(--alert-red);
   }
   .download {
     display: inline-flex;
@@ -384,23 +425,32 @@
     min-height: 42px;
     margin-top: 0.75rem;
     padding: 0.55rem 0.95rem;
+    border: 2px outset var(--bevel-light);
     border-radius: var(--radius-sm);
     background: var(--accent);
     color: var(--on-accent);
     text-decoration: none;
-    font-size: 0.86rem;
-    font-weight: 650;
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
+    font-weight: 700;
+    box-shadow: var(--shadow-sm);
+  }
+  .download:hover {
+    background: var(--accent-hover);
+    color: var(--on-accent);
+    text-decoration: none;
   }
   details {
     margin-top: 0.9rem;
     padding-top: 0.65rem;
-    border-top: 1px solid var(--line);
+    border-top: 1px dashed var(--bevel-mid);
   }
   summary {
-    color: var(--ink-2);
+    color: var(--accent);
     cursor: pointer;
+    font-family: var(--font-mono);
     font-size: 0.82rem;
-    font-weight: 600;
+    font-weight: 700;
   }
   details p {
     margin-top: 0.45rem;
@@ -408,10 +458,8 @@
   footer {
     margin-top: 2rem;
     padding-top: 1rem;
-    border-top: 1px solid var(--line);
     line-height: 1.55;
-    color: var(--muted);
-    font-size: 0.8rem;
+    font-size: 0.78rem;
   }
   @media (max-width: 780px) {
     .grid { grid-template-columns: 1fr; }
@@ -430,17 +478,17 @@
 <div class="tool-shell tool-shell--wide wrap">
   <header class="app-bar topbar">
     <div class="app-bar-top">
-      <a class="back" href="index.html">← suite</a>
+      <a class="back" href="index.html">← Local Sea</a>
       <div class="app-bar-title">
         <h1>Audio Transfer</h1>
       </div>
       <div class="app-actions">
-        <span class="chip">Acoustic v2 · Offline</span>
-        <button class="theme-btn" id="themeBtn" type="button" title="Toggle light/dark">◐ theme</button>
+        <button class="theme-btn icon-btn" id="themeBtn" type="button" title="Toggle light/dark" aria-label="Toggle light/dark theme">◐</button>
       </div>
     </div>
     <div class="app-bar-meta">
       <p class="tag">Move a file from one browser’s speaker through the air to another browser’s microphone. Filename, size, session identity, fountain equations, and SHA-256 all travel acoustically—there is no payload upload, relay, pairing server, account, or network data path.</p>
+      <span class="chip badge-beta">Acoustic v2 · Offline</span>
     </div>
   </header>
 

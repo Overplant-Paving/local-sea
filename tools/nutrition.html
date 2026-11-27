@@ -3,70 +3,99 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nutrition Lookup · Local Suite 5</title>
+<title>Nutrition Lookup · Local Sea</title>
 <link rel="stylesheet" href="../core/suite.css" data-suite-inline>
 <style>
-  /* tool accents: compare-slot palette (3-layer, same pattern as core) */
-  :root { --a: #286661; --b: #9a5b2b; --bad: #b42f24; }
-  @media (prefers-color-scheme: dark) {
-    :root { --a: #6fd0c8; --b: #df9f64; --bad: #f27d72; }
+  /* Local Sea tool accents: compare-slot palette (Abyssal Seapunk 99 dark + Sunlit Reef 99 light) */
+  :root,
+  :root[data-theme="dark"] {
+    --a: #00f5d4;
+    --b: #ff8c42;
+    --bad: var(--danger);
   }
-  :root[data-theme="light"] { --a: #286661; --b: #9a5b2b; --bad: #b42f24; }
-  :root[data-theme="dark"] { --a: #6fd0c8; --b: #df9f64; --bad: #f27d72; }
+  :root[data-theme="light"] {
+    --a: #007672;
+    --b: #a34d00;
+    --bad: var(--danger);
+  }
+  @media (prefers-color-scheme: light) {
+    :root[data-theme="system"] {
+      --a: #007672;
+      --b: #a34d00;
+      --bad: var(--danger);
+    }
+  }
+  :root[data-calm="on"] {
+    --a: var(--accent);
+    --b: #f09a4a;
+  }
+  :root[data-calm="on"][data-theme="light"] {
+    --a: var(--accent);
+    --b: #9c4300;
+  }
+
+  .app-bar {
+    background: var(--bar-health) 0 0 / 100% 4px no-repeat, var(--chrome-bg);
+  }
 
   form {
     display: flex;
     gap: 0.55rem;
-    margin: var(--space-4) 0 0.45rem;
+    margin: var(--space-4) 0 0.5rem;
   }
   input[type="search"]#q {
     flex: 1;
-    padding: 0.68rem 1rem;
-    font-size: 1rem;
-    color: var(--text-primary);
-    border: 1px solid var(--border-default);
-    border-radius: var(--radius-md);
-    background: var(--bg-elevated);
-    box-shadow: var(--shadow-xs);
+    padding: 0.66rem 0.95rem;
+    font-size: 0.98rem;
+    color: var(--ink);
+    border: 2px inset var(--bevel-mid);
+    border-radius: var(--radius-sm);
+    background: var(--well-bg);
     outline: none;
   }
   input[type="search"]#q:focus {
     border-color: var(--accent);
-    box-shadow: 0 0 0 3px var(--accent-subtle);
+    box-shadow: 0 0 0 2px var(--accent-soft);
   }
   button.go {
-    border: 1px solid var(--accent);
+    border: 2px outset var(--bevel-light);
     background: var(--accent);
-    color: var(--bg);
-    border-radius: var(--radius-md);
+    color: var(--on-accent);
+    border-radius: var(--radius-sm);
     padding: 0 1.25rem;
-    font: inherit;
-    font-size: 0.96rem;
-    font-weight: 600;
+    font-family: var(--font-mono);
+    font-size: 0.92rem;
+    font-weight: 700;
     cursor: pointer;
     white-space: nowrap;
+    box-shadow: var(--shadow-sm);
+    transition: background var(--dur-fast) var(--ease);
   }
   button.go:hover {
     background: var(--accent-hover);
   }
+  button.go:active {
+    border-style: inset;
+    transform: translate(1px, 1px);
+  }
 
   .keyrow {
     font-size: 0.82rem;
-    color: var(--text-secondary);
-    margin-bottom: 0.65rem;
-    padding: 0.5rem 0.75rem;
-    background: var(--bg-subtle);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-md);
+    color: var(--ink-2);
+    margin-bottom: 0.7rem;
+    padding: 0.55rem 0.8rem;
+    background: var(--surface-2);
+    border: 1px solid var(--bevel-mid);
+    border-radius: var(--radius-sm);
   }
   .keyrow a {
-    color: var(--accent-text);
+    color: var(--accent);
     cursor: pointer;
-    font-weight: 500;
+    font-weight: 600;
   }
   .keybox {
     display: none;
-    margin-top: 0.5rem;
+    margin-top: 0.55rem;
     gap: 0.45rem;
     flex-wrap: wrap;
   }
@@ -77,26 +106,28 @@
     flex: 1 1 200px;
     width: auto;
     padding: 0.42rem 0.65rem;
-    border: 1px solid var(--border-default);
+    border: 2px inset var(--bevel-mid);
     border-radius: var(--radius-sm);
-    background: var(--bg-elevated);
-    color: var(--text-primary);
-    font: inherit;
-    font-size: 0.88rem;
+    background: var(--well-bg);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 0.86rem;
   }
   .keybox button {
-    border: 1px solid var(--border-default);
-    background: var(--bg-elevated);
-    color: var(--text-primary);
+    border: 2px outset var(--bevel-mid);
+    background: var(--surface-2);
+    color: var(--ink);
     border-radius: var(--radius-sm);
     padding: 0.36rem 0.8rem;
-    font: inherit;
-    font-size: 0.84rem;
-    font-weight: 600;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 700;
     cursor: pointer;
+    box-shadow: var(--shadow-sm);
   }
   .keybox button:hover {
     border-color: var(--accent);
+    background: var(--surface-3);
   }
 
   .results {
@@ -109,28 +140,29 @@
     align-items: center;
     gap: 0.8rem;
     justify-content: space-between;
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-md);
-    padding: 0.6rem 0.85rem;
-    margin-top: 0.48rem;
-    box-shadow: var(--shadow-xs);
+    background: var(--card);
+    border: 2px outset var(--bevel-mid);
+    border-radius: var(--radius-sm);
+    padding: 0.62rem 0.85rem;
+    margin-top: 0.5rem;
+    box-shadow: var(--shadow-sm);
   }
   .res .info {
     min-width: 0;
     flex: 1 1 auto;
   }
   .res .nm {
-    font-weight: 650;
+    font-weight: 700;
     font-size: 0.95rem;
-    color: var(--text-primary);
+    color: var(--ink);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
   .res .meta {
-    font-size: 0.78rem;
-    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--muted);
     font-variant-numeric: tabular-nums;
   }
   .res .pick {
@@ -139,31 +171,36 @@
     flex: none;
   }
   .res .pick button {
-    width: 2.05rem;
-    height: 2.05rem;
+    width: 2.1rem;
+    height: 2.1rem;
     border-radius: var(--radius-sm);
-    border: 1px solid var(--border-default);
-    background: var(--bg-canvas);
-    color: var(--text-secondary);
-    font: inherit;
+    border: 2px outset var(--bevel-mid);
+    background: var(--surface-2);
+    color: var(--ink-2);
+    font-family: var(--font-mono);
     font-size: 0.82rem;
-    font-weight: 700;
+    font-weight: 800;
     cursor: pointer;
+    box-shadow: var(--shadow-sm);
     transition: background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
   }
   .res .pick button:hover {
     border-color: var(--accent);
-    color: var(--text-primary);
+    color: var(--ink);
+  }
+  .res .pick button:active {
+    border-style: inset;
+    transform: translate(1px, 1px);
   }
   .res .pick button.a.on {
     background: var(--a);
-    border-color: var(--a);
-    color: var(--bg);
+    border-color: var(--bevel-light);
+    color: var(--on-accent);
   }
   .res .pick button.b.on {
     background: var(--b);
-    border-color: var(--b);
-    color: var(--bg);
+    border-color: var(--bevel-light);
+    color: var(--on-accent);
   }
 
   .compare {
@@ -181,11 +218,11 @@
     }
   }
   .food {
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-lg);
+    background: var(--card);
+    border: 2px outset var(--bevel-mid);
+    border-radius: var(--radius-md);
     padding: 1.05rem 1.15rem;
-    box-shadow: var(--shadow-xs);
+    box-shadow: var(--shadow);
     min-width: 0;
   }
   .food.slotA { border-top: 4px solid var(--a); }
@@ -197,15 +234,17 @@
     gap: 0.35rem;
   }
   .food h3 {
-    font-size: 1.05rem;
-    font-weight: 700;
+    font-family: var(--font-display);
+    font-size: 1.08rem;
+    font-weight: 800;
     line-height: 1.3;
-    color: var(--text-primary);
+    color: var(--ink);
   }
   .food .sub {
-    font-size: 0.8rem;
-    color: var(--text-secondary);
-    margin: 0.12rem 0 0.55rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin: 0.14rem 0 0.58rem;
   }
   .basis-row {
     display: flex;
@@ -213,7 +252,7 @@
     justify-content: space-between;
     gap: 0.45rem;
     flex-wrap: wrap;
-    margin-bottom: 0.65rem;
+    margin-bottom: 0.68rem;
   }
   .basis {
     display: flex;
@@ -221,21 +260,21 @@
     flex-wrap: wrap;
   }
   .basis button {
-    border: 1px solid var(--border-default);
-    background: var(--bg-canvas);
-    color: var(--text-secondary);
-    border-radius: var(--radius-pill);
-    padding: 0.25rem 0.72rem;
-    font: inherit;
-    font-size: 0.8rem;
-    font-weight: 500;
+    border: 2px outset var(--bevel-mid);
+    background: var(--surface-2);
+    color: var(--ink-2);
+    border-radius: var(--radius-sm);
+    padding: 0.24rem 0.68rem;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 700;
     cursor: pointer;
+    box-shadow: var(--shadow-sm);
   }
   .basis button.on {
     background: var(--accent);
-    border-color: var(--accent);
-    color: var(--bg);
-    font-weight: 600;
+    border-color: var(--bevel-light);
+    color: var(--on-accent);
   }
   .custom-g-wrap {
     display: inline-flex;
@@ -243,7 +282,7 @@
     gap: 0.28rem;
     font-family: var(--font-mono);
     font-size: 0.75rem;
-    color: var(--text-muted);
+    color: var(--muted);
   }
   .custom-g-wrap input.custom-g {
     width: 4.4rem !important;
@@ -254,27 +293,29 @@
   }
 
   .cal {
+    font-family: var(--font-mono);
     font-size: 2rem;
-    font-weight: 750;
-    color: var(--accent-text);
+    font-weight: 800;
+    color: var(--accent);
     line-height: 1;
     font-variant-numeric: tabular-nums;
   }
   .cal span {
-    font-size: 0.84rem;
-    color: var(--text-secondary);
-    font-weight: 400;
+    font-size: 0.82rem;
+    color: var(--ink-2);
+    font-weight: 600;
   }
 
   .macro-bar-wrap {
-    margin: 0.65rem 0 0.4rem;
+    margin: 0.68rem 0 0.45rem;
   }
   .macro-bar {
     display: flex;
-    height: 7px;
-    border-radius: var(--radius-pill);
+    height: 9px;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--bevel-mid);
     overflow: hidden;
-    background: var(--bg-subtle);
+    background: var(--well-bg);
   }
   .macro-seg-p { background: var(--a); }
   .macro-seg-c { background: var(--info); }
@@ -285,9 +326,9 @@
     gap: 0.4rem;
     flex-wrap: wrap;
     font-family: var(--font-mono);
-    font-size: 0.71rem;
-    color: var(--text-muted);
-    margin-top: 0.25rem;
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-top: 0.28rem;
   }
 
   table.nut {
@@ -297,9 +338,9 @@
     font-size: 0.88rem;
   }
   table.nut td {
-    padding: 0.3rem 0;
-    border-bottom: 1px solid var(--border-subtle);
-    color: var(--text-primary);
+    padding: 0.32rem 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--bevel-mid) 55%, transparent);
+    color: var(--ink);
   }
   table.nut td.v {
     text-align: right;
@@ -310,42 +351,45 @@
   table.nut tr.grouphdr td {
     font-family: var(--font-mono);
     font-size: 0.72rem;
-    font-weight: 600;
+    font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.06em;
-    color: var(--text-muted);
-    border-bottom: none;
-    padding-top: 0.65rem;
+    color: var(--accent);
+    border-bottom: 1px dashed var(--bevel-mid);
+    padding-top: 0.7rem;
   }
   .rmslot, .copy-food {
-    font-size: 0.78rem;
-    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--ink-2);
     cursor: pointer;
-    background: var(--bg-subtle);
-    border: 1px solid var(--border-subtle);
+    background: var(--surface-2);
+    border: 2px outset var(--bevel-mid);
     border-radius: var(--radius-sm);
-    padding: 0.18rem 0.5rem;
-    font: inherit;
+    padding: 0.18rem 0.52rem;
+    box-shadow: var(--shadow-sm);
   }
   .rmslot:hover {
     color: var(--bad);
     border-color: var(--bad);
   }
   .copy-food:hover {
-    color: var(--accent-text);
+    color: var(--accent);
     border-color: var(--accent);
   }
   .msg {
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-subtle);
+    background: var(--card);
+    border: 2px outset var(--bevel-mid);
     border-radius: var(--radius-md);
     padding: 1.15rem;
-    box-shadow: var(--shadow-xs);
-    color: var(--text-secondary);
+    box-shadow: var(--shadow-sm);
+    color: var(--ink-2);
     margin-top: 0.85rem;
   }
   .msg.err {
-    border-color: color-mix(in srgb, var(--bad) 40%, var(--border-subtle));
+    border-color: var(--alert-red);
+    border-left: 5px solid var(--bad);
   }
   .msg.err b {
     color: var(--bad);
@@ -353,20 +397,37 @@
   .starter-chips {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.4rem;
+    gap: 0.45rem;
     justify-content: center;
     margin-top: 0.75rem;
   }
   .stamp {
     font-family: var(--font-mono);
     font-size: 0.76rem;
-    color: var(--text-muted);
+    color: var(--muted);
     margin-top: 0.65rem;
   }
-  footer {
-    margin-top: 2.5rem;
-    font-size: 0.82rem;
-    padding-top: 1rem;
+
+  :root[data-calm="on"] .app-bar {
+    background: var(--chrome-bg);
+  }
+  :root[data-calm="on"] .res,
+  :root[data-calm="on"] .food,
+  :root[data-calm="on"] .msg {
+    border: 1px solid var(--border);
+    box-shadow: none;
+  }
+  :root[data-calm="on"] .food.slotA { border-top: 4px solid var(--a); }
+  :root[data-calm="on"] .food.slotB { border-top: 4px solid var(--b); }
+  :root[data-calm="on"] button.go,
+  :root[data-calm="on"] .keybox button,
+  :root[data-calm="on"] .res .pick button,
+  :root[data-calm="on"] .basis button,
+  :root[data-calm="on"] .rmslot,
+  :root[data-calm="on"] .copy-food {
+    border-style: solid;
+    border-width: 1px;
+    box-shadow: none;
   }
 </style>
 </head>
@@ -374,7 +435,7 @@
 <div class="tool-shell wrap">
   <header class="app-bar topbar">
     <div class="app-bar-top">
-      <a class="back" href="index.html">← suite</a>
+      <a class="back" href="index.html">← Local Sea</a>
       <div class="app-bar-title">
         <h1>Nutrition Lookup</h1>
       </div>

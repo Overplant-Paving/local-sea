@@ -3,90 +3,123 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>What's My Network · Local Suite 5</title>
+<title>What's My Network · Local Sea</title>
 <link rel="stylesheet" href="../core/suite.css" data-suite-inline>
 <style>
-  /* tool accents: verdict palette (3-layer, same pattern as core) */
-  :root { --good: #3a7d44; --warn: #b0752a; --bad: #c0503f; }
-  @media (prefers-color-scheme: dark) {
-    :root { --good: #7dc487; --warn: #d0a24d; --bad: #e0766a; }
-  }
-  :root[data-theme="light"] { --good: #3a7d44; --warn: #b0752a; --bad: #c0503f; }
-  :root[data-theme="dark"] { --good: #7dc487; --warn: #d0a24d; --bad: #e0766a; }
+  :root { --bad: var(--danger); }
 
   .wrap { max-width: 880px; margin: 0 auto; }
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: .95rem; margin-top: .25rem; }
   @media (max-width: 620px) { .grid { grid-template-columns: 1fr; } }
   .card {
-    padding: 1.1rem 1.15rem; display: block; gap: normal;
-    background: var(--surface-raised, var(--card));
-    border: 1px solid var(--border-subtle, var(--line));
-    border-radius: var(--radius-lg, 14px);
-    box-shadow: var(--shadow-sm, var(--shadow));
+    padding: 0; display: block; gap: normal;
+    background: var(--card);
+    border: 3px outset var(--bevel-mid);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow);
+    overflow: hidden;
   }
+  .card::before {
+    content: "";
+    display: block;
+    height: 5px;
+    background: var(--bar-util);
+  }
+  .card > :not(h2):not(.card-head) {
+    margin-left: 1.15rem;
+    margin-right: 1.15rem;
+  }
+  .card > :nth-child(2) { margin-top: .95rem; }
+  .card > :last-child { margin-bottom: 1.05rem; }
   .card.full { grid-column: 1 / -1; }
   .card-head {
     display: flex; align-items: center; justify-content: space-between; gap: .5rem; flex-wrap: wrap;
-    margin-bottom: .72rem;
+    padding: .5rem .95rem;
+    background: var(--surface-2);
+    border-bottom: 2px solid var(--bevel-mid);
   }
-  .card h2 {
-    font-size: .76rem; text-transform: uppercase; letter-spacing: .08em;
-    color: var(--text-secondary, var(--muted)); font-weight: 600; margin-bottom: .72rem;
+  .card > h2 {
+    display: flex; align-items: center; justify-content: space-between; gap: .5rem; flex-wrap: wrap;
+    font-family: var(--font-mono); font-size: .78rem; text-transform: uppercase; letter-spacing: .07em;
+    font-weight: 800; padding: .5rem .95rem; margin: 0;
+    background: var(--surface-2);
+    color: var(--ink);
+    border-bottom: 2px solid var(--bevel-mid);
   }
-  .card-head h2 { margin-bottom: 0; }
+  .card-head h2 {
+    font-family: var(--font-mono); font-size: .78rem; text-transform: uppercase; letter-spacing: .07em;
+    font-weight: 800; margin: 0;
+    color: var(--ink);
+  }
+  .card > h2 > .stamp,
+  .card-head > .stamp {
+    color: var(--muted);
+    font-family: var(--font-mono); font-size: .72rem; font-weight: 600;
+    text-transform: none; letter-spacing: 0;
+  }
+  .card > h2 > .stamp:empty { display: none; }
+  .card-head h2 .stamp {
+    color: var(--muted); font-size: .72rem; font-weight: 500; text-transform: none; letter-spacing: 0; margin-left: .35rem;
+  }
+  :root[data-calm="on"] .card { border: 1px solid var(--border); box-shadow: none; }
+  :root[data-calm="on"] .card::before { display: none; }
+  :root[data-calm="on"] .card > h2,
+  :root[data-calm="on"] .card-head {
+    background: var(--surface-2); border-bottom: 1px solid var(--border);
+  }
   .ip {
-    font: 600 1.95rem/1.12 var(--font-mono, ui-monospace, "Cascadia Code", Menlo, Consolas, monospace);
-    color: var(--accent-primary, var(--accent)); word-break: break-all; font-variant-numeric: tabular-nums;
+    font: 700 1.85rem/1.12 var(--font-mono);
+    color: var(--accent); word-break: break-all; font-variant-numeric: tabular-nums;
   }
   .ip-row { display: flex; align-items: baseline; gap: .8rem; flex-wrap: wrap; }
   .copy, .action-pill {
-    border: 1px solid var(--border-default, var(--line)); background: var(--surface-inset, var(--chip));
-    color: var(--text-secondary, var(--muted)); border-radius: var(--radius-sm, 8px);
-    padding: .28rem .65rem; cursor: pointer; font-size: .8rem; font-weight: 500;
-    transition: border-color var(--dur-fast, 120ms), color var(--dur-fast, 120ms);
+    border: 2px outset var(--bevel-mid); background: var(--surface-2);
+    color: var(--ink); border-radius: var(--radius-sm);
+    padding: .26rem .65rem; cursor: pointer; font-family: var(--font-mono); font-size: .78rem; font-weight: 700;
+    box-shadow: var(--shadow-sm);
+    transition: border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
   }
   .copy:hover, .action-pill:hover {
-    color: var(--accent-primary, var(--accent)); border-color: var(--accent-primary, var(--accent));
+    color: var(--accent); border-color: var(--accent); background: var(--surface-3);
   }
+  .copy:active, .action-pill:active { border-style: inset; transform: translate(1px, 1px); }
   .action-pill[aria-pressed="true"] {
-    background: var(--accent-primary-subtle, var(--accent-soft));
-    color: var(--accent-primary, var(--accent));
-    border-color: var(--accent-primary, var(--accent));
+    background: var(--accent); color: var(--on-accent); border-color: var(--bevel-light);
   }
-  .kv { display: grid; grid-template-columns: auto 1fr; gap: .38rem 1rem; font-size: .93rem; }
-  .kv .k { color: var(--text-secondary, var(--muted)); }
-  .kv .v { text-align: right; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .kv { display: grid; grid-template-columns: auto 1fr; gap: .38rem 1rem; font-size: .92rem; }
+  .kv .k { color: var(--muted); font-family: var(--font-mono); font-size: .82rem; }
+  .kv .v { text-align: right; font-weight: 600; font-family: var(--font-mono); font-size: .86rem; font-variant-numeric: tabular-nums; }
   .verdict { display: flex; align-items: center; gap: .9rem; }
-  .verdict .dot { width: .92rem; height: .92rem; border-radius: 50%; flex: none; background: var(--text-secondary, var(--muted)); }
-  .verdict.good .dot { background: var(--good); box-shadow: 0 0 0 4px color-mix(in srgb, var(--good) 22%, transparent); }
-  .verdict.warn .dot { background: var(--warn); box-shadow: 0 0 0 4px color-mix(in srgb, var(--warn) 22%, transparent); }
-  .verdict.bad .dot { background: var(--bad); box-shadow: 0 0 0 4px color-mix(in srgb, var(--bad) 22%, transparent); }
-  .verdict .txt b { display: block; font-size: 1.04rem; }
-  .verdict .txt span { color: var(--text-secondary, var(--muted)); font-size: .89rem; }
+  .verdict .dot { width: .92rem; height: .92rem; border-radius: 50%; flex: none; background: var(--muted); box-shadow: none; }
+  .verdict.good .dot { background: var(--good); box-shadow: 0 0 8px var(--good); }
+  .verdict.warn .dot { background: var(--warn); box-shadow: 0 0 8px var(--warn); }
+  .verdict.bad .dot { background: var(--bad); box-shadow: 0 0 8px var(--bad); }
+  .verdict .txt b { display: block; font-size: 1.04rem; color: var(--ink); }
+  .verdict .txt span { color: var(--ink-2); font-size: .88rem; }
   .lat-row {
     display: grid; grid-template-columns: 1fr auto; gap: .3rem .9rem; align-items: center;
-    padding: .62rem 0; border-top: 1px solid var(--border-subtle, var(--line));
+    padding: .62rem 0; border-top: 1px dashed var(--bevel-mid);
   }
   .lat-row:first-of-type { border-top: none; }
-  .lat-name { font-weight: 600; font-size: .94rem; }
-  .lat-host { color: var(--text-secondary, var(--muted)); font-size: .78rem; font-family: var(--font-mono, monospace); }
-  .lat-nums { text-align: right; font: 500 .9rem var(--font-mono, ui-monospace, Menlo, Consolas, monospace); white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .lat-nums .big { font-size: 1.24rem; color: var(--text-primary, var(--ink)); font-weight: 600; }
-  .lat-nums .unit { color: var(--text-secondary, var(--muted)); font-size: .72rem; }
-  .lat-nums .jit { color: var(--text-secondary, var(--muted)); font-size: .78rem; }
-  .spark { grid-column: 1 / -1; height: 34px; }
-  .spark svg { width: 100%; height: 34px; display: block; }
-  .msg { color: var(--text-secondary, var(--muted)); font-size: .89rem; }
-  .err { color: var(--bad); font-size: .89rem; }
+  .lat-name { font-weight: 700; font-size: .94rem; color: var(--ink); }
+  .lat-host { color: var(--muted); font-size: .78rem; font-family: var(--font-mono); }
+  .lat-nums { text-align: right; font: 600 .9rem var(--font-mono); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .lat-nums .big { font-size: 1.24rem; color: var(--accent); font-weight: 800; }
+  .lat-nums .unit { color: var(--muted); font-size: .72rem; }
+  .lat-nums .jit { color: var(--muted); font-size: .78rem; }
+  .spark { grid-column: 1 / -1; height: 34px; background: var(--well-bg); border: 1px inset var(--bevel-mid); border-radius: var(--radius-xs); padding: 2px; }
+  .spark svg { width: 100%; height: 28px; display: block; }
+  .msg { color: var(--muted); font-size: .89rem; }
+  .err { color: var(--bad); font-size: .89rem; font-family: var(--font-mono); }
   footer { margin-top: 2.2rem; font-size: .82rem; padding-top: 1rem; }
-  .stamp { color: var(--text-secondary, var(--muted)); font-size: .76rem; font-weight: 400; text-transform: none; letter-spacing: 0; }
+  .stamp { color: var(--muted); font-size: .76rem; font-weight: 400; text-transform: none; letter-spacing: 0; }
 </style>
 </head>
 <body>
 <div class="tool-shell wrap">
   <header class="app-bar topbar">
     <div class="app-bar-top">
-      <a class="back" href="index.html">← Suite</a>
+      <a class="back" href="index.html">← Local Sea</a>
       <div class="app-bar-title">
         <h1>What's My Network</h1>
       </div>

@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Wikipedia Reader · Local Suite 5</title>
+<title>Wikipedia Reader · Local Sea</title>
 <link rel="stylesheet" href="../core/suite.css" data-suite-inline>
 <style>
-  /* Phase 4 a11y audit: 3-layer remove-button hover red */
-  :root { --rm-hover: #b42f24; }
-  @media (prefers-color-scheme: dark) { :root { --rm-hover: #f27d72; } }
-  :root[data-theme="light"] { --rm-hover: #b42f24; }
-  :root[data-theme="dark"] { --rm-hover: #f27d72; }
+  /* Local Sea tool alias — inherits AA danger across Abyssal, Sunlit Reef, and Calm modes */
+  :root { --rm-hover: var(--danger); }
+
+  .app-bar {
+    background: var(--bar-ref) 0 0 / 100% 4px no-repeat, var(--chrome-bg);
+  }
 
   .searchrow {
     display: flex;
@@ -22,61 +23,26 @@
   .search {
     flex: 1;
     min-width: 190px;
-    padding: 0.65rem 1rem;
+    padding: 0.62rem 0.95rem;
     font-size: var(--text-base);
-    color: var(--text-primary);
-    border: 1px solid var(--border-default);
-    border-radius: var(--radius-md);
-    background: var(--bg-elevated);
-    box-shadow: var(--shadow-xs);
+    color: var(--ink);
+    border: 2px inset var(--bevel-mid);
+    border-radius: var(--radius-sm);
+    background: var(--well-bg);
     outline: none;
-    font-family: inherit;
   }
   .search:focus {
     border-color: var(--accent);
-    box-shadow: 0 0 0 3px var(--accent-subtle);
-  }
-  .btn {
-    border: 1px solid var(--border-default);
-    background: var(--bg-elevated);
-    color: var(--text-primary);
-    border-radius: var(--radius-md);
-    padding: 0.52rem 0.95rem;
-    cursor: pointer;
-    font: inherit;
-    font-size: var(--text-sm);
-    font-weight: 600;
-    white-space: nowrap;
-    text-decoration: none;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.35rem;
-    transition: background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
-  }
-  .btn:hover {
-    border-color: var(--accent);
-    color: var(--accent-text);
-    background: var(--bg-subtle);
-  }
-  .btn.primary {
-    border-color: var(--accent);
-    background: var(--accent);
-    color: var(--on-accent);
-  }
-  .btn.primary:hover {
-    background: var(--accent-hover);
-    border-color: var(--accent-hover);
-    color: var(--on-accent);
+    box-shadow: 0 0 0 2px var(--accent-soft);
   }
   .suggest {
     position: absolute;
     top: calc(100% + 6px);
     left: 0;
     right: 0;
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-default);
-    border-radius: var(--radius-md);
+    background: var(--card);
+    border: 2px outset var(--bevel-light);
+    border-radius: var(--radius-sm);
     box-shadow: var(--shadow-lg);
     z-index: 20;
     overflow: hidden;
@@ -85,18 +51,18 @@
     padding: 0.55rem 0.95rem;
     cursor: pointer;
     font-size: var(--text-sm);
-    border-bottom: 1px solid var(--border-subtle);
+    border-bottom: 1px dashed color-mix(in srgb, var(--bevel-mid) 70%, transparent);
   }
   .suggest div:last-child { border-bottom: none; }
   .suggest div:hover, .suggest div.active {
-    background: var(--accent-subtle);
+    background: var(--accent-soft);
   }
   .suggest span {
-    font-weight: 600;
-    color: var(--text-primary);
+    font-weight: 700;
+    color: var(--ink);
   }
   .suggest small {
-    color: var(--text-muted);
+    color: var(--muted);
     display: block;
     font-size: var(--text-xs);
     margin-top: 0.1rem;
@@ -111,33 +77,35 @@
   }
   .trail:empty { display: none; }
   .trail-lbl {
+    font-family: var(--font-mono);
     font-size: var(--text-xs);
-    color: var(--text-muted);
-    font-weight: 600;
+    color: var(--muted);
+    font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.05em;
     margin-right: 0.15rem;
   }
   .trail-pill {
-    border: 1px solid var(--border-subtle);
-    background: var(--bg-elevated);
-    color: var(--text-secondary);
-    border-radius: var(--radius-full);
-    padding: 0.18rem 0.65rem;
-    font: inherit;
-    font-size: 0.78rem;
+    border: 2px outset var(--bevel-mid);
+    background: var(--surface-2);
+    color: var(--ink-2);
+    border-radius: var(--radius-sm);
+    padding: 0.18rem 0.62rem;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 700;
     cursor: pointer;
+    box-shadow: var(--shadow-sm);
     transition: border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
   }
   .trail-pill:hover {
     border-color: var(--accent);
-    color: var(--accent-text);
+    color: var(--accent);
   }
   .trail-pill.cur {
-    border-color: var(--accent);
-    background: var(--accent-subtle);
-    color: var(--accent-text);
-    font-weight: 600;
+    border-color: var(--bevel-light);
+    background: var(--accent);
+    color: var(--on-accent);
   }
 
   .layout {
@@ -152,25 +120,27 @@
   }
   .card {
     display: block;
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-lg);
-    padding: var(--space-5) var(--space-6);
+    background: var(--bar-ref) 0 0 / 100% 4px no-repeat, var(--card);
+    border: 2px outset var(--bevel-mid);
+    border-radius: var(--radius-md);
+    padding: calc(var(--space-5) + 2px) var(--space-6) var(--space-5);
     margin-bottom: var(--space-4);
-    box-shadow: var(--shadow-xs);
+    box-shadow: var(--shadow);
   }
   @media (max-width: 560px) {
     .card { padding: var(--space-4); }
   }
   .article h2 {
+    font-family: var(--font-display);
     font-size: clamp(1.55rem, 3vw, 2rem);
-    letter-spacing: -0.02em;
+    font-weight: 800;
+    letter-spacing: 0.01em;
     margin-bottom: 0.25rem;
-    color: var(--text-primary);
+    color: var(--ink);
     line-height: 1.2;
   }
   .article .desc {
-    color: var(--text-muted);
+    color: var(--muted);
     font-style: italic;
     margin-bottom: var(--space-4);
     font-size: var(--text-sm);
@@ -179,10 +149,11 @@
     float: right;
     max-width: 220px;
     width: 40%;
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     margin: 0 0 0.85rem 1rem;
-    border: 1px solid var(--border-subtle);
-    background: var(--bg-subtle);
+    border: 2px solid var(--bevel-mid);
+    background: var(--well-bg);
+    box-shadow: var(--shadow-sm);
   }
   @media (max-width: 480px) {
     .article img.thumb {
@@ -196,12 +167,12 @@
   .article .extract {
     font-size: 1.03rem;
     line-height: 1.68;
-    color: var(--text-primary);
+    color: var(--ink);
   }
   .article .actions {
     margin-top: var(--space-5);
     padding-top: var(--space-3);
-    border-top: 1px solid var(--border-subtle);
+    border-top: 1px dashed var(--bevel-mid);
     display: flex;
     gap: var(--space-2);
     flex-wrap: wrap;
@@ -209,7 +180,7 @@
   }
 
   .side .card {
-    padding: var(--space-4) var(--space-5);
+    padding: calc(var(--space-4) + 2px) var(--space-5) var(--space-4);
   }
   .side-head {
     display: flex;
@@ -219,28 +190,29 @@
     margin-bottom: var(--space-3);
   }
   .side h3 {
+    font-family: var(--font-mono);
     font-size: 0.76rem;
-    font-weight: 600;
+    font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.07em;
-    color: var(--text-muted);
+    color: var(--accent);
     margin: 0 0 var(--space-3) 0;
   }
   .side-head h3 { margin: 0; }
   .feeditem {
-    border-bottom: 1px solid var(--border-subtle);
+    border-bottom: 1px dashed color-mix(in srgb, var(--bevel-mid) 70%, transparent);
     padding: 0.55rem 0;
     cursor: pointer;
     font-size: 0.89rem;
     line-height: 1.48;
-    color: var(--text-primary);
+    color: var(--ink);
     transition: color var(--dur-fast) var(--ease);
   }
   .feeditem:last-child { border-bottom: none; }
-  .feeditem:hover { color: var(--accent-text); }
+  .feeditem:hover { color: var(--accent); }
   .feeditem .yr {
-    color: var(--accent-text);
-    font-weight: 650;
+    color: var(--accent);
+    font-weight: 700;
     font-family: var(--font-mono);
     margin-right: 0.45rem;
     font-variant-numeric: tabular-nums;
@@ -249,7 +221,7 @@
     display: flex;
     align-items: center;
     gap: var(--space-2);
-    border-bottom: 1px solid var(--border-subtle);
+    border-bottom: 1px dashed color-mix(in srgb, var(--bevel-mid) 70%, transparent);
     padding: 0.48rem 0;
     font-size: 0.9rem;
   }
@@ -258,14 +230,14 @@
     flex: 1;
     cursor: pointer;
     font-weight: 500;
-    color: var(--text-primary);
+    color: var(--ink);
     overflow-wrap: anywhere;
   }
-  .readlist-item span:hover { color: var(--accent-text); }
+  .readlist-item span:hover { color: var(--accent); }
   .readlist-item button {
     border: none;
     background: none;
-    color: var(--text-muted);
+    color: var(--muted);
     cursor: pointer;
     font-size: 0.95rem;
     padding: 0.15rem 0.35rem;
@@ -273,54 +245,71 @@
   }
   .readlist-item button:hover {
     color: var(--rm-hover);
-    background: var(--danger-subtle);
+    background: var(--danger-soft);
   }
   .msg {
     padding: 1.1rem 1.2rem;
-    border-radius: var(--radius-md);
-    background: var(--accent-subtle);
-    border: 1px solid var(--accent-border);
+    border-radius: var(--radius-sm);
+    background: var(--accent-soft);
+    border: 2px solid var(--bevel-mid);
+    border-left: 5px solid var(--accent);
     font-size: 0.95rem;
   }
   .msg.err {
-    background: var(--danger-subtle);
-    border-color: var(--danger-border);
+    background: var(--danger-soft);
+    border-color: var(--alert-red);
+    border-left: 5px solid var(--danger);
   }
   .featured-mini {
     display: flex;
     gap: var(--space-3);
     cursor: pointer;
-    padding: 0.25rem;
+    padding: 0.3rem;
     border-radius: var(--radius-sm);
     transition: background var(--dur-fast) var(--ease);
   }
   .featured-mini:hover {
-    background: var(--bg-subtle);
+    background: var(--surface-2);
   }
   .featured-mini img {
     width: 72px;
     height: 72px;
     object-fit: cover;
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--bevel-mid);
     flex: none;
   }
   .featured-mini b {
     font-size: 0.95rem;
     display: block;
-    color: var(--text-primary);
+    color: var(--ink);
     margin-bottom: 0.15rem;
   }
   .featured-mini small {
-    color: var(--text-muted);
+    color: var(--muted);
     font-size: 0.82rem;
     display: block;
     line-height: 1.4;
   }
-  .loading { color: var(--text-muted); }
+  .loading { color: var(--muted); font-family: var(--font-mono); }
   .empty-side {
-    color: var(--text-muted);
+    color: var(--muted);
     font-size: 0.86rem;
+  }
+
+  :root[data-calm="on"] .app-bar {
+    background: var(--chrome-bg);
+  }
+  :root[data-calm="on"] .card,
+  :root[data-calm="on"] .suggest {
+    background: var(--card);
+    border: 1px solid var(--border);
+    box-shadow: none;
+  }
+  :root[data-calm="on"] .trail-pill {
+    border-style: solid;
+    border-width: 1px;
+    box-shadow: none;
   }
 </style>
 </head>
@@ -328,7 +317,7 @@
 <div class="tool-shell tool-shell--wide wrap">
   <header class="app-bar topbar">
     <div class="app-bar-top">
-      <a class="back" href="index.html">← suite</a>
+      <a class="back" href="index.html">← Local Sea</a>
       <div class="app-bar-title">
         <h1>Wikipedia Reader</h1>
       </div>

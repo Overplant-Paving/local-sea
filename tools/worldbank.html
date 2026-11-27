@@ -3,79 +3,86 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Country Indicator Trends · Local Suite 5</title>
+<title>Country Indicator Trends · Local Sea</title>
 <link rel="stylesheet" href="../core/suite.css" data-suite-inline>
 <style>
-  /* compare-series + error accents, both palettes (AA-checked against --bg-surface) */
-  :root { --cmp: #a3562f; --err: #a14842; }
-  @media (prefers-color-scheme: dark) { :root { --cmp: #d9a05b; --err: #e08b84; } }
-  :root[data-theme="light"] { --cmp: #a3562f; --err: #a14842; }
-  :root[data-theme="dark"]  { --cmp: #d9a05b; --err: #e08b84; }
+  /* Local Sea compare-series accent (Abyssal Seapunk 99 dark + Sunlit Reef 99 light + Calm) */
+  :root,
+  :root[data-theme="dark"] {
+    --cmp: #ffbe0b;
+  }
+  :root[data-theme="light"] {
+    --cmp: #c4105c;
+  }
+  @media (prefers-color-scheme: light) {
+    :root[data-theme="system"] {
+      --cmp: #c4105c;
+    }
+  }
+  :root[data-calm="on"] {
+    --cmp: #e3b341;
+  }
+  :root[data-calm="on"][data-theme="light"] {
+    --cmp: #b81d38;
+  }
 
+  .app-bar {
+    background: var(--bar-ref) 0 0 / 100% 4px no-repeat, var(--chrome-bg);
+  }
   .tool-shell.wrap {
     max-width: 960px;
     margin: 0 auto;
     padding: var(--space-5) var(--space-4) var(--space-6);
   }
-  .page-intro { margin-bottom: var(--space-4); }
-  .page-intro h1 {
-    font-size: var(--text-xl);
-    font-weight: 650;
-    letter-spacing: -0.02em;
-    line-height: 1.2;
-  }
-  .page-intro .tag {
-    color: var(--text-secondary);
-    margin-top: 0.25rem;
-    max-width: 48rem;
-    font-size: var(--text-sm);
-  }
 
   .picker {
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-lg);
-    padding: var(--space-4);
-    box-shadow: var(--shadow-xs);
+    background: var(--bar-ref) 0 0 / 100% 4px no-repeat, var(--card);
+    border: 2px outset var(--bevel-mid);
+    border-radius: var(--radius-md);
+    padding: calc(var(--space-4) + 2px) var(--space-4) var(--space-4);
+    box-shadow: var(--shadow);
   }
   .row { display: flex; gap: 1rem; flex-wrap: wrap; }
   .field { flex: 1 1 240px; min-width: 0; }
   .field label {
     display: block;
+    font-family: var(--font-mono);
     font-size: 0.72rem;
-    font-weight: 600;
+    font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.07em;
-    color: var(--text-secondary);
-    margin-bottom: 0.35rem;
+    color: var(--muted);
+    margin-bottom: 0.32rem;
   }
   .field input {
     width: 100%;
-    padding: 0.6rem 0.85rem;
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-md);
-    background: var(--bg-inset);
-    color: var(--text-primary);
-    font: inherit;
+    padding: 0.56rem 0.8rem;
+    border: 2px inset var(--bevel-mid);
+    border-radius: var(--radius-sm);
+    background: var(--well-bg);
+    color: var(--ink);
+    font-family: var(--font-mono);
     font-size: var(--text-sm);
   }
   .cmpline { display: flex; gap: 0.45rem; align-items: center; }
   .cmpline input { flex: 1; min-width: 0; }
   .cmpline button, .picker-actions button {
-    border: 1px solid var(--border-subtle);
-    background: var(--bg-elevated);
-    color: var(--text-primary);
-    border-radius: var(--radius-md);
-    padding: 0.52rem 0.8rem;
-    font: inherit;
-    font-size: var(--text-xs);
-    font-weight: 500;
+    border: 2px outset var(--bevel-mid);
+    background: var(--surface-2);
+    color: var(--ink);
+    border-radius: var(--radius-sm);
+    padding: 0.48rem 0.8rem;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 700;
     cursor: pointer;
     white-space: nowrap;
+    box-shadow: var(--shadow-sm);
   }
   .cmpline button:hover:not(:disabled), .picker-actions button:hover {
     border-color: var(--accent);
-    color: var(--accent-text);
+    color: var(--accent);
+    background: var(--surface-3);
   }
   .cmpline button:disabled { opacity: 0.45; cursor: default; }
   .picker-foot {
@@ -84,11 +91,11 @@
     justify-content: space-between;
     gap: 0.6rem;
     flex-wrap: wrap;
-    margin-top: 0.65rem;
+    margin-top: 0.7rem;
   }
   .picker-actions { display: flex; gap: 0.45rem; flex-wrap: wrap; }
-  #pickNote { color: var(--err); font-size: var(--text-sm); margin-top: 0.45rem; min-height: 0; }
-  #status { color: var(--text-secondary); font-size: var(--text-xs); }
+  #pickNote { font-family: var(--font-mono); color: var(--err); font-size: var(--text-xs); font-weight: 700; margin-top: 0.45rem; min-height: 0; }
+  #status { font-family: var(--font-mono); color: var(--muted); font-size: var(--text-xs); }
 
   #cards {
     display: grid;
@@ -97,86 +104,141 @@
     margin-top: 1.2rem;
   }
   .card {
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-lg);
-    padding: 1.05rem 1.15rem;
-    box-shadow: var(--shadow-xs);
+    background: var(--bar-ref) 0 0 / 100% 4px no-repeat, var(--card);
+    border: 2px outset var(--bevel-mid);
+    border-radius: var(--radius-md);
+    padding: 1.15rem 1.15rem 1.05rem;
+    box-shadow: var(--shadow);
     display: block;
     min-width: 0;
   }
-  .ind-head { display: flex; align-items: baseline; gap: 0.5rem; flex-wrap: wrap; }
-  .card h2 { font-size: 1rem; font-weight: 650; letter-spacing: -0.01em; color: var(--text-primary); }
-  .unit { color: var(--text-secondary); font-size: var(--text-xs); }
-  .serie { margin-top: 0.75rem; min-width: 0; }
+  .ind-head {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    padding-bottom: 0.45rem;
+    border-bottom: 1px dashed var(--bevel-mid);
+  }
+  .card h2 {
+    font-family: var(--font-display);
+    font-size: 1.02rem;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    color: var(--ink);
+  }
+  .unit { font-family: var(--font-mono); color: var(--muted); font-size: 0.72rem; }
+  .serie { margin-top: 0.78rem; min-width: 0; }
   .legend { display: flex; align-items: baseline; gap: 0.45rem; flex-wrap: wrap; }
-  .dot {
-    width: 0.6rem;
-    height: 0.6rem;
+  .legend .dot {
+    width: 0.62rem;
+    height: 0.62rem;
     border-radius: 50%;
     background: var(--accent);
+    box-shadow: 0 0 6px var(--accent);
     align-self: center;
     flex: none;
   }
-  .serie.b .dot { background: var(--cmp); }
-  .cname { color: var(--text-secondary); font-size: var(--text-xs); font-weight: 500; min-width: 0; overflow-wrap: anywhere; }
+  .serie.b .legend .dot {
+    background: var(--cmp);
+    box-shadow: 0 0 6px var(--cmp);
+  }
+  .cname { color: var(--ink-2); font-size: var(--text-xs); font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
   .val {
-    font-size: 1.35rem;
-    font-weight: 650;
+    font-family: var(--font-mono);
+    font-size: 1.32rem;
+    font-weight: 800;
     letter-spacing: -0.01em;
     font-variant-numeric: tabular-nums;
-    color: var(--text-primary);
+    color: var(--ink);
   }
-  .yr { color: var(--text-secondary); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
-  svg.spark { display: block; width: 100%; height: 44px; margin: 0.45rem 0 0.15rem; }
-  .sline { fill: none; stroke: var(--accent); stroke-width: 1.75; }
+  .yr { font-family: var(--font-mono); color: var(--muted); font-size: 0.74rem; font-variant-numeric: tabular-nums; }
+  svg.spark {
+    display: block;
+    width: 100%;
+    height: 46px;
+    margin: 0.48rem 0 0.22rem;
+    background: var(--well-bg);
+    border: 1px solid var(--bevel-mid);
+    border-radius: var(--radius-xs);
+  }
+  .sline {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
   .serie.b .sline { stroke: var(--cmp); }
-  .delta { font-size: var(--text-xs); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
-  .nodata { color: var(--text-secondary); font-style: italic; font-size: var(--text-sm); margin-top: 0.35rem; }
-  .loadingp { color: var(--text-secondary); font-size: var(--text-sm); margin-top: 0.6rem; }
+  .delta { font-family: var(--font-mono); font-size: 0.74rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .nodata { color: var(--muted); font-style: italic; font-size: var(--text-sm); margin-top: 0.35rem; }
+  .loadingp { font-family: var(--font-mono); color: var(--muted); font-size: var(--text-xs); margin-top: 0.6rem; }
   .stale-note {
-    color: var(--text-secondary);
-    border: 1px dashed var(--border-subtle);
-    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+    color: var(--muted);
+    border: 1px dashed var(--bevel-mid);
+    background: var(--well-bg);
+    border-radius: var(--radius-xs);
     padding: 0.3rem 0.55rem;
-    font-size: 0.76rem;
+    font-size: 0.72rem;
     margin-top: 0.45rem;
     display: inline-block;
   }
   .errbox {
-    border: 1px solid var(--border-subtle);
-    border-left: 3px solid var(--err);
-    border-radius: var(--radius-md);
-    padding: 0.55rem 0.7rem;
-    margin-top: 0.45rem;
+    border: 2px solid var(--alert-red);
+    border-left: 5px solid var(--err);
+    background: var(--danger-soft);
+    border-radius: var(--radius-sm);
+    padding: 0.6rem 0.75rem;
+    margin-top: 0.48rem;
     font-size: var(--text-sm);
   }
-  .errbox.global { margin-top: 1.2rem; padding: 1rem 1.1rem; background: var(--bg-elevated); }
+  .errbox.global { margin-top: 1.2rem; padding: 1rem 1.1rem; background: var(--card); }
   .errbox p { margin: 0; }
   .retry {
-    margin-top: 0.5rem;
-    border: 1px solid var(--border-subtle);
-    background: var(--bg-elevated);
-    color: var(--text-primary);
+    margin-top: 0.55rem;
+    border: 2px outset var(--bevel-mid);
+    background: var(--surface-2);
+    color: var(--ink);
     border-radius: var(--radius-sm);
     padding: 0.3rem 0.75rem;
     cursor: pointer;
-    font: inherit;
-    font-size: var(--text-xs);
-    font-weight: 500;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 700;
+    box-shadow: var(--shadow-sm);
   }
-  input:focus-visible, button:focus-visible, a:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
+  .retry:hover { border-color: var(--accent); color: var(--accent); }
+  footer a { color: var(--accent); }
+
+  :root[data-calm="on"] .app-bar {
+    background: var(--chrome-bg);
   }
-  footer a { color: var(--accent-text); }
+  :root[data-calm="on"] .picker,
+  :root[data-calm="on"] .card,
+  :root[data-calm="on"] .errbox.global {
+    background: var(--card);
+    border: 1px solid var(--border);
+    box-shadow: none;
+  }
+  :root[data-calm="on"] .cmpline button,
+  :root[data-calm="on"] .picker-actions button,
+  :root[data-calm="on"] .retry {
+    border-style: solid;
+    border-width: 1px;
+    box-shadow: none;
+  }
+  :root[data-calm="on"] .legend .dot,
+  :root[data-calm="on"] .serie.b .legend .dot {
+    box-shadow: none;
+  }
 </style>
 </head>
 <body>
 <div class="tool-shell tool-shell--wide wrap">
   <header class="app-bar topbar">
     <div class="app-bar-top">
-      <a class="back" href="index.html">← suite</a>
+      <a class="back" href="index.html">← Local Sea</a>
       <div class="app-bar-title">
         <h1>Country Indicator Trends</h1>
       </div>

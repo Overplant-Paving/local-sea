@@ -3,76 +3,100 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Transit Departure Board · Local Suite</title>
+<title>Transit Departure Board · Local Sea</title>
 <link rel="stylesheet" href="../core/suite.css" data-suite-inline>
 <style>
-  /* tool accents (3-layer, same pattern as core) */
-  :root { --warn: #b0752a; --bad: #c0503f; }
-  @media (prefers-color-scheme: dark) {
-    :root { --warn: #d0a24d; --bad: #e0766a; }
-  }
-  :root[data-theme="light"] { --warn: #b0752a; --bad: #c0503f; }
-  :root[data-theme="dark"] { --warn: #d0a24d; --bad: #e0766a; }
-
   body { padding: var(--space-4) var(--space-3) var(--space-5); }
   .wrap { max-width: 860px; margin: 0 auto; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-md); padding: var(--space-3); box-shadow: var(--elev-1); margin-top: var(--space-3);
-    display: block; flex-direction: row; gap: normal; } /* core .card is a flex column; v1 cards are plain blocks */
-  .card h2 { font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; margin-bottom: .8rem; }
-  label { font-size: .82rem; color: var(--muted); display: block; margin-bottom: .25rem; font-weight: 500; }
-  input, select { width: 100%; padding: .55rem .7rem; font-size: 1rem; color: var(--ink);
-    border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--bg); outline: none; }
-  input:focus, select:focus { border-color: var(--accent); }
-  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: var(--r-pill); overflow: hidden; margin-bottom: .3rem; flex-wrap: wrap; }
-  .seg button { border: none; background: var(--card); color: var(--muted); padding: .4rem 1rem; cursor: pointer; font-size: .88rem; font-weight: 500; }
-  .seg button.on { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+  .card {
+    position: relative;
+    overflow: hidden;
+    background: var(--card);
+    border: 2px outset var(--bevel-mid);
+    border-radius: var(--radius-md);
+    padding: calc(var(--space-4) + 2px) var(--space-4) var(--space-4);
+    box-shadow: var(--shadow);
+    margin-top: var(--space-3);
+    display: block; flex-direction: row; gap: normal;
+  }
+  .card::before {
+    content: "";
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: var(--bar-travel);
+  }
+  .card h2 { font-family: var(--font-mono); font-size: .76rem; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); font-weight: 800; margin-bottom: .8rem; }
+  label { font-family: var(--font-mono); font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); display: block; margin-bottom: .25rem; font-weight: 700; }
+  input, select {
+    width: 100%; padding: .52rem .7rem; font-family: var(--font-mono); font-size: .92rem; color: var(--ink);
+    border: 2px inset var(--bevel-mid); border-radius: var(--radius-sm); background: var(--well-bg); outline: none;
+  }
+  input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+  .seg { margin-bottom: .75rem; flex-wrap: wrap; }
   .row { display: flex; gap: .7rem; align-items: flex-end; flex-wrap: wrap; }
   .row > .grow { flex: 1; min-width: 180px; }
-  .btn { border: 1px solid var(--line); background: var(--chip); color: var(--ink); border-radius: var(--r-sm); padding: .55rem .9rem; cursor: pointer; font-size: .9rem; font-weight: 500; white-space: nowrap; }
-  .btn:hover { border-color: var(--accent); color: var(--accent); }
   .hint { font-size: .82rem; color: var(--muted); margin-top: .5rem; }
-  .err { color: var(--bad); }
-  .stale-note { color: var(--warn); }
-  .board-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: .5rem; }
-  .board-head .stn { font-size: 1.5rem; font-weight: 700; letter-spacing: -.01em; }
-  .board-head .upd { font-size: .8rem; color: var(--muted); }
-  .board-head .upd.stale { color: var(--warn); }
-  .board-tools { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; margin-bottom: .5rem; }
-  .board-tools input { flex: 1; min-width: 160px; padding: .42rem .65rem; font-size: .88rem; }
-  .board-tools .btn { padding: .42rem .75rem; font-size: .82rem; }
-  .dep { display: grid; grid-template-columns: auto 1fr auto; gap: .3rem .9rem; align-items: center; padding: .85rem 0; border-top: 1px solid var(--line); }
+  .err { color: var(--danger); font-weight: 600; }
+  .stale-note { color: var(--warn); font-weight: 600; }
+  .board-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: .65rem; }
+  .board-head .stn { font-family: var(--font-display); font-size: 1.5rem; font-weight: 800; letter-spacing: .01em; }
+  .board-head .upd { font-family: var(--font-mono); font-size: .76rem; color: var(--muted); }
+  .board-head .upd.stale { color: var(--warn); font-weight: 700; }
+  .board-tools { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; margin-bottom: .65rem; }
+  .board-tools input { flex: 1; min-width: 160px; padding: .42rem .65rem; font-size: .86rem; }
+  .board-tools .btn { padding: .42rem .75rem; font-size: .8rem; }
+  .dep { display: grid; grid-template-columns: auto 1fr auto; gap: .3rem .9rem; align-items: center; padding: .85rem 0; border-top: 1px dashed var(--bevel-mid); }
   .dep[hidden] { display: none !important; }
   .dep:first-of-type { border-top: none; }
-  .line-dot { width: .95rem; height: .95rem; border-radius: 4px; flex: none; }
-  .dep .dest { font-size: 1.35rem; font-weight: 600; line-height: 1.15; }
-  .dep .meta { color: var(--muted); font-size: .82rem; grid-column: 2; }
+  .line-dot { width: 1rem; height: 1rem; border-radius: 3px; flex: none; border: 1.5px solid var(--bevel-light); box-shadow: var(--shadow-sm); }
+  .dep .dest { font-size: 1.3rem; font-weight: 700; line-height: 1.15; }
+  .dep .meta { color: var(--muted); font-family: var(--font-mono); font-size: .76rem; grid-column: 2; }
   .times { display: flex; gap: .5rem; align-items: baseline; flex-wrap: wrap; justify-content: flex-end; grid-row: 1 / span 2; grid-column: 3; }
   .t { font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
-  .t.first { font-size: 2rem; font-weight: 700; color: var(--accent); line-height: 1; }
-  .t.first small { font-size: .9rem; color: var(--muted); font-weight: 500; font-family: var(--font-sans); }
+  .t.first { font-size: 2rem; font-weight: 800; color: var(--accent); line-height: 1; }
+  .t.first small { font-size: .86rem; color: var(--muted); font-weight: 600; font-family: var(--font-mono); }
   .t.next { font-size: 1.05rem; color: var(--muted); }
-  .t.now { color: var(--bad); }
+  .t.now { color: var(--danger); }
   .linkgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: .7rem; }
-  .linkcard { border: 1px solid var(--line); border-radius: var(--r-sm); padding: .8rem .9rem; background: var(--bg); text-decoration: none; color: var(--ink); display: block; }
-  .linkcard:hover { border-color: var(--accent); }
-  .linkcard b { display: block; }
-  .linkcard span { color: var(--muted); font-size: .82rem; }
+  .linkcard {
+    border: 2px outset var(--bevel-mid); border-radius: var(--radius-sm); padding: .8rem .9rem;
+    background: var(--surface-2); text-decoration: none; color: var(--ink); display: block; box-shadow: var(--shadow-sm);
+  }
+  .linkcard:hover { border-color: var(--accent); background: var(--surface-3); color: var(--ink); text-decoration: none; }
+  .linkcard b { display: block; font-family: var(--font-mono); font-size: .88rem; }
+  .linkcard span { color: var(--muted); font-size: .8rem; }
   #agencyCard { margin-top: .8rem; }
   #agencyCard .linkcard { border-color: var(--accent); background: var(--accent-soft); }
   #agencyCard .linkcard b { color: var(--accent); }
-  .subhead { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: .75rem;
-    letter-spacing: .08em; text-transform: uppercase; font-weight: 600; margin: 1.1rem 0 .7rem; }
-  .subhead::after { content: ""; flex: 1; height: 1px; background: var(--line); }
-  pre { background: var(--bg); border: 1px solid var(--line); border-radius: var(--r-sm); padding: .8rem; overflow-x: auto; font: .78rem/1.5 var(--font-mono); max-height: 340px; }
-  footer { margin-top: var(--space-5); font-size: .82rem; padding-top: 1rem; color: var(--muted); }
-  code { font: .82rem var(--font-mono); background: var(--chip); padding: .05rem .3rem; border-radius: 5px; }
+  .subhead {
+    display: flex; align-items: center; gap: 10px; color: var(--muted); font-family: var(--font-mono); font-size: .74rem;
+    letter-spacing: .08em; text-transform: uppercase; font-weight: 700; margin: 1.1rem 0 .7rem;
+  }
+  .subhead::after { content: ""; flex: 1; height: 1px; background: var(--bevel-mid); }
+  pre { background: var(--well-bg); border: 2px inset var(--bevel-mid); border-radius: var(--radius-sm); padding: .8rem; overflow-x: auto; font: .78rem/1.5 var(--font-mono); max-height: 340px; }
+  footer { margin-top: var(--space-5); font-size: .8rem; padding-top: 1rem; color: var(--muted); }
+
+  :root[data-calm="on"] .card,
+  :root[data-calm="on"] .linkcard,
+  :root[data-calm="on"] input,
+  :root[data-calm="on"] select,
+  :root[data-calm="on"] pre {
+    border: 1px solid var(--border);
+    box-shadow: none;
+  }
+  :root[data-calm="on"] .line-dot { box-shadow: none; border-color: var(--border); }
+  :root[data-calm="on"] .card::before { display: none; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="app-bar topbar">
     <div class="app-bar-top">
-      <a class="back" href="index.html">← suite</a>
+      <a class="back" href="index.html">← Local Sea</a>
       <div class="app-bar-title">
         <h1>Transit Departure Board</h1>
       </div>
@@ -255,7 +279,7 @@ async function loadBartBoard() {
     const etds = stn.etd.slice().sort((a, b) => firstMin(a) - firstMin(b));
     for (const e of etds) {
       const est = e.estimate || [];
-      const color = est[0] && est[0].hexcolor ? est[0].hexcolor : "#888";
+      const color = est[0] && est[0].hexcolor ? est[0].hexcolor : "var(--accent)";
       const dep = document.createElement("div");
       dep.className = "dep";
       const dot = document.createElement("span"); dot.className = "line-dot"; dot.style.background = color;

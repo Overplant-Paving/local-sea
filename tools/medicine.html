@@ -3,35 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Medicine Cabinet Lookup · Local Suite 5</title>
+<title>Medicine Cabinet Lookup · Local Sea</title>
 <link rel="stylesheet" href="../core/suite.css" data-suite-inline>
 <style>
-  /* tool accents: recall/warning palette (3-layer, same pattern as core) */
+  /* Local Sea tool alias — inherits core --warn, --warn-soft, --danger, --on-accent */
   :root {
-    --warn: #8c550e;
-    --bad: #b42f24;
-    --warn-soft: #f5ebd8;
-    --on-accent: #fffdf9;
+    --bad: var(--danger);
   }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --warn: #ebb055;
-      --bad: #f27d72;
-      --warn-soft: #33291a;
-      --on-accent: #121519;
-    }
-  }
-  :root[data-theme="light"] {
-    --warn: #8c550e;
-    --bad: #b42f24;
-    --warn-soft: #f5ebd8;
-    --on-accent: #fffdf9;
-  }
-  :root[data-theme="dark"] {
-    --warn: #ebb055;
-    --bad: #f27d72;
-    --warn-soft: #33291a;
-    --on-accent: #121519;
+
+  .app-bar {
+    background: var(--bar-health) 0 0 / 100% 4px no-repeat, var(--chrome-bg);
   }
 
   form {
@@ -41,34 +22,38 @@
   }
   input[type="search"]#q {
     flex: 1;
-    padding: 0.68rem 1rem;
-    font-size: 1rem;
-    color: var(--text-primary);
-    border: 1px solid var(--border-default);
-    border-radius: var(--radius-md);
-    background: var(--bg-elevated);
-    box-shadow: var(--shadow-xs);
+    padding: 0.66rem 0.95rem;
+    font-size: 0.98rem;
+    color: var(--ink);
+    border: 2px inset var(--bevel-mid);
+    border-radius: var(--radius-sm);
+    background: var(--well-bg);
     outline: none;
   }
   input[type="search"]#q:focus {
     border-color: var(--accent);
-    box-shadow: 0 0 0 3px var(--accent-subtle);
+    box-shadow: 0 0 0 2px var(--accent-soft);
   }
   button.go {
-    border: 1px solid var(--accent);
+    border: 2px outset var(--bevel-light);
     background: var(--accent);
     color: var(--on-accent);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     padding: 0 1.25rem;
-    font: inherit;
-    font-size: 0.96rem;
-    font-weight: 600;
+    font-family: var(--font-mono);
+    font-size: 0.92rem;
+    font-weight: 700;
     cursor: pointer;
     white-space: nowrap;
+    box-shadow: var(--shadow-sm);
     transition: background var(--dur-fast) var(--ease);
   }
   button.go:hover {
     background: var(--accent-hover);
+  }
+  button.go:active {
+    border-style: inset;
+    transform: translate(1px, 1px);
   }
 
   .history-row {
@@ -78,7 +63,7 @@
     gap: 0.5rem;
     flex-wrap: wrap;
     min-height: 1.5rem;
-    margin-top: 0.25rem;
+    margin-top: 0.3rem;
   }
   .history {
     display: flex;
@@ -87,28 +72,34 @@
     align-items: center;
   }
   .history button {
-    border: 1px solid var(--border-default);
-    background: var(--bg-elevated);
-    color: var(--text-secondary);
-    border-radius: var(--radius-pill);
-    padding: 0.22rem 0.72rem;
-    font: inherit;
-    font-size: 0.8rem;
-    font-weight: 500;
+    border: 2px outset var(--bevel-mid);
+    background: var(--surface-2);
+    color: var(--ink-2);
+    border-radius: var(--radius-sm);
+    padding: 0.22rem 0.7rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
     cursor: pointer;
-    transition: border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+    box-shadow: var(--shadow-sm);
+    transition: border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
   }
   .history button:hover {
-    color: var(--accent-text);
+    color: var(--accent);
     border-color: var(--accent);
-    background: var(--accent-subtle);
+    background: var(--surface-3);
+  }
+  .history button:active {
+    border-style: inset;
+    transform: translate(1px, 1px);
   }
   .clear-hist {
     border: none;
     background: none;
-    color: var(--text-muted);
-    font: inherit;
+    color: var(--muted);
+    font-family: var(--font-mono);
     font-size: 0.76rem;
+    font-weight: 700;
     cursor: pointer;
     padding: 0.15rem 0.4rem;
     text-decoration: underline;
@@ -119,14 +110,15 @@
 
   .disclaimer {
     background: var(--warn-soft);
-    color: var(--text-primary);
-    border: 1px solid color-mix(in srgb, var(--warn) 38%, var(--border-subtle));
-    border-left: 4px solid var(--warn);
-    border-radius: var(--radius-md);
+    color: var(--ink);
+    border: 2px solid var(--warn-border);
+    border-left: 5px solid var(--warn);
+    border-radius: var(--radius-sm);
     padding: 0.75rem 1rem;
     margin: var(--space-4) 0;
     font-size: 0.9rem;
     line-height: 1.5;
+    box-shadow: var(--shadow-sm);
   }
   .disclaimer b {
     color: var(--warn);
@@ -136,21 +128,22 @@
     display: block;
     flex-direction: row;
     gap: normal;
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-lg);
-    padding: 1.15rem 1.25rem;
+    background: var(--bar-health) 0 0 / 100% 4px no-repeat, var(--card);
+    border: 2px outset var(--bevel-mid);
+    border-radius: var(--radius-md);
+    padding: 1.25rem 1.25rem 1.15rem;
     margin-top: var(--space-4);
-    box-shadow: var(--shadow-xs);
+    box-shadow: var(--shadow);
   }
   .drughead h2, h2.drughead {
+    font-family: var(--font-display);
     font-size: 1.35rem;
-    font-weight: 700;
-    letter-spacing: -0.015em;
-    color: var(--text-primary);
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    color: var(--ink);
   }
   .drughead .gen {
-    color: var(--text-secondary);
+    color: var(--ink-2);
     font-size: 0.94rem;
     margin-top: 0.15rem;
   }
@@ -160,14 +153,31 @@
     gap: 0.4rem;
     margin-top: 0.6rem;
   }
-  .pill {
-    font-size: 0.75rem;
-    font-weight: 500;
-    padding: 0.2rem 0.62rem;
-    border-radius: var(--radius-pill);
-    background: var(--chip);
-    color: var(--text-secondary);
-    border: 1px solid var(--border-subtle);
+  span.pill {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 0.2rem 0.6rem;
+    border-radius: var(--radius-xs);
+    background: var(--well-bg);
+    color: var(--ink-2);
+    border: 1px solid var(--bevel-mid);
+    cursor: default;
+  }
+  .starter-chips button.pill {
+    border: 2px outset var(--bevel-mid);
+    background: var(--surface-2);
+    color: var(--ink);
+    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 700;
+    box-shadow: var(--shadow-sm);
+  }
+  .starter-chips button.pill:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--surface-3);
   }
 
   .label-tools {
@@ -176,22 +186,22 @@
     gap: 0.5rem;
     flex-wrap: wrap;
     margin: 0.9rem 0 0.5rem;
-    padding: 0.55rem 0.75rem;
-    background: var(--bg-subtle);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-md);
+    padding: 0.58rem 0.75rem;
+    background: var(--surface-2);
+    border: 1px solid var(--bevel-mid);
+    border-radius: var(--radius-sm);
   }
   .label-tools input[type="search"] {
     flex: 1 1 180px;
     padding: 0.36rem 0.68rem;
     font-size: var(--text-sm);
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-default);
+    background: var(--well-bg);
+    border: 2px inset var(--bevel-mid);
     border-radius: var(--radius-sm);
   }
 
   details.sec {
-    border-top: 1px solid var(--border-subtle);
+    border-top: 1px dashed var(--bevel-mid);
     padding: 0.55rem 0 0.2rem;
   }
   details.sec:first-of-type {
@@ -199,9 +209,9 @@
   }
   details.sec > summary {
     cursor: pointer;
-    font-weight: 650;
+    font-weight: 700;
     font-size: 0.98rem;
-    color: var(--text-primary);
+    color: var(--ink);
     list-style: none;
     display: flex;
     align-items: center;
@@ -213,7 +223,7 @@
   }
   details.sec > summary::before {
     content: "▸";
-    color: var(--accent-text);
+    color: var(--accent);
     transition: transform 0.15s;
   }
   details.sec[open] > summary::before {
@@ -221,7 +231,7 @@
   }
   details.sec .content {
     font-size: 0.92rem;
-    color: var(--text-primary);
+    color: var(--ink);
     padding: 0.25rem 0 0.65rem 1.15rem;
     line-height: 1.6;
   }
@@ -234,15 +244,15 @@
   }
 
   .recalls .r {
-    border: 1px solid var(--border-subtle);
+    border: 1px solid var(--bevel-mid);
     border-left: 4px solid var(--warn);
-    background: var(--bg-canvas);
-    border-radius: var(--radius-md);
-    padding: 0.7rem 0.9rem;
+    background: var(--surface-2);
+    border-radius: var(--radius-sm);
+    padding: 0.72rem 0.9rem;
     margin-top: 0.65rem;
   }
   .recalls .r.c1 { border-left-color: var(--bad); }
-  .recalls .r.c3 { border-left-color: var(--text-muted); }
+  .recalls .r.c3 { border-left-color: var(--muted); }
   .recalls .cls {
     font-family: var(--font-mono);
     font-size: 0.74rem;
@@ -252,24 +262,24 @@
   }
   .recalls .c1 .cls { color: var(--bad); }
   .recalls .c2 .cls { color: var(--warn); }
-  .recalls .c3 .cls { color: var(--text-muted); }
+  .recalls .c3 .cls { color: var(--muted); }
   .recalls .rdesc {
     font-weight: 600;
-    color: var(--text-primary);
+    color: var(--ink);
     margin: 0.2rem 0;
   }
   .recalls .rmeta {
     font-size: 0.82rem;
-    color: var(--text-secondary);
+    color: var(--ink-2);
   }
   .stamp {
     font-family: var(--font-mono);
     font-size: 0.76rem;
-    color: var(--text-muted);
+    color: var(--muted);
     margin-top: 0.85rem;
   }
   .empty, .err {
-    color: var(--text-secondary);
+    color: var(--ink-2);
   }
   .err b {
     color: var(--bad);
@@ -277,17 +287,29 @@
   .starter-chips {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.4rem;
+    gap: 0.45rem;
     justify-content: center;
     margin-top: 0.75rem;
   }
-  footer {
-    margin-top: 2.5rem;
-    font-size: 0.82rem;
-    padding-top: 1rem;
-  }
   .spin {
-    color: var(--text-muted);
+    color: var(--muted);
+  }
+
+  :root[data-calm="on"] .app-bar {
+    background: var(--chrome-bg);
+  }
+  :root[data-calm="on"] .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    box-shadow: none;
+  }
+  :root[data-calm="on"] .disclaimer,
+  :root[data-calm="on"] button.go,
+  :root[data-calm="on"] .history button,
+  :root[data-calm="on"] .starter-chips button.pill {
+    border-style: solid;
+    border-width: 1px;
+    box-shadow: none;
   }
 </style>
 </head>
@@ -295,7 +317,7 @@
 <div class="tool-shell wrap">
   <header class="app-bar topbar">
     <div class="app-bar-top">
-      <a class="back" href="index.html">← suite</a>
+      <a class="back" href="index.html">← Local Sea</a>
       <div class="app-bar-title">
         <h1>Medicine Cabinet Lookup</h1>
       </div>

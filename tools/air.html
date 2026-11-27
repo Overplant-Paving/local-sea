@@ -3,131 +3,152 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Air Quality &amp; UV Panel · Local Suite</title>
+<title>Air Quality &amp; UV Panel · Local Sea</title>
 <link rel="stylesheet" href="../core/suite.css" data-suite-inline>
 <style>
-  /* tool accents (3-layer, same pattern as core) — Phase 4 a11y: EPA band colors used
-     as TEXT need theme-aware variants (the raw scale colors fail WCAG AA as text on the
-     card in one theme or the other); the scale gradient, pin, and pill/badge backgrounds
-     keep the exact EPA colors. --errnote: the first-run error note. */
-  :root { --t-good: #39833c; --t-moderate: #827521; --t-usg: #a66723; --t-unhealthy: #cd483b;
-    --t-veryunhealthy: #8b61bc; --t-hazardous: #7a3b45; --errnote: #c0392b; }
-  @media (prefers-color-scheme: dark) {
-    :root { --t-good: #5cb85c; --t-moderate: #d6c34a; --t-usg: #e2a24f; --t-unhealthy: #e0685a;
-      --t-veryunhealthy: #a17bd6; --t-hazardous: #a67c82; --errnote: #cf695e; }
+  /* tool accents: Abyssal Seapunk (default dark) + Sunlit Reef 99 (light) EPA AQI/UV tiers.
+     All text variants (--t-*) and badge/pill pairings (--band-* / --on-band-*) meet WCAG AA. */
+  :root, :root[data-theme="dark"] {
+    --t-good: #b5ff00; --t-moderate: #ffe66d; --t-usg: #ffbe0b; --t-unhealthy: #ff6b8b;
+    --t-veryunhealthy: #d09bff; --t-hazardous: #ff8fab; --errnote: #ff6b8b;
+    --band-good: #b5ff00; --on-band-good: #011017;
+    --band-mod: #ffe66d; --on-band-mod: #011017;
+    --band-usg: #ffbe0b; --on-band-usg: #011017;
+    --band-unh: #ff6b8b; --on-band-unh: #011017;
+    --band-vunh: #c77dff; --on-band-vunh: #011017;
+    --band-haz: #b3124d; --on-band-haz: #ffffff;
   }
-  :root[data-theme="light"] { --t-good: #39833c; --t-moderate: #827521; --t-usg: #a66723;
-    --t-unhealthy: #cd483b; --t-veryunhealthy: #8b61bc; --t-hazardous: #7a3b45; --errnote: #c0392b; }
-  :root[data-theme="dark"] { --t-good: #5cb85c; --t-moderate: #d6c34a; --t-usg: #e2a24f;
-    --t-unhealthy: #e0685a; --t-veryunhealthy: #a17bd6; --t-hazardous: #a67c82; --errnote: #cf695e; }
+  :root[data-theme="light"] {
+    --t-good: #1b6b2d; --t-moderate: #735c00; --t-usg: #9c4d00; --t-unhealthy: #c4105c;
+    --t-veryunhealthy: #6c27b0; --t-hazardous: #7a1038; --errnote: #c4105c;
+    --band-good: #1b6b2d; --on-band-good: #f4fffe;
+    --band-mod: #d4b000; --on-band-mod: #03232c;
+    --band-usg: #e07600; --on-band-usg: #03232c;
+    --band-unh: #c4105c; --on-band-unh: #f4fffe;
+    --band-vunh: #7b2cbf; --on-band-vunh: #f4fffe;
+    --band-haz: #7a1038; --on-band-haz: #f4fffe;
+  }
+  @media (prefers-color-scheme: light) {
+    :root[data-theme="system"] {
+      --t-good: #1b6b2d; --t-moderate: #735c00; --t-usg: #9c4d00; --t-unhealthy: #c4105c;
+      --t-veryunhealthy: #6c27b0; --t-hazardous: #7a1038; --errnote: #c4105c;
+      --band-good: #1b6b2d; --on-band-good: #f4fffe;
+      --band-mod: #d4b000; --on-band-mod: #03232c;
+      --band-usg: #e07600; --on-band-usg: #03232c;
+      --band-unh: #c4105c; --on-band-unh: #f4fffe;
+      --band-vunh: #7b2cbf; --on-band-vunh: #f4fffe;
+      --band-haz: #7a1038; --on-band-haz: #f4fffe;
+    }
+  }
 
   .locbar {
     display: flex; align-items: center; gap: .5rem; flex-wrap: wrap;
     margin: .2rem 0 1.15rem; color: var(--text-secondary); font-size: .88rem;
-    padding: .6rem .9rem; background: var(--bg-elevated);
-    border: 1px solid var(--border-subtle); border-radius: var(--radius-md);
+    padding: .6rem .9rem; background: var(--card);
+    border: 2px outset var(--bevel-mid); border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
   }
-  .locbar .loclabel { color: var(--text-primary); font-weight: 600; }
+  .locbar .loclabel { color: var(--text-primary); font-weight: 700; }
   .linklike {
     background: none; border: none; color: var(--accent); cursor: pointer;
-    font-size: .84rem; padding: 0; text-decoration: underline; font-weight: 500;
+    font-family: var(--font-mono); font-size: .82rem; padding: 0; text-decoration: underline; font-weight: 700;
   }
-  .updated { font-size: .78rem; color: var(--text-secondary); margin-left: auto; font-variant-numeric: tabular-nums; }
+  .updated { font-family: var(--font-mono); font-size: .78rem; color: var(--text-secondary); margin-left: auto; font-variant-numeric: tabular-nums; }
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
   @media (max-width: 680px) { .grid { grid-template-columns: 1fr; } }
   .panel {
-    background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-xs); padding: 1.1rem 1.15rem 1.2rem;
+    padding: 1.1rem 1.15rem 1.2rem;
   }
-  .p-label {
-    font-size: .72rem; text-transform: uppercase; letter-spacing: .08em;
-    color: var(--text-secondary); margin-bottom: .75rem; font-weight: 600;
+  .panel .p-label {
+    background: var(--bar-sky);
+    margin: -1.1rem -1.15rem .9rem;
   }
   .hero { display: flex; align-items: flex-end; gap: 1rem; }
-  .hero .num { font-size: 3.5rem; font-weight: 800; line-height: .9; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-  .hero .cat { font-size: 1.15rem; font-weight: 700; padding-bottom: .35rem; }
+  .hero .num { font-family: var(--font-mono); font-size: 3.5rem; font-weight: 800; line-height: .9; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .hero .cat { font-family: var(--font-display); font-size: 1.15rem; font-weight: 800; padding-bottom: .35rem; }
   .hero .cat small {
-    display: block; font-size: .72rem; font-weight: 500; text-transform: uppercase;
+    display: block; font-family: var(--font-mono); font-size: .72rem; font-weight: 700; text-transform: uppercase;
     letter-spacing: .07em; color: var(--text-secondary);
   }
   .scale {
-    height: 8px; border-radius: 5px; position: relative; margin: 1rem 0 .35rem;
-    background: linear-gradient(90deg, #4caf50 0%, #cbb733 25%, #e08b2f 42%, #d34a3d 57%, #8e63c0 78%, #7a3b45 100%);
+    height: 10px; border-radius: var(--radius-xs); position: relative; margin: 1rem 0 .35rem;
+    border: 1px solid var(--bevel-mid);
+    background: linear-gradient(90deg, var(--band-good) 0%, var(--band-mod) 25%, var(--band-usg) 42%, var(--band-unh) 57%, var(--band-vunh) 78%, var(--band-haz) 100%);
   }
   .scale .pin {
-    position: absolute; top: -4px; width: 4px; height: 16px; background: var(--text-primary);
-    border-radius: 3px; box-shadow: 0 0 0 2px var(--bg-elevated); transform: translateX(-50%);
+    position: absolute; top: -4px; width: 5px; height: 16px; background: var(--ink);
+    border-radius: 2px; box-shadow: 0 0 0 2px var(--well-bg); transform: translateX(-50%);
   }
-  .scale-lbls { display: flex; justify-content: space-between; font-size: .68rem; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+  .scale-lbls { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: .68rem; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
   .advice {
     margin-top: .9rem; font-size: .88rem; color: var(--text-primary); background: var(--accent-subtle);
-    border-radius: var(--radius-md); padding: .65rem .8rem; line-height: 1.45;
+    border: 1px solid var(--bevel-mid); border-left: 4px solid var(--accent);
+    border-radius: var(--radius-sm); padding: .65rem .8rem; line-height: 1.45;
   }
   .polls {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--border-subtle);
-    border: 1px solid var(--border-subtle); border-radius: var(--radius-md); overflow: hidden; margin-top: .3rem;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--bevel-mid);
+    border: 2px inset var(--bevel-mid); border-radius: var(--radius-sm); overflow: hidden; margin-top: .3rem;
   }
-  .poll { background: var(--bg-elevated); padding: .7rem .85rem; }
-  .poll .k { font-size: .68rem; text-transform: uppercase; letter-spacing: .06em; color: var(--text-secondary); font-weight: 600; }
-  .poll .v { font-size: 1.25rem; font-weight: 700; margin-top: .12rem; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+  .poll { background: var(--surface-2); padding: .7rem .85rem; }
+  .poll .k { font-family: var(--font-mono); font-size: .68rem; text-transform: uppercase; letter-spacing: .06em; color: var(--text-secondary); font-weight: 700; }
+  .poll .v { font-family: var(--font-mono); font-size: 1.25rem; font-weight: 800; margin-top: .12rem; color: var(--accent); font-variant-numeric: tabular-nums; }
   .poll .v small { font-size: .72rem; color: var(--text-secondary); font-weight: 500; }
   .uv-hero { display: flex; align-items: center; gap: 1rem; }
   .uv-pill {
-    font-size: 2.35rem; font-weight: 800; color: #fff; border-radius: var(--radius-md);
+    font-family: var(--font-mono); font-size: 2.35rem; font-weight: 800; border-radius: var(--radius-sm);
+    border: 2px outset var(--bevel-light);
     padding: .35rem 1rem; line-height: 1; font-variant-numeric: tabular-nums;
   }
-  .uv-cat { font-size: 1.1rem; font-weight: 700; color: var(--text-primary); }
-  .uv-cat small { display: block; font-size: .78rem; font-weight: 500; color: var(--text-secondary); margin-top: .15rem; }
+  .uv-cat { font-family: var(--font-display); font-size: 1.1rem; font-weight: 800; color: var(--text-primary); }
+  .uv-cat small { display: block; font-family: var(--font-sans); font-size: .78rem; font-weight: 500; color: var(--text-secondary); margin-top: .15rem; }
   .outlook { display: flex; flex-direction: column; gap: .4rem; margin-top: .3rem; }
   .day {
     display: grid; grid-template-columns: 3.2rem 1fr auto; align-items: center; gap: .7rem;
-    padding: .4rem .2rem; border-bottom: 1px dashed var(--border-subtle);
+    padding: .4rem .2rem; border-bottom: 1px dashed color-mix(in srgb, var(--bevel-mid) 70%, transparent);
   }
   .day:last-child { border-bottom: none; }
-  .day .dn { font-weight: 600; font-size: .88rem; color: var(--text-primary); }
-  .day .bar { height: 8px; border-radius: 5px; background: var(--bg-subtle); position: relative; overflow: hidden; }
-  .day .bar span { position: absolute; inset: 0 auto 0 0; border-radius: 5px; }
-  .day .val { font-size: .84rem; font-weight: 600; text-align: right; white-space: nowrap; min-width: 3.4rem; font-variant-numeric: tabular-nums; }
-  .badge {
-    display: inline-block; font-size: .7rem; font-weight: 700; color: #fff;
-    border-radius: var(--radius-sm); padding: .12rem .42rem;
+  .day .dn { font-family: var(--font-mono); font-weight: 700; font-size: .84rem; color: var(--text-primary); }
+  .day .bar { height: 9px; border-radius: var(--radius-xs); background: var(--well-bg); border: 1px solid var(--bevel-mid); position: relative; overflow: hidden; }
+  .day .bar span { position: absolute; inset: 0 auto 0 0; border-radius: 1px; }
+  .day .val { font-family: var(--font-mono); font-size: .82rem; font-weight: 700; text-align: right; white-space: nowrap; min-width: 3.4rem; font-variant-numeric: tabular-nums; }
+  .day .badge {
+    display: inline-block; font-size: .7rem; font-weight: 800; border-color: transparent;
+    border-radius: var(--radius-xs); padding: .12rem .42rem;
   }
   .card-msg { text-align: center; color: var(--text-secondary); padding: 1.6rem 1.4rem; }
-  .card-msg .big { font-size: 1.15rem; color: var(--text-primary); margin-bottom: .4rem; font-weight: 600; }
+  .card-msg .big { font-family: var(--font-display); font-size: 1.15rem; color: var(--text-primary); margin-bottom: .4rem; font-weight: 800; }
   .field { margin: .8rem auto; max-width: 320px; text-align: left; }
-  .field label { display: block; font-size: .8rem; color: var(--text-secondary); margin-bottom: .3rem; }
-  .field input {
-    width: 100%; padding: .55rem .75rem; font-size: .95rem; color: var(--text-primary);
-    border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-subtle);
-  }
-  .field input:focus { outline: none; border-color: var(--accent); background: var(--bg-elevated); }
+  .field label { display: block; font-family: var(--font-mono); font-size: .76rem; text-transform: uppercase; color: var(--text-secondary); margin-bottom: .3rem; font-weight: 700; }
+  .field input { width: 100%; }
   .coord-row {
     display: grid; grid-template-columns: 1fr 1fr auto; gap: .45rem;
     max-width: 320px; margin: .6rem auto 0; align-items: end; text-align: left;
   }
-  .coord-row label { display: block; font-size: .74rem; color: var(--text-secondary); margin-bottom: .2rem; }
-  .coord-row input {
-    width: 100%; padding: .45rem .6rem; font-size: .88rem; color: var(--text-primary);
-    border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-subtle);
-  }
+  .coord-row label { display: block; font-family: var(--font-mono); font-size: .72rem; text-transform: uppercase; color: var(--text-secondary); margin-bottom: .2rem; }
+  .coord-row input { width: 100%; }
   .btn {
-    border: 1px solid transparent; border-radius: var(--radius-md); padding: .55rem 1rem; cursor: pointer;
-    font-size: .9rem; font-weight: 600; background: var(--accent); color: var(--on-accent);
+    background: var(--accent); border-color: var(--bevel-light); color: var(--on-accent);
   }
-  .btn.ghost { background: var(--bg-elevated); border: 1px solid var(--border-subtle); color: var(--text-primary); }
-  .btn.ghost:hover { border-color: var(--border-strong); background: var(--bg-subtle); }
-  .btn.sm { padding: .35rem .7rem; font-size: .8rem; }
+  .btn:hover { background: var(--accent-hover); border-color: var(--bevel-light); color: var(--on-accent); }
+  .btn.ghost { background: var(--surface-2); border-color: var(--bevel-mid); color: var(--ink); }
+  .btn.ghost:hover { border-color: var(--accent); background: var(--surface-3); color: var(--ink); }
+  .btn.sm { padding: .35rem .7rem; font-size: .78rem; }
+  .app-bar-actions .btn.sm { height: 2.2rem; }
   .row { display: flex; gap: .6rem; flex-wrap: wrap; justify-content: center; }
   .notice { font-size: .82rem; color: var(--text-secondary); margin-top: .6rem; }
-  .sub-meta { font-size: .78rem; color: var(--text-secondary); margin-top: .65rem; line-height: 1.4; }
+  .sub-meta { font-family: var(--font-mono); font-size: .76rem; color: var(--text-secondary); margin-top: .65rem; line-height: 1.4; }
   footer { margin-top: 2rem; font-size: .8rem; padding-top: 1rem; color: var(--text-secondary); }
-  .skel { background: var(--bg-subtle); border-radius: var(--radius-md); animation: pulse 1.3s ease-in-out infinite; }
-  @keyframes pulse { 50% { opacity: .5; } }
-  @media (prefers-reduced-motion: reduce) { .skel { animation: none; } }
   @media (max-width: 600px) {
     .app-bar-top { flex-wrap: wrap; }
     .app-bar-title { flex: 1 1 60%; }
     .app-bar-actions { margin-left: auto; }
+  }
+
+  :root[data-calm="on"] .locbar,
+  :root[data-calm="on"] .polls,
+  :root[data-calm="on"] .uv-pill {
+    border: 1px solid var(--border);
+    box-shadow: none;
   }
 </style>
 </head>
@@ -135,7 +156,7 @@
 <div class="tool-shell tool-shell--wide wrap">
   <header class="app-bar topbar">
     <div class="app-bar-top">
-      <a class="back" href="index.html">← Suite</a>
+      <a class="back" href="index.html">← Local Sea</a>
       <div class="app-bar-title"><h1>Air Quality &amp; UV Panel</h1></div>
       <div class="app-bar-actions">
         <button class="btn ghost sm" id="refreshBtn" type="button" title="Refresh air quality data">↻ Refresh</button>
@@ -192,21 +213,21 @@ function relTime(ms) {
    tcol = theme-aware TEXT variant (hero number/category); badgeBg/badgeInk = the small
    outlook badge, its bg nudged only where neither white nor dark ink could reach AA. */
 const AQI = [
-  { max: 50,  cat: "Good",                            col: "#4caf50", tcol: "var(--t-good)",          badgeBg: "#4caf50", badgeInk: "#1e2418", pillInk: "#fff",    advice: "Air quality is satisfactory; enjoy your usual outdoor activities." },
-  { max: 100, cat: "Moderate",                         col: "#cbb733", tcol: "var(--t-moderate)",      badgeBg: "#cbb733", badgeInk: "#1e2418", pillInk: "#1e2418", advice: "Acceptable. Unusually sensitive people may consider limiting prolonged outdoor exertion." },
-  { max: 150, cat: "Unhealthy for Sensitive Groups",   col: "#e08b2f", tcol: "var(--t-usg)",           badgeBg: "#e08b2f", badgeInk: "#1e2418", pillInk: "#1e2418", advice: "Sensitive groups (heart/lung conditions, kids, older adults) should reduce prolonged outdoor exertion." },
-  { max: 200, cat: "Unhealthy",                         col: "#d34a3d", tcol: "var(--t-unhealthy)",     badgeBg: "#cb473b", badgeInk: "#fff",    pillInk: "#fff",    advice: "Everyone may begin to feel effects; sensitive groups should avoid prolonged outdoor exertion." },
-  { max: 300, cat: "Very Unhealthy",                    col: "#8e63c0", tcol: "var(--t-veryunhealthy)", badgeBg: "#8d62be", badgeInk: "#fff",    pillInk: "#fff",    advice: "Health alert: the risk of effects is increased for everyone. Limit time outdoors." },
-  { max: 9999,cat: "Hazardous",                         col: "#7a3b45", tcol: "var(--t-hazardous)",     badgeBg: "#7a3b45", badgeInk: "#fff",    pillInk: "#fff",    advice: "Emergency conditions. Everyone should avoid outdoor exertion; stay indoors." }
+  { max: 50,  cat: "Good",                            col: "var(--band-good)", tcol: "var(--t-good)",          badgeBg: "var(--band-good)", badgeInk: "var(--on-band-good)", pillInk: "var(--on-band-good)", advice: "Air quality is satisfactory; enjoy your usual outdoor activities." },
+  { max: 100, cat: "Moderate",                         col: "var(--band-mod)",  tcol: "var(--t-moderate)",      badgeBg: "var(--band-mod)",  badgeInk: "var(--on-band-mod)",  pillInk: "var(--on-band-mod)",  advice: "Acceptable. Unusually sensitive people may consider limiting prolonged outdoor exertion." },
+  { max: 150, cat: "Unhealthy for Sensitive Groups",   col: "var(--band-usg)",  tcol: "var(--t-usg)",           badgeBg: "var(--band-usg)",  badgeInk: "var(--on-band-usg)",  pillInk: "var(--on-band-usg)",  advice: "Sensitive groups (heart/lung conditions, kids, older adults) should reduce prolonged outdoor exertion." },
+  { max: 200, cat: "Unhealthy",                         col: "var(--band-unh)",  tcol: "var(--t-unhealthy)",     badgeBg: "var(--band-unh)",  badgeInk: "var(--on-band-unh)",  pillInk: "var(--on-band-unh)",  advice: "Everyone may begin to feel effects; sensitive groups should avoid prolonged outdoor exertion." },
+  { max: 300, cat: "Very Unhealthy",                    col: "var(--band-vunh)", tcol: "var(--t-veryunhealthy)", badgeBg: "var(--band-vunh)", badgeInk: "var(--on-band-vunh)", pillInk: "var(--on-band-vunh)", advice: "Health alert: the risk of effects is increased for everyone. Limit time outdoors." },
+  { max: 9999,cat: "Hazardous",                         col: "var(--band-haz)",  tcol: "var(--t-hazardous)",     badgeBg: "var(--band-haz)",  badgeInk: "var(--on-band-haz)",  pillInk: "var(--on-band-haz)",  advice: "Emergency conditions. Everyone should avoid outdoor exertion; stay indoors." }
 ];
 function aqiBand(v) { return AQI.find(b => v <= b.max) || AQI[AQI.length-1]; }
 
 const UVB = [
-  { max: 2,   cat: "Low",       col: "#4caf50", badgeBg: "#4caf50", badgeInk: "#1e2418", pillInk: "#fff",    advice: "No protection needed." },
-  { max: 5,   cat: "Moderate",  col: "#cbb733", badgeBg: "#cbb733", badgeInk: "#1e2418", pillInk: "#1e2418", advice: "Seek shade near midday; hat and sunscreen." },
-  { max: 7,   cat: "High",      col: "#e08b2f", badgeBg: "#e08b2f", badgeInk: "#1e2418", pillInk: "#1e2418", advice: "Protection required — SPF 30+, hat, sunglasses." },
-  { max: 10,  cat: "Very High", col: "#d34a3d", badgeBg: "#cb473b", badgeInk: "#fff",    pillInk: "#fff",    advice: "Extra protection; avoid the sun 10am–4pm." },
-  { max: 99,  cat: "Extreme",   col: "#8e63c0", badgeBg: "#8d62be", badgeInk: "#fff",    pillInk: "#fff",    advice: "Take all precautions; unprotected skin can burn quickly." }
+  { max: 2,   cat: "Low",       col: "var(--band-good)", badgeBg: "var(--band-good)", badgeInk: "var(--on-band-good)", pillInk: "var(--on-band-good)", advice: "No protection needed." },
+  { max: 5,   cat: "Moderate",  col: "var(--band-mod)",  badgeBg: "var(--band-mod)",  badgeInk: "var(--on-band-mod)",  pillInk: "var(--on-band-mod)",  advice: "Seek shade near midday; hat and sunscreen." },
+  { max: 7,   cat: "High",      col: "var(--band-usg)",  badgeBg: "var(--band-usg)",  badgeInk: "var(--on-band-usg)",  pillInk: "var(--on-band-usg)",  advice: "Protection required — SPF 30+, hat, sunglasses." },
+  { max: 10,  cat: "Very High", col: "var(--band-unh)",  badgeBg: "var(--band-unh)",  badgeInk: "var(--on-band-unh)",  pillInk: "var(--on-band-unh)",  advice: "Extra protection; avoid the sun 10am–4pm." },
+  { max: 99,  cat: "Extreme",   col: "var(--band-vunh)", badgeBg: "var(--band-vunh)", badgeInk: "var(--on-band-vunh)", pillInk: "var(--on-band-vunh)", advice: "Take all precautions; unprotected skin can burn quickly." }
 ];
 function uvBand(v) { return UVB.find(b => v <= b.max) || UVB[UVB.length-1]; }
 
@@ -226,8 +247,8 @@ function dailyPeaks(times, values) {
 function skeleton() {
   mainEl.innerHTML =
     `<div class="grid">
-      <div class="panel"><div class="p-label">Air quality</div><div class="skel" style="height:120px"></div></div>
-      <div class="panel"><div class="p-label">UV index</div><div class="skel" style="height:120px"></div></div>
+      <div class="panel"><div class="p-label"><span>Air quality</span></div><div class="skel" style="height:120px"></div></div>
+      <div class="panel"><div class="p-label"><span>UV index</span></div><div class="skel" style="height:120px"></div></div>
     </div>`;
 }
 
@@ -286,7 +307,7 @@ function render(data, stampMs) {
   mainEl.innerHTML =
     `<div class="grid">
       <div class="panel">
-        <div class="p-label">Air quality · US AQI</div>
+        <div class="p-label"><span>Air quality · US AQI</span></div>
         ${band ? `
         <div class="hero">
           <div class="num" style="color:${band.tcol}">${esc(Math.round(aqi))}</div>
@@ -299,7 +320,7 @@ function render(data, stampMs) {
       </div>
 
       <div class="panel">
-        <div class="p-label">UV index · now</div>
+        <div class="p-label"><span>UV index · now</span></div>
         ${uvb ? `
         <div class="uv-hero">
           <div class="uv-pill" style="background:${uvb.col};color:${uvb.pillInk}">${esc(Math.round(uv))}</div>
@@ -308,7 +329,7 @@ function render(data, stampMs) {
       </div>
 
       <div class="panel">
-        <div class="p-label">Pollutants · now</div>
+        <div class="p-label"><span>Pollutants · now</span></div>
         <div class="polls">
           <div class="poll"><div class="k">PM2.5</div><div class="v">${esc(round(cur.pm2_5, 1))} <small>µg/m³</small></div></div>
           <div class="poll"><div class="k">PM10</div><div class="v">${esc(round(cur.pm10, 1))} <small>µg/m³</small></div></div>
@@ -321,7 +342,7 @@ function render(data, stampMs) {
       </div>
 
       <div class="panel">
-        <div class="p-label">Multi-day outlook · daily peak</div>
+        <div class="p-label"><span>Multi-day outlook · daily peak</span></div>
         <div style="font-size:.72rem;color:var(--text-secondary);margin-bottom:.3rem">Peak AQI</div>
         <div class="outlook">${aqiOutlook || '<div class="card-msg">No forecast.</div>'}</div>
         <div style="font-size:.72rem;color:var(--text-secondary);margin:.7rem 0 .3rem">Peak UV</div>

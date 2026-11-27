@@ -3,89 +3,121 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Drought Monitor · Local Suite</title>
+<title>Drought Monitor · Local Sea</title>
 <link rel="stylesheet" href="../core/suite.css" data-suite-inline>
 <style>
-  /* tool accents (3-layer, same pattern as core) — Phase 4 a11y: theme-split status
-     colors; the single hexes failed WCAG AA in one theme (--stale on the light bg,
-     --errsoft on both cards). */
-  :root{ --stale:#986424; --errsoft:#b65b37; }
-  @media (prefers-color-scheme:dark){ :root{ --stale:#c07f2d; --errsoft:#c6704e; } }
-  :root[data-theme="light"]{ --stale:#986424; --errsoft:#b65b37; }
-  :root[data-theme="dark"]{ --stale:#c07f2d; --errsoft:#c6704e; }
+  /* tool accents: Abyssal Seapunk (default dark) + Sunlit Reef 99 (light) USDM intensity scale */
+  :root, :root[data-theme="dark"]{
+    --stale:#ffbe0b; --errsoft:#ff6b8b;
+    --dm-none:#0b3344; --on-dm-none:#ebffff; --dm-none-border:#00f5d4;
+    --dm-d0:#e6ff00; --on-dm-d0:#011017;
+    --dm-d1:#ffcf40; --on-dm-d1:#011017;
+    --dm-d2:#ff8c1a; --on-dm-d2:#011017;
+    --dm-d3:#d91445; --on-dm-d3:#ffffff;
+    --dm-d4:#8c0828; --on-dm-d4:#ffffff;
+  }
+  :root[data-theme="light"]{
+    --stale:#8a5000; --errsoft:#c4105c;
+    --dm-none:#ccf0ec; --on-dm-none:#03232c; --dm-none-border:#007672;
+    --dm-d0:#f2e129; --on-dm-d0:#03232c;
+    --dm-d1:#f5b841; --on-dm-d1:#03232c;
+    --dm-d2:#eb7a00; --on-dm-d2:#03232c;
+    --dm-d3:#c91438; --on-dm-d3:#ffffff;
+    --dm-d4:#73001e; --on-dm-d4:#ffffff;
+  }
+  @media (prefers-color-scheme: light){
+    :root[data-theme="system"]{
+      --stale:#8a5000; --errsoft:#c4105c;
+      --dm-none:#ccf0ec; --on-dm-none:#03232c; --dm-none-border:#007672;
+      --dm-d0:#f2e129; --on-dm-d0:#03232c;
+      --dm-d1:#f5b841; --on-dm-d1:#03232c;
+      --dm-d2:#eb7a00; --on-dm-d2:#03232c;
+      --dm-d3:#c91438; --on-dm-d3:#ffffff;
+      --dm-d4:#73001e; --on-dm-d4:#ffffff;
+    }
+  }
 
   .locbar{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin:.6rem 0 .4rem;font-size:.88rem;color:var(--text-secondary);
-    background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:var(--radius-md);padding:.55rem .85rem;box-shadow:var(--shadow-xs)}
-  .locbar b{color:var(--text-primary);font-weight:600}
-  .linkbtn{background:none;border:none;color:var(--accent);cursor:pointer;font-size:.84rem;padding:0;text-decoration:underline}
+    background:var(--card);border:2px outset var(--bevel-mid);border-radius:var(--radius-md);padding:.55rem .85rem;box-shadow:var(--shadow-sm)}
+  .locbar b{color:var(--text-primary);font-weight:700}
+  .linkbtn{background:none;border:none;color:var(--accent);cursor:pointer;font-family:var(--font-mono);font-size:.82rem;font-weight:700;padding:0;text-decoration:underline}
 
-  .hero{border-radius:var(--radius-lg);padding:1.5rem 1.4rem;box-shadow:var(--shadow-sm);border:1px solid var(--border-subtle);margin-top:.5rem}
-  .hero .cat-lbl{font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;opacity:.88;font-weight:600}
-  .hero .cat{font-size:clamp(1.65rem,3vw,2.05rem);font-weight:750;line-height:1.12;margin-top:.18rem}
-  .hero .cat .code{font-weight:800;opacity:.92}
-  .hero .county{font-size:1rem;margin-top:.48rem;opacity:.92;font-weight:600}
-  .hero .valid{font-size:.8rem;margin-top:.22rem;opacity:.84;font-variant-numeric:tabular-nums}
+  .hero{border-radius:var(--radius-md);padding:1.5rem 1.4rem;box-shadow:var(--shadow);border:3px outset var(--bevel-mid);margin-top:.6rem}
+  .hero .cat-lbl{font-family:var(--font-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;opacity:.9;font-weight:700}
+  .hero .cat{font-family:var(--font-display);font-size:clamp(1.65rem,3vw,2.05rem);font-weight:800;line-height:1.12;margin-top:.18rem}
+  .hero .cat .code{font-family:var(--font-mono);font-weight:800;opacity:.95}
+  .hero .county{font-size:1rem;margin-top:.48rem;opacity:.94;font-weight:700}
+  .hero .valid{font-family:var(--font-mono);font-size:.78rem;margin-top:.22rem;opacity:.86;font-variant-numeric:tabular-nums}
 
   .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.65rem;margin-top:.85rem}
   @media(max-width:720px){.stats-grid{grid-template-columns:repeat(2,1fr)}}
-  .stat-tile{background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:var(--radius-md);
-    padding:.65rem .8rem;box-shadow:var(--shadow-xs)}
-  .stat-tile .k{font-size:.69rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text-secondary);font-weight:600}
-  .stat-tile .v{font-size:1.1rem;font-weight:700;color:var(--text-primary);margin-top:.15rem;font-variant-numeric:tabular-nums}
+  .stat-tile{background:var(--card);border:2px outset var(--bevel-mid);border-radius:var(--radius-md);
+    padding:.65rem .8rem;box-shadow:var(--shadow-sm)}
+  .stat-tile .k{font-family:var(--font-mono);font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text-secondary);font-weight:700}
+  .stat-tile .v{font-family:var(--font-mono);font-size:1.1rem;font-weight:800;color:var(--accent);margin-top:.15rem;font-variant-numeric:tabular-nums}
   .stat-tile .s{font-size:.74rem;color:var(--text-secondary);margin-top:.1rem;font-variant-numeric:tabular-nums}
 
-  .card{display:block;padding:1.1rem 1.2rem;margin-top:.9rem;background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:var(--radius-lg);box-shadow:var(--shadow-xs)}
-  .card h2{font-size:1rem;font-weight:650;margin-bottom:.2rem}
+  .card{display:block;padding:1.1rem 1.2rem;margin-top:.9rem;background:var(--card);border:3px outset var(--bevel-mid);border-radius:var(--radius-md);box-shadow:var(--shadow);overflow:hidden}
+  .card h2{
+    margin:-1.1rem -1.2rem .8rem;padding:.58rem .9rem .48rem;
+    background:linear-gradient(180deg, transparent 5px, var(--surface-2) 5px), var(--bar-earth);
+    background-size:100% 100%, 100% 5px;background-repeat:no-repeat;
+    border-bottom:2px solid var(--bevel-mid);
+    font-family:var(--font-mono);font-size:.78rem;text-transform:uppercase;letter-spacing:.07em;font-weight:800;color:var(--ink);
+  }
   .card .sub{font-size:.82rem;color:var(--text-secondary);margin-bottom:.75rem}
-  svg.spark{display:block;width:100%;height:auto;cursor:crosshair}
+  svg.spark{display:block;width:100%;height:auto;cursor:crosshair;background:var(--well-bg);border:2px inset var(--bevel-mid);border-radius:var(--radius-sm);padding:.3rem}
   svg.spark rect:hover{opacity:.82}
-  .spark-axis{font-size:9px;fill:var(--text-secondary)}
+  .spark-axis{font-family:var(--font-mono);font-size:9px;fill:var(--text-secondary)}
   .week-detail{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;
-    margin-top:.65rem;padding:.45rem .7rem;background:var(--surface-2);border:1px solid var(--border-subtle);
-    border-radius:var(--radius-md);font-size:.81rem;color:var(--text-secondary);font-variant-numeric:tabular-nums}
-  .week-detail b{color:var(--text-primary);font-weight:600}
-  .scale{display:flex;flex-wrap:wrap;gap:.5rem 1rem;margin-top:.75rem;font-size:.76rem;color:var(--text-secondary)}
+    margin-top:.65rem;padding:.5rem .75rem;background:var(--surface-2);border:2px inset var(--bevel-mid);
+    border-radius:var(--radius-sm);font-family:var(--font-mono);font-size:.79rem;color:var(--text-secondary);font-variant-numeric:tabular-nums}
+  .week-detail b{color:var(--accent);font-weight:700}
+  .scale{display:flex;flex-wrap:wrap;gap:.5rem 1rem;margin-top:.75rem;font-family:var(--font-mono);font-size:.74rem;color:var(--text-secondary)}
   .scale .item{display:flex;align-items:center;gap:.35rem}
-  .scale .sw{width:.85rem;height:.85rem;border-radius:3px;border:1px solid rgba(0,0,0,.18)}
+  .scale .sw{width:.85rem;height:.85rem;border-radius:2px;border:1px solid var(--bevel-mid)}
 
   .impact-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:.55rem;margin-top:.55rem}
-  .impact-row{display:flex;gap:.6rem;align-items:flex-start;padding:.55rem .7rem;border:1px solid var(--border-subtle);
-    border-radius:var(--radius-md);background:var(--surface-2);font-size:.79rem;line-height:1.4}
-  .impact-row.current{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
-  .impact-badge{flex:none;font-size:.72rem;font-weight:750;padding:.15rem .42rem;border-radius:5px;border:1px solid rgba(0,0,0,.15);min-width:2.7rem;text-align:center}
-  .impact-body b{display:block;color:var(--text-primary);font-weight:600;margin-bottom:.1rem}
+  .impact-row{display:flex;gap:.6rem;align-items:flex-start;padding:.6rem .75rem;border:2px outset var(--bevel-mid);
+    border-radius:var(--radius-sm);background:var(--surface-2);font-size:.79rem;line-height:1.4}
+  .impact-row.current{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+  .impact-badge{flex:none;font-family:var(--font-mono);font-size:.72rem;font-weight:800;padding:.15rem .44rem;border-radius:var(--radius-xs);border:1px solid rgba(0,0,0,.22);min-width:2.8rem;text-align:center}
+  .impact-body b{display:block;color:var(--text-primary);font-weight:700;margin-bottom:.1rem}
   .impact-body span{color:var(--text-secondary)}
 
   .msg{padding:2.2rem 1rem;text-align:center;color:var(--text-secondary)}
-  .msg .big{font-size:1.12rem;font-weight:650;color:var(--text-primary);margin-bottom:.38rem}
-  .stamp{font-size:.76rem;color:var(--text-secondary);margin:.75rem 0 0;font-variant-numeric:tabular-nums}
-  .stamp.err{color:var(--stale);font-weight:500}
-  .skel{background:var(--surface-2);border-radius:var(--radius-lg);height:150px;animation:pulse 1.3s infinite}
-  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
-  @media (prefers-reduced-motion:reduce){.skel{animation:none}}
-  footer{margin-top:2.4rem;font-size:.8rem;padding-top:1rem;color:var(--text-secondary);border-top:1px solid var(--border-subtle)}
-  .setup{max-width:460px;margin:2rem auto;background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:var(--radius-lg);padding:1.25rem;box-shadow:var(--shadow-sm)}
-  .setup h2{font-size:1.18rem;margin-bottom:.3rem;font-weight:650}
+  .msg .big{font-family:var(--font-display);font-size:1.12rem;font-weight:800;color:var(--text-primary);margin-bottom:.38rem}
+  .stamp{font-family:var(--font-mono);font-size:.76rem;color:var(--text-secondary);margin:.75rem 0 0;font-variant-numeric:tabular-nums}
+  .stamp.err{color:var(--stale);font-weight:700}
+  .skel{height:150px}
+  footer{margin-top:2.4rem;font-size:.8rem;padding-top:1rem;color:var(--text-secondary)}
+  .setup{max-width:460px;margin:2rem auto;background:var(--card);border:3px outset var(--bevel-mid);border-radius:var(--radius-md);padding:1.25rem;box-shadow:var(--shadow)}
+  .setup h2{font-family:var(--font-display);font-size:1.18rem;margin-bottom:.3rem;font-weight:800;color:var(--accent)}
   .setup p{color:var(--text-secondary);font-size:.88rem;margin-bottom:1rem;line-height:1.45}
   .setup .row{display:flex;gap:.5rem;margin-bottom:.7rem}
   .setup input{flex:1}
-  input[type=text]{padding:.5rem .65rem;border:1px solid var(--border-subtle);border-radius:var(--radius-md);background:var(--surface-2);color:var(--text-primary);font-size:.92rem}
-  .btn{border:none;border-radius:var(--radius-md);padding:.52rem .9rem;cursor:pointer;font-size:.88rem;font-weight:600}
-  .btn.primary{background:var(--accent);color:var(--on-accent)}
-  .btn.ghost{background:var(--surface-2);border:1px solid var(--border-subtle);color:var(--text-primary)}
   .err-inline{color:var(--errsoft);font-size:.82rem;min-height:1.1rem}
   @media (max-width:640px){
     .app-bar-top{flex-wrap:wrap;row-gap:.45rem}
     .app-bar-title{flex:1 1 calc(100% - 90px)}
     .app-bar-actions{margin-left:auto}
   }
+
+  :root[data-calm="on"] .card h2{background:var(--titlebar-grad);border-bottom:1px solid var(--border)}
+  :root[data-calm="on"] .locbar,
+  :root[data-calm="on"] .hero,
+  :root[data-calm="on"] .stat-tile,
+  :root[data-calm="on"] svg.spark,
+  :root[data-calm="on"] .week-detail,
+  :root[data-calm="on"] .impact-row,
+  :root[data-calm="on"] .setup{border:1px solid var(--border);box-shadow:none}
 </style>
 </head>
 <body>
 <div class="tool-shell tool-shell--wide wrap">
   <header class="app-bar topbar">
     <div class="app-bar-top">
-      <a class="back" href="index.html">← suite</a>
+      <a class="back" href="index.html">← Local Sea</a>
       <div class="app-bar-title">
         <span class="dot" aria-hidden="true"></span>
         <h1>Drought Monitor</h1>
@@ -126,14 +158,14 @@ function cacheSet(key,v){ Suite.store.set("suite.cache.drought."+key,{t:Date.now
 const TTL=1440*60*1000;
 async function fetchJSON(url){ return (await Suite.fetchJSON(url,{fallbackToCache:false})).v; }
 
-/* ---------- USDM category model ---------- */
+/* ---------- USDM category model (theme-aware CSS custom properties) ---------- */
 const CATS=[
-  {dm:-1, code:"None", name:"No Drought",           col:"#e9ecec", ink:"#3a4048", impact:"Normal moisture conditions; no drought impacts reported."},
-  {dm:0,  code:"D0",   name:"Abnormally Dry",        col:"#ffff00", ink:"#5a5400", impact:"Short-term dryness slowing planting or growth; elevated fire risk possible."},
-  {dm:1,  code:"D1",   name:"Moderate Drought",      col:"#fcd37f", ink:"#6b4e12", impact:"Some damage to crops and pastures; streams, reservoirs, or wells running low."},
-  {dm:2,  code:"D2",   name:"Severe Drought",        col:"#ffaa00", ink:"#5c3d00", impact:"Crop or pasture losses likely; water shortages common; voluntary restrictions."},
-  {dm:3,  code:"D3",   name:"Extreme Drought",       col:"#e60000", ink:"#ffffff", impact:"Major crop and pasture losses; widespread water shortages or restrictions."},
-  {dm:4,  code:"D4",   name:"Exceptional Drought",   col:"#730000", ink:"#ffffff", impact:"Exceptional and widespread crop/pasture losses; water emergencies in reservoirs/wells."},
+  {dm:-1, code:"None", name:"No Drought",           col:"var(--dm-none)", ink:"var(--on-dm-none)", impact:"Normal moisture conditions; no drought impacts reported."},
+  {dm:0,  code:"D0",   name:"Abnormally Dry",        col:"var(--dm-d0)",   ink:"var(--on-dm-d0)",   impact:"Short-term dryness slowing planting or growth; elevated fire risk possible."},
+  {dm:1,  code:"D1",   name:"Moderate Drought",      col:"var(--dm-d1)",   ink:"var(--on-dm-d1)",   impact:"Some damage to crops and pastures; streams, reservoirs, or wells running low."},
+  {dm:2,  code:"D2",   name:"Severe Drought",        col:"var(--dm-d2)",   ink:"var(--on-dm-d2)",   impact:"Crop or pasture losses likely; water shortages common; voluntary restrictions."},
+  {dm:3,  code:"D3",   name:"Extreme Drought",       col:"var(--dm-d3)",   ink:"var(--on-dm-d3)",   impact:"Major crop and pasture losses; widespread water shortages or restrictions."},
+  {dm:4,  code:"D4",   name:"Exceptional Drought",   col:"var(--dm-d4)",   ink:"var(--on-dm-d4)",   impact:"Exceptional and widespread crop/pasture losses; water emergencies in reservoirs/wells."},
 ];
 function cat(dm){ return CATS.find(c=>c.dm===dm)||CATS[0]; }
 
@@ -272,7 +304,7 @@ function renderResult(r, stamp, err){
   const county=r.county? esc(r.county.name)+(r.county.state?", "+esc(r.county.state):"") : (getLoc()?esc(getLoc().label):"your area");
   const validTxt=r.latestPeriod? "Week of "+periodToDate(r.latestPeriod).toLocaleDateString([], {month:"long",day:"numeric",year:"numeric"}) : "";
   const heroHtml=`
-    <div class="hero" style="background:${c.col};color:${c.ink};border-color:${c.col}">
+    <div class="hero" style="background:${c.col};color:${c.ink};border-color:${esc(c.dm<0?"var(--dm-none-border)":c.col)}">
       <div class="cat-lbl">Current U.S. Drought Monitor category</div>
       <div class="cat">${c.dm>=0?`<span class="code">${c.code}</span> · `:""}${esc(c.name)}</div>
       <div class="county">${county}</div>

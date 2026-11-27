@@ -484,7 +484,7 @@ const stableEntry = manifest.tools.find(tool => tool.id === "optical");
 check("generated artifact is self-contained", !/<script[^>]+src=|<link[^>]+stylesheet/.test(html));
 check("Optical Transfer Beta is a separate Beta Tools manifest entry",
   betaEntry?.file === "optical-beta.html" && betaEntry?.cat === "beta" && stableEntry?.file === "optical.html" && stableEntry?.cat === "util", JSON.stringify({ betaEntry, stableEntry }));
-check("built page identifies itself as Optical Transfer Beta", /<title>Optical Transfer Beta · Local Suite( 5)?<\/title>/.test(html) && /<h1[^>]*>Optical Transfer Beta<\/h1>/.test(html));
+check("built page identifies itself as Optical Transfer Beta", /<title>Optical Transfer Beta · (Local Sea|Local Suite( 5)?)<\/title>/.test(html) && /<h1[^>]*>Optical Transfer Beta<\/h1>/.test(html));
 check("PWA app-shell cache includes optical-beta.html", serviceWorker.includes('"optical-beta.html"'));
 check("generated CSP scopes WASM/data/blob allowances", /script-src[^;]+'wasm-unsafe-eval'/.test(html) && /connect-src data:/.test(html) && /worker-src 'self' blob:/.test(html));
 check("mobile HTTPS and PWA offline caveat is visible", /Mobile browsers generally require this page on hosted HTTPS/.test(html) && /cache enables later offline use/.test(html));

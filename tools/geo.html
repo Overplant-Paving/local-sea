@@ -3,51 +3,60 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Geocoder &amp; Coordinate Toolbox · Local Suite 5</title>
+<title>Geocoder &amp; Coordinate Toolbox · Local Sea</title>
 <link rel="stylesheet" href="../core/suite.css" data-suite-inline>
 <style>
   .wrap.tool-shell { max-width: 900px; }
   .loc {
-    font-size: 0.84rem;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
     color: var(--muted);
-    padding: 0.35rem 0.7rem;
-    background: var(--bg-subtle);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
+    padding: 0.38rem 0.72rem;
+    background: var(--well-bg);
+    border: 2px inset var(--bevel-mid);
+    border-radius: var(--radius-sm);
     width: 100%;
   }
   .loc b { color: var(--ink); }
   .card {
+    position: relative;
+    overflow: hidden;
     display: block;
     background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    padding: 1.15rem 1.25rem;
+    border: 2px outset var(--bevel-mid);
+    border-radius: var(--radius-md);
+    padding: 1.25rem 1.25rem 1.15rem;
     margin-top: 1rem;
-    box-shadow: var(--shadow-sm);
+    box-shadow: var(--shadow);
+  }
+  .card::before {
+    content: "";
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: var(--bar-travel);
   }
   .card h2 {
-    font-size: 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: var(--muted);
-    font-weight: 650;
+    color: var(--accent);
+    font-weight: 800;
     margin: 0 0 0.8rem;
   }
-  label { font-size: 0.8125rem; color: var(--ink-2); font-weight: 500; display: block; margin-bottom: 0.28rem; }
-  input, select {
-    width: 100%;
-    padding: 0.55rem 0.75rem;
-    font-size: 0.95rem;
-    color: var(--ink);
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-md);
-    background: var(--surface);
-    outline: none;
-  }
-  input:focus, select:focus {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px var(--focus-ring);
+  label {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    font-weight: 700;
+    display: block;
+    margin-bottom: 0.28rem;
   }
   .field { margin-bottom: 0.8rem; min-width: 0; }
   .row { display: flex; gap: 0.7rem; align-items: flex-end; flex-wrap: wrap; }
@@ -57,28 +66,15 @@
     .row > * { flex: 1 1 100%; }
     .row .grow0 { flex: 1 1 auto; }
   }
-  .btn {
-    border: 1px solid var(--border-strong);
-    background: var(--surface);
-    color: var(--ink);
-    border-radius: var(--radius-md);
-    padding: 0.52rem 0.9rem;
-    cursor: pointer;
-    font-size: 0.875rem;
-    font-weight: 550;
-    white-space: nowrap;
-  }
-  .btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
-  .btn.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 600; }
-  .btn.primary:hover { background: var(--accent-hover); color: var(--on-accent); }
   .hint { font-size: 0.82rem; color: var(--muted); margin-top: 0.45rem; }
-  .err { color: var(--bad); }
+  .err { color: var(--danger); font-weight: 600; }
   .res { margin-top: 0.75rem; display: flex; flex-direction: column; gap: 0.55rem; }
   .r {
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
+    border: 2px outset var(--bevel-mid);
+    border-radius: var(--radius-sm);
     padding: 0.68rem 0.85rem;
-    background: var(--bg-subtle);
+    background: var(--surface-2);
+    box-shadow: var(--shadow-sm);
     display: flex;
     gap: 0.8rem;
     align-items: center;
@@ -86,26 +82,27 @@
     flex-wrap: wrap;
   }
   .r .info { min-width: 0; flex: 1 1 220px; }
-  .r .name { font-weight: 650; font-size: 0.95rem; color: var(--ink); }
+  .r .name { font-weight: 700; font-size: 0.95rem; color: var(--ink); }
   .r .sub { color: var(--muted); font-size: 0.82rem; margin-top: 0.1rem; }
-  .r .co { font-family: var(--font-mono); font-size: 0.82rem; color: var(--accent); margin-top: 0.15rem; }
+  .r .co { font-family: var(--font-mono); font-size: 0.82rem; color: var(--accent); margin-top: 0.15rem; font-weight: 700; }
   .r .acts { display: flex; gap: 0.4rem; flex-wrap: wrap; align-items: center; }
-  .r .acts .btn { padding: 0.3rem 0.62rem; font-size: 0.78rem; }
+  .r .acts .btn { padding: 0.28rem 0.62rem; font-size: 0.76rem; }
   .src-tag {
+    font-family: var(--font-mono);
     font-size: 0.68rem;
     text-transform: uppercase;
     letter-spacing: 0.06em;
-    font-weight: 650;
-    color: var(--muted);
-    background: var(--chip);
-    border: 1px solid var(--border);
+    font-weight: 800;
+    color: var(--info);
+    background: var(--well-bg);
+    border: 1px solid var(--info);
     padding: 0.12rem 0.48rem;
-    border-radius: var(--radius-pill);
+    border-radius: var(--radius-xs);
   }
   .big {
     font-family: var(--font-mono);
-    font-weight: 650;
-    font-size: 1.3rem;
+    font-weight: 800;
+    font-size: 1.35rem;
     color: var(--accent);
     font-variant-numeric: tabular-nums;
   }
@@ -113,16 +110,23 @@
   @media (max-width: 620px) { .dms-grid { grid-template-columns: 1fr; } }
   .conv-row { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; margin-top: 0.65rem; }
   .conv-out { font-family: var(--font-mono); font-size: 0.92rem; }
-  .conv-out span { color: var(--accent); font-weight: 600; }
+  .conv-out span { color: var(--accent); font-weight: 700; }
   footer { margin-top: 2.25rem; font-size: 0.8125rem; padding-top: 1rem; }
-  code { font-family: var(--font-mono); font-size: 0.82rem; background: var(--chip); padding: 0.08rem 0.35rem; border-radius: 5px; }
+
+  :root[data-calm="on"] .card,
+  :root[data-calm="on"] .loc,
+  :root[data-calm="on"] .r {
+    border: 1px solid var(--border);
+    box-shadow: none;
+  }
+  :root[data-calm="on"] .card::before { display: none; }
 </style>
 </head>
 <body>
 <div class="tool-shell wrap">
   <header class="app-bar topbar">
     <div class="app-bar-top">
-      <a class="back" href="index.html">← suite</a>
+      <a class="back" href="index.html">← Local Sea</a>
       <div class="app-bar-title">
         <h1>Geocoder &amp; Coordinate Toolbox</h1>
       </div>

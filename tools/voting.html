@@ -3,27 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Election &amp; Voting Info · Local Suite 5</title>
+<title>Election &amp; Voting Info · Local Sea</title>
 <link rel="stylesheet" href="../core/suite.css" data-suite-inline>
 <style>
-  /* tool accents: deadline-warning palette (3-layer, same pattern as core) */
-  :root { --warn: #8a5a1e; --warn-soft: #f0e2ce; }
-  @media (prefers-color-scheme: dark) {
-    :root { --warn: #d9a05a; --warn-soft: #33291a; }
-  }
-  :root[data-theme="light"] { --warn: #8a5a1e; --warn-soft: #f0e2ce; }
-  :root[data-theme="dark"] { --warn: #d9a05a; --warn-soft: #33291a; }
-
+  /* Local Sea Civic 90's OS chrome (inherits core --warn / --warn-soft across Dark / Light / Calm) */
   .tool-shell.wrap {
     max-width: 1040px;
   }
 
+  .app-bar {
+    background: var(--bar-civic) top left / 100% 4px no-repeat, var(--chrome-bg);
+    padding-top: calc(var(--space-3) + 4px);
+  }
+
   .countdown {
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-lg);
-    padding: var(--space-5) var(--space-6);
-    box-shadow: var(--shadow-xs);
+    background: var(--bar-civic) top left / 100% 4px no-repeat, var(--card);
+    border: 2px outset var(--bevel-mid);
+    border-radius: var(--radius-md);
+    padding: calc(var(--space-5) + 2px) var(--space-6) var(--space-5);
+    box-shadow: var(--shadow);
     margin: var(--space-4) 0;
     display: flex;
     gap: var(--space-5);
@@ -42,12 +40,13 @@
   .countdown-num {
     min-width: 5.5rem;
     padding-right: var(--space-4);
-    border-right: 1px solid var(--border-subtle);
+    border-right: 1px dashed color-mix(in srgb, var(--line) 75%, transparent);
   }
   .countdown .big {
+    font-family: var(--font-mono);
     font-size: clamp(2.1rem, 4.5vw, 2.75rem);
-    font-weight: 750;
-    color: var(--accent-text);
+    font-weight: 800;
+    color: var(--accent);
     line-height: 1.05;
     font-variant-numeric: tabular-nums;
     letter-spacing: -0.025em;
@@ -55,27 +54,29 @@
   .countdown .lbl {
     font-family: var(--font-mono);
     font-size: var(--text-xs);
-    color: var(--text-muted);
+    font-weight: 700;
+    color: var(--muted);
     text-transform: uppercase;
     letter-spacing: 0.06em;
-    margin-top: 0.2rem;
+    margin-top: 0.22rem;
   }
   .countdown-body {
     flex: 1 1 240px;
     min-width: 0;
   }
   .countdown-title {
+    font-family: var(--font-display);
     font-size: var(--text-lg);
-    font-weight: 650;
-    color: var(--text-primary);
-    letter-spacing: -0.01em;
+    font-weight: 800;
+    color: var(--ink);
+    letter-spacing: 0.01em;
     display: flex;
     align-items: center;
     gap: var(--space-2);
     flex-wrap: wrap;
   }
   .countdown .sub {
-    color: var(--text-secondary);
+    color: var(--ink-2);
     font-size: var(--text-sm);
     margin-top: 0.25rem;
     line-height: 1.5;
@@ -85,10 +86,11 @@
     margin-top: var(--space-2);
     font-family: var(--font-mono);
     font-size: var(--text-xs);
-    color: var(--text-muted);
-    background: var(--bg-subtle);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-full);
+    font-weight: 700;
+    color: var(--muted);
+    background: var(--well-bg);
+    border: 1px solid var(--bevel-mid);
+    border-radius: var(--radius-xs);
     padding: 0.16rem 0.6rem;
   }
   .countdown-actions {
@@ -110,26 +112,26 @@
 
   .banner {
     background: var(--warn-soft);
-    border: 1px solid color-mix(in srgb, var(--warn) 42%, transparent);
+    border: 2px solid var(--warn);
     border-left: 4px solid var(--warn);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     padding: var(--space-3) var(--space-4);
     font-size: var(--text-sm);
     line-height: 1.55;
-    color: var(--text-primary);
+    color: var(--ink);
     margin-bottom: var(--space-5);
   }
   .banner strong {
     color: var(--warn);
-    font-weight: 650;
+    font-weight: 700;
   }
 
   .picker {
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-lg);
+    background: var(--card);
+    border: 2px outset var(--bevel-mid);
+    border-radius: var(--radius-md);
     padding: var(--space-3) var(--space-4);
-    box-shadow: var(--shadow-xs);
+    box-shadow: var(--shadow);
     display: flex;
     gap: var(--space-3);
     align-items: center;
@@ -139,17 +141,17 @@
   .picker label {
     font-family: var(--font-mono);
     font-size: var(--text-xs);
-    font-weight: 600;
+    font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.06em;
-    color: var(--text-muted);
+    color: var(--muted);
     white-space: nowrap;
   }
   #stateSelect {
     width: auto;
     min-width: 190px;
     flex: 0 1 230px;
-    background: var(--bg-canvas);
+    background: var(--well-bg);
   }
   .picker-search-wrap {
     display: flex;
@@ -167,12 +169,13 @@
     box-shadow: none;
     padding: 0.5rem 0.75rem;
     font-size: var(--text-sm);
-    background: var(--bg-canvas);
+    background: var(--well-bg);
   }
   .match-count {
     font-family: var(--font-mono);
     font-size: var(--text-xs);
-    color: var(--text-muted);
+    font-weight: 700;
+    color: var(--muted);
     white-space: nowrap;
   }
   @media (max-width: 640px) {
@@ -190,11 +193,11 @@
   }
 
   .pinned {
-    background: var(--bg-elevated);
-    border: 1.5px solid var(--accent);
-    border-radius: var(--radius-lg);
-    padding: var(--space-5);
-    box-shadow: var(--shadow-sm);
+    background: var(--bar-civic) top left / 100% 4px no-repeat, var(--card);
+    border: 2px outset var(--accent);
+    border-radius: var(--radius-md);
+    padding: calc(var(--space-5) + 2px) var(--space-5) var(--space-5);
+    box-shadow: var(--shadow);
     margin-bottom: var(--space-5);
   }
   .pinned-head {
@@ -203,17 +206,20 @@
     justify-content: space-between;
     gap: var(--space-3);
     flex-wrap: wrap;
+    padding-bottom: .5rem;
+    border-bottom: 1px dashed color-mix(in srgb, var(--line) 70%, transparent);
   }
   .pinned h2 {
+    font-family: var(--font-display);
     font-size: var(--text-xl);
-    font-weight: 700;
+    font-weight: 800;
     display: flex;
     align-items: center;
     gap: 0.45rem;
-    letter-spacing: -0.015em;
+    letter-spacing: 0.01em;
   }
   .pinned .pin-ic {
-    color: var(--accent-text);
+    color: var(--ok);
   }
   .pinned-actions {
     display: flex;
@@ -222,9 +228,9 @@
     flex-wrap: wrap;
   }
   .pinned-desc {
-    color: var(--text-secondary);
+    color: var(--ink-2);
     font-size: var(--text-sm);
-    margin-top: var(--space-1);
+    margin-top: var(--space-2);
   }
   .pinned .links {
     display: flex;
@@ -237,31 +243,34 @@
     align-items: center;
     gap: 0.35rem;
     text-decoration: none;
-    border: 1px solid var(--accent-border);
-    background: var(--accent-subtle);
-    color: var(--accent-text);
+    border: 2px outset var(--bevel-light);
+    background: var(--accent);
+    color: var(--on-accent);
     border-radius: var(--radius-sm);
-    padding: 0.5rem 0.9rem;
-    font-size: var(--text-sm);
-    font-weight: 600;
+    padding: 0.48rem 0.9rem;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    box-shadow: var(--shadow-sm);
     transition: border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
   }
   .btnlink:hover {
-    border-color: var(--accent);
+    background: var(--accent-hover);
+    color: var(--on-accent);
     text-decoration: none;
   }
   .btnlink.plain {
-    background: var(--bg-subtle);
-    border-color: var(--border-default);
-    color: var(--text-primary);
-    font-weight: 500;
+    background: var(--surface-2);
+    border-color: var(--bevel-mid);
+    color: var(--ink);
   }
   .btnlink.plain:hover {
     border-color: var(--accent);
-    color: var(--accent-text);
+    background: var(--surface-3);
+    color: var(--accent);
   }
   .pinned .fine {
-    color: var(--text-muted);
+    color: var(--muted);
     font-size: var(--text-xs);
     margin-top: var(--space-3);
     line-height: 1.5;
@@ -274,24 +283,25 @@
     margin: var(--space-5) 0;
   }
   .ncard {
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-lg);
-    padding: var(--space-4) var(--space-5);
-    box-shadow: var(--shadow-xs);
+    background: var(--bar-civic) top left / 100% 4px no-repeat, var(--card);
+    border: 2px outset var(--bevel-mid);
+    border-radius: var(--radius-md);
+    padding: calc(var(--space-4) + 2px) var(--space-5) var(--space-4);
+    box-shadow: var(--shadow);
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     gap: var(--space-3);
   }
   .ncard h3 {
+    font-family: var(--font-mono);
     font-size: var(--text-base);
-    font-weight: 650;
+    font-weight: 800;
     margin-bottom: 0.25rem;
-    color: var(--text-primary);
+    color: var(--accent);
   }
   .ncard p {
-    color: var(--text-secondary);
+    color: var(--ink-2);
     font-size: var(--text-sm);
     line-height: 1.5;
   }
@@ -308,23 +318,24 @@
     margin: var(--space-6) 0 var(--space-1);
   }
   section h2.sec {
+    font-family: var(--font-display);
     font-size: var(--text-lg);
-    font-weight: 650;
-    letter-spacing: -0.01em;
+    font-weight: 800;
+    letter-spacing: 0.01em;
     margin: 0;
   }
   .note {
-    color: var(--text-secondary);
+    color: var(--ink-2);
     font-size: var(--text-sm);
     margin-bottom: var(--space-3);
   }
   .table-scroll {
     position: relative;
     overflow-x: auto;
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-xs);
-    background: var(--bg-elevated);
+    border: 2px inset var(--bevel-mid);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow);
+    background: var(--surface-2);
   }
   @media (max-width: 640px) {
     th, td {
@@ -345,13 +356,13 @@
   table {
     border-collapse: collapse;
     width: 100%;
-    background: var(--bg-elevated);
+    background: var(--card);
     font-size: var(--text-sm);
   }
   th, td {
     text-align: left;
     padding: 0.62rem 0.9rem;
-    border-bottom: 1px solid var(--border-subtle);
+    border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
     vertical-align: middle;
   }
   th {
@@ -359,30 +370,31 @@
     font-size: var(--text-xs);
     text-transform: uppercase;
     letter-spacing: 0.06em;
-    color: var(--text-muted);
-    font-weight: 600;
-    background: var(--bg-subtle);
+    color: var(--accent);
+    font-weight: 700;
+    background: var(--well-bg);
+    border-bottom: 2px solid var(--bevel-mid);
   }
   tr:last-child td {
     border-bottom: none;
   }
   tbody tr:hover td {
-    background: color-mix(in srgb, var(--bg-subtle) 60%, transparent);
+    background: var(--accent-soft);
   }
   td.st {
     font-weight: 600;
     white-space: nowrap;
-    color: var(--text-primary);
+    color: var(--ink);
   }
   td.st .st-abbr {
     font-family: var(--font-mono);
     font-size: var(--text-xs);
-    color: var(--text-muted);
-    font-weight: 500;
+    color: var(--muted);
+    font-weight: 700;
     margin-left: 0.35rem;
   }
   tr.hl td {
-    background: var(--accent-subtle);
+    background: var(--accent-soft);
   }
   .office-links {
     display: inline-flex;
@@ -391,33 +403,54 @@
     flex-wrap: wrap;
   }
   .office-sublink {
+    font-family: var(--font-mono);
     font-size: var(--text-xs);
-    color: var(--text-muted);
+    color: var(--muted);
   }
   .pinbtn {
-    border: 1px solid var(--border-default);
-    background: var(--bg-elevated);
-    color: var(--text-secondary);
+    border: 2px outset var(--bevel-mid);
+    background: var(--surface-2);
+    color: var(--ink-2);
     border-radius: var(--radius-sm);
-    padding: 0.25rem 0.62rem;
+    padding: 0.25rem 0.65rem;
     cursor: pointer;
     font-family: var(--font-mono);
     font-size: var(--text-xs);
-    font-weight: 600;
+    font-weight: 700;
+    box-shadow: var(--shadow-sm);
     transition: border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
   }
   .pinbtn:hover {
     border-color: var(--accent);
-    color: var(--accent-text);
+    color: var(--accent);
+    background: var(--surface-3);
   }
   .pinbtn.is-pinned {
     background: var(--accent);
-    border-color: var(--accent);
+    border-color: var(--bevel-light);
     color: var(--on-accent);
   }
   td.act-col {
     text-align: right;
     white-space: nowrap;
+  }
+
+  :root[data-calm="on"] .app-bar,
+  :root[data-calm="on"] .countdown,
+  :root[data-calm="on"] .picker,
+  :root[data-calm="on"] .pinned,
+  :root[data-calm="on"] .ncard {
+    background: var(--card);
+    border: 1px solid var(--border);
+    box-shadow: none;
+  }
+  :root[data-calm="on"] .app-bar { padding-top: var(--space-3); }
+  :root[data-calm="on"] .btnlink,
+  :root[data-calm="on"] .pinbtn,
+  :root[data-calm="on"] .table-scroll {
+    border-style: solid;
+    border-width: 1px;
+    box-shadow: none;
   }
 </style>
 </head>
@@ -425,7 +458,7 @@
 <div class="tool-shell tool-shell--wide wrap">
   <header class="app-bar topbar">
     <div class="app-bar-top">
-      <a class="back" href="index.html">← suite</a>
+      <a class="back" href="index.html">← Local Sea</a>
       <div class="app-bar-title">
         <span class="dot ok" aria-hidden="true"></span>
         <h1>Election &amp; Voting Info</h1>

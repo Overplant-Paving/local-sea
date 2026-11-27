@@ -3,51 +3,30 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Country &amp; State Factbook · Local Suite 5</title>
+<title>Country &amp; State Factbook · Local Sea</title>
 <link rel="stylesheet" href="../core/suite.css" data-suite-inline>
 <style>
+  .app-bar {
+    background: var(--bar-ref) 0 0 / 100% 4px no-repeat, var(--chrome-bg);
+  }
+
   .tabs {
-    display: flex;
-    gap: 0.45rem;
     margin: var(--space-4) 0 var(--space-3);
-    flex-wrap: wrap;
-  }
-  .tab {
-    border: 1px solid var(--border-default);
-    background: var(--bg-elevated);
-    color: var(--text-secondary);
-    border-radius: var(--radius-full);
-    padding: 0.4rem 1.05rem;
-    font: inherit;
-    font-size: var(--text-sm);
-    font-weight: 500;
-    cursor: pointer;
-    transition: background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
-  }
-  .tab:hover {
-    border-color: var(--accent);
-    color: var(--text-primary);
-  }
-  .tab.on {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: var(--on-accent);
-    font-weight: 600;
   }
   .searchbox {
     position: relative;
   }
   .search {
-    padding: 0.72rem 1rem;
+    padding: 0.68rem 1rem;
   }
   .suggest {
     position: absolute;
     left: 0;
     right: 0;
     top: calc(100% + 6px);
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-default);
-    border-radius: var(--radius-md);
+    background: var(--card);
+    border: 2px outset var(--bevel-light);
+    border-radius: var(--radius-sm);
     box-shadow: var(--shadow-lg);
     z-index: 20;
     max-height: 280px;
@@ -60,9 +39,9 @@
     width: 100%;
     text-align: left;
     border: none;
-    border-bottom: 1px solid var(--border-subtle);
+    border-bottom: 1px dashed color-mix(in srgb, var(--bevel-mid) 70%, transparent);
     background: none;
-    color: var(--text-primary);
+    color: var(--ink);
     padding: 0.55rem 0.95rem;
     font: inherit;
     font-size: var(--text-sm);
@@ -70,18 +49,18 @@
   }
   .suggest button:last-child { border-bottom: none; }
   .suggest button:hover, .suggest button.active {
-    background: var(--accent-subtle);
-    color: var(--accent-text);
+    background: var(--accent-soft);
+    color: var(--accent);
   }
 
   .card {
-    padding: var(--space-5) var(--space-6);
+    padding: calc(var(--space-5) + 2px) var(--space-6) var(--space-5);
     margin-top: var(--space-4);
     display: block;
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-xs);
+    background: var(--bar-ref) 0 0 / 100% 4px no-repeat, var(--card);
+    border: 2px outset var(--bevel-mid);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow);
   }
   @media (max-width: 560px) {
     .card { padding: var(--space-4); }
@@ -96,35 +75,39 @@
     gap: var(--space-4);
     flex-wrap: wrap;
     padding-bottom: var(--space-3);
-    border-bottom: 1px solid var(--border-subtle);
+    border-bottom: 1px dashed var(--bevel-mid);
   }
   .country-head h2 {
+    font-family: var(--font-display);
     font-size: clamp(1.45rem, 2.8vw, 1.85rem);
-    letter-spacing: -0.02em;
-    color: var(--text-primary);
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    color: var(--ink);
     overflow-wrap: anywhere;
   }
   .country-head .official {
-    color: var(--text-muted);
-    font-size: var(--text-sm);
-    margin-top: 0.15rem;
+    font-family: var(--font-mono);
+    color: var(--muted);
+    font-size: var(--text-xs);
+    margin-top: 0.18rem;
   }
   .copy-fact-btn {
     margin-left: auto;
-    border: 1px solid var(--border-default);
-    background: var(--bg-canvas);
-    color: var(--text-secondary);
-    border-radius: var(--radius-pill);
+    border: 2px outset var(--bevel-mid);
+    background: var(--surface-2);
+    color: var(--ink-2);
+    border-radius: var(--radius-sm);
     padding: 0.3rem 0.78rem;
-    font: inherit;
-    font-size: 0.78rem;
-    font-weight: 500;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 700;
     cursor: pointer;
+    box-shadow: var(--shadow-sm);
   }
   .copy-fact-btn:hover {
     border-color: var(--accent);
-    color: var(--accent-text);
-    background: var(--accent-subtle);
+    color: var(--accent);
+    background: var(--surface-3);
   }
   .facts {
     display: grid;
@@ -133,38 +116,41 @@
     margin-top: var(--space-4);
   }
   .fact {
-    background: var(--bg-subtle);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-md);
+    background: var(--surface-2);
+    border: 2px inset var(--bevel-mid);
+    border-radius: var(--radius-sm);
     padding: 0.68rem 0.85rem;
   }
   .fact .k {
     font-family: var(--font-mono);
-    font-size: 0.72rem;
-    font-weight: 600;
+    font-size: 0.7rem;
+    font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.06em;
-    color: var(--text-muted);
+    color: var(--muted);
   }
   .fact .v {
-    font-size: 1.08rem;
-    font-weight: 650;
-    margin-top: 0.2rem;
-    color: var(--text-primary);
+    font-size: 1.06rem;
+    font-weight: 700;
+    margin-top: 0.22rem;
+    color: var(--ink);
     overflow-wrap: anywhere;
   }
   .fact .v.big {
-    font-size: 1.38rem;
-    color: var(--accent-text);
+    font-family: var(--font-mono);
+    font-size: 1.32rem;
+    font-weight: 800;
+    color: var(--accent);
     font-variant-numeric: tabular-nums;
   }
   .fact .v small {
-    font-weight: 400;
-    color: var(--text-muted);
-    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--muted);
+    font-size: 0.76rem;
   }
   .hint {
-    color: var(--text-muted);
+    font-family: var(--font-mono);
+    color: var(--muted);
     font-size: var(--text-xs);
     margin-top: var(--space-3);
   }
@@ -181,28 +167,29 @@
   .region-pills {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.35rem;
+    gap: 0.38rem;
   }
   .rpill {
-    border: 1px solid var(--border-default);
-    background: var(--bg-elevated);
-    color: var(--text-secondary);
-    border-radius: var(--radius-pill);
-    padding: 0.24rem 0.72rem;
-    font: inherit;
-    font-size: 0.78rem;
-    font-weight: 500;
+    border: 2px outset var(--bevel-mid);
+    background: var(--surface-2);
+    color: var(--ink-2);
+    border-radius: var(--radius-sm);
+    padding: 0.26rem 0.72rem;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 700;
     cursor: pointer;
+    box-shadow: var(--shadow-sm);
   }
   .rpill:hover {
     border-color: var(--accent);
-    color: var(--text-primary);
+    color: var(--ink);
+    background: var(--surface-3);
   }
   .rpill.on {
-    background: var(--accent-subtle);
-    border-color: var(--accent);
-    color: var(--accent-text);
-    font-weight: 600;
+    background: var(--accent);
+    border-color: var(--bevel-light);
+    color: var(--on-accent);
   }
 
   .grid-states, .grid-countries {
@@ -212,37 +199,56 @@
     margin-top: var(--space-3);
   }
   .schip, .cchip {
-    border: 1px solid var(--border-subtle);
-    background: var(--bg-elevated);
-    color: var(--text-primary);
-    border-radius: var(--radius-md);
+    border: 2px outset var(--bevel-mid);
+    background: var(--card);
+    color: var(--ink);
+    border-radius: var(--radius-sm);
     padding: 0.55rem 0.8rem;
     cursor: pointer;
     font: inherit;
     font-size: 0.88rem;
-    font-weight: 500;
+    font-weight: 600;
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 0.5rem;
-    box-shadow: var(--shadow-xs);
+    box-shadow: var(--shadow-sm);
     transition: border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
   }
   .schip:hover, .cchip:hover {
     border-color: var(--accent);
-    color: var(--accent-text);
-    background: var(--accent-subtle);
+    color: var(--accent);
+    background: var(--surface-2);
   }
   .schip .pop, .cchip .pop {
-    color: var(--text-muted);
+    color: var(--muted);
     font-family: var(--font-mono);
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     font-variant-numeric: tabular-nums;
   }
   .msg {
-    color: var(--text-muted);
+    color: var(--muted);
     padding: 1.5rem 0;
     text-align: center;
+  }
+
+  :root[data-calm="on"] .app-bar {
+    background: var(--chrome-bg);
+  }
+  :root[data-calm="on"] .card,
+  :root[data-calm="on"] .suggest {
+    background: var(--card);
+    border: 1px solid var(--border);
+    box-shadow: none;
+  }
+  :root[data-calm="on"] .fact,
+  :root[data-calm="on"] .copy-fact-btn,
+  :root[data-calm="on"] .rpill,
+  :root[data-calm="on"] .schip,
+  :root[data-calm="on"] .cchip {
+    border-style: solid;
+    border-width: 1px;
+    box-shadow: none;
   }
 </style>
 </head>
@@ -250,7 +256,7 @@
 <div class="tool-shell wrap">
   <header class="app-bar topbar">
     <div class="app-bar-top">
-      <a class="back suite-link" href="index.html">← suite</a>
+      <a class="back suite-link" href="index.html">← Local Sea</a>
       <div class="app-bar-title">
         <h1>Country &amp; State Factbook</h1>
       </div>

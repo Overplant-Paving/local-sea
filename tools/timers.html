@@ -3,27 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Stopwatch &amp; Timers · Local Suite 5</title>
+<title>Stopwatch &amp; Timers · Local Sea</title>
 <link rel="stylesheet" href="../core/suite.css" data-suite-inline>
 <style>
-  /* Tool accents: alarm red + deep green for the lap chips (3-layer contract, WCAG AA verified) */
+  /* Local Sea alarm & lap tokens — track Abyssal Dark / Sunlit Reef Light / System / Calm via core vars */
   :root {
-    --alarm: #993636;
-    --built-deep: #2c5f36;
+    --alarm: var(--danger);
+    --built-deep: var(--ok);
   }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --alarm: #e07a7a;
-      --built-deep: #7dc487;
-    }
+
+  .app-bar {
+    background: var(--bar-time) top left / 100% 4px no-repeat, var(--chrome-bg);
+    padding-top: calc(var(--space-3) + 4px);
   }
-  :root[data-theme="light"] {
-    --alarm: #993636;
-    --built-deep: #2c5f36;
-  }
-  :root[data-theme="dark"] {
-    --alarm: #e07a7a;
-    --built-deep: #7dc487;
+  :root[data-calm="on"] .app-bar {
+    background: var(--chrome-bg);
+    padding-top: var(--space-3);
   }
 
   .tabs {
@@ -33,26 +28,31 @@
     flex-wrap: wrap;
   }
   .tab {
-    border: 1px solid var(--border-default);
-    background: var(--bg-elevated);
+    border: 2px outset var(--bevel-mid);
+    background: var(--surface-2);
     color: var(--text-secondary);
-    border-radius: var(--radius-full);
-    padding: 0.42rem 1.05rem;
+    border-radius: var(--radius-sm);
+    padding: 0.4rem 1rem;
     cursor: pointer;
-    font: inherit;
-    font-size: var(--text-sm);
-    font-weight: 500;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    box-shadow: var(--shadow-sm);
     transition: background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
   }
   .tab:hover {
     border-color: var(--accent);
     color: var(--text-primary);
+    background: var(--surface-3);
+  }
+  .tab:active {
+    border-style: inset;
+    transform: translate(1px, 1px);
   }
   .tab.on {
     background: var(--accent);
-    border-color: var(--accent);
+    border-color: var(--bevel-light);
     color: var(--on-accent);
-    font-weight: 600;
   }
 
   .newbar {
@@ -61,11 +61,11 @@
     gap: var(--space-2);
     margin-bottom: var(--space-3);
     align-items: center;
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-lg);
-    padding: var(--space-3) var(--space-4);
-    box-shadow: var(--shadow-xs);
+    background: var(--bar-time) top left / 100% 4px no-repeat, var(--bg-elevated);
+    border: 2px outset var(--bevel-mid);
+    border-radius: var(--radius-md);
+    padding: calc(var(--space-3) + 4px) var(--space-4) var(--space-3);
+    box-shadow: var(--shadow);
   }
   .newbar .name {
     flex: 1 1 160px;
@@ -85,32 +85,33 @@
   .newbar .unit-lbl {
     font-family: var(--font-mono);
     font-size: var(--text-xs);
+    font-weight: 700;
     color: var(--text-muted);
     margin-right: 0.15rem;
   }
 
   .btn:not(.ghost) {
     background: var(--accent);
-    border-color: var(--accent);
+    border-color: var(--bevel-light);
     color: var(--on-accent);
   }
   .btn:not(.ghost):hover {
     background: var(--accent-hover);
-    border-color: var(--accent-hover);
+    border-color: var(--bevel-light);
     color: var(--on-accent);
   }
   .btn.ghost {
-    background: var(--bg-elevated);
-    border-color: var(--border-default);
+    background: var(--surface-2);
+    border-color: var(--bevel-mid);
     color: var(--text-primary);
   }
   .btn.ghost:hover {
     border-color: var(--accent);
     color: var(--accent-text);
-    background: var(--bg-subtle);
+    background: var(--surface-3);
   }
   .btn.small {
-    padding: 0.36rem 0.78rem;
+    padding: 0.34rem 0.76rem;
     font-size: var(--text-xs);
   }
 
@@ -121,22 +122,27 @@
     margin-bottom: var(--space-5);
   }
   .preset {
-    border: 1px solid var(--border-default);
-    background: var(--bg-elevated);
+    border: 2px outset var(--bevel-mid);
+    background: var(--surface-2);
     color: var(--text-primary);
-    border-radius: var(--radius-full);
-    padding: 0.34rem 0.85rem;
+    border-radius: var(--radius-sm);
+    padding: 0.34rem 0.82rem;
     cursor: pointer;
-    font: inherit;
+    font-family: var(--font-mono);
     font-size: var(--text-xs);
-    font-weight: 500;
+    font-weight: 700;
     font-variant-numeric: tabular-nums;
+    box-shadow: var(--shadow-sm);
     transition: border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
   }
   .preset:hover {
     border-color: var(--accent);
     color: var(--accent-text);
-    background: var(--bg-subtle);
+    background: var(--surface-3);
+  }
+  .preset:active {
+    border-style: inset;
+    transform: translate(1px, 1px);
   }
 
   .grid {
@@ -146,20 +152,20 @@
   }
   .timer {
     background: var(--bg-elevated);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-lg);
+    border: 2px outset var(--bevel-mid);
+    border-radius: var(--radius-md);
     padding: 1.05rem 1.15rem;
-    box-shadow: var(--shadow-xs);
+    box-shadow: var(--shadow);
     position: relative;
     overflow: hidden;
   }
   .timer.ringing {
-    border-color: var(--alarm);
+    border-color: var(--alert-red);
     animation: pulse 1s ease-in-out infinite;
   }
   @keyframes pulse {
-    0%, 100% { box-shadow: var(--shadow-xs); }
-    50% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--alarm) 40%, transparent); }
+    0%, 100% { box-shadow: var(--shadow); }
+    50% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--vapor-pink) 50%, transparent); }
   }
   .timer .thead {
     display: flex;
@@ -168,15 +174,17 @@
     gap: 0.5rem;
   }
   .timer .tname {
-    font-weight: 650;
+    font-family: var(--font-display);
+    font-weight: 800;
     font-size: 1rem;
     color: var(--text-primary);
   }
   .timer .x {
-    border: 0;
+    border: 1px solid transparent;
     background: none;
     color: var(--text-muted);
     cursor: pointer;
+    font-family: var(--font-mono);
     font-size: 1.05rem;
     line-height: 1;
     padding: 0.2rem 0.35rem;
@@ -184,22 +192,24 @@
   }
   .timer .x:hover {
     color: var(--alarm);
-    background: var(--bg-subtle);
+    border-color: var(--alert-red);
+    background: var(--danger-soft);
   }
   .timer .big {
-    font: 700 clamp(2.5rem, 8vw, 3.35rem)/1 var(--font-mono);
+    font: 800 clamp(2.5rem, 8vw, 3.35rem)/1 var(--font-mono);
     letter-spacing: -0.02em;
     margin: 0.55rem 0 0.35rem;
     font-variant-numeric: tabular-nums;
-    color: var(--text-primary);
+    color: var(--accent-text);
   }
   .timer.ringing .big {
     color: var(--alarm);
   }
   .timer .prog {
-    height: 6px;
-    background: var(--bg-subtle);
-    border-radius: var(--radius-full);
+    height: 10px;
+    background: var(--well-bg);
+    border: 1px inset var(--bevel-mid);
+    border-radius: var(--radius-xs);
     overflow: hidden;
     margin: 0.5rem 0 0.85rem;
   }
@@ -207,8 +217,10 @@
     display: block;
     height: 100%;
     background: var(--accent);
-    border-radius: var(--radius-full);
     transition: width 0.25s linear;
+  }
+  .timer.ringing .prog > i {
+    background: var(--alarm);
   }
   .timer .row {
     display: flex;
@@ -223,14 +235,14 @@
   /* Stopwatch */
   .sw-face {
     text-align: center;
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-lg);
-    padding: var(--space-6) var(--space-4);
-    box-shadow: var(--shadow-xs);
+    background: var(--bar-time) top left / 100% 4px no-repeat, var(--bg-elevated);
+    border: 2px outset var(--bevel-mid);
+    border-radius: var(--radius-md);
+    padding: calc(var(--space-6) + 4px) var(--space-4) var(--space-6);
+    box-shadow: var(--shadow);
   }
   .sw-face .big {
-    font: 700 clamp(2.8rem, 13vw, 5.2rem)/1 var(--font-mono);
+    font: 800 clamp(2.8rem, 13vw, 5.2rem)/1 var(--font-mono);
     letter-spacing: -0.02em;
     font-variant-numeric: tabular-nums;
     color: var(--text-primary);
@@ -249,10 +261,10 @@
   .laps {
     margin-top: var(--space-4);
     background: var(--bg-elevated);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-lg);
+    border: 2px outset var(--bevel-mid);
+    border-radius: var(--radius-md);
     overflow-x: auto;
-    box-shadow: var(--shadow-xs);
+    box-shadow: var(--shadow);
   }
   .laps:empty {
     display: none;
@@ -267,20 +279,21 @@
   .laps td {
     text-align: right;
     padding: 0.55rem 0.85rem;
-    border-bottom: 1px solid var(--border-subtle);
+    border-bottom: 1px solid color-mix(in srgb, var(--bevel-mid) 65%, transparent);
     font-size: var(--text-sm);
   }
   .laps tr:last-child td {
     border-bottom: none;
   }
   .laps th {
-    font-family: var(--font-sans);
-    color: var(--text-muted);
-    font-weight: 600;
+    font-family: var(--font-mono);
+    color: var(--accent-text);
+    font-weight: 700;
     font-size: var(--text-xs);
     text-transform: uppercase;
     letter-spacing: 0.06em;
-    background: var(--bg-subtle);
+    background: var(--well-bg);
+    border-bottom: 2px solid var(--bevel-mid);
   }
   .laps td:first-child,
   .laps th:first-child {
@@ -293,19 +306,20 @@
     color: var(--alarm);
   }
   .laps .tag {
-    font-family: var(--font-sans);
-    font-size: 0.7rem;
-    font-weight: 600;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 700;
     padding: 0.08rem 0.45rem;
-    border-radius: var(--radius-full);
+    border-radius: var(--radius-xs);
     margin-left: 0.45rem;
+    border: 1px solid currentColor;
   }
   .laps .tag.best {
-    background: color-mix(in srgb, var(--built) 20%, transparent);
+    background: var(--ok-soft);
     color: var(--built-deep);
   }
   .laps .tag.worst {
-    background: color-mix(in srgb, var(--alarm) 20%, transparent);
+    background: var(--danger-soft);
     color: var(--alarm);
   }
 
@@ -325,13 +339,29 @@
     color: var(--text-muted);
     text-align: center;
     padding: 2.2rem 1rem;
-    background: var(--bg-elevated);
-    border: 1px dashed var(--border-default);
-    border-radius: var(--radius-lg);
+    background: var(--surface-2);
+    border: 2px dashed var(--bevel-mid);
+    border-radius: var(--radius-md);
     font-size: var(--text-sm);
   }
   .hidden {
     display: none;
+  }
+
+  :root[data-calm="on"] .newbar,
+  :root[data-calm="on"] .timer,
+  :root[data-calm="on"] .sw-face,
+  :root[data-calm="on"] .laps {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    box-shadow: none;
+  }
+  :root[data-calm="on"] .tab,
+  :root[data-calm="on"] .preset,
+  :root[data-calm="on"] .timer .prog {
+    border-style: solid;
+    border-width: 1px;
+    box-shadow: none;
   }
 </style>
 </head>
@@ -339,7 +369,7 @@
 <div class="tool-shell tool-shell--wide wrap">
   <header class="app-bar topbar">
     <div class="app-bar-top">
-      <a class="back" href="index.html">← suite</a>
+      <a class="back" href="index.html">← Local Sea</a>
       <div class="app-bar-title">
         <h1>Stopwatch &amp; Kitchen Timers</h1>
       </div>
@@ -564,7 +594,7 @@ function tick() {
 
   // tab title: soonest running, or RINGING
   const anyRing = timers.some(t => t.ringing);
-  let title = "Timers · Local Suite";
+  let title = "Timers · Local Sea";
   if (anyRing) title = "🔔 Time! · Timers";
   else if (soonest !== null) title = "⏲ " + fmt(soonest) + " · Timers";
   if (title !== lastTitle) { document.title = title; lastTitle = title; }

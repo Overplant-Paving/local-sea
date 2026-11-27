@@ -3,31 +3,46 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Daylight Planner · Local Suite 5</title>
+<title>Daylight Planner · Local Sea</title>
 <link rel="stylesheet" href="../core/suite.css" data-suite-inline>
 <style>
-  /* Tool accents: sun line + day/night bands (3-layer contract) */
-  :root {
-    --sun: #d99b26;
-    --band: #f3dc92;
-    --nightband: #d4dde9;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --sun: #f0b64c;
-      --band: #68582d;
-      --nightband: #263040;
-    }
+  /* Local Sea solar curve & day/night band tokens (Abyssal Dark default, Sunlit Reef Light, System, Calm) */
+  :root,
+  :root[data-theme="dark"] {
+    --sun: #ffbe0b;
+    --band: #124e5e;
+    --nightband: #021119;
   }
   :root[data-theme="light"] {
-    --sun: #d99b26;
-    --band: #f3dc92;
-    --nightband: #d4dde9;
+    --sun: #8a5000;
+    --band: #fff0b8;
+    --nightband: #bce2e6;
   }
-  :root[data-theme="dark"] {
-    --sun: #f0b64c;
-    --band: #68582d;
-    --nightband: #263040;
+  @media (prefers-color-scheme: light) {
+    :root[data-theme="system"] {
+      --sun: #8a5000;
+      --band: #fff0b8;
+      --nightband: #bce2e6;
+    }
+  }
+  :root[data-calm="on"] {
+    --sun: #e3b341;
+    --band: #264354;
+    --nightband: #0d151b;
+  }
+  :root[data-calm="on"][data-theme="light"] {
+    --sun: #874d00;
+    --band: #f5e6b3;
+    --nightband: #d2dee6;
+  }
+
+  .app-bar {
+    background: var(--bar-time) top left / 100% 4px no-repeat, var(--chrome-bg);
+    padding-top: calc(var(--space-3) + 4px);
+  }
+  :root[data-calm="on"] .app-bar {
+    background: var(--chrome-bg);
+    padding-top: var(--space-3);
   }
 
   .loc {
@@ -36,28 +51,29 @@
     gap: 0.55rem;
     flex-wrap: wrap;
     margin-bottom: var(--space-4);
-    padding: 0.45rem 0.85rem;
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-full);
+    padding: 0.42rem 0.85rem;
+    background: var(--surface-2);
+    border: 2px outset var(--bevel-mid);
+    border-radius: var(--radius-sm);
     width: fit-content;
     max-width: 100%;
     color: var(--text-secondary);
-    font-size: var(--text-sm);
-    box-shadow: var(--shadow-xs);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    box-shadow: var(--shadow-sm);
   }
   .loc b {
     color: var(--text-primary);
-    font-weight: 650;
+    font-weight: 700;
   }
   .linkish {
     background: none;
     border: none;
     color: var(--accent-text);
     cursor: pointer;
-    font: inherit;
+    font-family: var(--font-mono);
     font-size: var(--text-xs);
-    font-weight: 600;
+    font-weight: 700;
     text-decoration: underline;
     text-underline-offset: 2px;
     padding: 0 0.2rem;
@@ -66,13 +82,13 @@
     color: var(--accent-hover);
   }
 
-  /* Restore block flow for daylight cards while using v5 surface tokens */
+  /* Restore block flow for daylight cards with Local Sea 90's OS chrome */
   .card {
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-lg);
-    padding: var(--space-5);
-    box-shadow: var(--shadow-xs);
+    background: var(--bar-time) top left / 100% 4px no-repeat, var(--bg-elevated);
+    border: 2px outset var(--bevel-mid);
+    border-radius: var(--radius-md);
+    padding: calc(var(--space-5) + 4px) var(--space-5) var(--space-5);
+    box-shadow: var(--shadow);
     margin-top: var(--space-4);
     display: block;
     flex-direction: row;
@@ -82,7 +98,7 @@
     display: block;
     font-family: var(--font-mono);
     font-size: var(--text-xs);
-    font-weight: 600;
+    font-weight: 700;
     color: var(--text-muted);
     text-transform: uppercase;
     letter-spacing: 0.05em;
@@ -100,25 +116,25 @@
 
   .btn:not(.ghost) {
     background: var(--accent);
-    border-color: var(--accent);
+    border-color: var(--bevel-light);
     color: var(--on-accent);
     margin-top: var(--space-3);
   }
   .btn:not(.ghost):hover {
     background: var(--accent-hover);
-    border-color: var(--accent-hover);
+    border-color: var(--bevel-light);
     color: var(--on-accent);
   }
   .btn.ghost {
-    background: var(--bg-elevated);
-    border-color: var(--border-default);
+    background: var(--surface-2);
+    border-color: var(--bevel-mid);
     color: var(--text-primary);
     margin-top: var(--space-3);
   }
   .btn.ghost:hover {
     border-color: var(--accent);
     color: var(--accent-text);
-    background: var(--bg-subtle);
+    background: var(--surface-3);
   }
 
   .stats {
@@ -129,23 +145,24 @@
   }
   .stat {
     background: var(--bg-elevated);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-lg);
+    border: 2px outset var(--bevel-mid);
+    border-radius: var(--radius-md);
     padding: 0.9rem 1.05rem;
-    box-shadow: var(--shadow-xs);
+    box-shadow: var(--shadow-sm);
   }
   .stat b {
     font-family: var(--font-mono);
     font-size: 1.55rem;
-    font-weight: 700;
+    font-weight: 800;
     display: block;
     color: var(--accent-text);
     line-height: 1.15;
     font-variant-numeric: tabular-nums;
   }
   .stat span {
+    font-family: var(--font-mono);
     font-size: var(--text-xs);
-    font-weight: 600;
+    font-weight: 700;
     color: var(--text-muted);
     text-transform: uppercase;
     letter-spacing: 0.05em;
@@ -153,6 +170,7 @@
     margin-top: 0.15rem;
   }
   .stat small {
+    font-family: var(--font-mono);
     color: var(--text-secondary);
     font-size: var(--text-xs);
     display: block;
@@ -169,8 +187,9 @@
     margin-bottom: var(--space-3);
   }
   .chart-head h2 {
+    font-family: var(--font-display);
     font-size: var(--text-lg);
-    font-weight: 650;
+    font-weight: 800;
     margin: 0;
   }
   .chart-tools {
@@ -189,7 +208,9 @@
     position: relative;
     width: 100%;
     overflow-x: auto;
+    border: 2px inset var(--bevel-mid);
     border-radius: var(--radius-sm);
+    background: var(--well-bg);
   }
   svg {
     display: block;
@@ -200,13 +221,14 @@
   .tip {
     position: absolute;
     pointer-events: none;
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-default);
+    background: var(--card);
+    border: 2px outset var(--accent);
     border-radius: var(--radius-sm);
     padding: 0.45rem 0.65rem;
+    font-family: var(--font-mono);
     font-size: var(--text-xs);
     line-height: 1.4;
-    box-shadow: var(--shadow-md);
+    box-shadow: var(--shadow);
     display: none;
     white-space: nowrap;
     z-index: 3;
@@ -219,15 +241,17 @@
     display: flex;
     gap: var(--space-2) var(--space-4);
     flex-wrap: wrap;
+    font-family: var(--font-mono);
     font-size: var(--text-xs);
     color: var(--text-muted);
     margin-top: var(--space-3);
   }
   .keyrow i {
     display: inline-block;
-    width: 0.8rem;
-    height: 0.8rem;
-    border-radius: 3px;
+    width: 0.85rem;
+    height: 0.85rem;
+    border-radius: 2px;
+    border: 1px solid var(--bevel-mid);
     vertical-align: middle;
     margin-right: 0.3rem;
   }
@@ -238,9 +262,21 @@
     line-height: 1.5;
   }
 
+  :root[data-calm="on"] .card,
+  :root[data-calm="on"] .stat,
+  :root[data-calm="on"] .loc,
+  :root[data-calm="on"] .tip {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    box-shadow: none;
+  }
+  :root[data-calm="on"] .chartwrap {
+    border: 1px solid var(--border);
+  }
+
   @media (max-width: 560px) {
     .card {
-      padding: var(--space-4);
+      padding: calc(var(--space-4) + 4px) var(--space-4) var(--space-4);
     }
   }
 </style>
@@ -249,7 +285,7 @@
 <div class="tool-shell tool-shell--wide wrap">
   <header class="app-bar topbar">
     <div class="app-bar-top">
-      <a class="back" href="index.html">← suite</a>
+      <a class="back" href="index.html">← Local Sea</a>
       <div class="app-bar-title">
         <h1>Daylight Planner</h1>
       </div>
@@ -681,8 +717,10 @@ document.getElementById("changeLoc").addEventListener("click", () => {
 });
 
 /* ================= theme ================= */
-// core toggles + persists the theme; the chart is recolored afterwards (v1 behavior)
+// core toggles + persists the theme/calm state; redraw the SVG solar chart live
 document.getElementById("themeBtn").addEventListener("click", () => { if (loc) drawChart(); });
+window.addEventListener("suite:themechange", () => { if (loc) drawChart(); });
+window.addEventListener("suite:calmchange", () => { if (loc) drawChart(); });
 
 /* ================= boot ================= */
 if (loc) renderAll();

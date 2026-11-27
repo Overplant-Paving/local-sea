@@ -3,16 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Color Studio · Local Suite 5</title>
+<title>Color Studio · Local Sea</title>
 <link rel="stylesheet" href="../core/suite.css" data-suite-inline>
 <style>
-  /* Pass/fail palette (3-layer, WCAG AA >= 4.5:1 on soft badge surface in both themes) */
-  :root { --good: #2d7438; --bad: #b42f24; }
-  @media (prefers-color-scheme: dark) {
-    :root { --good: #7cd488; --bad: #f27d72; }
+  /* Local Sea pass/fail badges track Abyssal Dark / Sunlit Reef Light / System / Calm core tokens */
+  :root {
+    --good: var(--ok);
+    --bad: var(--danger);
   }
-  :root[data-theme="light"] { --good: #2d7438; --bad: #b42f24; }
-  :root[data-theme="dark"] { --good: #7cd488; --bad: #f27d72; }
+
+  .app-bar {
+    background: var(--bar-media) top left / 100% 4px no-repeat, var(--chrome-bg);
+    padding-top: calc(var(--space-3) + 4px);
+  }
+  :root[data-calm="on"] .app-bar {
+    background: var(--chrome-bg);
+    padding-top: var(--space-3);
+  }
 
   .tabs {
     display: flex;
@@ -21,42 +28,48 @@
     flex-wrap: wrap;
   }
   .tab {
-    border: 1px solid var(--border-default);
-    background: var(--bg-elevated);
+    border: 2px outset var(--bevel-mid);
+    background: var(--surface-2);
     color: var(--text-secondary);
-    border-radius: var(--radius-full);
-    padding: 0.4rem 0.95rem;
+    border-radius: var(--radius-sm);
+    padding: 0.38rem 0.92rem;
     cursor: pointer;
-    font: inherit;
-    font-size: var(--text-sm);
-    font-weight: 500;
-    transition: all var(--duration-fast) var(--ease-out);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    box-shadow: var(--shadow-sm);
+    transition: border-color var(--duration-fast) var(--ease-out),
+                background var(--duration-fast) var(--ease-out),
+                color var(--duration-fast) var(--ease-out);
   }
   .tab:hover {
     border-color: var(--accent);
     color: var(--text-primary);
-    background: var(--bg-subtle);
+    background: var(--surface-3);
+  }
+  .tab:active {
+    border-style: inset;
+    transform: translate(1px, 1px);
   }
   .tab.on {
     background: var(--accent);
-    border-color: var(--accent);
+    border-color: var(--bevel-light);
     color: var(--on-accent);
-    font-weight: 600;
   }
 
   .card {
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-lg);
-    padding: var(--space-5);
-    box-shadow: var(--shadow-xs);
+    background: var(--bar-media) top left / 100% 4px no-repeat, var(--bg-elevated);
+    border: 2px outset var(--bevel-mid);
+    border-radius: var(--radius-md);
+    padding: calc(var(--space-5) + 4px) var(--space-5) var(--space-5);
+    box-shadow: var(--shadow);
     margin-top: var(--space-4);
     display: block;
     flex-direction: row;
     gap: normal;
   }
   @media (max-width: 560px) {
-    .card { padding: var(--space-4); }
+    .card { padding: calc(var(--space-4) + 4px) var(--space-4) var(--space-4); }
   }
 
   .picker-row {
@@ -71,14 +84,15 @@
     gap: var(--space-2);
     align-items: center;
   }
+  /* Color input stays neutral & untinted for accurate color picking */
   input[type=color] {
     width: 104px;
     height: 104px;
-    border: 1px solid var(--border-default);
-    border-radius: var(--radius-md);
-    background: var(--bg-elevated);
+    border: 2px inset var(--bevel-mid);
+    border-radius: var(--radius-sm);
+    background: #808080;
     cursor: pointer;
-    padding: 4px;
+    padding: 3px;
     flex-shrink: 0;
   }
   .hex-quick {
@@ -101,24 +115,24 @@
     justify-content: space-between;
     gap: var(--space-3);
     cursor: pointer;
-    border: 1px solid var(--border-subtle);
+    border: 2px inset var(--bevel-mid);
     border-radius: var(--radius-sm);
     padding: 0.45rem 0.7rem;
-    background: var(--bg-subtle);
+    background: var(--well-bg);
     font: var(--text-sm)/1.3 var(--font-mono);
     transition: border-color var(--duration-fast) var(--ease-out),
                 background var(--duration-fast) var(--ease-out);
   }
   .fmt:hover {
     border-color: var(--accent);
-    background: var(--bg-elevated);
+    background: var(--surface-2);
   }
   .fmt .k {
     color: var(--text-muted);
     min-width: 3.8rem;
-    font-family: var(--font-sans);
+    font-family: var(--font-mono);
     font-size: var(--text-xs);
-    font-weight: 600;
+    font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.05em;
   }
@@ -130,7 +144,7 @@
     word-break: break-all;
   }
   .fmt .copy-hint {
-    font-family: var(--font-sans);
+    font-family: var(--font-mono);
     font-size: 0.7rem;
     color: var(--text-muted);
     flex-shrink: 0;
@@ -143,7 +157,7 @@
     align-items: center;
     margin-top: var(--space-4);
     padding-top: var(--space-3);
-    border-top: 1px solid var(--border-subtle);
+    border-top: 2px dashed var(--bevel-mid);
   }
 
   .sliders {
@@ -158,8 +172,9 @@
   }
   .sl label {
     min-width: 5.5rem;
+    font-family: var(--font-mono);
     font-size: var(--text-xs);
-    font-weight: 600;
+    font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.05em;
     color: var(--text-muted);
@@ -176,7 +191,8 @@
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
     font-size: var(--text-sm);
-    color: var(--text-primary);
+    color: var(--accent-text);
+    font-weight: 700;
   }
 
   .pal {
@@ -186,8 +202,9 @@
     margin-top: 0;
   }
   .pal h4 {
+    font-family: var(--font-mono);
     font-size: var(--text-xs);
-    font-weight: 600;
+    font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.06em;
     color: var(--text-muted);
@@ -210,55 +227,60 @@
   }
   .sw {
     width: 88px;
-    border-radius: var(--radius-md);
-    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    border: 2px outset var(--bevel-mid);
     overflow: hidden;
     cursor: pointer;
-    box-shadow: var(--shadow-xs);
-    background: var(--bg-elevated);
+    box-shadow: var(--shadow-sm);
+    background: var(--surface-2);
     transition: transform var(--duration-fast) var(--ease-out),
                 border-color var(--duration-fast) var(--ease-out);
   }
   .sw:hover {
     border-color: var(--accent);
-    transform: translateY(-1px);
+    transform: translate(-1px, -1px);
   }
-  /* Swatch color block — override core pill .chip styling */
+  /* Swatch color block — 100% pure color-accurate, no borders/filters/tints */
   .sw .chip {
     display: block;
     height: 58px;
     font-size: inherit;
     padding: 0;
+    border: none;
     border-radius: 0;
     background: none;
     color: inherit;
     white-space: normal;
   }
   .sw .lab {
-    font: 0.74rem/1.35 var(--font-mono);
+    font: 700 0.74rem/1.35 var(--font-mono);
     text-align: center;
     padding: 0.28rem 0;
-    background: var(--bg-elevated);
+    background: var(--well-bg);
     color: var(--text-primary);
-    border-top: 1px solid var(--border-subtle);
+    border-top: 1px solid var(--bevel-mid);
   }
   .savebtn, .copybtn {
-    border: 1px solid var(--border-default);
-    background: var(--bg-elevated);
+    border: 2px outset var(--bevel-mid);
+    background: var(--surface-2);
     color: var(--accent-text);
-    border-radius: var(--radius-sm);
-    padding: 0.24rem 0.62rem;
+    border-radius: var(--radius-xs);
+    padding: 0.22rem 0.6rem;
     cursor: pointer;
-    font: inherit;
+    font-family: var(--font-mono);
     font-size: var(--text-xs);
-    font-weight: 600;
+    font-weight: 700;
     text-transform: none;
     letter-spacing: 0;
-    transition: all var(--duration-fast) var(--ease-out);
+    transition: border-color var(--duration-fast) var(--ease-out),
+                background var(--duration-fast) var(--ease-out);
   }
   .savebtn:hover, .copybtn:hover {
     border-color: var(--accent);
-    background: var(--accent-subtle);
+    background: var(--surface-3);
+  }
+  .savebtn:active, .copybtn:active {
+    border-style: inset;
   }
 
   /* Contrast Checker */
@@ -274,8 +296,9 @@
     gap: 0.35rem;
   }
   .cc-field label {
+    font-family: var(--font-mono);
     font-size: var(--text-xs);
-    font-weight: 600;
+    font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.05em;
     color: var(--text-muted);
@@ -288,18 +311,19 @@
   .cc-field input[type=color] {
     width: 44px;
     height: 44px;
-    border-radius: var(--radius-sm);
-    padding: 3px;
+    border-radius: var(--radius-xs);
+    padding: 2px;
   }
   .cc-field input[type=text] {
     width: 8.5rem !important;
     font: 0.92rem var(--font-mono) !important;
   }
+  /* Contrast preview stays 100% true to selected FG/BG */
   .preview {
     margin-top: var(--space-4);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     padding: 1.5rem 1.25rem;
-    border: 1px solid var(--border-default);
+    border: 2px solid var(--bevel-mid);
   }
   .preview .big {
     font-size: 1.85rem;
@@ -321,10 +345,10 @@
   }
   .ratio {
     font-size: 2.35rem;
-    font-weight: 700;
+    font-weight: 800;
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
-    color: var(--text-primary);
+    color: var(--accent-text);
     line-height: 1.1;
   }
   .lum-note {
@@ -340,34 +364,35 @@
     margin-top: var(--space-3);
   }
   .badge.pass, .badge.fail {
-    border-radius: var(--radius-full);
+    border-radius: var(--radius-xs);
     padding: 0.32rem 0.82rem;
-    font-size: 0.82rem;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
     border: 1px solid transparent;
   }
   .badge b {
-    font-weight: 700;
+    font-weight: 800;
   }
   .badge.pass {
-    background: color-mix(in srgb, var(--good) 16%, transparent);
+    background: var(--ok-soft);
     color: var(--good);
-    border-color: color-mix(in srgb, var(--good) 32%, transparent);
+    border-color: var(--good);
   }
   .badge.fail {
-    background: color-mix(in srgb, var(--bad) 14%, transparent);
+    background: var(--danger-soft);
     color: var(--bad);
-    border-color: color-mix(in srgb, var(--bad) 30%, transparent);
+    border-color: var(--alert-red);
   }
 
   /* Photo palette extractor */
   .drop {
     display: block;
-    border: 2px dashed var(--border-default);
-    border-radius: var(--radius-md);
+    border: 2px dashed var(--bevel-mid);
+    border-radius: var(--radius-sm);
     padding: 2rem 1rem;
     text-align: center;
     color: var(--text-secondary);
-    background: var(--bg-subtle);
+    background: var(--well-bg);
     cursor: pointer;
     transition: border-color var(--duration-fast) var(--ease-out),
                 background var(--duration-fast) var(--ease-out);
@@ -384,17 +409,18 @@
   }
   #photoCanvas {
     max-width: 100%;
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     margin-top: var(--space-4);
     display: none;
-    border: 1px solid var(--border-subtle);
+    border: 2px solid var(--bevel-mid);
+    background: #808080;
   }
 
   /* Saved palettes */
   .saved-item {
     margin-top: var(--space-4);
     padding-top: var(--space-4);
-    border-top: 1px solid var(--border-subtle);
+    border-top: 2px dashed var(--bevel-mid);
   }
   .saved-item:first-child {
     margin-top: 0;
@@ -410,23 +436,28 @@
     flex-wrap: wrap;
   }
   .saved-item .nm {
+    font-family: var(--font-mono);
     font-size: var(--text-sm);
-    font-weight: 600;
+    font-weight: 700;
     color: var(--text-primary);
   }
   .del {
-    border: 1px solid var(--danger-border);
-    background: transparent;
+    border: 2px outset var(--alert-red);
+    background: var(--danger-soft);
     color: var(--bad);
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-xs);
     padding: 0.22rem 0.55rem;
     cursor: pointer;
-    font: inherit;
+    font-family: var(--font-mono);
     font-size: var(--text-xs);
-    font-weight: 500;
+    font-weight: 700;
   }
   .del:hover {
-    background: var(--danger-subtle);
+    background: color-mix(in srgb, var(--alert-red) 28%, var(--surface-2));
+    color: var(--text-primary);
+  }
+  .del:active {
+    border-style: inset;
   }
   .empty {
     color: var(--text-muted);
@@ -443,13 +474,15 @@
     bottom: 1.25rem;
     right: 1.25rem;
     z-index: 80;
-    background: var(--ink);
-    color: var(--bg);
+    background: var(--well-bg);
+    color: var(--ok);
+    border: 2px solid var(--accent);
     padding: 0.55rem 0.95rem;
-    border-radius: var(--radius-md);
-    font-size: 0.86rem;
-    font-weight: 500;
-    box-shadow: var(--shadow-lg);
+    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    font-weight: 700;
+    box-shadow: var(--shadow);
     opacity: 0;
     transition: opacity 0.18s var(--ease-out);
     pointer-events: none;
@@ -457,13 +490,30 @@
   .toast.show {
     opacity: 1;
   }
+
+  :root[data-calm="on"] .card {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    box-shadow: none;
+  }
+  :root[data-calm="on"] .tab,
+  :root[data-calm="on"] .fmt,
+  :root[data-calm="on"] .sw,
+  :root[data-calm="on"] .savebtn,
+  :root[data-calm="on"] .copybtn,
+  :root[data-calm="on"] .del,
+  :root[data-calm="on"] .toast {
+    border-style: solid;
+    border-width: 1px;
+    box-shadow: none;
+  }
 </style>
 </head>
 <body>
 <div class="tool-shell wrap">
   <header class="app-bar topbar">
     <div class="app-bar-top">
-      <a class="back" href="index.html">← suite</a>
+      <a class="back" href="index.html">← Local Sea</a>
       <div class="app-bar-title">
         <h1>Color Studio</h1>
       </div>
@@ -489,8 +539,8 @@
     <div class="card">
       <div class="picker-row">
         <div class="picker-swatch-col">
-          <input type="color" id="colorInput" value="#2f6f6a" aria-label="Pick a color">
-          <input type="text" class="hex-quick" id="hexInput" value="#2f6f6a" aria-label="Hex color code" spellcheck="false" autocomplete="off">
+          <input type="color" id="colorInput" value="#00f5d4" aria-label="Pick a color">
+          <input type="text" class="hex-quick" id="hexInput" value="#00f5d4" aria-label="Hex color code" spellcheck="false" autocomplete="off">
         </div>
         <div class="formats" id="formats"></div>
       </div>
@@ -708,7 +758,7 @@ function rgbToOklch(r, g, b) {
 }
 
 /* ===== picker state ===== */
-let base = hexToRgb("#2f6f6a"); // {r,g,b}
+let base = hexToRgb("#00f5d4"); // {r,g,b}
 const colorInput = document.getElementById("colorInput");
 const hexInput = document.getElementById("hexInput");
 const formatsEl = document.getElementById("formats");

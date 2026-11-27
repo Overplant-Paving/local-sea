@@ -1,9 +1,9 @@
 /* ChromaLink UI. Every selector is scoped under #chromalink-app (or .cl-*)
-   so the same stylesheet is safe inside the Local Suite page. */
+   so the same stylesheet is safe inside the Local Sea page. */
 
 #chromalink-app {
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  color: var(--ink, #1d232a);
+  font-family: var(--font-sans, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif);
+  color: var(--ink, #ebffff);
   max-width: 100%;
 }
 
@@ -13,27 +13,75 @@
 
 .cl-chooser {
   display: grid;
-  gap: 0.8rem;
-  margin: 1.2rem auto;
+  gap: 0.9rem;
+  margin: 1.25rem auto;
   max-width: 30rem;
 }
 
 .cl-mode-btn {
   width: 100%;
-  min-height: 4.2rem;
-  font: inherit;
+  min-height: 4.4rem;
+  font-family: var(--font-display, "Trebuchet MS", system-ui, sans-serif);
   font-size: 1.25rem;
-  font-weight: 700;
-  border-radius: 12px;
-  border: 1px solid var(--line, #c9cfd6);
-  background: var(--card, #ffffff);
-  color: inherit;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  border-radius: var(--radius-md, 4px);
+  border: 3px outset var(--bevel-mid, #1d6f82);
+  border-top: 4px solid var(--accent, #00f5d4);
+  background: var(--card, rgba(5, 29, 40, 0.94));
+  color: var(--ink, #ebffff);
+  box-shadow: var(--shadow, 4px 4px 0px #010c11);
   cursor: pointer;
+  transition: background var(--dur-fast, 110ms) var(--ease, ease),
+              border-color var(--dur-fast, 110ms) var(--ease, ease),
+              color var(--dur-fast, 110ms) var(--ease, ease);
+}
+
+.cl-mode-btn:hover {
+  border-color: var(--accent, #00f5d4);
+  background: var(--surface-3, #0b3344);
+  color: var(--accent, #00f5d4);
+}
+
+.cl-mode-btn:active {
+  border-style: inset;
+  transform: translate(1px, 1px);
 }
 
 .cl-mode-btn:focus-visible {
-  outline: 3px solid var(--accent, #2f6f6a);
+  outline: 2px solid var(--ok, #b5ff00);
   outline-offset: 2px;
+}
+
+.cl-sender,
+.cl-receiver {
+  padding: 1.15rem 1.25rem;
+  background: var(--card, rgba(5, 29, 40, 0.94));
+  border: 3px outset var(--bevel-mid, #1d6f82);
+  border-radius: var(--radius-md, 4px);
+  box-shadow: var(--shadow, 4px 4px 0px #010c11);
+  position: relative;
+}
+
+.cl-sender::before,
+.cl-receiver::before {
+  content: "";
+  display: block;
+  height: 4px;
+  margin: -1.15rem -1.25rem 0.95rem;
+  background: var(--bar-beta, linear-gradient(90deg, #4a148c 0%, #00f5d4 54%, #ffbe0b 100%));
+}
+
+:root[data-calm="on"] .cl-mode-btn,
+:root[data-calm="on"] .cl-sender,
+:root[data-calm="on"] .cl-receiver {
+  border: 1px solid var(--border, #355061);
+  box-shadow: none;
+}
+
+:root[data-calm="on"] .cl-sender::before,
+:root[data-calm="on"] .cl-receiver::before {
+  display: none;
 }
 
 .cl-loading,
@@ -42,54 +90,87 @@
   max-width: 30rem;
   text-align: center;
   line-height: 1.5;
+  font-family: var(--font-mono, ui-monospace, monospace);
 }
 
 .cl-error {
-  color: var(--alert, #a83b2e);
+  color: var(--danger, #ff6b8b);
 }
 
 .cl-reload-btn,
 .cl-btn {
   min-height: 44px;
-  padding: 0.55rem 1rem;
-  font: inherit;
-  font-weight: 650;
-  border-radius: 10px;
-  border: 1px solid var(--line, #c9cfd6);
-  background: var(--card, #ffffff);
-  color: inherit;
+  padding: 0.52rem 1rem;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.86rem;
+  font-weight: 700;
+  border-radius: var(--radius-sm, 3px);
+  border: 2px outset var(--bevel-mid, #1d6f82);
+  background: var(--surface-2, #082735);
+  color: var(--ink, #ebffff);
+  box-shadow: var(--shadow-sm, 2px 2px 0px #010c11);
   cursor: pointer;
+  transition: background var(--dur-fast, 110ms) var(--ease, ease),
+              border-color var(--dur-fast, 110ms) var(--ease, ease),
+              color var(--dur-fast, 110ms) var(--ease, ease);
+}
+
+.cl-reload-btn:hover:not(:disabled),
+.cl-btn:hover:not(:disabled) {
+  border-color: var(--accent, #00f5d4);
+  background: var(--surface-3, #0b3344);
+  color: var(--accent, #00f5d4);
+}
+
+.cl-reload-btn:active:not(:disabled),
+.cl-btn:active:not(:disabled) {
+  border-style: inset;
+  transform: translate(1px, 1px);
 }
 
 .cl-btn-primary {
-  border-color: var(--accent, #2f6f6a);
-  background: var(--accent, #2f6f6a);
-  color: var(--bg, #ffffff);
+  border-color: var(--bevel-light, #7ef9e8);
+  background: var(--accent, #00f5d4);
+  color: var(--on-accent, #011017);
+}
+
+.cl-btn-primary:hover:not(:disabled) {
+  background: var(--accent-hover, #5cffea);
+  border-color: var(--bevel-light, #7ef9e8);
+  color: var(--on-accent, #011017);
 }
 
 .cl-btn:disabled {
-  opacity: 0.55;
+  opacity: 0.45;
   cursor: not-allowed;
 }
 
 .cl-field {
   display: block;
   margin-top: 0.9rem;
-  font-size: 0.9rem;
-  color: var(--muted, #5f6670);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted, #9ad8e6);
 }
 
 .cl-field select,
 .cl-field input[type="file"] {
   display: block;
   width: 100%;
-  margin-top: 0.3rem;
-  padding: 0.55rem 0.6rem;
-  font: inherit;
-  color: inherit;
-  background: var(--bg, #ffffff);
-  border: 1px solid var(--line, #c9cfd6);
-  border-radius: 9px;
+  margin-top: 0.32rem;
+  padding: 0.55rem 0.65rem;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.86rem;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--ink, #ebffff);
+  background: var(--well-bg, #011017);
+  border: 2px inset var(--bevel-mid, #1d6f82);
+  border-radius: var(--radius-sm, 3px);
 }
 
 .cl-actions {
@@ -102,20 +183,24 @@
 .cl-status {
   margin-top: 0.9rem;
   min-height: 2.4rem;
-  padding: 0.6rem 0.7rem;
-  border-radius: 8px;
-  background: var(--card, #f4f5f7);
-  border: 1px solid var(--line, #c9cfd6);
+  padding: 0.62rem 0.75rem;
+  border-radius: var(--radius-sm, 3px);
+  background: var(--well-bg, #011017);
+  border: 2px inset var(--bevel-mid, #1d6f82);
+  color: var(--ink-2, #c6f4f9);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.85rem;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
 
 /* The streaming stage is deliberately exact white in every theme: the
-   receiver's calibration assumes a white surround, not a design choice. */
+   receiver's calibration assumes a white surround, not a design choice.
+   z-index clears the decorative scanline overlay for clean optical capture. */
 .cl-stage {
   position: fixed;
   inset: 0;
-  z-index: 50;
+  z-index: 10000;
   background: #ffffff;
   color: #1d232a;
   display: flex;
@@ -130,9 +215,23 @@
   background: #ffffff;
 }
 
+.cl-stage .cl-btn {
+  background: #e8f5f4;
+  color: #03232c;
+  border-color: #2b8a99;
+  box-shadow: 2px 2px 0px rgba(3, 35, 44, 0.2);
+}
+
+.cl-stage .cl-btn:hover:not(:disabled) {
+  background: #d2f0ed;
+  color: #005a57;
+  border-color: #007672;
+}
+
 .cl-stage-meta {
-  font-size: 0.95rem;
-  color: #444c55;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.92rem;
+  color: #263038;
   font-variant-numeric: tabular-nums;
   text-align: center;
   padding: 0 1rem;
@@ -146,13 +245,14 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 12px;
+  border-radius: var(--radius-sm, 3px);
+  border: 2px inset var(--bevel-mid, #1d6f82);
   background: #000;
 }
 
 .cl-receive-stage video {
   width: 100%;
-  border-radius: 12px;
+  border-radius: 2px;
   background: #000;
 }
 
@@ -175,18 +275,22 @@
   left: 0.6rem;
   bottom: 0.6rem;
   padding: 0.35rem 0.7rem;
-  border-radius: 999px;
-  background: rgba(0, 0, 0, 0.65);
-  color: #fff;
-  font-size: 0.95rem;
+  border-radius: var(--radius-xs, 2px);
+  border: 1px solid rgba(0, 245, 212, 0.6);
+  background: rgba(1, 16, 23, 0.82);
+  color: #ebffff;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.88rem;
   font-variant-numeric: tabular-nums;
 }
 
 .cl-done {
   margin-top: 1rem;
-  padding: 0.8rem 0.9rem;
-  border: 1px solid var(--good, #2f6f51);
-  border-radius: 10px;
+  padding: 0.85rem 0.95rem;
+  border: 2px solid var(--ok, #b5ff00);
+  border-radius: var(--radius-sm, 3px);
+  background: var(--ok-soft, rgba(181, 255, 0, 0.14));
+  color: var(--ink, #ebffff);
   line-height: 1.55;
   overflow-wrap: anywhere;
 }
@@ -196,17 +300,26 @@
   align-items: center;
   min-height: 44px;
   margin-top: 0.6rem;
-  padding: 0.6rem 0.9rem;
-  border-radius: 9px;
-  background: var(--accent, #2f6f6a);
-  color: var(--bg, #ffffff);
+  padding: 0.56rem 0.95rem;
+  border: 2px outset var(--bevel-light, #7ef9e8);
+  border-radius: var(--radius-sm, 3px);
+  background: var(--accent, #00f5d4);
+  color: var(--on-accent, #011017);
   text-decoration: none;
-  font-weight: 650;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-weight: 700;
+  box-shadow: var(--shadow-sm, 2px 2px 0px #010c11);
+}
+
+.cl-download:hover {
+  background: var(--accent-hover, #5cffea);
+  color: var(--on-accent, #011017);
+  text-decoration: none;
 }
 
 .cl-hint {
-  color: var(--muted, #5f6670);
-  font-size: 0.9rem;
+  color: var(--muted, #9ad8e6);
+  font-size: 0.88rem;
   line-height: 1.5;
   margin-top: 0.6rem;
 }

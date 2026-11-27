@@ -3,43 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sun &amp; Moon Almanac · Local Suite 5</title>
+<title>Sun &amp; Moon Almanac · Local Sea</title>
 <link rel="stylesheet" href="../core/suite.css" data-suite-inline>
 <style>
-  /* tool accents: sun/moon palette (3-layer, same pattern as core) */
-  :root {
-    --sun: #d98a2b;
-    --moon: #f0ead6;
-    --night: #20242c;
-    --dawn: #c98a63;
-    --soft-muted: #555c68;
-    --err: #b0472f;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --sun: #e6a24d;
-      --moon: #f0ead6;
-      --night: #0d0f14;
-      --dawn: #c98a63;
-      --soft-muted: #9aa0a8;
-      --err: #e07a6a;
-    }
+  /* tool accents: Abyssal Seapunk sun/moon palette (default dark) + Sunlit Reef 99 (light) */
+  :root, :root[data-theme="dark"] {
+    --sun: #ffbe0b;
+    --moon: #ebffff;
+    --night: #011017;
+    --dawn: #ff6b8b;
+    --crater: #1d6f82;
+    --soft-muted: #9ad8e6;
   }
   :root[data-theme="light"] {
-    --sun: #d98a2b;
-    --moon: #f0ead6;
-    --night: #20242c;
-    --dawn: #c98a63;
-    --soft-muted: #555c68;
-    --err: #b0472f;
+    --sun: #a85c00;
+    --moon: #f4fffe;
+    --night: #082735;
+    --dawn: #c4105c;
+    --crater: #3f6f7b;
+    --soft-muted: #215864;
   }
-  :root[data-theme="dark"] {
-    --sun: #e6a24d;
-    --moon: #f0ead6;
-    --night: #0d0f14;
-    --dawn: #c98a63;
-    --soft-muted: #9aa0a8;
-    --err: #e07a6a;
+  @media (prefers-color-scheme: light) {
+    :root[data-theme="system"] {
+      --sun: #a85c00;
+      --moon: #f4fffe;
+      --night: #082735;
+      --dawn: #c4105c;
+      --crater: #3f6f7b;
+      --soft-muted: #215864;
+    }
   }
 
   .locbar {
@@ -49,16 +41,16 @@
     flex-wrap: wrap;
     margin: 0 0 var(--space-4);
     padding: 0.65rem 0.9rem;
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-subtle);
+    background: var(--card);
+    border: 2px outset var(--bevel-mid);
     border-radius: var(--radius-md);
-    box-shadow: var(--shadow-xs);
+    box-shadow: var(--shadow-sm);
     font-size: var(--text-sm);
     color: var(--text-secondary);
   }
   .locbar b {
     color: var(--text-primary);
-    font-weight: 600;
+    font-weight: 700;
   }
   .loc-group, .date-group {
     display: inline-flex;
@@ -68,27 +60,33 @@
     min-width: 0;
   }
   .mini {
-    border: 1px solid var(--border-default);
-    background: var(--bg-elevated);
+    border: 2px outset var(--bevel-mid);
+    background: var(--surface-2);
     color: var(--accent-text);
-    border-radius: var(--radius-full);
+    border-radius: var(--radius-sm);
     padding: 0.24rem 0.68rem;
     cursor: pointer;
-    font: inherit;
+    font-family: var(--font-mono);
     font-size: var(--text-xs);
-    font-weight: 600;
+    font-weight: 700;
     line-height: 1.25;
     white-space: nowrap;
-    transition: border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+    box-shadow: var(--shadow-sm);
+    transition: border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
   }
   .mini:hover {
     border-color: var(--accent);
-    background: var(--accent-subtle);
+    background: var(--surface-3);
+    color: var(--ink);
+  }
+  .mini:active {
+    border-style: inset;
+    transform: translate(1px, 1px);
   }
   .datepick {
     width: auto !important;
-    border: 1px solid var(--border-default) !important;
-    background: var(--bg-canvas) !important;
+    border: 2px inset var(--bevel-mid) !important;
+    background: var(--well-bg) !important;
     color: var(--text-primary) !important;
     border-radius: var(--radius-sm) !important;
     padding: 0.26rem 0.55rem !important;
@@ -108,35 +106,46 @@
   .card {
     padding: 1.15rem 1.25rem;
     display: block;
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-xs);
+    background: var(--card);
+    border: 3px outset var(--bevel-mid);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow);
+    overflow: hidden;
   }
   .card-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-2);
-    margin-bottom: 0.85rem;
-    padding-bottom: 0.55rem;
-    border-bottom: 1px solid var(--border-subtle);
-  }
-  .card h2 {
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--text-muted);
-    font-weight: 600;
-    margin: 0 0 0.8rem;
+    margin: -1.15rem -1.25rem 0.9rem;
+    padding: 0.48rem 0.75rem;
+    background: var(--bar-sky);
+    border-bottom: 2px solid var(--bevel-dark);
   }
   .card-head h2 {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    background: var(--titlebar-plate-bg);
+    color: var(--titlebar-plate-fg);
+    border: 1px solid var(--titlebar-plate-border);
+    padding: 0.18rem 0.55rem;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 800;
     margin: 0;
   }
+  .card-head .badge {
+    background: var(--titlebar-plate-bg);
+    color: var(--accent);
+    border-color: var(--titlebar-plate-border);
+  }
   .bignum {
+    font-family: var(--font-mono);
     font-size: 2rem;
-    font-weight: 650;
+    font-weight: 800;
     color: var(--accent-text);
     line-height: 1.1;
     font-variant-numeric: tabular-nums;
@@ -156,7 +165,7 @@
     align-items: baseline;
     gap: 1rem;
     padding: 0.45rem 0;
-    border-bottom: 1px solid var(--border-subtle);
+    border-bottom: 1px solid color-mix(in srgb, var(--bevel-mid) 65%, transparent);
   }
   .row:last-child { border-bottom: none; }
   .row .k {
@@ -164,7 +173,7 @@
     font-size: var(--text-sm);
   }
   .row .v {
-    font-weight: 600;
+    font-weight: 700;
     font-family: var(--font-mono);
     font-size: var(--text-sm);
     font-variant-numeric: tabular-nums;
@@ -179,31 +188,33 @@
   }
 
   .moon-card { text-align: center; }
-  .moon-card h2 { text-align: left; }
+  .moon-card .card-head { text-align: left; }
   #moonCanvas {
     width: 150px;
     height: 150px;
-    margin: 0.2rem auto 0.65rem;
+    margin: 0.25rem auto 0.65rem;
     display: block;
     border-radius: 50%;
-    box-shadow: 0 0 0 1px var(--border-default), 0 6px 22px rgba(0, 0, 0, 0.18);
+    box-shadow: 0 0 0 2px var(--bevel-mid), 0 0 18px color-mix(in srgb, var(--accent) 22%, transparent);
   }
   .moon-name {
+    font-family: var(--font-display);
     font-size: var(--text-lg);
-    font-weight: 650;
+    font-weight: 800;
     color: var(--text-primary);
   }
   .moon-pct {
+    font-family: var(--font-mono);
     color: var(--accent-text);
-    font-weight: 650;
+    font-weight: 700;
     font-variant-numeric: tabular-nums;
   }
   .arc-wrap {
     position: relative;
-    background: var(--bg-subtle);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-md);
-    padding: 0.5rem 0.75rem 0.25rem;
+    background: var(--well-bg);
+    border: 2px inset var(--bevel-mid);
+    border-radius: var(--radius-sm);
+    padding: 0.55rem 0.75rem 0.3rem;
   }
   #sunArc {
     width: 100%;
@@ -228,21 +239,23 @@
     .count-grid { grid-template-columns: 1fr; }
   }
   .count {
-    background: var(--accent-subtle);
-    border: 1px solid var(--accent-border);
-    border-radius: var(--radius-md);
+    background: var(--surface-2);
+    border: 2px outset var(--bevel-mid);
+    border-radius: var(--radius-sm);
     padding: 0.75rem 0.85rem;
+    box-shadow: var(--shadow-sm);
   }
   .count .cd {
+    font-family: var(--font-mono);
     font-size: 1.3rem;
-    font-weight: 700;
+    font-weight: 800;
     color: var(--accent-text);
     line-height: 1.1;
     font-variant-numeric: tabular-nums;
   }
   .count .cl {
     font-size: var(--text-sm);
-    font-weight: 600;
+    font-weight: 700;
     color: var(--text-primary);
     margin-top: 0.2rem;
   }
@@ -254,17 +267,19 @@
   }
 
   .firstrun {
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-lg);
+    background: var(--card);
+    border: 3px outset var(--bevel-mid);
+    border-radius: var(--radius-md);
     padding: var(--space-6);
-    box-shadow: var(--shadow-sm);
+    box-shadow: var(--shadow);
     max-width: 480px;
     margin: var(--space-6) auto;
   }
   .firstrun h2 {
+    font-family: var(--font-display);
     font-size: var(--text-lg);
-    font-weight: 700;
+    font-weight: 800;
+    color: var(--accent);
     margin-bottom: 0.4rem;
   }
   .firstrun p {
@@ -284,13 +299,14 @@
   .coord-details {
     margin-top: var(--space-3);
     padding-top: var(--space-3);
-    border-top: 1px solid var(--border-subtle);
+    border-top: 1px dashed var(--bevel-mid);
     font-size: var(--text-sm);
   }
   .coord-details summary {
     cursor: pointer;
     color: var(--accent-text);
-    font-weight: 600;
+    font-family: var(--font-mono);
+    font-weight: 700;
     font-size: var(--text-xs);
   }
   .coord-row {
@@ -310,13 +326,34 @@
     min-height: 1.1em;
   }
   .hidden { display: none !important; }
+
+  :root[data-calm="on"] .card-head {
+    background: var(--titlebar-grad);
+    border-bottom: 1px solid var(--border);
+  }
+  :root[data-calm="on"] .card-head h2,
+  :root[data-calm="on"] .card-head .badge {
+    background: transparent;
+    border-color: transparent;
+  }
+  :root[data-calm="on"] .locbar,
+  :root[data-calm="on"] .mini,
+  :root[data-calm="on"] .arc-wrap,
+  :root[data-calm="on"] .count,
+  :root[data-calm="on"] .firstrun {
+    border: 1px solid var(--border);
+    box-shadow: none;
+  }
+  :root[data-calm="on"] #moonCanvas {
+    box-shadow: 0 0 0 1px var(--border);
+  }
 </style>
 </head>
 <body>
 <div class="tool-shell tool-shell--wide wrap">
   <header class="app-bar topbar">
     <div class="app-bar-top">
-      <a class="back" href="index.html">← suite</a>
+      <a class="back" href="index.html">← Local Sea</a>
       <div class="app-bar-title">
         <h1>Sun &amp; Moon Almanac</h1>
       </div>
@@ -381,12 +418,12 @@
       </section>
 
       <section class="card">
-        <h2>Twilight &amp; golden hour</h2>
+        <div class="card-head"><h2>Twilight &amp; golden hour</h2></div>
         <div class="rows" id="twilightRows"></div>
       </section>
 
       <section class="card moon-card">
-        <h2>Moon tonight</h2>
+        <div class="card-head"><h2>Moon tonight</h2></div>
         <canvas id="moonCanvas" width="300" height="300" role="img" aria-label="Moon phase illustration"></canvas>
         <div class="moon-name" id="moonName">—</div>
         <div class="sub"><span class="moon-pct" id="moonPct">—</span> illuminated · <span id="moonAge">—</span></div>
@@ -394,7 +431,7 @@
       </section>
 
       <section class="card" style="grid-column:1/-1">
-        <h2>Seasons ahead</h2>
+        <div class="card-head"><h2>Seasons ahead</h2></div>
         <div class="count-grid" id="seasonGrid"></div>
       </section>
     </div>
@@ -414,9 +451,9 @@
 Suite.theme.init();
 Suite.location.watch();
 const esc = Suite.esc;
-/* the arc SVG and moon canvas sample CSS variables — repaint after a theme flip
-   (Suite.theme.init wired the toggle above; this listener runs after it) */
-document.getElementById("themeBtn").addEventListener("click", () => redraw());
+/* the arc SVG and moon canvas sample CSS variables — repaint after a theme or calm flip */
+window.addEventListener("suite:themechange", () => redraw());
+window.addEventListener("suite:calmchange", () => redraw());
 
 /* ---------- location (shared suite.location key) ---------- */
 let loc = Suite.location.get();
@@ -586,8 +623,9 @@ function drawMoon(phase, fraction){
   ctx.clearRect(0,0,size,size);
   const cx = size/2, cy = size/2, r = size/2 - 4;
   const css = getComputedStyle(document.documentElement);
-  const LIT = (css.getPropertyValue("--moon")||"#f0ead6").trim();
-  const DARK = (css.getPropertyValue("--night")||"#20242c").trim();
+  const LIT = (css.getPropertyValue("--moon")||"#ebffff").trim();
+  const DARK = (css.getPropertyValue("--night")||"#011017").trim();
+  const CRATER = (css.getPropertyValue("--crater")||"#1d6f82").trim();
 
   // dark base
   ctx.beginPath(); ctx.arc(cx,cy,r,0,2*Math.PI); ctx.fillStyle = DARK; ctx.fill();
@@ -606,7 +644,7 @@ function drawMoon(phase, fraction){
   ctx.fillStyle = g; ctx.fill();
 
   // faint craters for texture
-  ctx.globalAlpha = 0.10; ctx.fillStyle = "#5b5545";
+  ctx.globalAlpha = 0.14; ctx.fillStyle = CRATER;
   [[0.32,-0.28,0.12],[-0.18,0.35,0.16],[0.42,0.30,0.09],[-0.35,-0.15,0.10],[0.05,0.05,0.14]]
     .forEach(([x,y,rr])=>{ ctx.beginPath(); ctx.arc(cx+x*r, cy+y*r, rr*r, 0, 2*Math.PI); ctx.fill(); });
   ctx.globalAlpha = 1;
@@ -751,10 +789,10 @@ function drawSunArc(st, rise, civil, noon, now){
   const W=600, H=200, cx=300, cy=170, R=150;
   const svg = document.getElementById("sunArc");
   const css = getComputedStyle(document.documentElement);
-  const sunCol = (css.getPropertyValue("--sun")||"#d98a2b").trim();
-  const line = (css.getPropertyValue("--line")||"#e4e0d6").trim();
-  const muted = (css.getPropertyValue("--muted")||"#6b7280").trim();
-  const accent = (css.getPropertyValue("--accent")||"#2f6f6a").trim();
+  const sunCol = (css.getPropertyValue("--sun")||"#ffbe0b").trim();
+  const line = (css.getPropertyValue("--line")||"#1d6f82").trim();
+  const muted = (css.getPropertyValue("--muted")||"#9ad8e6").trim();
+  const accent = (css.getPropertyValue("--accent")||"#00f5d4").trim();
 
   // map time-of-day fraction (0..1) to angle across a semicircle (180°=left, 0°=right)
   const frac = d => { const x=(d - new Date(noon).setHours(0,0,0,0))/dayMs; return Math.max(0,Math.min(1,x)); };

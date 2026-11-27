@@ -3,78 +3,127 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Airport &amp; Flight-Weather Board · Local Suite 5</title>
+<title>Airport &amp; Flight-Weather Board · Local Sea</title>
 <link rel="stylesheet" href="../core/suite.css" data-suite-inline>
 <style>
-  /* tool accents: flight-category palette (3-layer, same pattern as core) */
-  :root { --vfr: #27793c; --mvfr: #2f6bb0; --ifr: #c0392b; --lifr: #9b3aa0; --catink: #fff; }
-  @media (prefers-color-scheme: dark) {
-    :root { --vfr: #5cc078; --mvfr: #64a5e0; --ifr: #e0705f; --lifr: #cf7fd3; --catink: #15171b; }
+  /* Local Sea / GoWave99 aviation palette: Abyssal Seapunk dark + Sunlit Reef 99 light + Calm */
+  :root,
+  :root[data-theme="dark"] {
+    --vfr: #b5ff00;
+    --mvfr: #00bbf9;
+    --ifr: #ffbe0b;
+    --lifr: #ff6b8b;
+    --catink: #011017;
   }
-  :root[data-theme="light"] { --vfr: #27793c; --mvfr: #2f6bb0; --ifr: #c0392b; --lifr: #9b3aa0; --catink: #fff; }
-  :root[data-theme="dark"] { --vfr: #5cc078; --mvfr: #64a5e0; --ifr: #e0705f; --lifr: #cf7fd3; --catink: #15171b; }
+  :root[data-theme="light"] {
+    --vfr: #1b6b2d;
+    --mvfr: #005f99;
+    --ifr: #8a5000;
+    --lifr: #c4105c;
+    --catink: #ffffff;
+  }
+  @media (prefers-color-scheme: light) {
+    :root[data-theme="system"] {
+      --vfr: #1b6b2d;
+      --mvfr: #005f99;
+      --ifr: #8a5000;
+      --lifr: #c4105c;
+      --catink: #ffffff;
+    }
+  }
+  :root[data-calm="on"] {
+    --vfr: #56d364;
+    --mvfr: #79c0ff;
+    --ifr: #e3b341;
+    --lifr: #ff7b8a;
+    --catink: #0b1115;
+  }
+  :root[data-calm="on"][data-theme="light"] {
+    --vfr: #1a692b;
+    --mvfr: #0a5a9e;
+    --ifr: #874d00;
+    --lifr: #b81d38;
+    --catink: #ffffff;
+  }
 
   .wrap.tool-shell { max-width: 980px; }
   code { font-family: var(--font-mono); }
   h2 {
+    font-family: var(--font-mono);
     font-size: 0.78rem;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: var(--muted);
-    font-weight: 650;
+    color: var(--accent);
+    font-weight: 800;
     margin: 1.4rem 0 0.45rem;
   }
 
   .panel {
+    position: relative;
+    overflow: hidden;
     background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-sm);
-    padding: 1.15rem 1.25rem;
+    border: 2px outset var(--bevel-mid);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow);
+    padding: 1.25rem 1.25rem 1.15rem;
     margin-top: 0.5rem;
+  }
+  .panel::before {
+    content: "";
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: var(--bar-travel);
   }
   .field { display: flex; flex-direction: row; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
   input[type=text], textarea {
-    border: 1px solid var(--border-strong);
-    background: var(--surface);
+    border: 2px inset var(--bevel-mid);
+    background: var(--well-bg);
     color: var(--ink);
-    border-radius: var(--radius-md);
-    padding: 0.55rem 0.75rem;
-    font: inherit;
+    border-radius: var(--radius-sm);
+    padding: 0.52rem 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
     outline: none;
   }
   input[type=text]:focus, textarea:focus {
     border-color: var(--accent);
-    box-shadow: 0 0 0 3px var(--focus-ring);
+    box-shadow: 0 0 0 2px var(--accent-soft);
   }
   #icaoInput, input.icao { text-transform: uppercase; width: 8.5rem; font-family: var(--font-mono); }
   #relayInput, input.relay { flex: 1; min-width: 14rem; width: auto; font-family: var(--font-mono); }
-  textarea { width: 100%; min-height: 5rem; resize: vertical; font-family: var(--font-mono); font-size: 0.9rem; }
+  textarea { width: 100%; min-height: 5rem; resize: vertical; font-family: var(--font-mono); font-size: 0.88rem; }
   button.primary {
-    border: 1px solid var(--accent);
+    border: 2px outset var(--bevel-light);
     background: var(--accent);
     color: var(--on-accent);
-    border-radius: var(--radius-md);
-    padding: 0.52rem 0.95rem;
+    border-radius: var(--radius-sm);
+    padding: 0.48rem 0.95rem;
     cursor: pointer;
-    font: inherit;
-    font-size: 0.875rem;
-    font-weight: 600;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    font-weight: 700;
+    box-shadow: var(--shadow-sm);
   }
   button.primary:hover { background: var(--accent-hover); color: var(--on-accent); }
   button.ghost {
-    border: 1px solid var(--border-strong);
-    background: var(--surface);
+    border: 2px outset var(--bevel-mid);
+    background: var(--surface-2);
     color: var(--ink);
-    border-radius: var(--radius-md);
-    padding: 0.52rem 0.85rem;
+    border-radius: var(--radius-sm);
+    padding: 0.48rem 0.85rem;
     cursor: pointer;
-    font: inherit;
-    font-size: 0.875rem;
-    font-weight: 550;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    font-weight: 700;
+    box-shadow: var(--shadow-sm);
   }
-  button.ghost:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
-  button.sm { padding: 0.28rem 0.65rem; font-size: 0.78rem; }
+  button.ghost:hover { border-color: var(--accent); color: var(--accent); background: var(--surface-3); }
+  button.primary:active, button.ghost:active { border-style: inset; transform: translate(1px, 1px); }
+  button.sm { padding: 0.28rem 0.65rem; font-size: 0.76rem; }
   .note { color: var(--muted); font-size: 0.83rem; margin-top: 0.55rem; }
 
   .airports { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.75rem; }
@@ -82,26 +131,28 @@
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
-    background: var(--surface);
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-pill);
-    padding: 0.25rem 0.35rem 0.25rem 0.75rem;
-    font-size: 0.86rem;
-    font-weight: 600;
+    background: var(--surface-2);
+    border: 2px outset var(--bevel-mid);
+    border-radius: var(--radius-sm);
+    padding: 0.22rem 0.35rem 0.22rem 0.7rem;
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
+    font-weight: 700;
+    box-shadow: var(--shadow-sm);
   }
   .aChip button {
     border: 0; background: transparent; color: var(--muted); cursor: pointer;
     font-size: 1rem; line-height: 1; padding: 0 0.25rem;
   }
-  .aChip button:hover { color: var(--ifr); }
+  .aChip button:hover { color: var(--danger); }
 
   .board { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 0.95rem; margin-top: 0.95rem; }
   .station {
     background: var(--card);
-    border: 1px solid var(--border);
-    border-left: 5px solid var(--border-strong);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-sm);
+    border: 2px outset var(--bevel-mid);
+    border-left: 5px solid var(--bevel-mid);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow);
     padding: 1.05rem 1.15rem;
     display: flex;
     flex-direction: column;
@@ -112,74 +163,105 @@
   .station.ifr { border-left-color: var(--ifr); }
   .station.lifr { border-left-color: var(--lifr); }
   .station .top { display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem; }
-  .station .id { font-size: 1.2rem; font-weight: 700; letter-spacing: 0.02em; font-family: var(--font-mono); }
-  .station .cat {
-    font-size: 0.72rem; font-weight: 700; padding: 0.14rem 0.58rem;
-    border-radius: var(--radius-pill); color: var(--catink); white-space: nowrap;
+  .station .id { font-size: 1.2rem; font-weight: 800; letter-spacing: 0.03em; font-family: var(--font-mono); color: var(--ink); }
+  .station .cat, .decoded .cat {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    padding: 0.16rem 0.56rem;
+    border-radius: var(--radius-xs);
+    background: var(--well-bg);
+    border: 1.5px solid var(--bevel-mid);
+    color: var(--muted);
+    white-space: nowrap;
   }
-  .cat.vfr { background: var(--vfr); } .cat.mvfr { background: var(--mvfr); }
-  .cat.ifr { background: var(--ifr); } .cat.lifr { background: var(--lifr); }
-  .cat.unk { background: var(--muted); }
+  .cat.vfr { border-color: var(--vfr); color: var(--vfr); }
+  .cat.mvfr { border-color: var(--mvfr); color: var(--mvfr); }
+  .cat.ifr { border-color: var(--ifr); color: var(--ifr); }
+  .cat.lifr { border-color: var(--lifr); color: var(--lifr); }
+  .cat.unk { border-color: var(--bevel-mid); color: var(--muted); }
   .station .name { color: var(--muted); font-size: 0.84rem; margin-top: -0.2rem; }
   .station .raw {
-    font-size: 0.78rem; color: var(--muted); word-break: break-word;
-    background: var(--bg-subtle); border: 1px solid var(--border);
+    font-size: 0.78rem; color: var(--ink-2); word-break: break-word;
+    background: var(--well-bg); border: 2px inset var(--bevel-mid);
     border-radius: var(--radius-sm); padding: 0.45rem 0.55rem; font-family: var(--font-mono);
   }
   .station .rows { display: flex; flex-direction: column; gap: 0.22rem; font-size: 0.88rem; }
   .station .rows .r { display: flex; gap: 0.5rem; }
-  .station .rows .k { color: var(--muted); min-width: 5.2rem; flex: none; font-weight: 550; }
-  .station .obs { color: var(--muted); font-size: 0.78rem; }
-  .station .links { display: flex; gap: 0.8rem; font-size: 0.82rem; margin-top: 0.2rem; }
+  .station .rows .k { color: var(--muted); min-width: 5.2rem; flex: none; font-family: var(--font-mono); font-size: 0.8rem; font-weight: 700; }
+  .station .obs { color: var(--muted); font-family: var(--font-mono); font-size: 0.74rem; }
+  .station .links { display: flex; gap: 0.8rem; font-family: var(--font-mono); font-size: 0.8rem; margin-top: 0.2rem; }
 
   /* the designed link-out card (the default, relay-free state — API-AND-RELAY.md §4-5) */
   .station.linkout { border-left-color: var(--accent); }
   .lo-sub { color: var(--muted); font-size: 0.84rem; margin-top: -0.15rem; }
   .lo-links { display: flex; flex-wrap: wrap; gap: 0.45rem; }
   .lo-links a {
-    display: inline-flex; align-items: center; border: 1px solid var(--border-strong);
-    background: var(--surface); color: var(--accent); text-decoration: none;
-    border-radius: var(--radius-pill); padding: 0.3rem 0.75rem; font-size: 0.82rem; font-weight: 550;
+    display: inline-flex; align-items: center; border: 2px outset var(--bevel-mid);
+    background: var(--surface-2); color: var(--accent); text-decoration: none;
+    border-radius: var(--radius-sm); padding: 0.28rem 0.7rem; font-family: var(--font-mono); font-size: 0.78rem; font-weight: 700;
+    box-shadow: var(--shadow-sm);
   }
-  .lo-links a:hover { border-color: var(--accent); background: var(--accent-soft); }
+  .lo-links a:hover { border-color: var(--accent); background: var(--surface-3); color: var(--accent-hover); }
   .lo-hint { color: var(--muted); font-size: 0.78rem; }
 
   .decoded {
     margin-top: 0.95rem;
     padding-top: 0.95rem;
-    border-top: 1px solid var(--border);
+    border-top: 1px dashed var(--bevel-mid);
   }
   .decoded .headline { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
-  .decoded .headline .id { font-size: 1.25rem; font-weight: 700; font-family: var(--font-mono); }
-  .decoded .cat { color: var(--catink); padding: 0.1rem 0.55rem; border-radius: var(--radius-pill); font-size: 0.78rem; font-weight: 700; }
+  .decoded .headline .id { font-size: 1.25rem; font-weight: 800; font-family: var(--font-mono); }
   .decoded .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 0.65rem 0.9rem; margin-top: 0.9rem; }
   .decoded .cell {
-    background: var(--bg-subtle);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
+    background: var(--surface-2);
+    border: 1px solid var(--bevel-mid);
+    border-radius: var(--radius-sm);
     padding: 0.55rem 0.75rem;
   }
-  .decoded .cell .k { color: var(--muted); font-size: 0.7rem; font-weight: 650; text-transform: uppercase; letter-spacing: 0.06em; }
-  .decoded .cell .v { font-size: 0.92rem; font-weight: 550; margin-top: 0.15rem; }
-  .decoded .rawline { margin-top: 0.75rem; font-size: 0.82rem; color: var(--muted); word-break: break-word; }
-  .err { color: var(--ifr); font-size: 0.88rem; margin-top: 0.5rem; }
+  .decoded .cell .k { font-family: var(--font-mono); color: var(--muted); font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+  .decoded .cell .v { font-size: 0.92rem; font-weight: 600; margin-top: 0.15rem; }
+  .decoded .rawline { margin-top: 0.75rem; font-size: 0.8rem; color: var(--muted); word-break: break-word; }
+  .err { color: var(--danger); font-size: 0.88rem; font-weight: 600; margin-top: 0.5rem; }
 
   details.relaydoc { margin-top: 0.75rem; }
-  details.relaydoc summary { cursor: pointer; color: var(--accent); font-size: 0.88rem; font-weight: 550; }
+  details.relaydoc summary { cursor: pointer; color: var(--accent); font-family: var(--font-mono); font-size: 0.84rem; font-weight: 700; }
   pre {
-    background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-md);
+    background: var(--well-bg); border: 2px inset var(--bevel-mid); border-radius: var(--radius-sm);
     padding: 0.8rem 0.9rem; overflow-x: auto; font-size: 0.78rem; line-height: 1.5; margin-top: 0.6rem;
   }
-  .status-line { font-size: 0.84rem; color: var(--muted); margin-top: 0.55rem; }
-  .stamp { color: var(--muted); font-size: 0.8rem; margin-top: 0.7rem; }
+  .status-line { font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted); margin-top: 0.55rem; }
+  .stamp { font-family: var(--font-mono); color: var(--muted); font-size: 0.78rem; margin-top: 0.7rem; }
   footer { margin-top: 2.25rem; font-size: 0.8125rem; }
+
+  :root[data-calm="on"] .panel,
+  :root[data-calm="on"] .station,
+  :root[data-calm="on"] .aChip,
+  :root[data-calm="on"] .lo-links a,
+  :root[data-calm="on"] .station .raw,
+  :root[data-calm="on"] pre,
+  :root[data-calm="on"] input[type=text],
+  :root[data-calm="on"] textarea,
+  :root[data-calm="on"] button.primary,
+  :root[data-calm="on"] button.ghost {
+    border: 1px solid var(--border);
+    box-shadow: none;
+  }
+  :root[data-calm="on"] .station { border-left: 5px solid var(--border); }
+  :root[data-calm="on"] .station.vfr { border-left-color: var(--vfr); }
+  :root[data-calm="on"] .station.mvfr { border-left-color: var(--mvfr); }
+  :root[data-calm="on"] .station.ifr { border-left-color: var(--ifr); }
+  :root[data-calm="on"] .station.lifr { border-left-color: var(--lifr); }
+  :root[data-calm="on"] .station.linkout { border-left-color: var(--accent); }
+  :root[data-calm="on"] .panel::before { display: none; }
 </style>
 </head>
 <body>
 <div class="tool-shell tool-shell--wide wrap">
   <header class="app-bar topbar">
     <div class="app-bar-top">
-      <a class="back" href="index.html">← suite</a>
+      <a class="back" href="index.html">← Local Sea</a>
       <div class="app-bar-title">
         <h1>Airport &amp; Flight-Weather Board</h1>
       </div>
@@ -579,7 +661,7 @@ function renderChips() {
 function addAirport() {
   const inp = document.getElementById("icaoInput");
   const v = inp.value.trim().toUpperCase();
-  if (!/^[A-Z][A-Z0-9]{3}$/.test(v)) { inp.style.borderColor = "var(--ifr)"; setTimeout(() => inp.style.borderColor = "", 1200); return; }
+  if (!/^[A-Z][A-Z0-9]{3}$/.test(v)) { inp.style.borderColor = "var(--danger)"; setTimeout(() => inp.style.borderColor = "", 1200); return; }
   const a = getAirports();
   if (!a.includes(v)) a.push(v);
   setAirports(a); inp.value = ""; renderChips(); renderBoard();

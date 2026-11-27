@@ -3,60 +3,57 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Weather Time Machine · Local Suite</title>
+<title>Weather Time Machine · Local Sea</title>
 <link rel="stylesheet" href="../core/suite.css" data-suite-inline>
 <style>
-  /* tool accents: high/low/wet + error text (3-layer, same pattern as core) */
-  :root{ --high:#c65f3f; --low:#3a6ea8; --wet:#3a7d9e; --err:#b0472f; }
-  @media (prefers-color-scheme: dark){
-    :root{ --high:#e07a58; --low:#6b9dd6; --wet:#6fa8c9; --err:#c2715f; }
+  /* tool accents: Abyssal Seapunk (default dark) + Sunlit Reef 99 (light) historical weather palette */
+  :root, :root[data-theme="dark"]{ --high:#ff6b8b; --low:#00bbf9; --wet:#00f5d4; --bar-prior:#1d6f82; }
+  :root[data-theme="light"]{ --high:#c4105c; --low:#005f99; --wet:#007672; --bar-prior:#7ec2cb; }
+  @media (prefers-color-scheme: light){
+    :root[data-theme="system"]{ --high:#c4105c; --low:#005f99; --wet:#007672; --bar-prior:#7ec2cb; }
   }
-  :root[data-theme="light"]{ --high:#c65f3f; --low:#3a6ea8; --wet:#3a7d9e; --err:#b0472f; }
-  :root[data-theme="dark"]{ --high:#e07a58; --low:#6b9dd6; --wet:#6fa8c9; --err:#c2715f; }
 
   .tag{ color:var(--text-secondary); margin:0 0 .9rem; max-width:48rem; font-size:.92rem; }
 
   /* controls card (core .card is a flex column; this tool wants a plain block) */
   .card{
-    background:var(--bg-elevated); border:1px solid var(--border-subtle); border-radius:var(--radius-lg);
-    padding:1.1rem 1.15rem; box-shadow:var(--shadow-xs); margin-top:.9rem;
-    display:block; flex-direction:row; gap:normal;
+    background:var(--card); border:3px outset var(--bevel-mid); border-radius:var(--radius-md);
+    padding:1.1rem 1.15rem; box-shadow:var(--shadow); margin-top:.9rem;
+    display:block; flex-direction:row; gap:normal; overflow:hidden;
   }
   .card h2{
-    font-size:.74rem; text-transform:uppercase; letter-spacing:.08em;
-    color:var(--text-secondary); font-weight:600; margin-bottom:.8rem;
+    margin:-1.1rem -1.15rem .9rem; padding:.48rem .75rem;
+    background:var(--bar-sky); border-bottom:2px solid var(--bevel-dark);
+    font-family:var(--font-mono); font-size:.74rem; text-transform:uppercase; letter-spacing:.06em;
+    font-weight:800; display:flex; align-items:center; justify-content:space-between; gap:.5rem;
+  }
+  .card h2 > span{
+    background:var(--titlebar-plate-bg); color:var(--titlebar-plate-fg);
+    border:1px solid var(--titlebar-plate-border); padding:.16rem .52rem;
   }
   .placebar{ display:flex; align-items:center; gap:.6rem; flex-wrap:wrap; margin-bottom:.9rem; }
-  .placebar .name{ font-weight:600; font-size:1.02rem; color:var(--text-primary); }
-  .chip{
-    font-size:.7rem; text-transform:uppercase; letter-spacing:.05em; color:var(--text-secondary);
-    background:var(--bg-subtle); padding:.18rem .55rem; border-radius:var(--radius-full); white-space:nowrap;
-    border:1px solid var(--border-subtle);
-  }
+  .placebar .name{ font-weight:700; font-size:1.02rem; color:var(--text-primary); }
   .mini{
-    border:1px solid var(--border-subtle); background:var(--bg-subtle); color:var(--accent);
-    border-radius:var(--radius-full); padding:.24rem .75rem; cursor:pointer; font-size:.8rem; font-weight:600;
+    border:2px outset var(--bevel-mid); background:var(--surface-2); color:var(--accent);
+    border-radius:var(--radius-sm); padding:.24rem .75rem; cursor:pointer;
+    font-family:var(--font-mono); font-size:.78rem; font-weight:700; box-shadow:var(--shadow-sm);
   }
-  .mini:hover{ border-color:var(--accent); }
+  .mini:hover{ border-color:var(--accent); background:var(--surface-3); color:var(--ink); }
+  .mini:active{ border-style:inset; transform:translate(1px,1px); }
   .row{ display:flex; gap:.7rem; align-items:flex-end; flex-wrap:wrap; }
   .field{ flex:1 1 200px; min-width:0; }
   .field.narrow{ flex:0 1 190px; }
-  label{ font-size:.8rem; color:var(--text-secondary); display:block; margin-bottom:.25rem; font-weight:500; }
-  input{
-    width:100%; padding:.52rem .7rem; font-size:.95rem; color:var(--text-primary);
-    border:1px solid var(--border-subtle); border-radius:var(--radius-md); background:var(--bg-subtle); outline:none;
-  }
-  input:focus{ border-color:var(--accent); background:var(--bg-elevated); }
+  label{ font-family:var(--font-mono); font-size:.74rem; text-transform:uppercase; letter-spacing:.05em; color:var(--text-secondary); display:block; margin-bottom:.25rem; font-weight:700; }
   .btn{
-    border:1px solid transparent; background:var(--accent); color:var(--on-accent);
-    border-radius:var(--radius-md); padding:.52rem .9rem; cursor:pointer; font-weight:600;
-    font-size:.88rem; white-space:nowrap; flex:0 0 auto;
+    background:var(--accent); border-color:var(--bevel-light); color:var(--on-accent);
+    flex:0 0 auto;
   }
-  .btn:hover{ filter:brightness(1.06); }
-  .btn.ghost{ background:var(--bg-elevated); border:1px solid var(--border-subtle); color:var(--text-primary); }
-  .btn.ghost:hover{ border-color:var(--border-strong); background:var(--bg-subtle); }
+  .btn:hover{ background:var(--accent-hover); border-color:var(--bevel-light); color:var(--on-accent); }
+  .btn.ghost{ background:var(--surface-2); border-color:var(--bevel-mid); color:var(--ink); }
+  .btn.ghost:hover{ border-color:var(--accent); background:var(--surface-3); color:var(--ink); }
   .btn.sm{ padding:.32rem .65rem; font-size:.78rem; }
-  .step-row{ display:flex; gap:.4rem; flex-wrap:wrap; margin-top:.55rem; align-items:center; }
+  .app-bar-actions .btn.sm{ height:2.2rem; }
+  .step-row{ display:flex; gap:.4rem; flex-wrap:wrap; margin-top:.6rem; align-items:center; }
   .hint{ font-size:.8rem; color:var(--text-secondary); margin-top:.5rem; }
   .err{ color:var(--err); font-size:.85rem; margin-top:.4rem; }
   .err:empty{ display:none; }
@@ -64,35 +61,44 @@
   .res:empty{ display:none; }
   .place-opt{
     display:flex; justify-content:space-between; align-items:center; gap:.8rem;
-    width:100%; text-align:left; border:1px solid var(--border-subtle); border-radius:var(--radius-md);
-    padding:.55rem .75rem; background:var(--bg-subtle); color:var(--text-primary); cursor:pointer; font-size:.9rem;
+    width:100%; text-align:left; border:2px outset var(--bevel-mid); border-radius:var(--radius-sm);
+    padding:.55rem .75rem; background:var(--surface-2); color:var(--text-primary); cursor:pointer; font-size:.9rem;
+    box-shadow:var(--shadow-sm);
   }
   .place-opt:hover{ background:var(--accent-subtle); border-color:var(--accent); }
-  .place-opt .pn{ font-weight:600; }
+  .place-opt .pn{ font-weight:700; }
   .place-opt .pd{ color:var(--text-secondary); font-size:.82rem; }
   .place-opt .pc{ font:.78rem var(--font-mono); color:var(--accent); white-space:nowrap; }
 
   /* day card */
-  .daytitle{ font-size:1.25rem; font-weight:700; color:var(--text-primary); }
-  .daysub{ color:var(--text-secondary); font-size:.88rem; margin-top:.15rem; font-variant-numeric:tabular-nums; }
-  .headline{ font-size:1.3rem; font-weight:700; margin:.65rem 0 .1rem; color:var(--accent); }
+  .daytitle{ font-family:var(--font-display); font-size:1.3rem; font-weight:800; color:var(--text-primary); }
+  .daysub{ font-family:var(--font-mono); color:var(--text-secondary); font-size:.84rem; margin-top:.15rem; font-variant-numeric:tabular-nums; }
+  .headline{ font-family:var(--font-display); font-size:1.3rem; font-weight:800; margin:.65rem 0 .1rem; color:var(--accent); }
   .stats{ display:grid; grid-template-columns:repeat(auto-fit,minmax(108px,1fr)); gap:.7rem; margin-top:.9rem; }
-  .stat{ background:var(--accent-subtle); border-radius:var(--radius-md); padding:.7rem .8rem; text-align:center; min-width:0; }
-  .stat .sl{ font-size:.7rem; text-transform:uppercase; letter-spacing:.05em; color:var(--text-secondary); font-weight:600; }
-  .stat .sv{ font-size:1.45rem; font-weight:700; line-height:1.1; margin-top:.2rem; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
-  .stat .sx{ font-size:.76rem; color:var(--text-secondary); }
+  .stat{
+    background:var(--surface-2); border:2px outset var(--bevel-mid);
+    border-radius:var(--radius-sm); padding:.7rem .8rem; text-align:center; min-width:0;
+    box-shadow:var(--shadow-sm);
+  }
+  .stat .sl{ font-family:var(--font-mono); font-size:.68rem; text-transform:uppercase; letter-spacing:.05em; color:var(--text-secondary); font-weight:700; }
+  .stat .sv{ font-family:var(--font-mono); font-size:1.45rem; font-weight:800; line-height:1.1; margin-top:.22rem; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; color:var(--accent); }
+  .stat .sx{ font-family:var(--font-mono); font-size:.74rem; color:var(--text-secondary); }
   .stat.high .sv{ color:var(--high); } .stat.low .sv{ color:var(--low); } .stat.wet .sv{ color:var(--wet); }
-  .stamp{ font-size:.8rem; color:var(--text-secondary); margin-top:.8rem; font-variant-numeric:tabular-nums; }
+  .stamp{ font-family:var(--font-mono); font-size:.78rem; color:var(--text-secondary); margin-top:.85rem; font-variant-numeric:tabular-nums; }
   .stamp.stale{ color:var(--err); }
   .msg{ padding:1.2rem .4rem; text-align:center; color:var(--text-secondary); }
-  .msg .big{ font-size:1.05rem; color:var(--text-primary); margin-bottom:.4rem; font-weight:600; }
+  .msg .big{ font-family:var(--font-display); font-size:1.05rem; color:var(--text-primary); margin-bottom:.4rem; font-weight:800; }
 
   /* context chart */
-  #ctxChart{ width:100%; height:auto; display:block; }
+  #ctxChart{
+    width:100%; height:auto; display:block;
+    background:var(--well-bg); border:2px inset var(--bevel-mid); border-radius:var(--radius-sm);
+    padding:.25rem;
+  }
   .sentences{ margin-top:.7rem; font-size:.9rem; line-height:1.55; color:var(--text-primary); }
   .sentences b.warm{ color:var(--high); } .sentences b.cold{ color:var(--low); } .sentences b.wet{ color:var(--wet); }
-  .legend{ display:flex; gap:1.1rem; flex-wrap:wrap; font-size:.8rem; color:var(--text-secondary); margin-top:.5rem; }
-  .legend i{ display:inline-block; width:.8rem; height:.8rem; border-radius:2px; margin-right:.3rem; vertical-align:-1px; }
+  .legend{ display:flex; gap:1.1rem; flex-wrap:wrap; font-family:var(--font-mono); font-size:.78rem; color:var(--text-secondary); margin-top:.55rem; }
+  .legend i{ display:inline-block; width:.8rem; height:.8rem; border-radius:2px; margin-right:.32rem; vertical-align:-1px; }
   footer{ margin-top:2rem; font-size:.8rem; padding-top:1rem; color:var(--text-secondary); }
   @media (max-width: 600px) {
     .app-bar-top { flex-wrap: wrap; }
@@ -100,13 +106,20 @@
     .app-bar-actions { margin-left: auto; }
   }
   .hidden{ display:none; }
+
+  :root[data-calm="on"] .card h2{ background:var(--titlebar-grad); border-bottom:1px solid var(--border); }
+  :root[data-calm="on"] .card h2 > span{ background:transparent; border-color:transparent; }
+  :root[data-calm="on"] .mini,
+  :root[data-calm="on"] .place-opt,
+  :root[data-calm="on"] .stat,
+  :root[data-calm="on"] #ctxChart{ border:1px solid var(--border); box-shadow:none; }
 </style>
 </head>
 <body>
 <div class="tool-shell wrap">
   <header class="app-bar topbar">
     <div class="app-bar-top">
-      <a class="back" href="index.html">← Suite</a>
+      <a class="back" href="index.html">← Local Sea</a>
       <div class="app-bar-title"><h1>Weather Time Machine</h1></div>
       <div class="app-bar-actions">
         <button class="btn ghost sm" id="copyHistBtn" type="button" title="Copy historical weather summary">Copy</button>
@@ -118,7 +131,7 @@
   </header>
 
   <section class="card">
-    <h2>Place &amp; date</h2>
+    <h2><span>Place &amp; date</span></h2>
     <div class="placebar">
       <span class="name" id="placeName">No location yet</span>
       <span class="chip hidden" id="placeChip"></span>
@@ -342,7 +355,7 @@ function renderDayError(e, d){
 function renderCtxError(e){
   const card = $("#ctxCard");
   card.classList.remove("hidden");
-  card.innerHTML = `<h2>This date across 10 years</h2>
+  card.innerHTML = `<h2><span>This date across 10 years</span></h2>
     <div class="msg">${esc(friendlyError(e))}</div>`;
 }
 
@@ -419,12 +432,12 @@ function renderCtx(r, d){
   const thisYear = years.find(x => x.year === year);
 
   card.innerHTML = `
-    <h2>This date across 10 years</h2>
+    <h2><span>This date across 10 years</span></h2>
     <p class="hint" style="margin:0 0 .6rem">Daily high on ${esc(fmtMonthDay(d))}, ${esc(year - 10)}–${esc(year)}${esc(mmdd === "02-29" ? " — Feb 29 only exists in leap years, so most of the ten are blank" : "")}.</p>
     <svg id="ctxChart" viewBox="0 0 680 190" role="img" aria-label="Bar chart of the daily high on this calendar date for each of the last ten years"></svg>
     <div class="legend">
       <span><i style="background:var(--high)"></i>${esc(year)} (chosen)</span>
-      <span><i style="background:var(--line)"></i>prior years</span>
+      <span><i style="background:var(--bar-prior)"></i>prior years</span>
     </div>
     <div class="sentences" id="ctxSentences"></div>`;
 
@@ -466,10 +479,10 @@ function drawCtxChart(years, chosenYear){
   const svg = $("#ctxChart");
   if (!svg) return;
   const css = getComputedStyle(document.documentElement);
-  const highC = (css.getPropertyValue("--high") || "#c65f3f").trim();
-  const lineC = (css.getPropertyValue("--line") || "#e4e0d6").trim();
-  const mutedC = (css.getPropertyValue("--muted") || "#5f6670").trim();
-  const inkC = (css.getPropertyValue("--ink") || "#23282e").trim();
+  const highC = (css.getPropertyValue("--high") || "#ff6b8b").trim();
+  const lineC = (css.getPropertyValue("--bar-prior") || css.getPropertyValue("--line") || "#1d6f82").trim();
+  const mutedC = (css.getPropertyValue("--muted") || "#9ad8e6").trim();
+  const inkC = (css.getPropertyValue("--ink") || "#ebffff").trim();
 
   const W = 680, H = 190, pad = { l: 8, r: 8, t: 18, b: 22 };
   const vals = years.filter(x => x.v && x.v.hi != null).map(x => x.v.hi);
@@ -505,9 +518,9 @@ function drawCtxChart(years, chosenYear){
   });
   svg.innerHTML = s;
 }
-/* chart colors resolve from CSS variables at draw time — redraw on theme flip.
-   Suite.theme.init() registered its toggle first, so the theme has flipped by now. */
-$("#themeBtn").addEventListener("click", () => { if (lastCtx) drawCtxChart(lastCtx.years, lastCtx.year); });
+/* chart colors resolve from CSS variables at draw time — redraw on theme/calm flip */
+window.addEventListener("suite:themechange", () => { if (lastCtx) drawCtxChart(lastCtx.years, lastCtx.year); });
+window.addEventListener("suite:calmchange", () => { if (lastCtx) drawCtxChart(lastCtx.years, lastCtx.year); });
 
 /* ---- place search (geocoding-api) — picking a result never touches suite.location ---- */
 $("#qGo").addEventListener("click", doSearch);

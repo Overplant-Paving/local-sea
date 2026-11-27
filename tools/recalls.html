@@ -3,80 +3,58 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Recall Radar · Local Suite 5</title>
+<title>Recall Radar · Local Sea</title>
 <link rel="stylesheet" href="../core/suite.css" data-suite-inline>
 <style>
-  /* tool accents: recall class + hazard palette (3-layer, same pattern as core) */
-  :root {
-    --c1: #b42f24;
-    --c2: #9a6018;
-    --c3: #586069;
-    --danger: #b42f24;
-    --on-accent: #fffdf9;
-    --cc-ink: #4a515a;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --c1: #f07468;
-      --c2: #d89e52;
-      --c3: #9ba3ae;
-      --danger: #f07468;
-      --on-accent: #121519;
-      --cc-ink: #b0b7c2;
-    }
-  }
-  :root[data-theme="light"] {
-    --c1: #b42f24;
-    --c2: #9a6018;
-    --c3: #586069;
-    --danger: #b42f24;
-    --on-accent: #fffdf9;
-    --cc-ink: #4a515a;
-  }
+  /* Local Sea Civic tool accents: recall class + hazard palette (inherits core --danger & --on-accent) */
+  :root,
   :root[data-theme="dark"] {
-    --c1: #f07468;
-    --c2: #d89e52;
-    --c3: #9ba3ae;
-    --danger: #f07468;
-    --on-accent: #121519;
-    --cc-ink: #b0b7c2;
+    --c1: var(--danger);
+    --c2: var(--warn);
+    --c3: var(--muted);
+    --cc-ink: var(--ink-2);
   }
 
   .tool-shell.wrap {
     max-width: 1020px;
   }
 
+  .app-bar {
+    background: var(--bar-civic) top left / 100% 4px no-repeat, var(--chrome-bg);
+    padding-top: calc(var(--space-3) + 4px);
+  }
+
   .locrow {
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-lg);
+    background: var(--card);
+    border: 2px outset var(--bevel-mid);
+    border-radius: var(--radius-md);
     padding: var(--space-3) var(--space-4);
-    box-shadow: var(--shadow-xs);
+    box-shadow: var(--shadow);
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-3);
     align-items: center;
     margin: var(--space-4) 0;
     font-size: var(--text-sm);
-    color: var(--text-secondary);
+    color: var(--ink-2);
   }
   .locrow label {
     font-family: var(--font-mono);
     font-size: var(--text-xs);
-    font-weight: 600;
+    font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.06em;
-    color: var(--text-muted);
+    color: var(--muted);
     white-space: nowrap;
   }
   #stateSel {
     width: auto;
     min-width: 185px;
-    background: var(--bg-canvas);
+    background: var(--well-bg);
   }
   #locNote {
     font-size: var(--text-xs);
-    color: var(--text-muted);
+    color: var(--muted);
     font-family: var(--font-mono);
   }
   .locrow-actions {
@@ -90,9 +68,10 @@
     width: auto;
     min-width: 190px;
     padding: 0.4rem 0.7rem;
+    font-family: var(--font-mono);
     font-size: var(--text-sm);
-    background: var(--bg-canvas);
-    border: 1px solid var(--border-default);
+    background: var(--well-bg);
+    border: 2px inset var(--bevel-mid);
     border-radius: var(--radius-sm);
   }
   @media (max-width: 640px) {
@@ -110,37 +89,42 @@
 
   .panel {
     margin-top: var(--space-5);
-    padding: var(--space-5);
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-xs);
+    padding: calc(var(--space-5) + 2px) var(--space-5) var(--space-5);
+    background: var(--bar-civic) top left / 100% 4px no-repeat, var(--card);
+    border: 2px outset var(--bevel-mid);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow);
   }
   .panel > h2 {
+    font-family: var(--font-display);
     font-size: var(--text-lg);
-    font-weight: 700;
+    font-weight: 800;
     display: flex;
     align-items: baseline;
     gap: var(--space-2);
     flex-wrap: wrap;
-    letter-spacing: -0.015em;
+    letter-spacing: 0.01em;
+    color: var(--ink);
+    padding-bottom: 0.45rem;
+    border-bottom: 1px dashed color-mix(in srgb, var(--line) 70%, transparent);
   }
   .panel > h2 .n {
     font-family: var(--font-mono);
     font-size: var(--text-xs);
-    color: var(--text-muted);
-    font-weight: 500;
-    background: var(--bg-subtle);
+    color: var(--accent);
+    font-weight: 700;
+    background: var(--well-bg);
+    border: 1px solid var(--bevel-mid);
     padding: 0.14rem 0.55rem;
-    border-radius: var(--radius-full);
+    border-radius: var(--radius-xs);
   }
   .panel > h2 .n:empty {
     display: none;
   }
   .panel .sub {
     font-size: var(--text-sm);
-    color: var(--text-secondary);
-    margin-top: 0.25rem;
+    color: var(--ink-2);
+    margin-top: 0.45rem;
   }
   @media (max-width: 560px) {
     .panel {
@@ -160,9 +144,9 @@
     }
   }
   .rec {
-    background: var(--bg-canvas);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-md);
+    background: var(--surface-2);
+    border: 1px solid var(--bevel-mid);
+    border-radius: var(--radius-sm);
     padding: var(--space-3) var(--space-4);
   }
   .rec .top {
@@ -171,51 +155,53 @@
     gap: 0.45rem;
     align-items: center;
   }
-  .badge {
+  .rec .badge {
     display: inline-block;
     font-family: var(--font-mono);
     font-size: 0.68rem;
-    font-weight: 700;
+    font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.04em;
     color: var(--on-accent);
+    border: 1px solid transparent;
     border-radius: var(--radius-xs);
     padding: 0.12rem 0.48rem;
   }
-  .badge.c1 { background: var(--c1); }
-  .badge.c2 { background: var(--c2); }
-  .badge.c3 { background: var(--c3); }
-  .badge.park { background: var(--danger); }
+  .rec .badge.c1 { background: var(--c1); border-color: var(--c1); }
+  .rec .badge.c2 { background: var(--c2); border-color: var(--c2); }
+  .rec .badge.c3 { background: var(--c3); border-color: var(--c3); }
+  .rec .badge.park { background: var(--danger); border-color: var(--danger); }
   .rec .date {
     font-family: var(--font-mono);
     font-size: var(--text-xs);
-    color: var(--text-muted);
+    color: var(--muted);
     margin-left: auto;
   }
   .rec h3 {
     font-size: var(--text-base);
-    font-weight: 650;
+    font-weight: 700;
     line-height: 1.4;
-    margin-top: 0.4rem;
-    color: var(--text-primary);
+    margin-top: 0.42rem;
+    color: var(--ink);
   }
   .rec h3 a {
-    color: var(--text-primary);
+    color: var(--ink);
     text-decoration: none;
   }
   .rec h3 a:hover {
-    color: var(--accent-text);
+    color: var(--accent);
     text-decoration: underline;
   }
   .rec .firm {
+    font-family: var(--font-mono);
     font-size: var(--text-xs);
-    font-weight: 600;
-    color: var(--accent-text);
-    margin-top: 0.25rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin-top: 0.28rem;
   }
   .rec .reason {
     font-size: var(--text-sm);
-    color: var(--text-secondary);
+    color: var(--ink-2);
     margin-top: 0.4rem;
     line-height: 1.5;
   }
@@ -227,9 +213,10 @@
     margin-top: var(--space-4);
   }
   .carblock {
-    border: 1px solid var(--border-default);
-    border-radius: var(--radius-md);
-    background: var(--bg-elevated);
+    border: 2px outset var(--bevel-mid);
+    border-radius: var(--radius-sm);
+    background: var(--card);
+    box-shadow: var(--shadow-sm);
     overflow: hidden;
   }
   .carhead {
@@ -237,18 +224,20 @@
     align-items: center;
     gap: var(--space-2);
     flex-wrap: wrap;
-    padding: 0.7rem 1rem;
-    background: var(--accent-subtle);
-    border-bottom: 1px solid var(--border-subtle);
+    padding: 0.65rem 1rem;
+    background: var(--accent-soft);
+    border-bottom: 1px solid var(--bevel-mid);
   }
   .carhead .cn {
-    font-weight: 650;
+    font-family: var(--font-mono);
+    font-weight: 800;
     font-size: var(--text-base);
-    color: var(--text-primary);
+    color: var(--ink);
   }
   .carhead .cc {
     font-family: var(--font-mono);
     font-size: var(--text-xs);
+    font-weight: 700;
     color: var(--cc-ink);
   }
   .carhead button {
@@ -272,12 +261,12 @@
     width: 150px;
     flex: 1 1 130px;
     max-width: 210px;
-    background: var(--bg-canvas);
+    background: var(--well-bg);
   }
   #carYear {
     width: 105px;
     flex: 0 1 105px;
-    background: var(--bg-canvas);
+    background: var(--well-bg);
   }
   @media (max-width: 560px) {
     #carMake, #carModel, #carYear {
@@ -286,6 +275,7 @@
     }
   }
   .form-hint {
+    font-family: var(--font-mono);
     font-size: var(--text-xs);
     color: var(--danger);
     margin-top: 0.35rem;
@@ -295,44 +285,63 @@
   }
 
   button.primary {
-    border: 1px solid var(--accent);
+    border: 2px outset var(--bevel-light);
     background: var(--accent);
     color: var(--on-accent);
     border-radius: var(--radius-sm);
     padding: 0.5rem 0.95rem;
     cursor: pointer;
-    font: inherit;
-    font-size: var(--text-sm);
-    font-weight: 600;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    box-shadow: var(--shadow-sm);
     transition: background var(--dur-fast) var(--ease);
   }
   button.primary:hover {
     background: var(--accent-hover);
   }
   button.x {
-    border: 1px solid var(--border-default);
-    background: var(--bg-elevated);
-    color: var(--text-secondary);
+    border: 2px outset var(--bevel-mid);
+    background: var(--surface-2);
+    color: var(--ink-2);
     border-radius: var(--radius-xs);
     padding: 0.2rem 0.58rem;
     cursor: pointer;
     font-family: var(--font-mono);
     font-size: var(--text-xs);
-    font-weight: 500;
+    font-weight: 700;
+    box-shadow: var(--shadow-sm);
   }
   button.x:hover {
     color: var(--danger);
     border-color: var(--danger);
-    background: var(--danger-subtle);
+    background: var(--danger-soft);
   }
 
   .card-msg {
-    background: var(--bg-canvas);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-md);
+    background: var(--surface-2);
+    border: 1px dashed var(--bevel-mid);
+    border-radius: var(--radius-sm);
     padding: var(--space-4);
-    color: var(--text-secondary);
+    color: var(--ink-2);
     font-size: var(--text-sm);
+  }
+
+  :root[data-calm="on"] .app-bar,
+  :root[data-calm="on"] .locrow,
+  :root[data-calm="on"] .panel,
+  :root[data-calm="on"] .carblock {
+    background: var(--card);
+    border: 1px solid var(--border);
+    box-shadow: none;
+  }
+  :root[data-calm="on"] .app-bar { padding-top: var(--space-3); }
+  :root[data-calm="on"] button.primary,
+  :root[data-calm="on"] button.x,
+  :root[data-calm="on"] #recallFilter {
+    border-style: solid;
+    border-width: 1px;
+    box-shadow: none;
   }
 </style>
 </head>
@@ -340,7 +349,7 @@
 <div class="tool-shell tool-shell--wide wrap">
   <header class="app-bar topbar">
     <div class="app-bar-top">
-      <a class="back" href="index.html">← suite</a>
+      <a class="back" href="index.html">← Local Sea</a>
       <div class="app-bar-title">
         <span class="dot ok" aria-hidden="true"></span>
         <h1>Recall Radar</h1>

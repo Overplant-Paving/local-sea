@@ -3,45 +3,59 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nearby Finder · Local Suite 5</title>
+<title>Nearby Finder · Local Sea</title>
 <link rel="stylesheet" href="../core/suite.css" data-suite-inline>
 <style>
   .wrap.tool-shell { max-width: 1020px; }
   .locbar {
-    font-size: 0.85rem;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
     color: var(--muted);
     display: flex;
     gap: 0.6rem;
     align-items: center;
     flex-wrap: wrap;
-    padding: 0.35rem 0.7rem;
-    background: var(--bg-subtle);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
+    padding: 0.38rem 0.72rem;
+    background: var(--well-bg);
+    border: 2px inset var(--bevel-mid);
+    border-radius: var(--radius-sm);
     width: 100%;
   }
   .locbar:empty { display: none; }
   .locbar b { color: var(--ink); }
   .link {
     background: none; border: none; color: var(--accent); cursor: pointer;
-    font-size: 0.84rem; font-weight: 550; padding: 0; text-decoration: underline;
+    font-family: var(--font-mono); font-size: 0.8rem; font-weight: 700; padding: 0; text-decoration: underline;
   }
   .card {
+    position: relative;
+    overflow: hidden;
     display: block;
     background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    padding: 1.15rem 1.25rem;
+    border: 2px outset var(--bevel-mid);
+    border-radius: var(--radius-md);
+    padding: 1.25rem 1.25rem 1.15rem;
     margin-top: 1rem;
-    box-shadow: var(--shadow-sm);
+    box-shadow: var(--shadow);
+  }
+  .card::before {
+    content: "";
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: var(--bar-travel);
   }
   .card[hidden] { display: none; }
   .card h2 {
-    font-size: 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: var(--muted);
-    font-weight: 650;
+    color: var(--accent);
+    font-weight: 800;
     margin: 0 0 0.8rem;
     display: flex;
     align-items: center;
@@ -50,101 +64,86 @@
   }
   .cats { display: flex; flex-wrap: wrap; gap: 0.45rem; }
   .cat {
-    border: 1px solid var(--border-strong);
-    background: var(--surface);
+    border: 2px outset var(--bevel-mid);
+    background: var(--surface-2);
     color: var(--ink);
-    border-radius: var(--radius-pill);
-    padding: 0.4rem 0.85rem;
+    border-radius: var(--radius-sm);
+    padding: 0.38rem 0.8rem;
     cursor: pointer;
-    font-size: 0.875rem;
-    font-weight: 550;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 700;
     display: inline-flex;
     gap: 0.4rem;
     align-items: center;
+    box-shadow: var(--shadow-sm);
   }
-  .cat:hover { border-color: var(--accent); background: var(--accent-soft); }
-  .cat.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+  .cat:hover { border-color: var(--accent); background: var(--surface-3); color: var(--accent); }
+  .cat.on { background: var(--accent); border-color: var(--bevel-light); color: var(--on-accent); font-weight: 800; }
   .controls { display: flex; gap: 0.8rem; align-items: flex-end; flex-wrap: wrap; margin-top: 0.95rem; }
-  label { font-size: 0.8125rem; color: var(--ink-2); font-weight: 500; display: block; margin-bottom: 0.25rem; }
-  select, input {
-    padding: 0.5rem 0.7rem;
-    font-size: 0.95rem;
-    color: var(--ink);
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-md);
-    background: var(--surface);
-    outline: none;
+  label {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    font-weight: 700;
+    display: block;
+    margin-bottom: 0.25rem;
   }
-  select:focus, input:focus {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px var(--focus-ring);
-  }
-  .btn {
-    border: 1px solid var(--border-strong);
-    background: var(--surface);
-    color: var(--ink);
-    border-radius: var(--radius-md);
-    padding: 0.52rem 0.9rem;
-    cursor: pointer;
-    font-size: 0.875rem;
-    font-weight: 550;
-  }
-  .btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
-  .btn.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 600; }
-  .btn.primary:hover { background: var(--accent-hover); color: var(--on-accent); }
-  .btn-sm { padding: 0.28rem 0.62rem; font-size: 0.78rem; }
+  .controls select { width: auto; }
   .hint { font-size: 0.82rem; color: var(--muted); }
-  .err { color: var(--bad); }
+  .err { color: var(--danger); font-weight: 600; }
   .split { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem; }
   @media (max-width: 760px) { .split { grid-template-columns: 1fr; } }
 
   /* vanilla map */
   .map-wrap {
-    position: relative; width: 100%; height: 360px; border-radius: var(--radius-md);
-    overflow: hidden; border: 1px solid var(--border); background: #dfe3e7;
+    position: relative; width: 100%; height: 360px; border-radius: var(--radius-sm);
+    overflow: hidden; border: 2px inset var(--bevel-mid); background: var(--well-bg);
   }
   .map-tiles { position: absolute; inset: 0; }
   .map-tiles img { position: absolute; width: 256px; height: 256px; user-select: none; -webkit-user-drag: none; }
   .dot {
     position: absolute; width: 12px; height: 12px; border-radius: 50%;
-    transform: translate(-50%, -50%); border: 2px solid #fff;
-    box-shadow: 0 1px 3px rgba(0,0,0,.5); cursor: pointer;
+    transform: translate(-50%, -50%); border: 2px solid #ffffff;
+    box-shadow: 0 1px 4px rgba(0,0,0,.6); cursor: pointer;
   }
   .dot.result { background: var(--accent); }
   .dot.here {
-    width: 16px; height: 16px; background: #d9534f; z-index: 3;
-    box-shadow: 0 0 0 4px rgba(217,83,79,.3), 0 1px 3px rgba(0,0,0,.5); cursor: default;
+    width: 16px; height: 16px; background: var(--vapor-pink); z-index: 3;
+    box-shadow: 0 0 0 4px rgba(255, 42, 133, 0.35), 0 1px 4px rgba(0,0,0,.6); cursor: default;
   }
   .dot.sel { background: var(--warn); z-index: 4; width: 15px; height: 15px; }
   .map-attr {
-    position: absolute; right: 0; bottom: 0; background: rgba(255,255,255,.85);
-    color: #333; font-size: 10px; padding: 2px 6px; border-top-left-radius: 5px;
+    position: absolute; right: 0; bottom: 0; background: rgba(244, 255, 254, 0.92);
+    color: #03232c; font-family: var(--font-mono); font-size: 10px; padding: 2px 6px; border-top-left-radius: 3px;
   }
-  .map-attr a { color: #333; }
+  .map-attr a { color: #005f99; }
   .map-msg {
     position: absolute; inset: 0; display: grid; place-items: center;
-    text-align: center; color: var(--muted); font-size: 0.9rem; padding: 1rem;
+    text-align: center; color: var(--muted); font-family: var(--font-mono); font-size: 0.85rem; padding: 1rem;
   }
 
   .filter-bar { margin-bottom: 0.55rem; }
   .filter-bar input { width: 100%; padding: 0.42rem 0.68rem; font-size: 0.85rem; }
   .list { display: flex; flex-direction: column; gap: 0.48rem; max-height: 325px; overflow-y: auto; }
   .item {
-    border: 1px solid var(--border); border-radius: var(--radius-md);
-    padding: 0.6rem 0.78rem; background: var(--bg-subtle); cursor: pointer;
+    border: 2px outset var(--bevel-mid); border-radius: var(--radius-sm);
+    padding: 0.6rem 0.78rem; background: var(--surface-2); cursor: pointer;
     display: flex; gap: 0.7rem; align-items: baseline; justify-content: space-between;
   }
-  .item:hover { border-color: var(--accent); }
+  .item:hover { border-color: var(--accent); background: var(--surface-3); }
   .item.sel { border-color: var(--warn); background: var(--warn-soft); }
-  .item .nm { font-weight: 650; font-size: 0.93rem; color: var(--ink); }
+  .item .nm { font-weight: 700; font-size: 0.93rem; color: var(--ink); }
   .item .det { color: var(--muted); font-size: 0.8rem; margin-top: 0.1rem; }
   .item .dist { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .item .dist b { color: var(--accent); display: block; font-family: var(--font-mono); font-size: 0.88rem; }
-  .item .dist span { color: var(--muted); font-size: 0.76rem; }
-  .stamp { font-size: 0.78rem; color: var(--muted); font-weight: 500; text-transform: none; letter-spacing: 0; }
+  .item .dist span { color: var(--muted); font-family: var(--font-mono); font-size: 0.74rem; }
+  .stamp { font-family: var(--font-mono); font-size: 0.74rem; color: var(--muted); font-weight: 600; text-transform: none; letter-spacing: 0; }
   .sel-bar {
-    margin-top: 0.65rem; padding: 0.55rem 0.75rem; border: 1px solid var(--border);
-    border-radius: var(--radius-md); background: var(--bg-subtle);
+    margin-top: 0.65rem; padding: 0.55rem 0.75rem; border: 2px inset var(--bevel-mid);
+    border-radius: var(--radius-sm); background: var(--well-bg);
     display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap;
     font-size: 0.82rem;
   }
@@ -154,14 +153,24 @@
   .firstrun { text-align: center; padding: 1.5rem 1rem; }
   .firstrun .row { display: flex; gap: 0.6rem; justify-content: center; flex-wrap: wrap; margin-top: 0.8rem; }
   footer { margin-top: 2.25rem; font-size: 0.8125rem; padding-top: 1rem; }
-  code { font-family: var(--font-mono); font-size: 0.82rem; background: var(--chip); padding: 0.08rem 0.35rem; border-radius: 5px; }
+
+  :root[data-calm="on"] .card,
+  :root[data-calm="on"] .locbar,
+  :root[data-calm="on"] .cat,
+  :root[data-calm="on"] .map-wrap,
+  :root[data-calm="on"] .item,
+  :root[data-calm="on"] .sel-bar {
+    border: 1px solid var(--border);
+    box-shadow: none;
+  }
+  :root[data-calm="on"] .card::before { display: none; }
 </style>
 </head>
 <body>
 <div class="tool-shell tool-shell--wide wrap">
   <header class="app-bar topbar">
     <div class="app-bar-top">
-      <a class="back" href="index.html">← suite</a>
+      <a class="back" href="index.html">← Local Sea</a>
       <div class="app-bar-title">
         <h1>Nearby Finder</h1>
       </div>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Suite Settings · Local Suite 5</title>
+<title>Local Sea Settings · Local Sea</title>
 <link rel="stylesheet" href="../core/suite.css" data-suite-inline>
 <style>
   :root { --err: var(--danger); }
@@ -34,21 +34,76 @@
     background: var(--accent-subtle);
   }
 
-  /* Settings section cards */
+  /* Settings section OS windows */
   .card {
     display: block;
     background: var(--bg-elevated);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-xs);
-    padding: var(--space-6);
+    border: 3px outset var(--bevel-mid);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow);
+    padding: 0;
     margin-top: var(--space-5);
+    overflow: hidden;
   }
-  .card h2 {
-    font-size: var(--text-lg);
-    font-weight: 650;
-    margin-bottom: var(--space-2);
-    letter-spacing: -0.015em;
+  .card > h2 {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin: 0;
+    padding: 0.52rem 0.9rem;
+    background: var(--titlebar-grad);
+    color: #ffffff;
+    text-shadow: 1px 1px 0 #011017;
+    border-bottom: 2px solid var(--bevel-dark);
+  }
+  :root[data-calm="on"] .card > h2 {
+    color: var(--titlebar-plate-fg);
+    text-shadow: none;
+  }
+  .card > h2::before {
+    content: "▸ ";
+  }
+  .card > :not(h2) {
+    margin-left: var(--space-5);
+    margin-right: var(--space-5);
+  }
+  .card > label.fldlab {
+    margin: var(--space-3) var(--space-5) var(--space-1);
+  }
+  .card > textarea,
+  .card > input[type=text],
+  .card > input[type=password],
+  .card > input[type=url] {
+    width: calc(100% - var(--space-5) * 2);
+  }
+  .card > :nth-child(2) { margin-top: var(--space-4); }
+  .card > :last-child { margin-bottom: var(--space-5); }
+  .card > .tablebox { width: auto; }
+  :root[data-calm="on"] .card {
+    border: 1px solid var(--border);
+    box-shadow: none;
+  }
+  :root[data-calm="on"] .card > h2 {
+    background: var(--titlebar-grad);
+    border-bottom: 1px solid var(--border);
+  }
+  @media (max-width: 560px) {
+    .card > :not(h2) {
+      margin-left: var(--space-3);
+      margin-right: var(--space-3);
+    }
+    .card > label.fldlab {
+      margin-left: var(--space-3);
+      margin-right: var(--space-3);
+    }
+    .card > textarea,
+    .card > input[type=text],
+    .card > input[type=password],
+    .card > input[type=url] {
+      width: calc(100% - var(--space-3) * 2);
+    }
   }
   .note {
     font-size: var(--text-sm);
@@ -441,19 +496,19 @@
 <div class="tool-shell wrap">
   <header class="app-bar topbar">
     <div class="app-bar-top">
-      <a class="back" href="index.html">← suite</a>
+      <a class="back" href="index.html">← Local Sea</a>
       <div class="app-bar-title">
-        <h1>Suite Settings</h1>
+        <h1>Local Sea Settings</h1>
       </div>
       <div class="app-bar-actions">
-        <button type="button" class="theme-btn icon-btn" id="themeBtn" title="Toggle light/dark theme" aria-label="Toggle light/dark theme">◐</button>
+        <button type="button" class="theme-btn icon-btn" id="themeBtn" title="Toggle Abyssal dark / Sunlit Reef light theme" aria-label="Toggle Abyssal dark / Sunlit Reef light theme">◐</button>
       </div>
     </div>
     <div class="app-bar-meta">
-      <p class="tag">Locations, theme preferences, API keys, backup &amp; restore, personal relay, and local storage inspector — all in one calm console.</p>
+      <p class="tag">Locations, Seapunk/Sunlit theme &amp; Calm Mode, API keys, backup &amp; restore, personal relay, and local storage inspector — all in one console.</p>
     </div>
     <nav class="settings-nav" aria-label="Settings sections">
-      <a href="#prefsCard">📍 Theme &amp; Location</a>
+      <a href="#prefsCard">📍 Theme, Calm &amp; Location</a>
       <a href="#keysCard">🔑 API Keys</a>
       <a href="#backupCard">📦 Backup &amp; Restore</a>
       <a href="#relayCard">🌐 Personal Relay</a>
@@ -564,18 +619,27 @@
     <div class="msg" id="relayMsg"></div>
   </div>
 
-  <!-- ============================ theme & location ============================ -->
+  <!-- ============================ theme, calm mode & location ============================ -->
   <div class="card" id="prefsCard">
-    <h2>Theme &amp; location</h2>
+    <h2>Theme, Calm Mode &amp; location</h2>
     <div class="grid2">
       <div>
         <label class="fldlab" id="themeSegLab">Theme (<code>suite.theme</code>)</label>
         <div class="seg" role="group" aria-labelledby="themeSegLab" id="themeSeg">
-          <button data-th="light" aria-pressed="false">Light</button>
-          <button data-th="dark" aria-pressed="false">Dark</button>
+          <button data-th="dark" aria-pressed="false">Abyssal (Dark)</button>
+          <button data-th="light" aria-pressed="false">Sunlit Reef (Light)</button>
           <button data-th="system" aria-pressed="false">Follow system</button>
         </div>
         <div class="msg" id="themeMsg"></div>
+
+        <div class="autoloc" style="margin-top:var(--space-4)">
+          <label class="autorow">
+            <input type="checkbox" id="calmModeChk">
+            <span><b>Calm / High-Contrast Mode</b> (<code>suite.calm</code>)<br>
+              <small>Freezes all animations, hides underwater caustics, wireframe grid, and CRT scanlines, pauses marquee tickers, and flattens chrome into crisp high-contrast matte surfaces across every Local Sea tool. Also accessible via the <code>⚡</code> button in any header.</small></span>
+          </label>
+          <div class="msg" id="calmMsg"></div>
+        </div>
       </div>
       <div class="locpane">
         <label class="fldlab" id="locLab">Saved locations</label>
@@ -1404,10 +1468,10 @@ document.getElementById("relayTestBtn").addEventListener("click", async () => {
   }
 });
 
-/* ================= theme & location ================= */
+/* ================= theme, calm mode & location ================= */
 function currentThemeMode() {
   const saved = rawGet("suite.theme");
-  return saved === "light" || saved === "dark" ? saved : "system";
+  return (saved === "light" || saved === "dark" || saved === "system") ? saved : "dark";
 }
 function paintThemeSeg() {
   const mode = currentThemeMode();
@@ -1418,20 +1482,17 @@ function paintThemeSeg() {
 document.querySelectorAll("#themeSeg button").forEach(b => {
   b.addEventListener("click", () => {
     const m = b.dataset.th;
+    document.documentElement.dataset.theme = m;
     if (m === "system") {
-      Suite.store.remove("suite.theme");
-      delete document.documentElement.dataset.theme;
-      setMsg(themeMsg, "Following the system setting (suite.theme removed).", "ok");
+      Suite.store.set("suite.theme", "system");
+      setMsg(themeMsg, "Following your OS light/dark preference.", "ok");
     } else {
-      document.documentElement.dataset.theme = m;
       Suite.store.set("suite.theme", m);
-      setMsg(themeMsg, "Theme set to " + m + ".", "ok");
+      setMsg(themeMsg, m === "light" ? "Theme set to Sunlit Reef 99 (light)." : "Theme set to Abyssal Seapunk (dark).", "ok");
     }
-    /* keep the corner button's pressed state honest */
+    const isDark = Suite.theme.active() === "dark";
     document.querySelectorAll("#themeBtn, .theme-btn").forEach(btn => {
-      const dark = (document.documentElement.dataset.theme ||
-        (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark";
-      btn.setAttribute("aria-pressed", String(dark));
+      btn.setAttribute("aria-pressed", String(isDark));
     });
     paintThemeSeg();
     renderStorage();
@@ -1439,6 +1500,22 @@ document.querySelectorAll("#themeSeg button").forEach(b => {
 });
 /* the corner toggle writes suite.theme too — keep the segmented control in sync */
 document.getElementById("themeBtn").addEventListener("click", () => { paintThemeSeg(); renderStorage(); });
+
+const calmModeChk = document.getElementById("calmModeChk");
+const calmMsg = Suite.liveRegion(document.getElementById("calmMsg"));
+function paintCalmChk() {
+  if (!calmModeChk) return;
+  calmModeChk.checked = Suite.calm.isOn();
+}
+if (calmModeChk) {
+  calmModeChk.addEventListener("change", () => {
+    const on = Suite.calm.set(calmModeChk.checked);
+    renderStorage();
+    setMsg(calmMsg, on ? "Calm Mode enabled — animations and Seapunk FX paused." : "Calm Mode disabled — Seapunk FX restored.", "ok");
+  });
+}
+window.addEventListener("suite:calmchange", () => { paintCalmChk(); renderStorage(); });
+paintCalmChk();
 
 const locCur = document.getElementById("locCur");
 const locList = document.getElementById("locList");

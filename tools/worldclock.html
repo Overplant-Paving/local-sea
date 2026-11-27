@@ -3,57 +3,103 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>World Clock &amp; Meeting Planner · Local Suite 5</title>
+<title>World Clock &amp; Meeting Planner · Local Sea</title>
 <link rel="stylesheet" href="../core/suite.css" data-suite-inline>
 <style>
-  /* Tool accents: day/night tints + status colors (3-layer contract, WCAG AA verified) */
-  :root {
-    --day: #f4ead0;
-    --night: #232a3a;
-    --ok: #2d7438;
-    --warn: #8a5612;
-    --bad: #b42f24;
-    --soft-muted: #555c68;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --day: #33507a;
-      --night: #10131c;
-      --ok: #7cd488;
-      --warn: #f0b254;
-      --bad: #f27d72;
-      --soft-muted: #9ba3ae;
-    }
+  /* Local Sea day/night & meeting-timeline tokens (WCAG AA >= 4.5:1 across dark, light, system, calm) */
+  :root,
+  :root[data-theme="dark"] {
+    --day: #00bbf9;
+    --night: #010a10;
+    --bad: var(--danger);
+    --soft-muted: var(--ink-2);
+    --slot-ok-bg: #154e38;
+    --slot-ok-fg: #b5ff00;
+    --slot-warn-bg: #4d3507;
+    --slot-warn-fg: #ffbe0b;
+    --slot-bad-bg: #4d102a;
+    --slot-bad-fg: #ff85a8;
+    --slot-ok-dot: #b5ff00;
+    --slot-warn-dot: #ffbe0b;
+    --slot-bad-dot: #ff6b8b;
   }
   :root[data-theme="light"] {
-    --day: #f4ead0;
-    --night: #232a3a;
-    --ok: #2d7438;
-    --warn: #8a5612;
-    --bad: #b42f24;
-    --soft-muted: #555c68;
+    --day: #7ef9e8;
+    --night: #0c4652;
+    --bad: var(--danger);
+    --soft-muted: var(--muted);
+    --slot-ok-bg: #b8f2cf;
+    --slot-ok-fg: #0b3d1e;
+    --slot-warn-bg: #fce6a4;
+    --slot-warn-fg: #543200;
+    --slot-bad-bg: #f8c6d8;
+    --slot-bad-fg: #6b0832;
+    --slot-ok-dot: #1b6b2d;
+    --slot-warn-dot: #8a5000;
+    --slot-bad-dot: #c4105c;
   }
-  :root[data-theme="dark"] {
-    --day: #33507a;
-    --night: #10131c;
-    --ok: #7cd488;
-    --warn: #f0b254;
-    --bad: #f27d72;
-    --soft-muted: #9ba3ae;
+  @media (prefers-color-scheme: light) {
+    :root[data-theme="system"] {
+      --day: #7ef9e8;
+      --night: #0c4652;
+      --bad: var(--danger);
+      --soft-muted: var(--muted);
+      --slot-ok-bg: #b8f2cf;
+      --slot-ok-fg: #0b3d1e;
+      --slot-warn-bg: #fce6a4;
+      --slot-warn-fg: #543200;
+      --slot-bad-bg: #f8c6d8;
+      --slot-bad-fg: #6b0832;
+      --slot-ok-dot: #1b6b2d;
+      --slot-warn-dot: #8a5000;
+      --slot-bad-dot: #c4105c;
+    }
+  }
+  :root[data-calm="on"] {
+    --slot-ok-bg: #183b24;
+    --slot-ok-fg: #7ce889;
+    --slot-warn-bg: #42310d;
+    --slot-warn-fg: #f0c965;
+    --slot-bad-bg: #451c24;
+    --slot-bad-fg: #ff99a5;
+    --slot-ok-dot: #56d364;
+    --slot-warn-dot: #e3b341;
+    --slot-bad-dot: #ff7b8a;
+  }
+  :root[data-calm="on"][data-theme="light"] {
+    --slot-ok-bg: #d1f0d8;
+    --slot-ok-fg: #124a1e;
+    --slot-warn-bg: #f7e6b8;
+    --slot-warn-fg: #573400;
+    --slot-bad-bg: #f5cfd6;
+    --slot-bad-fg: #6e1022;
+    --slot-ok-dot: #1a692b;
+    --slot-warn-dot: #874d00;
+    --slot-bad-dot: #b81d38;
+  }
+
+  .app-bar {
+    background: var(--bar-time) top left / 100% 4px no-repeat, var(--chrome-bg);
+    padding-top: calc(var(--space-3) + 4px);
+  }
+  :root[data-calm="on"] .app-bar {
+    background: var(--chrome-bg);
+    padding-top: var(--space-3);
   }
 
   .sec-title {
+    font-family: var(--font-display);
     font-size: var(--text-lg);
-    font-weight: 650;
+    font-weight: 800;
     margin: var(--space-5) 0 var(--space-3);
   }
 
   .add-card {
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-lg);
-    padding: var(--space-4);
-    box-shadow: var(--shadow-xs);
+    background: var(--bar-time) top left / 100% 4px no-repeat, var(--bg-elevated);
+    border: 2px outset var(--bevel-mid);
+    border-radius: var(--radius-md);
+    padding: calc(var(--space-4) + 4px) var(--space-4) var(--space-4);
+    box-shadow: var(--shadow);
     margin-bottom: var(--space-4);
   }
   .row {
@@ -72,23 +118,23 @@
   }
   .btn:not(.ghost) {
     background: var(--accent);
-    border-color: var(--accent);
+    border-color: var(--bevel-light);
     color: var(--on-accent);
   }
   .btn:not(.ghost):hover {
     background: var(--accent-hover);
-    border-color: var(--accent-hover);
+    border-color: var(--bevel-light);
     color: var(--on-accent);
   }
   .btn.ghost {
-    background: var(--bg-elevated);
-    border-color: var(--border-default);
+    background: var(--surface-2);
+    border-color: var(--bevel-mid);
     color: var(--text-primary);
   }
   .btn.ghost:hover {
     border-color: var(--accent);
     color: var(--accent-text);
-    background: var(--bg-subtle);
+    background: var(--surface-3);
   }
 
   .clocks {
@@ -98,18 +144,21 @@
   }
   .clock {
     background: var(--bg-elevated);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-lg);
+    border: 2px outset var(--bevel-mid);
+    border-radius: var(--radius-md);
     padding: 1.05rem 1.15rem;
-    box-shadow: var(--shadow-xs);
+    box-shadow: var(--shadow);
     position: relative;
     overflow: hidden;
   }
   .clock .tint {
     position: absolute;
     inset: 0;
-    opacity: 0.15;
+    opacity: 0.14;
     pointer-events: none;
+  }
+  .clock.night .tint {
+    opacity: 0.32;
   }
   .clock .top {
     display: flex;
@@ -120,7 +169,8 @@
     padding-right: 1.5rem;
   }
   .clock .label {
-    font-weight: 650;
+    font-family: var(--font-display);
+    font-weight: 800;
     font-size: 1rem;
     color: var(--text-primary);
   }
@@ -134,19 +184,21 @@
   .clock .time {
     font-family: var(--font-mono);
     font-size: 2.35rem;
-    font-weight: 700;
+    font-weight: 800;
     letter-spacing: -0.02em;
     margin: 0.35rem 0 0.15rem;
     position: relative;
+    color: var(--accent-text);
     font-variant-numeric: tabular-nums;
     line-height: 1.1;
   }
   .clock .time .sec {
     font-size: 1.05rem;
     color: var(--text-muted);
-    font-weight: 500;
+    font-weight: 600;
   }
   .clock .date {
+    font-family: var(--font-mono);
     font-size: var(--text-xs);
     color: var(--text-secondary);
     position: relative;
@@ -155,10 +207,11 @@
   .clock .badge {
     display: inline-block;
     font-size: 0.68rem;
-    font-weight: 600;
+    font-weight: 700;
     padding: 0.1rem 0.45rem;
-    border-radius: var(--radius-full);
+    border-radius: var(--radius-xs);
     background: var(--accent-soft);
+    border-color: var(--accent);
     color: var(--accent-text);
     margin-left: 0.35rem;
     vertical-align: middle;
@@ -168,21 +221,23 @@
     top: 0.55rem;
     right: 0.55rem;
     z-index: 2;
-    border: none;
+    border: 1px solid transparent;
     background: transparent;
     color: var(--text-muted);
     cursor: pointer;
+    font-family: var(--font-mono);
     font-size: 1.05rem;
     line-height: 1;
-    padding: 0.25rem 0.38rem;
+    padding: 0.22rem 0.38rem;
     border-radius: var(--radius-xs);
   }
   .clock .rm:hover {
     color: var(--bad);
-    background: var(--bg-subtle);
+    border-color: var(--alert-red);
+    background: var(--danger-soft);
   }
   .clock.night .sun {
-    color: #b9c4e0;
+    color: var(--info);
   }
   .clock.night .zone,
   .clock.night .date,
@@ -194,7 +249,7 @@
     bottom: 0.75rem;
     right: 0.85rem;
     font-size: 1.2rem;
-    opacity: 0.85;
+    opacity: 0.9;
   }
   .empty {
     color: var(--text-muted);
@@ -204,11 +259,11 @@
 
   /* Meeting planner */
   .planner {
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-lg);
-    padding: var(--space-5);
-    box-shadow: var(--shadow-xs);
+    background: var(--bar-time) top left / 100% 4px no-repeat, var(--bg-elevated);
+    border: 2px outset var(--bevel-mid);
+    border-radius: var(--radius-md);
+    padding: calc(var(--space-5) + 4px) var(--space-5) var(--space-5);
+    box-shadow: var(--shadow);
   }
   .plan-ctl {
     display: flex;
@@ -218,7 +273,9 @@
     margin-bottom: var(--space-3);
   }
   .plan-ctl label {
-    font-size: var(--text-sm);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    font-weight: 700;
     color: var(--text-secondary);
     display: inline-flex;
     align-items: center;
@@ -244,23 +301,28 @@
     display: flex;
     gap: var(--space-3) var(--space-4);
     flex-wrap: wrap;
+    font-family: var(--font-mono);
     font-size: var(--text-xs);
     color: var(--text-muted);
     margin-bottom: var(--space-3);
   }
   .legend i {
     display: inline-block;
-    width: 0.8rem;
-    height: 0.8rem;
-    border-radius: 3px;
+    width: 0.85rem;
+    height: 0.85rem;
+    border-radius: 2px;
+    border: 1px solid currentColor;
     vertical-align: middle;
-    margin-right: 0.3rem;
+    margin-right: 0.35rem;
   }
+  .legend i.leg-ok { background: var(--slot-ok-bg); color: var(--slot-ok-fg); }
+  .legend i.leg-warn { background: var(--slot-warn-bg); color: var(--slot-warn-fg); }
+  .legend i.leg-bad { background: var(--slot-bad-bg); color: var(--slot-bad-fg); }
   .gridwrap {
     overflow-x: auto;
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-md);
-    background: var(--bg-elevated);
+    border: 2px inset var(--bevel-mid);
+    border-radius: var(--radius-sm);
+    background: var(--well-bg);
   }
   table.grid {
     border-collapse: collapse;
@@ -280,10 +342,11 @@
     white-space: nowrap;
     position: sticky;
     left: 0;
-    background: var(--bg-elevated);
-    border-right: 1px solid var(--border-subtle);
+    background: var(--surface-2);
+    border-right: 2px solid var(--bevel-mid);
     z-index: 2;
-    font-weight: 600;
+    font-weight: 700;
+    color: var(--text-primary);
   }
   table.grid .zh small {
     display: block;
@@ -295,25 +358,40 @@
   table.grid thead th {
     padding: 0.42rem 0.1rem;
     color: var(--text-muted);
-    font-weight: 500;
-    border-bottom: 1px solid var(--border-subtle);
-    background: var(--bg-subtle);
+    font-family: var(--font-mono);
+    font-weight: 700;
+    border-bottom: 2px solid var(--bevel-mid);
+    background: var(--well-bg);
   }
   table.grid tbody td.cell {
     height: 2.15rem;
-    border-left: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
-    color: #1c1c1c;
-    font-weight: 600;
+    border-left: 1px solid color-mix(in srgb, var(--well-bg) 75%, transparent);
+    border-bottom: 1px solid color-mix(in srgb, var(--well-bg) 75%, transparent);
+    font-weight: 700;
     font-family: var(--font-mono);
     cursor: pointer;
+  }
+  table.grid tbody td.cell.slot-ok {
+    background: var(--slot-ok-bg);
+    color: var(--slot-ok-fg);
+  }
+  table.grid tbody td.cell.slot-warn {
+    background: var(--slot-warn-bg);
+    color: var(--slot-warn-fg);
+  }
+  table.grid tbody td.cell.slot-bad {
+    background: var(--slot-bad-bg);
+    color: var(--slot-bad-fg);
   }
   table.grid td.cell.sel {
     outline: 2px solid var(--ink);
     outline-offset: -2px;
+    position: relative;
+    z-index: 1;
   }
   table.grid th.selcol {
-    color: var(--text-primary);
-    font-weight: 700;
+    color: var(--accent-text);
+    font-weight: 800;
   }
 
   .readout {
@@ -323,26 +401,28 @@
     gap: var(--space-3);
   }
   .readout .r {
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-md);
+    border: 2px inset var(--bevel-mid);
+    border-radius: var(--radius-sm);
     padding: 0.65rem 0.8rem;
-    background: var(--bg-subtle);
+    background: var(--well-bg);
   }
   .readout .r .rl {
     font-size: var(--text-xs);
     color: var(--text-secondary);
-    font-weight: 500;
+    font-weight: 600;
     display: flex;
     align-items: center;
   }
   .readout .r .rt {
     font-family: var(--font-mono);
     font-size: 1.2rem;
-    font-weight: 700;
+    font-weight: 800;
+    color: var(--accent-text);
     font-variant-numeric: tabular-nums;
     margin-top: 0.15rem;
   }
   .readout .r .rd {
+    font-family: var(--font-mono);
     font-size: var(--text-xs);
     color: var(--text-muted);
     font-variant-numeric: tabular-nums;
@@ -356,9 +436,21 @@
     box-shadow: none;
   }
 
+  :root[data-calm="on"] .add-card,
+  :root[data-calm="on"] .clock,
+  :root[data-calm="on"] .planner {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    box-shadow: none;
+  }
+  :root[data-calm="on"] .gridwrap,
+  :root[data-calm="on"] .readout .r {
+    border: 1px solid var(--border);
+  }
+
   @media (max-width: 560px) {
     .planner {
-      padding: var(--space-4);
+      padding: calc(var(--space-4) + 4px) var(--space-4) var(--space-4);
     }
     .plan-actions {
       margin-left: 0;
@@ -371,7 +463,7 @@
 <div class="tool-shell tool-shell--wide wrap">
   <header class="app-bar topbar">
     <div class="app-bar-top">
-      <a class="back" href="index.html">← suite</a>
+      <a class="back" href="index.html">← Local Sea</a>
       <div class="app-bar-title">
         <h1>World Clock &amp; Meeting Planner</h1>
       </div>
@@ -413,9 +505,9 @@
       </div>
     </div>
     <div class="legend">
-      <span><i style="background:#8fce9b"></i>Comfortable (9–17)</span>
-      <span><i style="background:#e6c96a"></i>Early / late (7–9, 17–21)</span>
-      <span><i style="background:#d98b8b"></i>Night (21–7)</span>
+      <span><i class="leg-ok"></i>Comfortable (9–17)</span>
+      <span><i class="leg-warn"></i>Early / late (7–9, 17–21)</span>
+      <span><i class="leg-bad"></i>Night (21–7)</span>
       <span>Click any cell or slide · Outlined = selected · Shaded header = now</span>
     </div>
     <div class="gridwrap">
@@ -621,10 +713,15 @@ const readoutEl = document.getElementById("readout");
 const planEmpty = document.getElementById("planEmpty");
 let refIdx = 0;
 
+function hourClass(h){
+  if (h >= 9 && h < 17) return "slot-ok";
+  if ((h >= 7 && h < 9) || (h >= 17 && h < 21)) return "slot-warn";
+  return "slot-bad";
+}
 function hourColor(h){
-  if (h >= 9 && h < 17) return "#8fce9b";
-  if ((h >= 7 && h < 9) || (h >= 17 && h < 21)) return "#e6c96a";
-  return "#d98b8b";
+  if (h >= 9 && h < 17) return "var(--slot-ok-dot)";
+  if ((h >= 7 && h < 9) || (h >= 17 && h < 21)) return "var(--slot-warn-dot)";
+  return "var(--slot-bad-dot)";
 }
 function hourScore(h){
   if (h >= 9 && h < 17) return 3;
@@ -731,9 +828,9 @@ function renderPlanner(){
     for (let h = 0; h < 24; h++){
       const m = zoneParts(instants[h], z.zone);
       const zh = +m.hour;
-      const col = hourColor(zh);
+      const cls = hourClass(zh);
       const sel = h === selHour ? " sel" : "";
-      tbody += "<td data-h='" + h + "' class='cell" + sel + "' style='background:" + col + "' title='" +
+      tbody += "<td data-h='" + h + "' class='cell " + cls + sel + "' title='" +
                Suite.esc(z.label) + " " + m.hour + ":00'>" + m.hour + "</td>";
     }
     tbody += "</tr>";

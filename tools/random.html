@@ -3,16 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Decision Maker · Local Suite 5</title>
+<title>Decision Maker · Local Sea</title>
 <link rel="stylesheet" href="../core/suite.css" data-suite-inline>
 <style>
-  /* tool accent: warning tint (3-layer, same pattern as core) */
-  :root { --warn: #b0752a; }
-  @media (prefers-color-scheme: dark) {
-    :root { --warn: #d19a4e; }
+  .app-bar {
+    background: var(--bar-work) top left / 100% 4px no-repeat, var(--chrome-bg);
+    padding-top: calc(var(--space-3) + 4px);
   }
-  :root[data-theme="light"] { --warn: #b0752a; }
-  :root[data-theme="dark"] { --warn: #d19a4e; }
+  :root[data-calm="on"] .app-bar {
+    background: var(--chrome-bg);
+    padding-top: var(--space-3);
+  }
 
   .tabs {
     display: flex;
@@ -21,39 +22,46 @@
     margin: var(--space-4) 0;
   }
   .tab {
-    border: 1px solid var(--border-default);
-    background: var(--bg-elevated);
+    border: 2px outset var(--bevel-mid);
+    background: var(--surface-2);
     color: var(--text-secondary);
-    border-radius: var(--radius-full);
-    padding: 0.4rem 0.95rem;
-    font-size: var(--text-sm);
-    font-weight: 500;
+    border-radius: var(--radius-sm);
+    padding: 0.38rem 0.9rem;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    box-shadow: var(--shadow-sm);
     cursor: pointer;
-    transition: all var(--duration-fast) var(--ease-out);
+    transition: border-color var(--duration-fast) var(--ease-out),
+                background var(--duration-fast) var(--ease-out),
+                color var(--duration-fast) var(--ease-out);
   }
   .tab:hover {
-    border-color: var(--border-strong);
+    border-color: var(--accent);
     color: var(--text-primary);
-    background: var(--bg-subtle);
+    background: var(--surface-3);
+  }
+  .tab:active {
+    border-style: inset;
+    transform: translate(1px, 1px);
   }
   .tab.on {
     background: var(--accent);
-    border-color: var(--accent);
+    border-color: var(--bevel-light);
     color: var(--on-accent);
-    font-weight: 600;
   }
 
   .card {
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-lg);
-    padding: var(--space-6);
-    box-shadow: var(--shadow-xs);
+    background: var(--bar-work) top left / 100% 4px no-repeat, var(--bg-elevated);
+    border: 2px outset var(--bevel-mid);
+    border-radius: var(--radius-md);
+    padding: calc(var(--space-6) + 4px) var(--space-6) var(--space-6);
+    box-shadow: var(--shadow);
     margin-bottom: var(--space-4);
     display: block;
   }
   @media (max-width: 560px) {
-    .card { padding: var(--space-4); }
+    .card { padding: calc(var(--space-4) + 4px) var(--space-4) var(--space-4); }
   }
   .panel { display: none; overflow: visible; }
   .panel.on { display: block; }
@@ -61,7 +69,7 @@
   label {
     font-family: var(--font-mono);
     font-size: var(--text-xs);
-    font-weight: 600;
+    font-weight: 700;
     color: var(--text-muted);
     text-transform: uppercase;
     letter-spacing: 0.06em;
@@ -86,40 +94,49 @@
     min-width: 6.5rem;
   }
   button.go {
-    border: 1px solid var(--accent);
+    border: 2px outset var(--bevel-light);
     background: var(--accent);
     color: var(--on-accent);
     border-radius: var(--radius-sm);
-    padding: 0.58rem 1.35rem;
-    font: inherit;
-    font-size: 0.95rem;
-    font-weight: 600;
+    padding: 0.56rem 1.35rem;
+    font-family: var(--font-mono);
+    font-size: 0.92rem;
+    font-weight: 800;
+    box-shadow: var(--shadow-sm);
     cursor: pointer;
     transition: background var(--duration-fast) var(--ease-out),
                 border-color var(--duration-fast) var(--ease-out);
   }
   button.go:hover {
     background: var(--accent-hover);
-    border-color: var(--accent-hover);
+    border-color: var(--bevel-light);
   }
-  button.go:active { transform: translateY(1px); }
+  button.go:active {
+    border-style: inset;
+    transform: translate(1px, 1px);
+  }
 
   button.mini {
-    border: 1px solid var(--border-default);
-    background: var(--bg-elevated);
+    border: 2px outset var(--bevel-mid);
+    background: var(--surface-2);
     color: var(--text-primary);
     border-radius: var(--radius-sm);
-    padding: 0.38rem 0.78rem;
-    font: inherit;
+    padding: 0.36rem 0.78rem;
+    font-family: var(--font-mono);
     font-size: var(--text-xs);
-    font-weight: 500;
+    font-weight: 700;
+    box-shadow: var(--shadow-sm);
     cursor: pointer;
     transition: border-color var(--duration-fast) var(--ease-out),
                 background var(--duration-fast) var(--ease-out);
   }
   button.mini:hover {
     border-color: var(--accent);
-    background: var(--bg-subtle);
+    background: var(--surface-3);
+  }
+  button.mini:active {
+    border-style: inset;
+    transform: translate(1px, 1px);
   }
 
   .presets {
@@ -140,7 +157,7 @@
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
     font-size: clamp(2.6rem, 11vw, 4.4rem);
-    font-weight: 700;
+    font-weight: 800;
     text-align: center;
     color: var(--accent-text);
     line-height: 1.08;
@@ -167,18 +184,18 @@
     min-width: 3rem;
     height: 3rem;
     padding: 0 0.55rem;
-    border-radius: var(--radius-md);
-    border: 1px solid var(--accent-border);
-    background: var(--accent-subtle);
+    border-radius: var(--radius-sm);
+    border: 2px outset var(--accent);
+    background: var(--well-bg);
     color: var(--accent-text);
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
-    font-weight: 700;
+    font-weight: 800;
     font-size: 1.35rem;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: var(--shadow-xs);
+    box-shadow: var(--shadow-sm);
   }
 
   .coin-wrap { text-align: center; }
@@ -192,11 +209,11 @@
     justify-content: center;
     font-family: var(--font-mono);
     font-size: 2.4rem;
-    font-weight: 700;
-    color: #4a3800;
-    background: radial-gradient(circle at 35% 30%, #f0c65a, #c69518);
+    font-weight: 800;
+    color: #241800;
+    background: radial-gradient(circle at 35% 30%, #ffe066, #ffbe0b 55%, #b57c00);
     box-shadow: var(--shadow);
-    border: 3px solid rgba(0, 0, 0, 0.1);
+    border: 3px outset #fff0a8;
     cursor: pointer;
     user-select: none;
   }
@@ -223,11 +240,11 @@
     justify-content: center;
     font-family: var(--font-mono);
     font-size: 0.78rem;
-    font-weight: 700;
-    border: 1px solid var(--border-default);
+    font-weight: 800;
+    border: 2px solid var(--bevel-mid);
   }
-  .streak span.h { background: #f0c65a; color: #4a3800; border-color: #c69518; }
-  .streak span.t { background: var(--bg-subtle); color: var(--text-secondary); }
+  .streak span.h { background: #ffbe0b; color: #1b1200; border-color: #d99400; }
+  .streak span.t { background: var(--surface-2); color: var(--text-primary); border-color: var(--bevel-mid); }
 
   canvas#wheel {
     display: block;
@@ -258,22 +275,23 @@
   }
   .picked-list li {
     padding: 0.55rem 0.85rem;
-    border: 1px solid var(--accent-border);
+    border: 2px solid var(--accent);
     border-radius: var(--radius-sm);
     background: var(--accent-subtle);
-    color: var(--accent-text);
-    font-weight: 600;
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    font-weight: 700;
     font-size: var(--text-sm);
     overflow-wrap: anywhere;
   }
 
   .log {
     margin-top: var(--space-5);
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-lg);
-    padding: var(--space-4) var(--space-5);
-    box-shadow: var(--shadow-xs);
+    background: var(--bar-work) top left / 100% 4px no-repeat, var(--bg-elevated);
+    border: 2px outset var(--bevel-mid);
+    border-radius: var(--radius-md);
+    padding: calc(var(--space-4) + 4px) var(--space-5) var(--space-4);
+    box-shadow: var(--shadow);
   }
   .log h2 {
     font-family: var(--font-mono);
@@ -310,11 +328,12 @@
   .log li:last-child { border-bottom: none; }
   .log li .kind {
     font-family: var(--font-mono);
-    color: var(--text-muted);
+    color: var(--accent-text);
     font-size: var(--text-xs);
     text-transform: uppercase;
     letter-spacing: 0.05em;
     min-width: 4.5rem;
+    font-weight: 700;
   }
   .log li .val {
     font-weight: 600;
@@ -333,13 +352,28 @@
     color: var(--text-muted);
     margin-top: var(--space-2);
   }
+
+  :root[data-calm="on"] .card,
+  :root[data-calm="on"] .log {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    box-shadow: none;
+  }
+  :root[data-calm="on"] .tab,
+  :root[data-calm="on"] button.go,
+  :root[data-calm="on"] button.mini,
+  :root[data-calm="on"] .die {
+    border-style: solid;
+    border-width: 1px;
+    box-shadow: none;
+  }
 </style>
 </head>
 <body>
 <div class="tool-shell wrap">
   <header class="app-bar topbar">
     <div class="app-bar-top">
-      <a class="back" href="index.html">← suite</a>
+      <a class="back" href="index.html">← Local Sea</a>
       <div class="app-bar-title">
         <h1>Decision Maker</h1>
       </div>
@@ -649,8 +683,9 @@ function doFlipOne(logEntry) {
   const heads = randInt(2) === 0;
   coinEl.textContent = heads ? "H" : "T";
   coinEl.style.background = heads
-    ? "radial-gradient(circle at 35% 30%, #f0c65a, #c69518)"
-    : "radial-gradient(circle at 35% 30%, #c9c6bd, #8a887f)";
+    ? "radial-gradient(circle at 35% 30%, #ffe066, #ffbe0b 55%, #b57c00)"
+    : "radial-gradient(circle at 35% 30%, #d4f7f9, #6fb3c4 58%, #266073)";
+  coinEl.style.color = heads ? "#241800" : "#011017";
   if (heads) coinH++; else coinT++;
   coinStreak.push(heads);
   if (logEntry) {
@@ -669,7 +704,8 @@ document.getElementById("flipCoin10").addEventListener("click", () => {
 });
 document.getElementById("resetCoin").addEventListener("click", () => {
   coinH = coinT = 0; coinStreak.length = 0; coinEl.textContent = "?";
-  coinEl.style.background = "radial-gradient(circle at 35% 30%, #f0c65a, #c69518)";
+  coinEl.style.background = "radial-gradient(circle at 35% 30%, #ffe066, #ffbe0b 55%, #b57c00)";
+  coinEl.style.color = "#241800";
   renderCoin();
 });
 renderCoin();
@@ -680,55 +716,92 @@ const wctx = wheel.getContext("2d");
 const spinResult = Suite.liveRegion(document.getElementById("spinResult"));
 let wheelAngle = 0;      // current rotation (radians)
 let spinning = false;
-const WHEEL_COLORS = ["#2f6f6a", "#c07f2d", "#7d6ba8", "#3a7d44", "#b5544a", "#4a7ba6", "#a8894a", "#5a8f7b"];
+/* Seapunk 99 slice palette: [fill, high-contrast label ink] — every pair >= 5.5:1 */
+const WHEEL_SLICES_DARK = [
+  ["#00f5d4", "#011017"],
+  ["#d41465", "#ffffff"],
+  ["#00bbf9", "#011017"],
+  ["#b5ff00", "#011017"],
+  ["#7b2cbf", "#ebffff"],
+  ["#ffbe0b", "#011017"],
+  ["#0077b6", "#ebffff"],
+  ["#ff5c9e", "#011017"],
+];
+const WHEEL_SLICES_LIGHT = [
+  ["#007672", "#f4fffe"],
+  ["#c4105c", "#ffffff"],
+  ["#005f99", "#f4fffe"],
+  ["#1b6b2d", "#f4fffe"],
+  ["#5a189a", "#ffffff"],
+  ["#8a5000", "#ffffff"],
+  ["#0b4f6c", "#f4fffe"],
+  ["#9d0248", "#ffffff"],
+];
 
 function wheelItems() {
   return document.getElementById("spinLabels").value
     .split("\n").map(s => s.trim()).filter(Boolean);
 }
+function isLightTheme() {
+  const root = document.documentElement;
+  const t = root.getAttribute("data-theme");
+  if (t === "light") return true;
+  if (t === "system" && window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) return true;
+  return false;
+}
 function drawWheel() {
   const items = wheelItems();
   const size = wheel.width, r = size / 2, cx = r, cy = r;
   const cs = getComputedStyle(document.documentElement);
-  const mutedCol = cs.getPropertyValue("--muted").trim() || "#586069";
-  const cardCol = cs.getPropertyValue("--card").trim() || "#fffdf9";
-  const lineCol = cs.getPropertyValue("--line").trim() || "#e2ddd2";
-  const inkCol = cs.getPropertyValue("--ink").trim() || "#1e2329";
+  const mutedCol = cs.getPropertyValue("--muted").trim() || "#9ad8e6";
+  const wellCol = cs.getPropertyValue("--well-bg").trim() || "#011017";
+  const lineCol = cs.getPropertyValue("--bevel-mid").trim() || "#1d6f82";
+  const accentCol = cs.getPropertyValue("--accent").trim() || "#00f5d4";
+  const inkCol = cs.getPropertyValue("--ink").trim() || "#ebffff";
+  const slices = isLightTheme() ? WHEEL_SLICES_LIGHT : WHEEL_SLICES_DARK;
   wctx.clearRect(0, 0, size, size);
   if (!items.length) {
     wctx.fillStyle = mutedCol;
-    wctx.font = "16px sans-serif"; wctx.textAlign = "center";
+    wctx.font = "700 15px ui-monospace, Menlo, Consolas, monospace"; wctx.textAlign = "center";
     wctx.fillText("Add some labels above", cx, cy);
     return;
   }
   const seg = (Math.PI * 2) / items.length;
   for (let i = 0; i < items.length; i++) {
     const a0 = wheelAngle + i * seg, a1 = a0 + seg;
+    const [fillCol, textCol] = slices[i % slices.length];
     wctx.beginPath();
     wctx.moveTo(cx, cy);
-    wctx.arc(cx, cy, r - 6, a0, a1);
+    wctx.arc(cx, cy, r - 8, a0, a1);
     wctx.closePath();
-    wctx.fillStyle = WHEEL_COLORS[i % WHEEL_COLORS.length];
+    wctx.fillStyle = fillCol;
     wctx.fill();
+    wctx.lineWidth = 2;
+    wctx.strokeStyle = wellCol;
+    wctx.stroke();
     // label
     wctx.save();
     wctx.translate(cx, cy);
     wctx.rotate(a0 + seg / 2);
-    wctx.textAlign = "right"; wctx.fillStyle = "#fff";
-    wctx.font = "600 15px ui-sans-serif, system-ui, sans-serif";
+    wctx.textAlign = "right"; wctx.fillStyle = textCol;
+    wctx.font = "700 14px ui-monospace, Menlo, Consolas, monospace";
     const label = items[i].length > 16 ? items[i].slice(0, 15) + "…" : items[i];
-    wctx.fillText(label, r - 18, 5);
+    wctx.fillText(label, r - 20, 5);
     wctx.restore();
   }
+  // outer rim
+  wctx.beginPath(); wctx.arc(cx, cy, r - 8, 0, Math.PI * 2);
+  wctx.lineWidth = 3; wctx.strokeStyle = lineCol; wctx.stroke();
   // hub
   wctx.beginPath(); wctx.arc(cx, cy, 22, 0, Math.PI * 2);
-  wctx.fillStyle = cardCol; wctx.fill();
-  wctx.lineWidth = 2; wctx.strokeStyle = lineCol; wctx.stroke();
+  wctx.fillStyle = wellCol; wctx.fill();
+  wctx.lineWidth = 3; wctx.strokeStyle = accentCol; wctx.stroke();
   // pointer at top (pointing down into wheel, angle -PI/2)
   wctx.beginPath();
-  wctx.moveTo(cx - 14, 2); wctx.lineTo(cx + 14, 2); wctx.lineTo(cx, 30);
+  wctx.moveTo(cx - 14, 2); wctx.lineTo(cx + 14, 2); wctx.lineTo(cx, 32);
   wctx.closePath();
-  wctx.fillStyle = inkCol; wctx.fill();
+  wctx.fillStyle = accentCol; wctx.fill();
+  wctx.lineWidth = 2; wctx.strokeStyle = inkCol; wctx.stroke();
 }
 document.getElementById("drawWheel").addEventListener("click", drawWheel);
 document.getElementById("shuffleSpin").addEventListener("click", () => {
@@ -740,6 +813,12 @@ document.getElementById("shuffleSpin").addEventListener("click", () => {
 });
 document.getElementById("spinLabels").addEventListener("input", () => { if (!spinning) drawWheel(); });
 document.getElementById("themeBtn").addEventListener("click", () => {
+  if (activeTab === "spin") drawWheel();
+});
+window.addEventListener("suite:themechange", () => {
+  if (activeTab === "spin") drawWheel();
+});
+window.addEventListener("suite:calmchange", () => {
   if (activeTab === "spin") drawWheel();
 });
 spinResult.addEventListener("click", () => {

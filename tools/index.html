@@ -2,48 +2,184 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Local Suite 5</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Local Sea // Seapunk Single-File Tool Suite</title>
 <link rel="stylesheet" href="../core/suite.css" data-suite-inline>
 <style>
-  .hub-shell {
-    max-width: var(--container-xl);
-    margin: 0 auto;
-    padding: var(--space-5) var(--space-5) var(--space-12);
+  /* Local Sea Hub — GoWave99 Seapunk × 90's Bento OS Desktop */
+  body {
+    padding-bottom: 1rem;
   }
+
+  /* Live Local Telemetry Marquee Ticker (zero network requests) */
+  .ticker-bar {
+    min-height: 32px;
+    background: var(--well-bg);
+    border-bottom: 2px solid var(--accent);
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--ok);
+    width: 100%;
+    position: relative;
+    z-index: 30;
+  }
+  .ticker-track {
+    display: inline-flex;
+    align-items: center;
+    gap: 28px;
+    white-space: nowrap;
+    padding: 5px 0 5px 100%;
+    animation: seaHubMarquee 40s linear -12s infinite;
+  }
+  .ticker-bar:hover .ticker-track { animation-play-state: paused; }
+  @keyframes seaHubMarquee {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-100%); }
+  }
+  .ticker-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .ticker-tag {
+    background: var(--vapor-pink);
+    color: #ffffff;
+    padding: 1px 6px;
+    border-radius: 2px;
+    font-size: 0.68rem;
+    letter-spacing: 0.05em;
+  }
+  .ticker-sep {
+    color: var(--accent);
+    opacity: 0.7;
+  }
+
+  :root[data-calm="on"] .ticker-bar {
+    height: auto;
+    padding: 6px 12px;
+    border-bottom: 1px solid var(--border);
+    color: var(--ink);
+  }
+  :root[data-calm="on"] .ticker-track {
+    animation: none;
+    white-space: normal;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    transform: none !important;
+  }
+  :root[data-calm="on"] .ticker-tag {
+    background: var(--surface-3);
+    color: var(--ink);
+    border: 1px solid var(--border);
+  }
+
+  .hub-shell {
+    max-width: 1420px;
+    margin: 0 auto;
+    padding: var(--space-4) var(--space-4) var(--space-12);
+  }
+
+  /* 90's Sticky Command Header */
   .hub-header {
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
-    padding-bottom: var(--space-4);
-    border-bottom: 1px solid var(--border-subtle);
+    padding: var(--space-3) var(--space-4);
+    background: var(--chrome-bg);
+    border: 3px outset var(--bevel-mid);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow);
   }
   .hub-topbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-2);
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     min-width: 0;
   }
   .hub-brand {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-2);
+    gap: 0.65rem;
     min-width: 0;
-    flex: 0 1 auto;
+    flex: 1 1 auto;
+  }
+  .brand-logo-box {
+    width: 42px;
+    height: 42px;
+    border-radius: var(--radius-sm);
+    background: radial-gradient(circle at 30% 30%, var(--accent), #005f73 68%, #011017);
+    border: 2px outset var(--bevel-light);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #ebffff;
+    box-shadow: var(--shadow-sm);
+    flex-shrink: 0;
+  }
+  :root[data-theme="light"] .brand-logo-box {
+    background: radial-gradient(circle at 30% 30%, #00f5d4, #007672 72%, #03232c);
+    color: #f4fffe;
+  }
+  :root[data-calm="on"] .brand-logo-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--ink);
+    box-shadow: none;
+  }
+  .brand-text {
+    min-width: 0;
+  }
+  .brand-headline {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .hub-header h1 {
+    font-family: var(--font-display);
+    font-size: clamp(1.35rem, 3.2vw, 1.9rem);
+    font-weight: 900;
+    letter-spacing: 0.05em;
+    line-height: 1.05;
+    margin: 0;
+    color: var(--accent);
+    text-shadow: 2px 2px 0 var(--vapor-pink);
+  }
+  :root[data-theme="light"] .hub-header h1 {
+    color: var(--ink);
+    text-shadow: 2px 2px 0 rgba(0, 245, 212, 0.7);
+  }
+  :root[data-calm="on"] .hub-header h1 {
+    color: var(--ink);
+    text-shadow: none;
   }
   .hub-version {
     font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    font-weight: 600;
-    color: var(--accent-text);
-    background: var(--accent-subtle);
-    border: 1px solid var(--accent-border);
-    padding: 0.22rem 0.6rem;
-    border-radius: var(--radius-full);
+    font-size: 0.7rem;
+    font-weight: 800;
+    color: var(--on-accent);
+    background: var(--accent);
+    border: 1px solid var(--bevel-light);
+    padding: 0.14rem 0.48rem;
+    border-radius: var(--radius-xs);
     white-space: nowrap;
   }
+  .hub-tagline {
+    color: var(--text-secondary);
+    font-size: 0.86rem;
+    max-width: 68ch;
+    margin-top: 0.25rem;
+    line-height: 1.4;
+  }
+
   .hub-actions {
     display: inline-flex;
     align-items: center;
@@ -57,125 +193,112 @@
     display: inline-flex;
     align-items: center;
     gap: 0.38rem;
-    height: 2.15rem;
-    font-size: var(--text-xs);
-    font-weight: 500;
+    height: 2.2rem;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 700;
     color: var(--text-primary);
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-default);
-    border-radius: var(--radius-full);
-    padding: 0 0.72rem;
+    background: var(--surface-2);
+    border: 2px outset var(--bevel-mid);
+    border-radius: var(--radius-sm);
+    padding: 0 0.65rem;
     text-decoration: none;
     white-space: nowrap;
     min-width: 0;
+    box-shadow: var(--shadow-sm);
   }
   .loc-switch {
-    padding: 0 0.45rem 0 0.68rem;
+    padding: 0 0.35rem 0 0.6rem;
   }
   .loc-pill[hidden],
   .loc-switch[hidden] {
     display: none !important;
   }
-  .loc-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--accent);
-    flex: 0 0 auto;
-  }
-  .loc-pill.unset .loc-dot {
-    background: var(--text-muted);
-  }
   .loc-switch select {
     width: auto;
-    max-width: 180px;
-    height: 1.9rem;
+    max-width: 170px;
+    height: 1.85rem;
     border: 0;
     background: transparent;
-    padding: 0 0.25rem 0 0.1rem;
-    font: inherit;
-    font-size: var(--text-xs);
-    font-weight: 600;
+    padding: 0 0.2rem 0 0.1rem;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 700;
     color: var(--text-primary);
     cursor: pointer;
     outline: none;
     text-overflow: ellipsis;
   }
-  .loc-switch:focus-within {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px var(--accent-subtle);
+  .loc-switch option {
+    background: var(--well-bg);
+    color: var(--ink);
   }
 
-  .hub-hero {
+  .hub-subbar {
     display: flex;
-    align-items: flex-end;
+    align-items: center;
     justify-content: space-between;
-    gap: var(--space-4);
+    gap: var(--space-2);
     flex-wrap: wrap;
-  }
-  .hub-hero h1 {
-    font-size: var(--text-2xl);
-    font-weight: 700;
-    letter-spacing: -0.03em;
-    line-height: 1.12;
-  }
-  .hub-tagline {
-    color: var(--text-secondary);
-    font-size: var(--text-base);
-    max-width: 64ch;
-    margin-top: var(--space-1);
-    line-height: 1.45;
+    padding-top: var(--space-2);
+    border-top: 1px dashed var(--bevel-mid);
   }
   .hub-stats {
     display: flex;
     align-items: center;
-    gap: var(--space-2);
+    gap: 0.45rem;
     flex-wrap: wrap;
-    font-size: var(--text-xs);
-    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.73rem;
   }
   .hub-stat-pill {
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
-    background: var(--bg-subtle);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-full);
-    padding: 0.22rem 0.65rem;
-    color: var(--text-secondary);
-    font-weight: 500;
+    gap: 0.32rem;
+    background: var(--well-bg);
+    border: 1px solid var(--bevel-mid);
+    border-radius: var(--radius-xs);
+    padding: 0.2rem 0.55rem;
+    color: var(--text-muted);
+    font-weight: 700;
   }
   .hub-stat-pill strong {
-    color: var(--text-primary);
+    color: var(--accent);
+    font-family: var(--font-mono);
+  }
+  .hub-posture {
     font-family: var(--font-mono);
   }
 
   /* Origin hint banner */
   .origin-hint {
-    margin-top: var(--space-4);
+    margin-top: var(--space-3);
     padding: var(--space-3) var(--space-4);
-    border: 1px solid var(--border-default);
-    border-left: 3px solid var(--accent);
-    border-radius: var(--radius-md);
-    background: var(--bg-elevated);
+    border: 2px solid var(--accent);
+    border-left: 5px solid var(--vapor-pink);
+    border-radius: var(--radius-sm);
+    background: var(--card);
     color: var(--text-secondary);
     font-size: var(--text-sm);
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-3);
+    box-shadow: var(--shadow-sm);
   }
   .origin-hint[hidden] { display: none; }
 
-  /* Sticky Search & Filter Bar */
+  /* Sticky Search & Category Filter Command Deck */
   .hub-controls {
     position: sticky;
     top: 0;
-    z-index: 20;
-    background: var(--bg-canvas);
-    padding: var(--space-3) 0;
-    margin-bottom: var(--space-2);
-    border-bottom: 1px solid var(--border-subtle);
+    z-index: 25;
+    background: var(--chrome-bg);
+    border: 2px outset var(--bevel-mid);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    padding: var(--space-3);
+    margin-top: var(--space-3);
   }
   .search-toolbar {
     display: flex;
@@ -189,39 +312,40 @@
   }
   .search-box .search-icon {
     position: absolute;
-    left: 0.85rem;
+    left: 0.78rem;
     top: 50%;
     transform: translateY(-50%);
-    color: var(--text-muted);
+    color: var(--accent);
     pointer-events: none;
-    font-size: var(--text-sm);
+    font-size: 0.95rem;
   }
   #q {
     width: 100%;
-    padding: 0.55rem 4.8rem 0.55rem 2.35rem;
-    font-size: var(--text-base);
+    padding: 0.56rem 5.2rem 0.56rem 2.2rem;
+    font-family: var(--font-mono);
+    font-size: 0.94rem;
     color: var(--text-primary);
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-default);
-    border-radius: var(--radius-md);
-    box-shadow: var(--shadow-xs);
+    background: var(--well-bg);
+    border: 2px inset var(--bevel-mid);
+    border-radius: var(--radius-sm);
     outline: none;
   }
   #q:focus {
     border-color: var(--accent);
-    box-shadow: 0 0 0 3px var(--accent-subtle);
+    box-shadow: 0 0 0 2px var(--accent-soft);
   }
   .search-kbd {
     position: absolute;
-    right: 0.65rem;
+    right: 0.55rem;
     top: 50%;
     transform: translateY(-50%);
     font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    color: var(--text-muted);
-    background: var(--bg-subtle);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-sm);
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--muted);
+    background: var(--surface-2);
+    border: 1px solid var(--bevel-mid);
+    border-radius: var(--radius-xs);
     padding: 0.1rem 0.4rem;
     pointer-events: none;
   }
@@ -233,30 +357,31 @@
   }
   .view-toggle {
     display: inline-flex;
-    background: var(--bg-subtle);
-    border: 1px solid var(--border-default);
-    border-radius: var(--radius-md);
+    background: var(--well-bg);
+    border: 2px inset var(--bevel-mid);
+    border-radius: var(--radius-sm);
     padding: 2px;
+    gap: 2px;
   }
   .view-toggle button {
-    border: 0;
+    border: 1px solid transparent;
     background: transparent;
-    color: var(--text-secondary);
-    font: inherit;
-    font-size: var(--text-xs);
-    font-weight: 500;
-    padding: 0.28rem 0.58rem;
-    border-radius: calc(var(--radius-md) - 2px);
-    min-height: 28px;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 0.3rem 0.58rem;
+    border-radius: var(--radius-xs);
+    min-height: 30px;
     cursor: pointer;
   }
   .view-toggle button[aria-pressed="true"] {
-    background: var(--bg-elevated);
-    color: var(--text-primary);
-    box-shadow: var(--shadow-xs);
+    background: var(--accent);
+    color: var(--on-accent);
+    border-color: var(--bevel-light);
   }
 
-  /* Category Pill Strip: multi-row wrap on desktop, scrollable with edge fade on phone */
+  /* Category Filter Pills */
   .cat-nav-wrap {
     position: relative;
     margin-top: var(--space-2);
@@ -273,60 +398,62 @@
     display: inline-flex;
     align-items: center;
     gap: 0.32rem;
-    font: inherit;
-    font-size: var(--text-xs);
-    font-weight: 500;
-    padding: 0.3rem 0.68rem;
-    border-radius: var(--radius-full);
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-default);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 0.32rem 0.62rem;
+    min-height: 34px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    border: 2px outset var(--bevel-mid);
     color: var(--text-secondary);
     cursor: pointer;
     white-space: nowrap;
-    transition: all var(--duration-fast) var(--ease-out);
+    transition: border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
   }
   .cat-pill:hover {
-    border-color: var(--border-strong);
+    border-color: var(--accent);
     color: var(--text-primary);
-    background: var(--bg-subtle);
+    background: var(--surface-3);
+  }
+  .cat-pill:active {
+    border-style: inset;
   }
   .cat-pill[aria-pressed="true"] {
     background: var(--accent);
-    border-color: var(--accent);
+    border-color: var(--bevel-light);
     color: var(--on-accent);
   }
   .cat-pill .cat-pill-count {
     font-family: var(--font-mono);
     font-size: 0.68rem;
-    opacity: 0.82;
+    opacity: 0.85;
   }
 
-  /* Quick Access: Favorites & Recents */
-  .quick-sec {
+  /* OS-Windowed Quick Access & Category Modules */
+  .quick-sec,
+  .cat-sec {
     margin-top: var(--space-5);
-    padding: var(--space-4);
-    background: var(--bg-subtle);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-lg);
   }
-  .quick-sec[hidden] { display: none; }
-  .quick-head {
+  .quick-sec[hidden],
+  .cat-sec[hidden] { display: none; }
+
+  .cat-meta-bar {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-2);
+    flex-wrap: wrap;
     margin-bottom: var(--space-3);
+    padding-bottom: var(--space-2);
+    border-bottom: 1px dashed color-mix(in srgb, var(--bevel-mid) 70%, transparent);
   }
-  .quick-head h2 {
-    font-size: var(--text-xs);
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+  .cat-desc {
+    font-size: var(--text-sm);
     color: var(--text-secondary);
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
+    margin: 0;
   }
+
   .rec-row {
     display: flex;
     flex-wrap: wrap;
@@ -335,15 +462,17 @@
   .rec-row a {
     display: inline-flex;
     align-items: center;
-    font-size: var(--text-sm);
-    font-weight: 500;
-    padding: 0.35rem 0.75rem;
-    border-radius: var(--radius-full);
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-default);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 0.36rem 0.72rem;
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    border: 2px outset var(--bevel-mid);
     color: var(--text-primary);
     text-decoration: none;
-    transition: border-color var(--duration-fast) var(--ease-out), background var(--duration-fast) var(--ease-out);
+    box-shadow: var(--shadow-sm);
+    transition: border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
   }
   .rec-row a::before {
     content: attr(data-icon);
@@ -352,98 +481,54 @@
   }
   .rec-row a:hover {
     border-color: var(--accent);
-    background: var(--accent-subtle);
-    color: var(--accent-text);
+    background: var(--surface-3);
+    color: var(--accent);
   }
   .rec-clear {
-    font: inherit;
-    font-size: var(--text-xs);
-    padding: 0.2rem 0.55rem;
-    min-height: 26px;
-    color: var(--text-muted);
-    background: transparent;
-    border: 1px solid transparent;
-    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 0.16rem 0.55rem;
+    min-height: 28px;
+    color: var(--ink);
+    background: var(--surface-2);
+    border: 2px outset var(--bevel-light);
+    border-radius: var(--radius-xs);
     cursor: pointer;
   }
   .rec-clear:hover {
-    color: var(--text-primary);
-    border-color: var(--border-default);
-    background: var(--bg-elevated);
+    color: var(--accent);
+    background: var(--surface-3);
   }
 
-  /* Category Sections */
-  .cat-sec {
-    margin-top: var(--space-8);
-  }
-  .cat-sec[hidden] { display: none; }
-  .cat-header {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--space-3);
-    flex-wrap: wrap;
-    margin-bottom: var(--space-3);
-    padding-bottom: var(--space-2);
-    border-bottom: 1px solid var(--border-subtle);
-  }
-  .cat-title-wrap {
-    display: flex;
-    align-items: baseline;
-    gap: var(--space-2);
-    flex-wrap: wrap;
-  }
-  .cat-header h2 {
-    font-size: var(--text-lg);
-    font-weight: 650;
-    color: var(--text-primary);
-    letter-spacing: -0.015em;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-  }
-  .cat-count {
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    color: var(--text-muted);
-    background: var(--bg-subtle);
-    padding: 0.1rem 0.45rem;
-    border-radius: var(--radius-full);
-  }
-  .cat-desc {
-    font-size: var(--text-sm);
-    color: var(--text-secondary);
-  }
-
-  /* Tool Grid & Uniform Cards:
-     [icon + title + star] row -> description directly below (clamped 2-3 lines) -> badges pinned at bottom */
+  /* Tool Grid & Retro Beveled Tool Cards */
   .tool-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
     gap: var(--space-3);
     align-items: stretch;
   }
   article.card {
     position: relative;
-    scroll-margin-top: 130px;
+    scroll-margin-top: 150px;
     display: flex;
     flex-direction: column;
     justify-content: flex-start;
     gap: 0.45rem;
     height: 100%;
-    padding: var(--space-4);
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-md);
-    box-shadow: var(--shadow-xs);
-    transition: border-color var(--duration-fast) var(--ease-out),
-                box-shadow var(--duration-fast) var(--ease-out),
-                transform var(--duration-fast) var(--ease-out);
+    padding: 0.88rem 0.95rem;
+    background: var(--surface-2);
+    border: 2px outset var(--bevel-mid);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-sm);
+    transition: border-color var(--dur-fast) var(--ease),
+                background var(--dur-fast) var(--ease),
+                transform var(--dur-fast) var(--ease);
   }
   article.card:hover {
-    border-color: var(--accent-border);
-    box-shadow: var(--shadow-md);
-    transform: translateY(-1px);
+    border-color: var(--accent);
+    background: var(--surface-3);
+    transform: translate(-1px, -1px);
   }
   .card-top {
     display: flex;
@@ -452,8 +537,9 @@
     gap: var(--space-2);
   }
   article.card h3 {
-    font-size: var(--text-base);
-    font-weight: 600;
+    font-family: var(--font-sans);
+    font-size: 0.96rem;
+    font-weight: 700;
     line-height: 1.3;
     margin: 0;
     display: flex;
@@ -463,15 +549,15 @@
     flex: 1;
   }
   .tool-icon {
-    flex: 0 0 1.65rem;
-    width: 1.65rem;
-    height: 1.65rem;
+    flex: 0 0 1.75rem;
+    width: 1.75rem;
+    height: 1.75rem;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    background: var(--bg-subtle);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-sm);
+    background: var(--well-bg);
+    border: 1px solid var(--bevel-mid);
+    border-radius: var(--radius-xs);
     font-size: 0.95rem;
     line-height: 1;
   }
@@ -491,35 +577,39 @@
     z-index: 1;
   }
   article.card h3 a:hover {
-    color: var(--accent-text);
+    color: var(--accent);
   }
   article.card .fav-btn {
     position: relative;
     z-index: 2;
-    scroll-margin-top: 130px;
+    scroll-margin-top: 150px;
     flex: 0 0 auto;
     float: none;
     margin: 0;
-    border: 0;
+    border: 1px solid transparent;
     background: transparent;
-    color: var(--border-strong);
-    padding: 0.15rem 0.3rem;
-    min-height: 26px;
-    font-size: 0.95rem;
+    box-shadow: none;
+    color: var(--muted);
+    padding: 0.15rem 0.34rem;
+    min-height: 28px;
+    font-size: 1rem;
     line-height: 1;
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-xs);
   }
   article.card .fav-btn:hover {
     color: var(--warn);
-    background: var(--bg-subtle);
+    border-color: var(--bevel-mid);
+    background: var(--well-bg);
   }
   article.card .fav-btn[aria-pressed="true"] {
     color: var(--warn);
+    background: transparent;
+    border-color: transparent;
   }
   article.card p {
-    font-size: var(--text-sm);
+    font-size: 0.84rem;
     color: var(--text-secondary);
-    line-height: 1.45;
+    line-height: 1.44;
     margin: 0;
     display: -webkit-box;
     -webkit-line-clamp: 3;
@@ -529,36 +619,30 @@
   .card-badges {
     display: flex;
     align-items: center;
-    gap: var(--space-1);
+    gap: 0.3rem;
     flex-wrap: wrap;
     margin-top: auto;
     padding-top: var(--space-2);
   }
-  .card-badges:empty {
-    display: none;
-  }
+  .card-badges:empty { display: none; }
 
   /* Compact List View Mode */
   .view-list .tool-grid {
     grid-template-columns: 1fr;
-    gap: var(--space-2);
+    gap: 0.45rem;
   }
   .view-list article.card {
     flex-direction: row;
     align-items: center;
-    padding: var(--space-2) var(--space-3);
+    padding: 0.5rem 0.75rem;
     gap: var(--space-3);
   }
-  .view-list article.card:hover {
-    transform: none;
-  }
+  .view-list article.card:hover { transform: none; }
   .view-list .card-top {
-    flex: 0 0 240px;
+    flex: 0 0 245px;
     align-items: center;
   }
-  .view-list article.card h3 {
-    align-items: center;
-  }
+  .view-list article.card h3 { align-items: center; }
   .view-list article.card h3 a {
     padding-top: 0;
     display: block;
@@ -580,56 +664,79 @@
 
   .res-status {
     margin-top: var(--space-4);
-    font-size: var(--text-sm);
-    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--accent);
   }
   .res-status:empty { display: none; }
 
+  /* Sticky 1-Thumb Mobile Bottom Dock */
+  .mobile-dock {
+    display: none;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 60;
+    background: var(--chrome-bg);
+    border-top: 2px solid var(--accent);
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .dock-btn {
+    min-height: var(--touch-min);
+    padding: 4px 2px;
+    background: var(--surface-2);
+    color: var(--ink);
+    border: 2px outset var(--bevel-mid);
+    border-radius: var(--radius-xs);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 800;
+    text-decoration: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+  }
+  .dock-btn.active {
+    background: var(--accent);
+    color: var(--on-accent);
+    border-color: var(--bevel-light);
+  }
+
+  @media (max-width: 767px) {
+    body { padding-bottom: calc(var(--touch-min) + 26px); }
+    .mobile-dock { display: grid; }
+  }
+
   @media (max-width: 640px) {
     .hub-shell {
-      padding: var(--space-3) var(--space-4) var(--space-10);
+      padding: var(--space-3) var(--space-3) var(--space-10);
     }
     .hub-header {
+      padding: var(--space-3);
       gap: var(--space-2);
-      padding-bottom: var(--space-3);
     }
-    .hub-posture {
-      display: none;
-    }
-    .loc-pill,
-    .loc-switch {
-      max-width: 148px;
-    }
-    .loc-switch select {
-      max-width: 112px;
-    }
-    .hub-hero h1 {
-      font-size: 1.45rem;
-    }
-    .hub-tagline {
-      font-size: var(--text-sm);
-    }
-    .hub-stats {
-      display: none;
-    }
+    .brand-logo-box { width: 36px; height: 36px; }
+    .hub-posture { display: none; }
+    .loc-pill, .loc-switch { max-width: 142px; font-size: 0.72rem; }
+    .loc-switch select { max-width: 106px; }
+    .hub-tagline { font-size: 0.8rem; }
     .hub-controls {
       position: static;
-      padding: var(--space-2) 0;
+      padding: var(--space-2);
     }
-    #q {
-      padding: 0.5rem 0.85rem 0.5rem 2.2rem;
-    }
-    .search-kbd {
-      display: none;
-    }
+    #q { padding: 0.5rem 0.8rem 0.5rem 2.1rem; font-size: 0.9rem; }
+    .search-kbd { display: none; }
     .toolbar-right {
       width: 100%;
       justify-content: space-between;
     }
-    .view-toggle {
-      margin-left: auto;
-    }
-    /* Phone horizontal scroll with obvious edge fade */
+    .view-toggle { margin-left: auto; }
     .cat-nav {
       flex-wrap: nowrap;
       overflow-x: auto;
@@ -637,57 +744,62 @@
       scrollbar-width: none;
       padding: 0.2rem 2.25rem 0.25rem 0;
     }
-    .cat-nav::-webkit-scrollbar {
-      display: none;
-    }
+    .cat-nav::-webkit-scrollbar { display: none; }
     .cat-nav-wrap::before,
     .cat-nav-wrap::after {
       content: "";
       position: absolute;
       top: 0;
       bottom: 0;
-      width: 2.4rem;
+      width: 2.2rem;
       pointer-events: none;
       z-index: 2;
-      transition: opacity var(--duration-fast) var(--ease-out);
+      transition: opacity var(--dur-fast) var(--ease);
     }
     .cat-nav-wrap::before {
       left: 0;
-      background: linear-gradient(to right, var(--bg-canvas) 20%, transparent);
+      background: linear-gradient(to right, var(--chrome-bg) 20%, transparent);
       opacity: 0;
     }
-    .cat-nav-wrap.is-scrolled::before {
-      opacity: 1;
-    }
+    .cat-nav-wrap.is-scrolled::before { opacity: 1; }
     .cat-nav-wrap::after {
       right: 0;
-      background: linear-gradient(to left, var(--bg-canvas) 35%, transparent);
+      background: linear-gradient(to left, var(--chrome-bg) 35%, transparent);
       opacity: 1;
     }
-    .cat-nav-wrap.is-end::after {
-      opacity: 0;
-    }
+    .cat-nav-wrap.is-end::after { opacity: 0; }
     .view-list article.card {
       flex-direction: column;
       align-items: stretch;
     }
-    .view-list .card-top {
-      flex: initial;
-    }
-    .view-list article.card p {
-      white-space: normal;
-    }
+    .view-list .card-top { flex: initial; }
+    .view-list article.card p { white-space: normal; }
   }
 </style>
 </head>
 <body>
+<div class="ticker-bar" role="region" aria-label="Local Sea status ticker">
+  <div class="ticker-track" id="seaTicker">
+    <span class="ticker-item"><span class="ticker-tag">SYS</span> LOCAL SEA v1.0.0 // BOOTING 106 SINGLE-FILE SEAPUNK TOOLS...</span>
+  </div>
+</div>
+
 <div class="hub-shell" id="hubMain">
   <header class="hub-header">
     <div class="hub-topbar">
       <div class="hub-brand">
-        <span class="hub-version">Local Suite 5</span>
-        <span class="badge badge-neutral hub-posture">Zero tracking · Local-first</span>
+        <div class="brand-logo-box" aria-hidden="true">
+          <svg class="ico ico-lg"><use href="#ico-dolphin"></use></svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-headline">
+            <h1>LOCAL SEA</h1>
+            <span class="hub-version">v1.0.0</span>
+          </div>
+          <p class="hub-tagline">106 self-contained Seapunk single-file tools for weather, earth, space, civic data, writing, and daily work — running directly in your browser.</p>
+        </div>
       </div>
+
       <div class="hub-actions">
         <a class="loc-pill unset" id="locPill" href="settings.html#prefsCard" title="Set your default location in Settings">
           <span class="loc-dot" id="locDot" aria-hidden="true"></span>
@@ -698,22 +810,19 @@
           <select id="activeLoc" aria-label="Active location" title="Active location (shared across tools)"></select>
           <span id="locSwitchStatus" class="sr-only" aria-live="polite"></span>
         </div>
-        <a class="icon-btn" href="settings.html" aria-label="Suite settings" title="Suite settings — locations, API keys &amp; backup">⚙&#xfe0e;</a>
-        <button class="theme-btn icon-btn" id="themeBtn" type="button" aria-label="Toggle light/dark theme" title="Toggle light/dark theme">◐</button>
+        <a class="icon-btn" href="settings.html" aria-label="Local Sea settings" title="Local Sea settings — locations, theme, Calm Mode, API keys &amp; backup">⚙&#xfe0e;</a>
+        <button class="theme-btn icon-btn" id="themeBtn" type="button" aria-label="Toggle Abyssal dark / Sunlit Reef light theme" title="Toggle Abyssal dark / Sunlit Reef light theme">◐</button>
       </div>
     </div>
 
-    <div class="hub-hero">
-      <div>
-        <h1>Local Suite 5</h1>
-        <p class="hub-tagline">106 self-contained single-file tools for weather, earth, science, civic data, writing, and daily work — running directly in your browser.</p>
-      </div>
+    <div class="hub-subbar">
       <div class="hub-stats" id="summary"></div>
+      <span class="badge badge-accent hub-posture">ZERO TRACKING · LOCAL-FIRST · FILE:// READY</span>
     </div>
   </header>
 
   <aside class="origin-hint" id="originHint" hidden>
-    <span>Opening the hosted or installed suite for the first time? Each browser origin has its own local storage — use <strong>Settings → Export / Import</strong> to carry your data over.</span>
+    <span>Opening the hosted or installed Local Sea for the first time? Each browser origin has its own local storage — use <strong>Settings → Export / Import</strong> to carry your data over.</span>
     <button type="button" class="btn btn-sm" id="originHintDismiss">Dismiss</button>
   </aside>
 
@@ -722,7 +831,7 @@
       <div class="search-box">
         <span class="search-icon" aria-hidden="true">⌕</span>
         <input id="q" type="search" placeholder="Search 106 tools by name, task, or topic…" autocomplete="off" aria-label="Filter tools">
-        <kbd class="search-kbd" aria-hidden="true">/ to search</kbd>
+        <kbd class="search-kbd" aria-hidden="true">/ search</kbd>
       </div>
       <div class="toolbar-right">
         <button type="button" class="cat-pill" id="fltOffline" aria-pressed="false" title="Show only tools that make zero network requests">⚡ Offline only</button>
@@ -739,19 +848,28 @@
     </div>
   </div>
 
-  <section class="quick-sec" id="favSec" aria-labelledby="favHead" hidden>
-    <div class="quick-head">
-      <h2 id="favHead">★ Favorites</h2>
+  <section class="quick-sec os-window" id="favSec" aria-labelledby="favHead" hidden>
+    <div class="win-titlebar bar-games">
+      <h2 class="win-title" id="favHead">★ FAVORITES.DIR</h2>
+      <div class="win-actions">
+        <span class="led live" id="favLed">0 PINNED</span>
+      </div>
     </div>
-    <div class="tool-grid" id="favGrid"></div>
+    <div class="win-body">
+      <div class="tool-grid" id="favGrid"></div>
+    </div>
   </section>
 
-  <section class="quick-sec" id="recSec" aria-labelledby="recHead" hidden>
-    <div class="quick-head">
-      <h2 id="recHead">↺ Recently opened</h2>
-      <button type="button" class="rec-clear" id="recClear">Clear</button>
+  <section class="quick-sec os-window" id="recSec" aria-labelledby="recHead" hidden>
+    <div class="win-titlebar bar-time">
+      <h2 class="win-title" id="recHead">↺ RECENTS.LOG</h2>
+      <div class="win-actions">
+        <button type="button" class="rec-clear" id="recClear">Clear</button>
+      </div>
     </div>
-    <div class="rec-row" id="recRow"></div>
+    <div class="win-body">
+      <div class="rec-row" id="recRow"></div>
+    </div>
   </section>
 
   <div class="res-status" id="resStatus" aria-live="polite"></div>
@@ -759,9 +877,17 @@
   <main id="cats"></main>
 
   <footer>
-    Local Suite 5 (v5.0.0) · Self-contained single-file tools · Preferences and saved state stay in your browser's <code>suite.*</code> localStorage.
+    LOCAL SEA (v1.0.0) // 106 self-contained Seapunk single-file tools · All preferences, locations &amp; caches remain on your device in <code>suite.*</code> localStorage.
   </footer>
 </div>
+
+<nav class="mobile-dock" aria-label="Mobile Quick Navigation">
+  <button type="button" class="dock-btn active" data-dock="all">🌊 ALL</button>
+  <button type="button" class="dock-btn" data-dock="favs">★ FAVS</button>
+  <button type="button" class="dock-btn" data-dock="search">⌕ FIND</button>
+  <button type="button" class="dock-btn" data-dock="sky">⛅ SKY</button>
+  <a class="dock-btn" href="settings.html">⚙ CFG</a>
+</nav>
 
 <script src="../core/suite.js" data-suite-inline></script>
 <script>
@@ -772,47 +898,55 @@ Suite.store.migrate([]);
 const TOOLS = /* @suite:tools */[]/* /@suite:tools */;
 
 const CATS = [
-  ["sky",    "Weather & Sky",             "⛅", "Local forecasts, severe alerts, radar, air & water quality, tides, and solar & lunar cycles."],
-  ["earth",  "Earth & Hazards",           "🌋", "Earthquakes, volcanoes, wildfires, drought, flood risk, and geological layers."],
-  ["space",  "Space & Astronomy",         "🛰️", "NASA imagery, ISS pass predictions, near-Earth asteroids, Mars rovers, exoplanets, and solar storms."],
-  ["travel", "Outdoors, Travel & Transit","🧭", "National parks, live flights, highway weather, Amtrak trains, ferries, bikeshare, and wildlife sightings."],
-  ["money",  "Money & Economy",           "📈", "Inflation, jobs, Treasury debt, exchange rates, crypto, electricity prices, and energy grids."],
-  ["health", "Health, Food & Safety",     "🩺", "Nutrition facts, FDA recalls & adverse events, clinical trials, Medicare providers, and product safety."],
-  ["civic",  "Civic, Law & Places",       "🏛️", "Census demographics, Congress, federal register, court opinions, state stats, and local representatives."],
-  ["ref",    "Culture & Reference",       "📚", "Wikipedia, dictionary, poetry, books, world museums, trivia, recipes, drinks, and the periodic table."],
-  ["work",   "Writing, Math & Documents", "✍️", "Scratchpad notes, calculator workbench, unit converter, markdown preview, regex, diff, and readable view."],
-  ["time",   "Time, Planning & Routines", "⏱️", "Pomodoro timer, world clock, countdowns, habit streaks, flashcards, and holiday calendars."],
-  ["media",  "Audio, Color & Media",      "🎨", "Metronome, tuner, ambient soundscapes, drone synth, color palettes, contrast checker, and EXIF stripper."],
-  ["util",   "Device, Files & Utilities", "🧰", "Settings, QR codes, passwords, hashes, JSON/CSV tools, DNS & IP lookup, Optical Transfer, and diagnostics."],
-  ["games",  "Games & Decisions",         "🎲", "The Arcade, daily word puzzle, chess board, dice roller, and random decision pickers."],
-  ["beta",   "Experimental & Labs",       "🧪", "Experimental acoustic and optical device-to-device file transfer protocols with explicit claim boundaries."]
+  ["sky",    "Weather & Sky",             "⛅", "NOAA_SKY.EXE",     "Local forecasts, severe alerts, radar, air & water quality, tides, and solar & lunar cycles."],
+  ["earth",  "Earth & Hazards",           "🌋", "EARTH_NET.EXE",    "Earthquakes, volcanoes, wildfires, drought, flood risk, and geological layers."],
+  ["space",  "Space & Astronomy",         "🛰️", "SPACE_LAB.EXE",    "NASA imagery, ISS pass predictions, near-Earth asteroids, sky events, and launches."],
+  ["travel", "Outdoors, Travel & Transit","🧭", "TRAVEL_NAV.SYS",   "National parks, live flights, airports, transit departures, elevation, and wildlife."],
+  ["money",  "Money & Economy",           "📈", "TREASURY_99.XLS",  "Inflation, jobs, Treasury debt, exchange rates, yields, loans, and budgeting."],
+  ["health", "Health, Food & Safety",     "🩺", "HEALTH_RX.SYS",    "Nutrition facts, FDA recalls, emergency reference, body metrics, and health logs."],
+  ["civic",  "Civic, Law & Places",       "🏛️", "CIVIC_WIRE.EXE",   "Federal Register, Congress, spending, recalls, and voting info."],
+  ["ref",    "Culture & Reference",       "📚", "ARCHIVE_REF.DIR",  "Wikipedia, dictionary, books, periodic table, citations, factbook, and flashcards."],
+  ["work",   "Writing, Math & Documents", "✍️", "WORKBENCH.EXE",    "Scratchpad notes, calculator workbench, unit converter, checklists, and recipes."],
+  ["time",   "Time, Planning & Routines", "⏱️", "CHRONO_99.SYS",    "Focus timer, world clock, daylight, dates, holidays, printables, and calendar ICS."],
+  ["media",  "Audio, Color & Media",      "🎨", "MEDIA_SYNTH.EXE",  "Metronome, ambient sound, color studio, art explorer, paper templates, and image toolbox."],
+  ["util",   "Device, Files & Utilities", "🧰", "SYSTEM_UTIL.CFG",  "Settings, QR codes, passwords, hashes, data viewer, DNS, network, and Optical Transfer."],
+  ["games",  "Games & Decisions",         "🎲", "ARCADE_99.ROM",    "The Arcade — eight curated browser games including bundled offline Mushroom Death Garden."],
+  ["beta",   "Experimental & Labs",       "🧪", "BETA_LABS.BIN",    "Experimental acoustic and optical device-to-device file transfer protocols with explicit claim boundaries."]
 ];
 
 const TOOL_ICONS = {
-  "weather": "⛅", "alerts": "⚠️", "radar": "📡", "air": "🌬️", "tides": "🌊", "water": "💧",
-  "sun": "☀️", "aurora": "🌌", "metar": "✈️", "wind": "🍃", "snow": "❄️", "pollen": "🌾",
-  "quakes": "📉", "volcano": "🌋", "wildfires": "🔥", "drought": "🏜️", "flood": "🌊", "elevation": "⛰️", "geology": "🪨",
-  "apod": "🔭", "iss": "🛰️", "neo": "☄️", "mars": "🪐", "exoplanets": "✨", "eonet": "🌍", "spaceweather": "⚡", "launch": "🚀", "planets": "🪐",
-  "parks": "🏞️", "flights": "🛫", "roads": "🛣️", "trains": "🚆", "transit": "🚇", "bikeshare": "🚲", "ferries": "⛴️", "gbif": "🦋", "ebird": "🦅",
-  "rates": "💱", "crypto": "🪙", "stocks": "📊", "inflation": "🏷️", "debt": "🏛️", "jobs": "👷", "fred": "📈", "energy": "⛽", "grid": "🔌",
-  "nutrition": "🍎", "recalls": "🚨", "drugs": "💊", "trials": "🔬", "medicare": "🏥", "safety": "🛡️", "epa": "🏭",
-  "census": "👥", "congress": "🏛️", "fedreg": "📜", "reps": "🗳️", "zip": "📮", "holidays": "📅", "countries": "🌐", "statestats": "🗺️", "courts": "⚖️", "patents": "💡",
-  "wiki": "📖", "dict": "🔤", "books": "📚", "papers": "📄", "news": "📰", "trivia": "❓", "poetry": "🪶", "art": "🖼️", "recipes": "🍲", "drinks": "🍹", "elements": "⚛️",
-  "notes": "📝", "calc": "🧮", "convert": "⇄", "markdown": "📑", "regex": "🔍", "diff": "±", "words": "✍️", "reader": "👓",
-  "pomodoro": "🍅", "worldclock": "🕒", "countdown": "⏳", "stopwatch": "⏱️", "habits": "✅", "flashcards": "🗂️",
-  "metronome": "🎵", "tuner": "🎸", "ambient": "🌧️", "synth": "🎹", "color": "🎨", "contrast": "◐", "exif": "📷",
-  "settings": "⚙️", "qr": "▣", "password": "🔑", "hash": "#️⃣", "json": "{}", "csv": "📋", "cron": "⏲️", "ip": "🌐", "dns": "🧭", "whois": "🪪", "SysInfo": "💻", "optical": "📲",
-  "arcade": "🕹️", "wordgame": "🔤", "dice": "🎲", "picker": "🎯", "chess": "♟️",
-  "audio": "🔊", "chromalink": "🌈", "optical-beta": "📲", "optical-beta-test-1": "⚡"
+  "weather": "⛅", "alerts": "⚠️", "radar": "📡", "air": "🌬️", "tides": "🌊", "marine": "⚓",
+  "almanac": "🌗", "normals": "🌡️", "weatherhistory": "🗓️", "tropical": "🌀", "discussion": "📋", "spaceweather": "⚡",
+  "quakes": "📉", "volcano": "🌋", "wildfire": "🔥", "drought": "🏜️", "flood": "🌊", "elevation": "⛰️", "rivers": "🏞️", "snow": "❄️", "wildlife": "🦅",
+  "apod": "🔭", "iss": "🛰️", "asteroids": "☄️", "launches": "🚀", "passes": "📡", "skyevents": "🌌", "nasaimages": "🪐",
+  "parks": "🌲", "flight": "🛫", "airport": "✈️", "transit": "🚇", "overhead": "🛩️", "tripcost": "🚗", "geo": "📍", "nearby": "🧭", "fuellog": "⛽",
+  "currency": "💱", "markets": "📊", "inflation": "🏷️", "treasury": "🏛️", "jobs": "👷", "yields": "📈", "loan": "🏦", "savings": "🪙", "budget": "🧾", "gas": "⛽",
+  "nutrition": "🍎", "recalls": "🚨", "foodrecalls": "🥫", "medicine": "💊", "illness": "🩺", "emergency": "🚑", "body": "⚖️", "healthlog": "📓",
+  "congress": "🏛️", "fedregister": "📜", "voting": "🗳️", "spending": "💰", "zip": "📮", "holidays": "📅", "factbook": "🌐", "worldbank": "🌍",
+  "wiki": "📖", "dictionary": "🔤", "books": "📚", "word": "🧩", "typing": "⌨️", "periodic": "⚛️", "rhymes": "🪶", "cite": "📑", "flashcards": "🗂️",
+  "notes": "📝", "calc": "🧮", "convert": "⇄", "random": "🎲", "checklists": "✅", "recipes": "🍲",
+  "focus": "🍅", "worldclock": "🕒", "dates": "📆", "daylight": "☀️", "timers": "⏱️", "ics": "📅", "printables": "🖨️",
+  "metronome": "🎵", "sound": "🌊", "color": "🎨", "art": "🖼️", "paper": "📄", "image": "📷",
+  "settings": "⚙️", "qr": "▣", "password": "🔑", "hash": "#️⃣", "text": "✍️", "dataviewer": "{}", "dns": "🧭", "network": "🌐", "wayback": "🕰️", "optical": "📲",
+  "arcade": "🕹️", "audio": "🔊", "chromalink": "🌈", "optical-beta": "📲", "optical-beta-test-1": "⚡"
 };
 
 const esc = Suite.esc;
 const byId = Object.fromEntries(TOOLS.map((t) => [t.id, t]));
 const catMeta = Object.fromEntries(CATS.map((c) => [c[0], c]));
+const COLLAPSE_KEY = "suite.hub.collapsed";
 
 let activeCat = "all";
 let onlyOffline = false;
 let onlyKeyless = false;
+
+function getCollapsed() {
+  const v = Suite.store.get(COLLAPSE_KEY, []);
+  return new Set(Array.isArray(v) ? v.filter((x) => typeof x === "string") : []);
+}
+function saveCollapsed(set) {
+  Suite.store.set(COLLAPSE_KEY, [...set]);
+}
 
 function iconFor(t) {
   if (TOOL_ICONS[t.id]) return TOOL_ICONS[t.id];
@@ -823,21 +957,21 @@ function iconFor(t) {
 function badgesHtml(t) {
   const out = [];
   if (t.cat === "beta" || (t.flags && t.flags.includes("beta"))) {
-    out.push('<span class="badge badge-warn">beta</span>');
+    out.push('<span class="badge badge-warn">BETA</span>');
   }
   if (t.network === "offline") {
-    out.push('<span class="badge badge-accent">offline</span>');
+    out.push('<span class="badge badge-accent">OFFLINE</span>');
   } else if (t.key && !t.key.demo) {
-    out.push('<span class="badge badge-warn">needs key</span>');
+    out.push('<span class="badge badge-warn">NEEDS KEY</span>');
   } else if (t.key && t.key.demo) {
-    out.push('<span class="badge badge-neutral">demo key</span>');
+    out.push('<span class="badge badge-info">DEMO KEY</span>');
   } else if (t.network === "blocked") {
-    out.push('<span class="badge badge-neutral">embedded</span>');
+    out.push('<span class="badge badge-neutral">EMBEDDED</span>');
   } else {
-    out.push('<span class="badge badge-neutral">live API</span>');
+    out.push('<span class="badge badge-ok">LIVE API</span>');
   }
   if ((t.storage || []).includes("suite.location")) {
-    out.push('<span class="badge badge-neutral">location</span>');
+    out.push('<span class="badge badge-neutral">LOC</span>');
   }
   return out.join("");
 }
@@ -858,7 +992,6 @@ function cardHtml(t, favSet) {
   </article>`;
 }
 
-// Fuzzy match on name + description + id + category label
 function fuzzyTokenMatch(token, nameLc, descLc, idLc, catLc) {
   if (nameLc.includes(token) || descLc.includes(token) || idLc.includes(token) || catLc.includes(token)) {
     return true;
@@ -884,14 +1017,51 @@ function matchesQuery(t, rawQuery) {
   return tokens.every((tok) => fuzzyTokenMatch(tok, nameLc, descLc, idLc, catLc));
 }
 
+function renderTicker() {
+  const track = document.getElementById("seaTicker");
+  if (!track) return;
+  const total = TOOLS.length;
+  const offlineCount = TOOLS.filter((t) => t.network === "offline").length;
+  const noKeyCount = TOOLS.filter((t) => !t.key).length;
+  const favCount = Suite.favorites.all().filter((id) => byId[id]).length;
+  const loc = Suite.locations.active();
+  const locText = loc ? (loc.label || `${Number(loc.lat).toFixed(2)}, ${Number(loc.lon).toFixed(2)}`) : "UNSET (SET IN SETTINGS)";
+  const nowStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  const items = [
+    ["SYS", `LOCAL SEA v1.0.0 // ${total} SINGLE-FILE TOOLS ONLINE`],
+    ["OFFLINE", `${offlineCount} ZERO-NETWORK UTILITIES READY`],
+    ["KEYLESS", `${noKeyCount} TOOLS REQUIRE NO API KEY`],
+    ["LOC", locText.toUpperCase()],
+    ["FAVS", `${favCount} PINNED TOOL${favCount === 1 ? "" : "S"}`],
+    ["CLK", `LOCAL ${nowStr}`]
+  ];
+  track.replaceChildren();
+  items.forEach(([tag, text], idx) => {
+    const span = document.createElement("span");
+    span.className = "ticker-item";
+    const badge = document.createElement("span");
+    badge.className = "ticker-tag";
+    badge.textContent = tag;
+    span.append(badge, document.createTextNode(" " + text));
+    track.append(span);
+    if (idx < items.length - 1) {
+      const sep = document.createElement("span");
+      sep.className = "ticker-sep";
+      sep.setAttribute("aria-hidden", "true");
+      sep.textContent = "///";
+      track.append(sep);
+    }
+  });
+}
+
 function renderSummary() {
   const total = TOOLS.length;
   const offlineCount = TOOLS.filter((t) => t.network === "offline").length;
   const noKeyCount = TOOLS.filter((t) => !t.key).length;
   document.getElementById("summary").innerHTML =
-    `<span class="hub-stat-pill"><strong>${esc(total)}</strong> tools</span>` +
-    `<span class="hub-stat-pill"><strong>${esc(offlineCount)}</strong> 100% offline</span>` +
-    `<span class="hub-stat-pill"><strong>${esc(noKeyCount)}</strong> no API key</span>`;
+    `<span class="hub-stat-pill"><strong>${esc(total)}</strong> TOOLS</span>` +
+    `<span class="hub-stat-pill"><strong>${esc(offlineCount)}</strong> 100% OFFLINE</span>` +
+    `<span class="hub-stat-pill"><strong>${esc(noKeyCount)}</strong> NO API KEY</span>`;
 }
 
 function updateCatNavFade() {
@@ -907,7 +1077,7 @@ function renderCatNav() {
   const counts = {};
   for (const t of TOOLS) counts[t.cat] = (counts[t.cat] || 0) + 1;
   const nav = document.getElementById("catNav");
-  const allBtn = `<button type="button" class="cat-pill" data-cat-filter="all" aria-pressed="${activeCat === "all" ? "true" : "false"}">All <span class="cat-pill-count">${esc(TOOLS.length)}</span></button>`;
+  const allBtn = `<button type="button" class="cat-pill" data-cat-filter="all" aria-pressed="${activeCat === "all" ? "true" : "false"}">ALL <span class="cat-pill-count">${esc(TOOLS.length)}</span></button>`;
   const pills = CATS.filter(([key]) => counts[key]).map(([key, label, ico]) => {
     const pressed = activeCat === key ? "true" : "false";
     return `<button type="button" class="cat-pill" data-cat-filter="${esc(key)}" aria-pressed="${pressed}">${esc(ico)} ${esc(label)} <span class="cat-pill-count">${esc(counts[key])}</span></button>`;
@@ -920,27 +1090,34 @@ function renderCats() {
   const root = document.getElementById("cats");
   if (!TOOLS.length) {
     root.innerHTML = `<section class="cat-sec"><article class="card wip">
-      <h3>This is the source hub — the built suite lives in dist/</h3>
+      <h3>This is the source hub — the built Local Sea lives in dist/</h3>
       <p>The tool list is injected by build.py, so this un-built file has no tool links. Open the built hub instead — every tool works from there, straight off the disk.</p>
-      <div class="card-badges"><a href="../dist/index.html">Open the built suite (dist/index.html) →</a></div>
+      <div class="card-badges"><a href="../dist/index.html">Open the built Local Sea (dist/index.html) →</a></div>
     </article></section>`;
     return;
   }
   const favSet = new Set(Suite.favorites.all());
+  const collapsed = getCollapsed();
   const byCat = {};
   for (const t of TOOLS) (byCat[t.cat] = byCat[t.cat] || []).push(t);
 
-  root.innerHTML = CATS.filter(([k]) => byCat[k]).map(([key, label, ico, desc]) => {
+  root.innerHTML = CATS.filter(([k]) => byCat[k]).map(([key, label, ico, exeName, desc]) => {
     const list = byCat[key];
-    return `<section class="cat-sec" data-cat-sec="${esc(key)}">
-      <div class="cat-header">
-        <div class="cat-title-wrap">
-          <h2><span aria-hidden="true">${esc(ico)}</span> ${esc(label)}</h2>
-          <span class="cat-count">${esc(list.length)}</span>
+    const isCol = collapsed.has(key);
+    return `<section class="cat-sec os-window${isCol ? " collapsed" : ""}" data-cat-sec="${esc(key)}">
+      <div class="win-titlebar bar-${esc(key)}">
+        <h2 class="win-title"><span aria-hidden="true">${esc(ico)}</span> ${esc(exeName)} · ${esc(label)}</h2>
+        <div class="win-actions">
+          <span class="led live">${esc(list.length)} ${list.length === 1 ? "TOOL" : "TOOLS"}</span>
+          <button type="button" class="win-btn" data-collapse-cat="${esc(key)}" aria-expanded="${isCol ? "false" : "true"}" aria-label="Toggle ${esc(label)} window" title="Collapse or expand window">${isCol ? "+" : "_"}</button>
         </div>
-        <p class="cat-desc">${esc(desc)}</p>
       </div>
-      <div class="tool-grid">${list.map((t) => cardHtml(t, favSet)).join("")}</div>
+      <div class="win-body">
+        <div class="cat-meta-bar">
+          <p class="cat-desc">${esc(desc)}</p>
+        </div>
+        <div class="tool-grid">${list.map((t) => cardHtml(t, favSet)).join("")}</div>
+      </div>
     </section>`;
   }).join("");
 }
@@ -955,7 +1132,9 @@ function renderQuickAccess() {
   const favSet = new Set(favIds);
   const favSec = document.getElementById("favSec");
   const favGrid = document.getElementById("favGrid");
+  const favLed = document.getElementById("favLed");
   const filtered = isFilterActive();
+  if (favLed) favLed.textContent = `${favIds.length} PINNED`;
   if (favIds.length) {
     favGrid.innerHTML = favIds.map((id) => cardHtml(byId[id], favSet)).join("");
     favSec.hidden = filtered;
@@ -984,10 +1163,13 @@ function renderQuickAccess() {
     recRow.innerHTML = "";
     recSec.hidden = true;
   }
+  renderTicker();
 }
 
 function applyFilters() {
   const rawQ = document.getElementById("q").value;
+  const hasActiveFilter = isFilterActive();
+  const collapsed = getCollapsed();
   let shown = 0;
 
   document.querySelectorAll("#cats section.cat-sec").forEach((sec) => {
@@ -1007,11 +1189,16 @@ function applyFilters() {
     });
 
     sec.hidden = visInSec === 0;
+    /* Temporarily expand matching windows when filtering so matches stay visible */
+    if (hasActiveFilter && visInSec > 0) {
+      sec.classList.remove("collapsed");
+    } else if (!hasActiveFilter) {
+      sec.classList.toggle("collapsed", collapsed.has(catKey));
+    }
     shown += visInSec;
   });
 
   const status = document.getElementById("resStatus");
-  const hasActiveFilter = isFilterActive();
   if (hasActiveFilter) {
     document.getElementById("favSec").hidden = true;
     document.getElementById("recSec").hidden = true;
@@ -1029,7 +1216,6 @@ function applyFilters() {
   }
 }
 
-// Unified Single Location Control (#locPill when unset, #locSwitch when 1+ saved)
 function locLabel(l) {
   if (!l) return "";
   return l.label || `${Number(l.lat).toFixed(2)}, ${Number(l.lon).toFixed(2)}`;
@@ -1050,6 +1236,7 @@ function paintLocationSwitch() {
     pill.classList.add("unset");
     pillText.textContent = "Set location";
     pill.title = "30+ tools use your default location — click to set one in Settings";
+    renderTicker();
     return;
   }
 
@@ -1063,10 +1250,10 @@ function paintLocationSwitch() {
   }
   pill.hidden = true;
   wrap.hidden = false;
+  renderTicker();
 }
 window.paintLocationSwitch = paintLocationSwitch;
 
-// View Mode (Grid vs Compact List)
 function applyViewMode(mode) {
   const hubMain = document.getElementById("hubMain");
   const isList = mode === "list";
@@ -1090,15 +1277,22 @@ function initViewMode() {
   });
 }
 
-// Initial render
+function setActiveCategory(cat) {
+  activeCat = cat || "all";
+  document.querySelectorAll("#catNav [data-cat-filter]").forEach((b) => {
+    b.setAttribute("aria-pressed", b.getAttribute("data-cat-filter") === activeCat ? "true" : "false");
+  });
+  applyFilters();
+}
+
 renderSummary();
 renderCatNav();
 renderCats();
 renderQuickAccess();
 paintLocationSwitch();
 initViewMode();
+renderTicker();
 
-// First-visit automatic location acquisition at the front door
 if (Suite.location.autoPossible()) {
   const status = document.getElementById("locSwitchStatus");
   document.getElementById("locPill").hidden = true;
@@ -1115,7 +1309,6 @@ if (Suite.location.autoPossible()) {
   });
 }
 
-// Event wiring
 document.getElementById("activeLoc").addEventListener("change", (e) => {
   const r = Suite.locations.activate(e.target.value);
   const status = document.getElementById("locSwitchStatus");
@@ -1157,14 +1350,53 @@ document.addEventListener("click", (e) => {
     renderQuickAccess();
     return;
   }
+  const colBtn = e.target.closest("[data-collapse-cat]");
+  if (colBtn) {
+    const key = colBtn.getAttribute("data-collapse-cat");
+    const sec = colBtn.closest("section.cat-sec");
+    if (key && sec) {
+      const collapsed = getCollapsed();
+      const willCollapse = !sec.classList.contains("collapsed");
+      sec.classList.toggle("collapsed", willCollapse);
+      colBtn.setAttribute("aria-expanded", willCollapse ? "false" : "true");
+      colBtn.textContent = willCollapse ? "+" : "_";
+      if (willCollapse) collapsed.add(key);
+      else collapsed.delete(key);
+      saveCollapsed(collapsed);
+    }
+    return;
+  }
   const catBtn = e.target.closest("[data-cat-filter]");
   if (catBtn) {
-    activeCat = catBtn.getAttribute("data-cat-filter") || "all";
-    document.querySelectorAll("#catNav [data-cat-filter]").forEach((b) => {
-      b.setAttribute("aria-pressed", b.getAttribute("data-cat-filter") === activeCat ? "true" : "false");
-    });
+    setActiveCategory(catBtn.getAttribute("data-cat-filter") || "all");
     catBtn.scrollIntoView({ block: "nearest", inline: "nearest" });
-    applyFilters();
+    return;
+  }
+  const dockBtn = e.target.closest("[data-dock]");
+  if (dockBtn) {
+    const act = dockBtn.getAttribute("data-dock");
+    document.querySelectorAll(".mobile-dock [data-dock]").forEach((b) => {
+      b.classList.toggle("active", b === dockBtn);
+    });
+    if (act === "all") {
+      document.getElementById("q").value = "";
+      setActiveCategory("all");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } else if (act === "favs") {
+      document.getElementById("q").value = "";
+      setActiveCategory("all");
+      const favSec = document.getElementById("favSec");
+      if (!favSec.hidden) favSec.scrollIntoView({ behavior: "smooth" });
+      else Suite.ui.toast("Tap ☆ on any tool card to pin favorites.");
+    } else if (act === "search") {
+      const qEl = document.getElementById("q");
+      qEl.scrollIntoView({ behavior: "smooth", block: "center" });
+      qEl.focus();
+    } else if (act === "sky") {
+      setActiveCategory("sky");
+      const skySec = document.querySelector('section.cat-sec[data-cat-sec="sky"]');
+      if (skySec) skySec.scrollIntoView({ behavior: "smooth" });
+    }
   }
 });
 
@@ -1215,14 +1447,13 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
-// Origin-isolation hint (PWA.md §4)
 try {
   if ((location.protocol === "http:" || location.protocol === "https:") &&
       localStorage.getItem("suite.originHintDismissed") !== "1") {
     let anySuiteKey = false;
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
-      if (k && k.startsWith("suite.")) { anySuiteKey = true; break; }
+      if (k && k.startsWith("suite.") && k !== "suite.meta.schemaVersion") { anySuiteKey = true; break; }
     }
     if (!anySuiteKey) {
       const hint = document.getElementById("originHint");

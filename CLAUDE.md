@@ -1,7 +1,7 @@
-# Local Suite 5 — development instructions
+# Local Sea — development instructions
 
-Local Suite 4 is the continuation of the verified v2/v3 single-file suite. It contains
-106 manifest tools plus a generated hub and one bundled Arcade game (108 distributable HTML
+**Local Sea (v1.0.0)** is the Seapunk × 90's Maximalist Retrofuturist evolution of Local Suite 5. It contains
+106 manifest tools plus a generated Bento OS hub and one bundled Arcade game (108 distributable HTML
 files). The source is in `tools/`; committed, self-contained output is in `dist/`.
 
 ## Read first
@@ -30,16 +30,17 @@ checkout; do not claim otherwise. Existing migration evidence remains under `tes
 - API keys are user-owned local data. Never commit, print, or place them in URLs when a provider
   supports header authentication.
 
-## Current project state (v5.0.0, 2026-10-20)
+## Current project state (Local Sea v1.0.0, 2026-11-26)
 
-- **v5.0.0 (2026-10-20)** is a top-to-bottom redesign of v4.3.5. It adds the design system in
-  `DESIGN-V5.md` (tokens, components, standard app bar, `Suite.ui` state/freshness/toast helpers),
-  a rebuilt hub, 14 task-oriented categories (validated by `build.py`), and all 106 tools migrated
-  per `docs/V5-TOOL-MIGRATION-GUIDE.md`, with per-batch notes in `docs/v5-batches/`. Storage keys and
-  the `Suite.*` API are backward compatible. Service-worker cache prefix is `suite-v5-`. Optical,
-  Optical Beta, Beta Test 1, Audio and ChromaLink changed presentation only; the stable `optical.html`
-  hash pin in `tests/optical-beta-test-1-built.mjs` was re-pinned for v5 (tool script byte-identical
-  to v4.3.5). Release evidence: `tests/evidence/v5.0.0-release/`.
+- **Local Sea v1.0.0 (2026-11-26)** transforms Local Suite 5 v5.0.0 with the GoWave99-inspired Seapunk × 90's
+  Maximalist Retrofuturism design system ([DESIGN-LOCAL-SEA.md](DESIGN-LOCAL-SEA.md)): Abyssal Seapunk dark default,
+  Sunlit Reef 99 light mode (`#themeBtn`), Calm / Emergency High-Contrast Mode (`#calmBtn`, `suite.calm`),
+  auto-injected pure-CSS underwater caustics/wireframe floor/CRT scanlines & inline SVG sprites, Bento OS Hub
+  with marquee ticker & mobile thumb dock, redesigned Seapunk dolphin+grid PWA icons, service-worker cache
+  prefix `local-sea-v1-`, and full-suite palette/SVG/canvas polish across all 106 tools. All `suite.*`
+  storage keys and the `Suite.*` API stay backward compatible. Release evidence: `tests/evidence/local-sea-v1/`.
+- **v5.0.0 (2026-10-20)** (predecessor) was a top-to-bottom redesign of v4.3.5. It added `DESIGN-V5.md`,
+  14 task-oriented categories, and `Suite.ui` helpers.
 
 ### v4 history
 

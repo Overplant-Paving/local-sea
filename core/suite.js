@@ -1,5 +1,8 @@
-/* Local Suite 5 — core/suite.js
-   One IIFE, one global. Small, boring, dependency-free. Spec: ARCHITECTURE.md §3, DESIGN-V5.md §5. */
+/* Local Sea (v1.0.0) — core/suite.js
+   One IIFE, one global (Suite). Zero external dependencies.
+   Preserves 100% suite.* localStorage compatibility + adds Abyssal Seapunk default,
+   Sunlit Reef 99 light toggle, Calm Mode (suite.calm), pure-CSS atmospheric layers,
+   inline Seapunk SVG sprite sheet, and hardware LED freshness badges. */
 (() => {
 "use strict";
 
@@ -30,30 +33,24 @@ function assertNamespaced(key) {
 }
 
 const store = {
-  /* v1 wrote some keys as bare strings ("dark", "F") and some as JSON.
-     Read both: JSON first, raw string when parsing fails. */
   get(key, fallback = null) {
     assertNamespaced(key);
     const raw = backend.getItem(key);
     if (raw === null) return fallback === undefined ? null : fallback;
     try { return JSON.parse(raw); } catch (e) { return raw; }
   },
-  /* Strings are written bare so v1 tools keep reading their keys unchanged. */
   set(key, value) {
     assertNamespaced(key);
     try {
       const raw = typeof value === "string" ? value : JSON.stringify(value);
       backend.setItem(key, raw);
       return backend.getItem(key) === raw;
-    } catch (e) { return false; /* quota exceeded or denied - never fatal */ }
+    } catch (e) { return false; }
   },
-  /* Deletes a key outright (v1 tools used removeItem for unpin/clear flows). */
   remove(key) {
     assertNamespaced(key);
     try { backend.removeItem(key); return backend.getItem(key) === null; } catch (e) { return false; }
   },
-  /* Ordered migrations gated by suite.meta.schemaVersion (ARCHITECTURE.md §6).
-     Baseline v2 = v1 layout, so the suite-wide list starts empty. */
   migrate(fns) {
     const KEY = "suite.meta.schemaVersion";
     let v = store.get(KEY, 0);
@@ -63,59 +60,214 @@ const store = {
   }
 };
 
-/* ---- theme: the suite.theme convention (absent = follow system) ---- */
-function activeTheme() {
-  return document.documentElement.dataset.theme ||
-    (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+/* ---- Local Sea Atmospheric Backdrop & Inline Seapunk SVG Sprites ---- */
+const SVG_NS = "http://www.w3.org/2000/svg";
+const SEA_SPRITES = [
+  ["ico-dolphin", "0 0 32 32", [
+    ["path", { d: "M4 22c4-10 14-14 23-10-3 2-5 4-4 7-4-2-9-1-12 3-2 2-5 2-7 0z", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linejoin": "round" }],
+    ["circle", { cx: "20", cy: "13", r: "1.2", fill: "currentColor" }]
+  ]],
+  ["ico-globe", "0 0 32 32", [
+    ["circle", { cx: "16", cy: "16", r: "12", fill: "none", stroke: "currentColor", "stroke-width": "2" }],
+    ["ellipse", { cx: "16", cy: "16", rx: "6", ry: "12", fill: "none", stroke: "currentColor", "stroke-width": "1.5" }],
+    ["line", { x1: "4", y1: "16", x2: "28", y2: "16", stroke: "currentColor", "stroke-width": "1.5" }],
+    ["line", { x1: "6", y1: "10", x2: "26", y2: "10", stroke: "currentColor", "stroke-width": "1.2" }],
+    ["line", { x1: "6", y1: "22", x2: "26", y2: "22", stroke: "currentColor", "stroke-width": "1.2" }]
+  ]],
+  ["ico-palm", "0 0 32 32", [
+    ["path", { d: "M16 28V12M16 12C12 8 7 9 5 12M16 12C20 8 25 9 27 12M16 12C13 6 19 6 22 7M16 12C11 6 8 6 7 7", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round" }],
+    ["path", { d: "M10 28h12", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round" }]
+  ]],
+  ["ico-yinyang", "0 0 32 32", [
+    ["circle", { cx: "16", cy: "16", r: "12", fill: "none", stroke: "currentColor", "stroke-width": "2" }],
+    ["path", { d: "M16 4a6 6 0 0 1 0 12 6 6 0 0 0 0 12", fill: "none", stroke: "currentColor", "stroke-width": "2" }],
+    ["circle", { cx: "16", cy: "10", r: "1.6", fill: "currentColor" }],
+    ["circle", { cx: "16", cy: "22", r: "1.6", fill: "none", stroke: "currentColor", "stroke-width": "1.5" }]
+  ]],
+  ["ico-radar", "0 0 32 32", [
+    ["circle", { cx: "16", cy: "16", r: "11", fill: "none", stroke: "currentColor", "stroke-width": "2" }],
+    ["circle", { cx: "16", cy: "16", r: "6", fill: "none", stroke: "currentColor", "stroke-width": "1.2", "stroke-dasharray": "2 2" }],
+    ["path", { d: "M16 16l8-6", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round" }],
+    ["circle", { cx: "16", cy: "16", r: "2", fill: "currentColor" }]
+  ]],
+  ["ico-hazard", "0 0 32 32", [
+    ["path", { d: "M16 4L3 27h26L16 4z", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linejoin": "round" }],
+    ["line", { x1: "16", y1: "12", x2: "16", y2: "19", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round" }],
+    ["circle", { cx: "16", cy: "23", r: "1.4", fill: "currentColor" }]
+  ]],
+  ["ico-wave", "0 0 32 32", [
+    ["path", { d: "M3 15c4-5 8-5 12 0s8 5 14 0M3 22c4-4 8-4 12 0s8 4 14 0", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round" }]
+  ]],
+  ["ico-money", "0 0 32 32", [
+    ["rect", { x: "4", y: "7", width: "24", height: "18", fill: "none", stroke: "currentColor", "stroke-width": "2" }],
+    ["circle", { cx: "16", cy: "16", r: "4", fill: "none", stroke: "currentColor", "stroke-width": "2" }],
+    ["line", { x1: "7", y1: "11", x2: "9", y2: "11", stroke: "currentColor", "stroke-width": "2" }],
+    ["line", { x1: "23", y1: "21", x2: "25", y2: "21", stroke: "currentColor", "stroke-width": "2" }]
+  ]],
+  ["ico-news", "0 0 32 32", [
+    ["rect", { x: "5", y: "6", width: "22", height: "20", fill: "none", stroke: "currentColor", "stroke-width": "2" }],
+    ["line", { x1: "9", y1: "12", x2: "23", y2: "12", stroke: "currentColor", "stroke-width": "2" }],
+    ["line", { x1: "9", y1: "17", x2: "23", y2: "17", stroke: "currentColor", "stroke-width": "2" }],
+    ["line", { x1: "9", y1: "21", x2: "17", y2: "21", stroke: "currentColor", "stroke-width": "2" }]
+  ]],
+  ["ico-share", "0 0 32 32", [
+    ["path", { d: "M16 5v15M10 11l6-6 6 6M6 21v5h20v-5", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round" }]
+  ]]
+];
+
+function injectSeaAtmosphere() {
+  if (typeof document === "undefined" || !document.body) return;
+  if (!document.querySelector(".caustic-bg")) {
+    const caustic = document.createElement("div");
+    caustic.className = "caustic-bg";
+    caustic.setAttribute("aria-hidden", "true");
+    const grid = document.createElement("div");
+    grid.className = "wireframe-floor";
+    grid.setAttribute("aria-hidden", "true");
+    document.body.prepend(caustic, grid);
+  }
+  if (!document.querySelector(".scanlines")) {
+    const scan = document.createElement("div");
+    scan.className = "scanlines";
+    scan.setAttribute("aria-hidden", "true");
+    document.body.append(scan);
+  }
+  if (!document.getElementById("suiteSeaSprites")) {
+    const svg = document.createElementNS(SVG_NS, "svg");
+    svg.id = "suiteSeaSprites";
+    svg.style.display = "none";
+    svg.setAttribute("aria-hidden", "true");
+    for (const [id, vb, shapes] of SEA_SPRITES) {
+      const sym = document.createElementNS(SVG_NS, "symbol");
+      sym.id = id;
+      sym.setAttribute("viewBox", vb);
+      for (const [tag, attrs] of shapes) {
+        const el = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+        sym.append(el);
+      }
+      svg.append(sym);
+    }
+    document.body.prepend(svg);
+  }
 }
-function paintThemeButtons() {
-  document.querySelectorAll("#themeBtn, .theme-btn").forEach(btn => {
-    btn.setAttribute("aria-pressed", String(activeTheme() === "dark"));
+
+/* ---- Calm / Emergency High-Contrast Mode (suite.calm) ---- */
+const CALM_KEY = "suite.calm";
+function paintCalmButtons() {
+  const on = calm.isOn();
+  document.querySelectorAll("#calmBtn, .calm-btn").forEach(btn => {
+    btn.setAttribute("aria-pressed", String(on));
+    btn.classList.toggle("on", on);
+    btn.title = on ? "Disable Calm Mode (restore Seapunk FX)" : "Enable Calm / High-Contrast Mode (freeze FX)";
   });
 }
+function applyCalmDom(on) {
+  if (on) {
+    document.documentElement.dataset.calm = "on";
+    if (document.body) document.body.classList.add("calm-mode");
+  } else {
+    delete document.documentElement.dataset.calm;
+    if (document.body) document.body.classList.remove("calm-mode");
+  }
+  paintCalmButtons();
+}
+const calm = {
+  isOn() { return store.get(CALM_KEY) === "on"; },
+  set(on) {
+    const val = !!on;
+    if (val) store.set(CALM_KEY, "on");
+    else store.remove(CALM_KEY);
+    applyCalmDom(val);
+    try { window.dispatchEvent(new CustomEvent("suite:calmchange", { detail: { calm: val } })); } catch (e) {}
+    return val;
+  },
+  toggle() { return calm.set(!calm.isOn()); },
+  init() {
+    applyCalmDom(calm.isOn());
+    document.querySelectorAll("#calmBtn, .calm-btn").forEach(btn => {
+      if (btn.dataset.calmBound) return;
+      btn.dataset.calmBound = "1";
+      btn.addEventListener("click", calm.toggle);
+    });
+    paintCalmButtons();
+  }
+};
+
+/* ---- Theme: Abyssal Seapunk default (dark), Sunlit Reef 99 (light), or OS system ---- */
+function activeTheme() {
+  const dt = document.documentElement.dataset.theme;
+  if (dt === "light") return "light";
+  if (dt === "system") {
+    return matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+  }
+  return "dark";
+}
+function paintThemeButtons() {
+  const isDark = activeTheme() === "dark";
+  document.querySelectorAll("#themeBtn, .theme-btn").forEach(btn => {
+    btn.setAttribute("aria-pressed", String(isDark));
+    btn.title = isDark ? "Switch to Sunlit Reef 99 (Light)" : "Switch to Abyssal Seapunk (Dark)";
+  });
+}
+let themeListenersWired = false;
 const theme = {
   init() {
     const saved = store.get("suite.theme");
-    if (saved === "light" || saved === "dark") {
+    if (saved === "light" || saved === "dark" || saved === "system") {
       document.documentElement.dataset.theme = saved;
+    } else {
+      document.documentElement.dataset.theme = "dark";
     }
+    injectSeaAtmosphere();
     document.querySelectorAll("#themeBtn, .theme-btn").forEach(btn => {
-      if (!btn.getAttribute("aria-label")) btn.setAttribute("aria-label", "Toggle light/dark theme");
-      if (!btn.getAttribute("title")) btn.setAttribute("title", "Toggle light/dark theme");
+      if (!btn.getAttribute("aria-label")) btn.setAttribute("aria-label", "Toggle Abyssal dark / Sunlit Reef light theme");
       if (btn.closest(".app-bar, .hub-topbar")) {
         btn.classList.add("icon-btn");
         if (/theme/i.test(btn.textContent)) btn.textContent = "◐";
       }
-      btn.addEventListener("click", theme.toggle);
+      if (!btn.dataset.themeBound) {
+        btn.dataset.themeBound = "1";
+        btn.addEventListener("click", theme.toggle);
+      }
     });
     paintThemeButtons();
     initToolChrome();
+    calm.init();
+    if (!themeListenersWired) {
+      themeListenersWired = true;
+      window.addEventListener("storage", e => {
+        if (e.key === "suite.theme") {
+          const s = store.get("suite.theme");
+          document.documentElement.dataset.theme =
+            (s === "light" || s === "dark" || s === "system") ? s : "dark";
+          paintThemeButtons();
+          try { window.dispatchEvent(new CustomEvent("suite:themechange", { detail: { theme: activeTheme() } })); } catch (_) {}
+        }
+        if (e.key === CALM_KEY) {
+          applyCalmDom(calm.isOn());
+          try { window.dispatchEvent(new CustomEvent("suite:calmchange", { detail: { calm: calm.isOn() } })); } catch (_) {}
+        }
+      });
+    }
   },
   toggle() {
     const next = activeTheme() === "dark" ? "light" : "dark";
     document.documentElement.dataset.theme = next;
     store.set("suite.theme", next);
     paintThemeButtons();
-  }
+    try { window.dispatchEvent(new CustomEvent("suite:themechange", { detail: { theme: next } })); } catch (e) {}
+  },
+  active: activeTheme
 };
 
-/* ---- fetch: one helper for the whole suite ----
-   Returns an envelope {v, t, stale, fromCache}:
-     v         the JSON payload
-     t         epoch ms the payload was fetched
-     stale     true when the network failed and this is the cached fallback -
-               render the "Offline - cached from <time>" card
-     fromCache true when no request was made (fresh within ttl, or stale)
-   Cache lives at localStorage["suite.cache." + cacheKey] as {t, v}
-   (the v1 envelope - v1 caches keep working). ttl is in ms; 0 = always fetch. */
+/* ---- fetch: one helper for the whole suite ---- */
 async function fetchJSON(url, opts = {}) {
   const {
     timeout = 12000, cacheKey = null, ttl = 0, fallbackToCache = true,
     accept = "application/json", tries = 1, headers = {}
   } = opts;
   const fullKey = cacheKey ? "suite.cache." + cacheKey : null;
-  /* A location switch may happen in this or another tab while a request is in
-     flight. Never render or cache a response whose location context changed. */
   const locationAtStart = JSON.stringify(store.get("suite.location"));
 
   let cached = null;
@@ -150,7 +302,7 @@ async function fetchJSON(url, opts = {}) {
         return { v, t, stale: false, fromCache: false };
       }
       lastErr = new Error("HTTP " + r.status);
-      if (r.status === 404) break; /* a 404 will not improve on retry */
+      if (r.status === 404) break;
     } catch (e) {
       clearTimeout(timer);
       if (e && e.locationChanged) throw e;
@@ -160,10 +312,6 @@ async function fetchJSON(url, opts = {}) {
   }
   if (fallbackToCache && cached) {
     if (JSON.stringify(store.get("suite.location")) !== locationAtStart) {
-      /* Same rejection as the successful-response path above, and it must carry the same
-         marker: callers distinguish "your location context moved, ask again" from a real
-         source failure, and without the flag a stale-cache rejection was indistinguishable
-         from "no cached data exists". */
       const changed = new Error("active location changed during request");
       changed.locationChanged = true;
       throw changed;
@@ -183,9 +331,7 @@ function liveRegion(el) {
   return el;
 }
 
-/* ---- shared locations ----
-   suite.location remains the active-location mirror, so every v1/v2 tool keeps
-   working unchanged. suite.locations stores the named collection used by v3. */
+/* ---- shared locations ---- */
 const LOCATIONS_KEY = "suite.locations";
 const LOCATIONS_SCHEMA = 1;
 
@@ -198,10 +344,8 @@ function cleanLocation(l) {
   return { lat: +l.lat, lon: +l.lon, label: String(l.label || "").trim() };
 }
 
-/* Only state that is unsafe or derived from the active location is reset.
-   Coordinate/station/query-keyed caches and global feeds remain available. */
 const LOCATION_RESET_KEYS = [
-  "suite.cache.wildfire.all", /* legacy unscoped key; v3 writes coordinate-scoped keys */
+  "suite.cache.wildfire.all",
   "suite.radar.station", "suite.tides.station", "suite.normals.station",
   "suite.state", "suite.alerts.seen"
 ];
@@ -270,7 +414,7 @@ function uniqueId(c, label) {
   return id;
 }
 function requireSupported(c) {
-  if (c && c.unsupported) throw new Error("Saved locations were created by a newer Local Suite version");
+  if (c && c.unsupported) throw new Error("Saved locations were created by a newer Local Sea version");
   if (c && c.invalid) throw new Error("Saved locations are damaged; restore a backup before editing them");
   return c;
 }
@@ -301,33 +445,17 @@ const loc = {
   }
 };
 
-/* ---- first-run location, acquired once and shared ----
-   The suite has always shared one location; what it never did was acquire the
-   first one for you, so every tool cold-started into a "type a ZIP" card. This
-   asks the browser once — no network request, so it works under every tool's
-   generated CSP and from file:// — and hands the result to loc.set(), which is
-   the same path the manual buttons already use. Off switch: suite.location.auto.
-   A refusal is remembered so the prompt never appears twice. */
 const AUTO_KEY = "suite.location.auto";
 const AUTO_DENIED_KEY = "suite.location.autoDenied";
 const GEO_TIMEOUT_MS = 10000;
 
 Object.assign(loc, {
-  autoEnabled() { return store.get(AUTO_KEY) !== "off"; },   /* absent = on */
-  /* sentinel is non-numeric on purpose: store.get JSON-parses first, so "1"
-     would come back as the number 1 and never match a string compare */
+  autoEnabled() { return store.get(AUTO_KEY) !== "off"; },
   autoDenied() { return store.get(AUTO_DENIED_KEY) === "denied"; },
   setAuto(on) {
-    /* turning it back on is also how you take back a "Block" — otherwise a
-       single misclick would be unrecoverable without the storage viewer */
     if (on) { store.remove(AUTO_DENIED_KEY); return store.remove(AUTO_KEY); }
     return store.set(AUTO_KEY, "off");
   },
-  /* Keep an already-open location tool responsive when Settings, the hub, or
-     another tool changes the shared location in a different tab/window. Reload
-     is the safe default because tools consume location in several shapes and
-     some snapshot it at parse time. The caller may supply a focused re-render
-     callback when it can fully rebind its own state and in-flight work. */
   watch(callback) {
     const refresh = typeof callback === "function"
       ? callback : () => window.location.reload();
@@ -337,8 +465,6 @@ Object.assign(loc, {
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
   },
-  /* true when asking could actually get somewhere — used to stay silent rather
-     than paint a "finding you…" state that can never resolve */
   autoPossible() {
     return !loc.get() && loc.autoEnabled() && !loc.autoDenied() &&
       typeof navigator !== "undefined" && !!navigator.geolocation;
@@ -358,19 +484,10 @@ Object.assign(loc, {
             try {
               loc.set({ lat, lon, label: "My location (" + lat + ", " + lon + ")" });
             } catch (e) { return done(null); }
-            /* resolve only on a write that actually stuck: a failed write (storage
-               full, denied, private mode) must not report success, or autoBoot
-               would reload into the same empty page forever */
             done(loc.get());
           },
           err => {
-            if (!err || err.code !== 1) return done(null);   // 1 = PERMISSION_DENIED
-            /* Remember only a refusal someone actually made. Automation, headless
-               runs and enterprise policy all report the same code 1 while the
-               permission state is still "prompt" — persisting that would switch
-               the feature off for good for a user who was never asked. When the
-               Permissions API can't say (older Safari rejects for geolocation),
-               treat it as a real refusal: re-prompting on every load is worse. */
+            if (!err || err.code !== 1) return done(null);
             let q = null;
             try {
               q = navigator.permissions && navigator.permissions.query({ name: "geolocation" });
@@ -389,17 +506,6 @@ Object.assign(loc, {
       } catch (e) { done(null); }
     });
   },
-  /* Drop-in for a tool's boot: does nothing at all unless this is a genuine cold
-     start, then reloads once the location lands. Reload rather than re-render
-     because tools read the location in a dozen different shapes — several cache
-     it at parse time — and on a cold start there is nothing on screen to lose:
-     the page is showing its empty "set your location" card. Same move those
-     tools already make on the cross-tab storage event.
-
-     But not every tool blocks on a location — geo, elevation, recalls and the
-     station pickers are usable straight away — so anything the user has typed
-     cancels the reload. The location is saved and shared either way; only the
-     free re-render is given up, and the next visit opens on it. */
   autoBoot() {
     if (!loc.autoPossible()) return Promise.resolve(null);
     let typed = false;
@@ -423,8 +529,6 @@ Object.assign(loc, {
 });
 
 const locations = {
-  /* Migration is explicit: only v3 entry points (hub/settings) call init().
-     Older tools that merely read suite.location do not gain a surprise key. */
   init() {
     let c = readLocations();
     if (c && (c.unsupported || c.invalid)) return c;
@@ -516,12 +620,11 @@ const locations = {
   }
 };
 
-/* ---- API keys: the suite.key.<name> convention (API-AND-RELAY.md §3) ----
-   Officially published demo/public keys only — never a personal key. */
+/* ---- API keys: suite.key.<name> ---- */
 const DEMO_KEYS = {
-  nasa: "DEMO_KEY",              // api.nasa.gov demo tier: 30/hr, 50/day
-  usda: "DEMO_KEY",              // USDA FoodData Central demo tier
-  bart: "MW9S-E7SL-26DU-VV8V"    // BART's officially published public key
+  nasa: "DEMO_KEY",
+  usda: "DEMO_KEY",
+  bart: "MW9S-E7SL-26DU-VV8V"
 };
 function key(name) {
   const v = store.get("suite.key." + name);
@@ -530,13 +633,7 @@ function key(name) {
   return { value: null, isDemo: false };
 }
 
-/* ---- favorites & recently used: suite-wide quick access (v4) ----
-   suite.hub.favorites is an array of tool ids; suite.hub.recents is
-   [{id, t}] newest-first, bounded. The per-tool chrome star is injected next
-   to the theme button by theme.init() — every built page already calls it, so
-   no tool needed new markup. The hub renders its own card stars plus the
-   Favorites and Recently used sections; it is excluded here (and Settings is
-   excluded from recents) so "recently used" stays about actual tools. */
+/* ---- favorites, recents & Calm Mode chrome injection ---- */
 const FAV_KEY = "suite.hub.favorites";
 const RECENTS_KEY = "suite.hub.recents";
 const RECENTS_MAX = 10;
@@ -546,7 +643,6 @@ function toolId() {
     const file = decodeURIComponent((location.pathname.split("/").pop() || ""));
     const m = file.match(/^([a-z][a-z0-9-]*)\.html$/);
     if (m) return m[1];
-    /* a hosted scope root ("…/local-suite-4/") serves the hub */
     return /\/$/.test(location.pathname) ? "index" : null;
   } catch (e) { return null; }
 }
@@ -557,7 +653,6 @@ const favorites = {
     return Array.isArray(v) ? v.filter(x => typeof x === "string" && x) : [];
   },
   has(id) { return favorites.all().includes(id); },
-  /* returns the new state; a write that does not stick reports the old one */
   toggle(id) {
     if (typeof id !== "string" || !id) return false;
     const cur = favorites.all();
@@ -591,27 +686,49 @@ function paintFavButtons() {
   });
 }
 
-/* Runs once from theme.init() on every page except the hub: notes the visit in
-   recents and adds the chrome star beside the theme button. */
 function initToolChrome() {
+  const anchor = document.querySelector("#themeBtn, .theme-btn");
   const id = toolId();
+  const appBar = anchor && anchor.closest(".app-bar, .hub-topbar");
+  const actionsGroup = anchor && (
+    anchor.closest(".app-bar-actions, .app-actions, .hub-actions") ||
+    (appBar && appBar.querySelector(".app-bar-actions, .app-actions, .hub-actions"))
+  );
+
+  /* Inject Calm Mode toggle button beside theme button on every page */
+  if (anchor && !document.querySelector("#calmBtn, .calm-btn")) {
+    const cbtn = document.createElement("button");
+    cbtn.type = "button";
+    cbtn.id = "calmBtn";
+    cbtn.className = (actionsGroup || appBar) ? "calm-btn icon-btn" : "calm-btn";
+    cbtn.textContent = "⚡";
+    cbtn.setAttribute("aria-label", "Toggle Calm / High-Contrast Mode");
+    cbtn.setAttribute("aria-pressed", String(calm.isOn()));
+    if (actionsGroup && actionsGroup.contains(anchor)) {
+      anchor.insertAdjacentElement("beforebegin", cbtn);
+    } else if (actionsGroup) {
+      actionsGroup.append(cbtn);
+    } else {
+      anchor.insertAdjacentElement("afterend", cbtn);
+    }
+  }
+
   if (!id || id === "index") return;
   recents.record(id);
-  const anchor = document.querySelector("#themeBtn, .theme-btn");
   if (!anchor || document.querySelector(".fav-btn")) return;
-  const appBar = anchor.closest(".app-bar");
-  const actionsGroup = anchor.closest(".app-bar-actions, .app-actions") ||
-    (appBar && appBar.querySelector(".app-bar-actions, .app-actions"));
+
   const btn = document.createElement("button");
   btn.type = "button";
   btn.className = (actionsGroup || appBar) ? "fav-btn icon-btn" : "fav-btn";
   btn.dataset.tool = id;
   btn.title = "Favorite this tool";
-  btn.setAttribute("aria-label", "Favorite this tool — favorites appear first on the suite hub");
+  btn.setAttribute("aria-label", "Favorite this tool — favorites appear first on the Local Sea hub");
   btn.addEventListener("click", () => { favorites.toggle(id); paintFavButtons(); });
+  const calmAnchor = actionsGroup && actionsGroup.querySelector("#calmBtn, .calm-btn");
   if (actionsGroup) {
-    if (actionsGroup.contains(anchor)) {
-      anchor.insertAdjacentElement("beforebegin", btn);
+    const target = (calmAnchor && actionsGroup.contains(calmAnchor)) ? calmAnchor : anchor;
+    if (actionsGroup.contains(target)) {
+      target.insertAdjacentElement("beforebegin", btn);
     } else {
       actionsGroup.append(btn);
     }
@@ -629,8 +746,7 @@ function initToolChrome() {
   window.addEventListener("storage", e => { if (e.key === FAV_KEY) paintFavButtons(); });
 }
 
-/* ---- optional power-user relay (API-AND-RELAY.md §6) ----
-   Unset for everyone by default: tools use their link-out/embedded paths. */
+/* ---- optional power-user relay ---- */
 function relay(url) {
   const base = store.get("suite.relay.url");
   if (typeof base !== "string" || !base.trim()) return null;
@@ -638,9 +754,7 @@ function relay(url) {
   return b + (b.includes("?") ? "&" : "?") + "url=" + encodeURIComponent(url);
 }
 
-/* ---- v5 shared UI helpers (DESIGN-V5.md §5) ----
-   Small, dependency-free DOM helpers for consistent state rendering,
-   freshness/offline badges, and polite toast notifications. */
+/* ---- Shared UI helpers (Local Sea LED freshness, OS state boxes, toasts) ---- */
 function fmtTime(ms) {
   if (!isFinite(ms)) return "";
   const d = new Date(ms);
@@ -661,22 +775,20 @@ function relTime(ms) {
 }
 
 const STATE_DEFAULTS = {
-  loading:         { title: "Loading…", message: "Fetching data…" },
-  empty:           { title: "Nothing here yet", message: "" },
-  error:           { title: "Couldn't load data", message: "Check your connection and try again." },
-  offline:         { title: "Offline", message: "Network is unavailable and no cached copy exists yet." },
-  "needs-key":     { title: "Free API key needed", message: "Add your free personal API key in Suite Settings to use this data source." },
-  key:             { title: "Free API key needed", message: "Add your free personal API key in Suite Settings to use this data source." },
-  "needs-location":{ title: "Location needed", message: "Set your shared location to load local conditions." },
-  location:        { title: "Location needed", message: "Set your shared location to load local conditions." },
-  info:            { title: "", message: "" }
+  loading:          { title: "Loading…", message: "Fetching telemetry…" },
+  empty:            { title: "Nothing here yet", message: "" },
+  error:            { title: "Couldn't load data", message: "Check your connection and try again." },
+  offline:          { title: "Offline", message: "Network is unavailable and no cached copy exists yet." },
+  "needs-key":      { title: "Free API key needed", message: "Add your free personal API key in Local Sea Settings to use this data source." },
+  key:              { title: "Free API key needed", message: "Add your free personal API key in Local Sea Settings to use this data source." },
+  "needs-location": { title: "Location needed", message: "Set your shared location to load local conditions." },
+  location:         { title: "Location needed", message: "Set your shared location to load local conditions." },
+  info:             { title: "", message: "" }
 };
 
 const ui = {
   fmtTime,
   relTime,
-  /* Render a standard state box inside el:
-     Suite.ui.state(el, { kind, title, message, detail, actions }) */
   state(el, opts = {}) {
     if (!el) return null;
     liveRegion(el);
@@ -747,32 +859,30 @@ const ui = {
     return box;
   },
 
-  /* Render or return an honest freshness / cache / offline badge:
-     Suite.ui.freshness(el, { t, stale, fromCache, label }) */
   freshness(targetOrOpts, maybeOpts) {
     const hasEl = targetOrOpts && typeof targetOrOpts === "object" && "nodeType" in targetOrOpts;
     const el = hasEl ? targetOrOpts : null;
     const o = (hasEl ? maybeOpts : targetOrOpts) || {};
     const stamp = o.t ? fmtTime(o.t) : "";
     let text = o.label || "";
-    let cls = "badge-fresh";
+    let cls = "badge-fresh led live";
     let dotCls = "ok";
 
     if (o.error) {
-      text = text || "Unavailable";
-      cls = "badge-offline";
+      text = text || "ERR · UNAVAILABLE";
+      cls = "badge-offline led offline";
       dotCls = "err";
     } else if (o.stale || o.offline) {
-      text = text || (stamp ? "Offline — cached from " + stamp : "Offline — cached data");
-      cls = "badge-stale";
+      text = text || (stamp ? "OFFLINE · CACHED " + stamp : "OFFLINE · CACHED");
+      cls = "badge-stale led cached";
       dotCls = "stale";
     } else if (o.fromCache) {
-      text = text || (stamp ? "Cached · " + stamp : "Cached");
-      cls = "badge-ok";
+      text = text || (stamp ? "CACHED · " + stamp : "CACHED");
+      cls = "badge-ok led cached";
       dotCls = "ok";
     } else {
-      text = text || (stamp ? "Updated " + stamp : "Live");
-      cls = "badge-fresh";
+      text = text || (stamp ? "LIVE · " + stamp : "LIVE");
+      cls = "badge-fresh led live";
       dotCls = "ok";
     }
 
@@ -793,8 +903,6 @@ const ui = {
     return badge;
   },
 
-  /* Polite, auto-dismissing toast notification:
-     Suite.ui.toast("Copied to clipboard", { kind: "ok", duration: 2400 }) */
   toast(message, opts = {}) {
     if (typeof document === "undefined" || !document.body) return null;
     let region = document.getElementById("suiteToastRegion");
@@ -815,12 +923,10 @@ const ui = {
   }
 };
 
-window.Suite = { theme, fetchJSON, store, esc, liveRegion, location: loc, locations,
+window.Suite = { theme, calm, fetchJSON, store, esc, liveRegion, location: loc, locations,
   favorites, favs: favorites, recents, key, relay, ui };
 
-/* ---- PWA registration (PWA.md §1) — inert from file://, forever ----
-   The .catch keeps a failed registration from ever costing console noise on a
-   page that works perfectly well without the service worker. */
+/* ---- PWA registration (PWA.md §1) — inert from file://, forever ---- */
 if (location.protocol.startsWith("http") && "serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js").catch(() => {});
 }

@@ -3,41 +3,55 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rocket Launch Schedule · Local Suite 5</title>
+<title>Rocket Launch Schedule · Local Sea</title>
 <link rel="stylesheet" href="../core/suite.css" data-suite-inline>
 <style>
-  /* 3-layer tool tokens: WCAG AA verified launch status badge colors */
-  :root {
-    --go: #2c5f35;
-    --tbd: #83561a;
-    --fail: #ab2e1f;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --go: #7dc487;
-      --tbd: #d69a4c;
-      --fail: #e88574;
-    }
+  /* Local Sea tool tokens: Abyssal Seapunk 99 default dark + Sunlit Reef 99 light + Calm */
+  :root,
+  :root[data-theme="dark"] {
+    --go: #b5ff00;
+    --tbd: #ffbe0b;
+    --fail: #ff6b8b;
   }
   :root[data-theme="light"] {
-    --go: #2c5f35;
-    --tbd: #83561a;
-    --fail: #ab2e1f;
+    --go: #1b6b2d;
+    --tbd: #8a5000;
+    --fail: #c4105c;
   }
-  :root[data-theme="dark"] {
-    --go: #7dc487;
-    --tbd: #d69a4c;
-    --fail: #e88574;
+  @media (prefers-color-scheme: light) {
+    :root[data-theme="system"] {
+      --go: #1b6b2d;
+      --tbd: #8a5000;
+      --fail: #c4105c;
+    }
+  }
+  :root[data-calm="on"] {
+    --go: var(--ok);
+    --tbd: var(--warn);
+    --fail: var(--danger);
   }
 
   .next {
+    position: relative;
     margin: var(--space-4) 0;
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-lg);
+    background: var(--card);
+    border: 3px outset var(--bevel-mid);
+    border-radius: var(--radius-md);
     box-shadow: var(--shadow);
-    padding: var(--space-6) var(--space-5);
+    padding: calc(var(--space-6) + 4px) var(--space-5) var(--space-6);
     text-align: center;
+    overflow: hidden;
+  }
+  .next::before {
+    content: "";
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 5px;
+    background: var(--bar-space);
+    border-bottom: 1px solid var(--bevel-dark);
   }
   .next .eyebrow {
     font-family: var(--font-mono);
@@ -45,12 +59,13 @@
     text-transform: uppercase;
     letter-spacing: 0.1em;
     color: var(--accent-text);
-    font-weight: 600;
+    font-weight: 700;
   }
   .next .rname {
+    font-family: var(--font-display);
     font-size: clamp(1.25rem, 2.4vw, 1.55rem);
-    font-weight: 700;
-    letter-spacing: -0.02em;
+    font-weight: 800;
+    letter-spacing: 0.01em;
     margin: 0.35rem 0 0.15rem;
     color: var(--text-primary);
   }
@@ -66,20 +81,20 @@
     flex-wrap: wrap;
   }
   .cd .unit {
-    min-width: 4.5rem;
-    background: var(--bg-subtle);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-md);
+    min-width: 4.6rem;
+    background: var(--well-bg);
+    border: 2px inset var(--bevel-mid);
+    border-radius: var(--radius-sm);
     padding: 0.65rem 0.85rem;
   }
   .cd .v {
     font-family: var(--font-mono);
     font-size: clamp(1.75rem, 3vw, 2.35rem);
-    font-weight: 700;
+    font-weight: 800;
     line-height: 1;
     font-variant-numeric: tabular-nums;
     letter-spacing: -0.02em;
-    color: var(--text-primary);
+    color: var(--accent);
   }
   .cd .l {
     font-family: var(--font-mono);
@@ -88,7 +103,7 @@
     letter-spacing: 0.08em;
     color: var(--text-muted);
     margin-top: 0.3rem;
-    font-weight: 600;
+    font-weight: 700;
   }
   .cd.past .v {
     color: var(--text-muted);
@@ -103,32 +118,36 @@
     color: var(--tbd);
     font-size: var(--text-sm);
     margin-top: 0.65rem;
-    font-weight: 500;
+    font-weight: 600;
   }
 
   .badge {
     display: inline-block;
-    font-size: 0.72rem;
-    font-weight: 600;
-    padding: 0.16rem 0.6rem;
-    border-radius: var(--radius-full);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    padding: 0.15rem 0.56rem;
+    border-radius: var(--radius-xs);
+    background: var(--well-bg);
+    border: 1.5px solid var(--bevel-mid);
     vertical-align: middle;
   }
   .badge.go {
-    background: color-mix(in srgb, var(--go) 18%, transparent);
+    border-color: var(--go);
     color: var(--go);
   }
   .badge.tbd {
-    background: color-mix(in srgb, var(--tbd) 18%, transparent);
+    border-color: var(--tbd);
     color: var(--tbd);
   }
   .badge.fail {
-    background: color-mix(in srgb, var(--fail) 18%, transparent);
+    border-color: var(--fail);
     color: var(--fail);
   }
   .badge.info {
-    background: var(--accent-subtle);
-    color: var(--accent-text);
+    border-color: var(--info);
+    color: var(--info);
   }
 
   .controls {
@@ -137,11 +156,11 @@
     align-items: center;
     flex-wrap: wrap;
     margin: var(--space-4) 0 var(--space-2);
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-lg);
+    background: var(--card);
+    border: 2px outset var(--bevel-mid);
+    border-radius: var(--radius-md);
     padding: var(--space-2) var(--space-3);
-    box-shadow: var(--shadow-xs);
+    box-shadow: var(--shadow);
   }
   .controls .grow {
     flex: 1 1 12rem;
@@ -155,24 +174,31 @@
     width: 100% !important;
   }
   .controls button {
-    border: 1px solid var(--border-default);
-    background: var(--bg-subtle);
+    border: 2px outset var(--bevel-mid);
+    background: var(--surface-2);
     color: var(--text-primary);
     border-radius: var(--radius-sm);
-    padding: 0.45rem 0.85rem;
+    padding: 0.44rem 0.85rem;
     font-size: var(--text-sm);
-    font-weight: 600;
+    font-weight: 700;
     cursor: pointer;
-    font-family: inherit;
+    font-family: var(--font-mono);
+    box-shadow: var(--shadow-sm);
   }
   .controls button:hover {
     border-color: var(--accent);
-    color: var(--accent-text);
+    background: var(--surface-3);
+    color: var(--accent);
+  }
+  .controls button:active {
+    border-style: inset;
+    transform: translate(1px, 1px);
   }
 
   h2 {
+    font-family: var(--font-display);
     font-size: var(--text-lg);
-    font-weight: 650;
+    font-weight: 800;
     margin: var(--space-4) 0 var(--space-2);
   }
 
@@ -183,10 +209,10 @@
     margin-top: var(--space-2);
   }
   .launch {
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-xs);
+    background: var(--card);
+    border: 2px outset var(--bevel-mid);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
     padding: var(--space-4);
     display: flex;
     gap: var(--space-4);
@@ -194,14 +220,14 @@
     transition: border-color var(--dur-fast) var(--ease);
   }
   .launch:hover {
-    border-color: var(--border-strong);
+    border-color: var(--accent);
   }
   .launch .main {
     flex: 1;
     min-width: 0;
   }
   .launch .lname {
-    font-weight: 650;
+    font-weight: 700;
     font-size: var(--text-base);
     color: var(--text-primary);
     line-height: 1.35;
@@ -227,11 +253,11 @@
     min-width: 8.5rem;
   }
   .launch .side .t0 {
-    font-weight: 650;
+    font-weight: 700;
     font-size: var(--text-sm);
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
-    color: var(--text-primary);
+    color: var(--accent);
   }
   .launch .side .rel {
     color: var(--text-muted);
@@ -239,30 +265,13 @@
     font-family: var(--font-mono);
     margin-top: 0.2rem;
   }
-  @media (max-width: 560px) {
-    .launch {
-      flex-direction: column;
-      gap: var(--space-2);
-    }
-    .launch .side {
-      text-align: left;
-      min-width: 0;
-      display: flex;
-      gap: var(--space-3);
-      align-items: baseline;
-    }
-    .cd .unit {
-      min-width: 3.8rem;
-      padding: 0.5rem 0.65rem;
-    }
-  }
 
   .msg {
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-xs);
-    padding: 2.5rem 1.5rem;
+    background: var(--card);
+    border: 2px outset var(--bevel-mid);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    padding: 2.25rem 1.5rem;
     text-align: center;
     color: var(--text-secondary);
   }
@@ -285,13 +294,44 @@
     animation: pulse 1.4s ease-in-out infinite;
   }
   @keyframes pulse { 0%,100%{opacity:.55} 50%{opacity:1} }
+
+  :root[data-calm="on"] .next,
+  :root[data-calm="on"] .cd .unit,
+  :root[data-calm="on"] .controls,
+  :root[data-calm="on"] .controls button,
+  :root[data-calm="on"] .launch,
+  :root[data-calm="on"] .msg {
+    border: 1px solid var(--border);
+    box-shadow: none;
+  }
+  :root[data-calm="on"] .next::before {
+    display: none;
+  }
+
+  @media (max-width: 560px) {
+    .launch {
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+    .launch .side {
+      text-align: left;
+      min-width: 0;
+      display: flex;
+      gap: var(--space-3);
+      align-items: baseline;
+    }
+    .cd .unit {
+      min-width: 3.8rem;
+      padding: 0.5rem 0.65rem;
+    }
+  }
 </style>
 </head>
 <body>
 <div class="tool-shell wrap">
   <header class="app-bar topbar">
     <div class="app-bar-top">
-      <a class="back" href="index.html">← suite</a>
+      <a class="back" href="index.html">← Local Sea</a>
       <div class="app-bar-title">
         <span class="dot" id="statusDot" aria-hidden="true"></span>
         <h1>Rocket Launch Schedule</h1>

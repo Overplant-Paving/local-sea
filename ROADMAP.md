@@ -22,6 +22,7 @@ Standing rules for the executing agent:
 
 ## Current status
 
+- [x] **Local Sea v1.0.0 (2026-11-26)** — Full Seapunk × 90's Maximalist Retrofuturist transformation of Local Suite v5.0.0 (`DESIGN-LOCAL-SEA.md`): Abyssal Seapunk dark default, Sunlit Reef 99 light mode, Calm Mode (`suite.calm`), pure-CSS atmospheric layers + inline SVG sprites, Bento OS Hub with marquee ticker & mobile thumb dock, redesigned dolphin+grid PWA icons, `local-sea-v1-*` SW namespace, and full 106-tool visual polish. Evidence: `tests/evidence/local-sea-v1/`.
 - [x] Analysis of v1 complete (architecture + quality/risk audits, July 2026)
 - [x] Planning document set written
 - [x] Version-control hazard fixed during the original migration; historical v1 parity evidence is archived under `tests/evidence/`

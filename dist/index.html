@@ -3,71 +3,124 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-X3zzznEiE8+RXvP3Sfdu8AdPzf2TNdptrh7x+uT9DBU=' 'sha256-AT/XLZpzNMLaBUm/GDv5w5HBHb9Ko7NUzwfU1ebJUHM='; style-src 'unsafe-inline'; img-src 'self' data:; media-src 'none'; connect-src 'none'; worker-src 'self'; manifest-src 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4qzNF8oB47dxrPoIcHwej7/4zpxMhELjLZe8Q8OSe9U=' 'sha256-/VoBBflMOuMOHc3zgShfcwr6x7MX2bgFBFkVOb0fIrE='; style-src 'unsafe-inline'; img-src 'self' data:; media-src 'none'; connect-src 'none'; worker-src 'self'; manifest-src 'self'">
+<meta name="theme-color" content="#00f5d4">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" sizes="192x192">
-<title>Local Suite 5</title>
+<title>Local Sea // Seapunk Single-File Tool Suite</title>
 <style>
-/* Local Suite 5 — core/suite.css
-   Shared design system: 3-layer tokens, reset, typography, app chrome,
-   reusable v5 components, and v4 compatibility aliases (spec: DESIGN-V5.md). */
+/* Local Sea (v1.0.0) — core/suite.css
+   Seapunk × 90's Maximalist Retrofuturism Design System (spec: DESIGN-LOCAL-SEA.md).
+   Default: Abyssal Seapunk Dark | Alternate: Sunlit Reef 99 Light | Overlay: Calm Mode.
+   Preserves every Local Suite v4/v5 token alias and component contract. */
 
-/* ---- 1. Design tokens (3-layer: light / system-dark / explicit data-theme) ---- */
-:root {
+/* ---- 1. Design Tokens: Abyssal Seapunk 99 (Default Dark) ---- */
+:root,
+:root[data-theme="dark"] {
+  /* Seapunk signature palette */
+  --bg-abyss: #021820;
+  --bg-deep: #042533;
+  --grid-cyan: #00f5d4;
+  --dolphin-blue: #00bbf9;
+  --vapor-pink: #ff2a85;
+  --acid-lime: #b5ff00;
+  --warn-amber: #ffbe0b;
+  --alert-red: #ff3864;
+
+  /* 90's OS chrome & bevels */
+  --win-bg: rgba(5, 29, 40, 0.94);
+  --win-card: #082735;
+  --win-card-alt: #0b3344;
+  --bevel-light: #7ef9e8;
+  --bevel-mid: #1d6f82;
+  --bevel-dark: #011017;
+
   /* Core surfaces & ink (v4 + v5 names) */
-  --bg: #f5f3ee;
-  --card: #fffdf9;
-  --surface: #fffdf9;
-  --surface-2: #efece4;
-  --surface-3: #e6e1d6;
-  --chip: #efece4;
-  --code-bg: #efece4;
-  --ink: #1e2329;
-  --ink-2: #353c45;
-  --muted: #586069; /* WCAG AA >= 5.4:1 on --bg, --card, --chip */
-  --line: #e2ddd2;
-  --border: #e2ddd2;
-  --border-strong: #cbc4b5;
+  --bg: #021820;
+  --card: rgba(5, 29, 40, 0.94);
+  --card-2: #082735;
+  --surface: rgba(5, 29, 40, 0.94);
+  --surface-2: #082735;
+  --surface-3: #0b3344;
+  --chip: #082735;
+  --code-bg: #011017;
+  --ink: #ebffff;
+  --ink-2: #c6f4f9;
+  --muted: #9ad8e6; /* WCAG AA >= 6.4:1 on --card & --surface-2 */
+  --line: #1d6f82;
+  --border: #1d6f82;
+  --border-strong: #4ef2e0;
 
-  /* Primary accent & semantic statuses */
-  --accent: #286661;
-  --accent-hover: #1f524e;
-  --accent-soft: #e1efed;
-  --on-accent: #fffdf9;
+  /* Primary accent & semantic statuses (all WCAG AA verified on dark surfaces) */
+  --accent: #00f5d4;
+  --accent-hover: #5cffea;
+  --accent-soft: rgba(0, 245, 212, 0.15);
+  --on-accent: #011017;
 
-  --ok: #2d7438;
-  --ok-soft: #e3f2e6;
-  --good: #2d7438;
-  --built: #2d7438;
+  --ok: #b5ff00;
+  --ok-soft: rgba(181, 255, 0, 0.14);
+  --good: #b5ff00;
+  --built: #b5ff00;
 
-  --warn: #8a5612;
-  --warn-soft: #f9eedb;
-  --warm: #b86f1b;
-  --warn-ink: #825110;
+  --warn: #ffbe0b;
+  --warn-soft: rgba(255, 190, 11, 0.15);
+  --warm: #ffbe0b;
+  --warn-ink: #ffbe0b;
 
-  --danger: #b42f24;
-  --danger-soft: #fbe6e4;
-  --err: #b42f24;
-  --alert: #b42f24;
-  --alert-muted: #555c66;
+  --danger: #ff6b8b; /* AA >= 5.5:1 on #082735; borders/glows use --vapor-pink / --alert-red */
+  --danger-soft: rgba(255, 42, 133, 0.18);
+  --err: #ff6b8b;
+  --alert: #ff6b8b;
+  --alert-muted: #c6f4f9;
 
-  --info: #235f86;
-  --info-soft: #e1eff8;
-  --data: #286661;
+  --info: #00bbf9;
+  --info-soft: rgba(0, 187, 249, 0.16);
+  --data: #00f5d4;
+
+  /* 90's OS gradient titlebars (default + 14 category palettes) */
+  --titlebar-grad: linear-gradient(90deg, #0077b6 0%, #00f5d4 55%, #ff2a85 100%);
+  --titlebar-plate-bg: rgba(1, 16, 23, 0.88);
+  --titlebar-plate-fg: #ebffff;
+  --titlebar-plate-border: #7ef9e8;
+  --bar-sky: linear-gradient(90deg, #005f73 0%, #00f5d4 58%, #00bbf9 100%);
+  --bar-earth: linear-gradient(90deg, #9d0208 0%, #ff2a85 58%, #ffbe0b 100%);
+  --bar-space: linear-gradient(90deg, #240046 0%, #7b2cbf 52%, #00f5d4 100%);
+  --bar-travel: linear-gradient(90deg, #1b4332 0%, #00c49a 55%, #b5ff00 100%);
+  --bar-money: linear-gradient(90deg, #14213d 0%, #00bbf9 55%, #b5ff00 100%);
+  --bar-health: linear-gradient(90deg, #880d1e 0%, #ff2a85 56%, #00f5d4 100%);
+  --bar-civic: linear-gradient(90deg, #003566 0%, #00bbf9 56%, #ff2a85 100%);
+  --bar-ref: linear-gradient(90deg, #1d3557 0%, #48bfe3 56%, #7ef9e8 100%);
+  --bar-work: linear-gradient(90deg, #0b4f6c 0%, #01baef 58%, #00f5d4 100%);
+  --bar-time: linear-gradient(90deg, #3c096c 0%, #ff2a85 56%, #ffbe0b 100%);
+  --bar-media: linear-gradient(90deg, #5a189a 0%, #ff2a85 52%, #00bbf9 100%);
+  --bar-util: linear-gradient(90deg, #023e58 0%, #1d6f82 52%, #00f5d4 100%);
+  --bar-games: linear-gradient(90deg, #7209b7 0%, #f72585 54%, #b5ff00 100%);
+  --bar-beta: linear-gradient(90deg, #4a148c 0%, #00f5d4 54%, #ffbe0b 100%);
+
+  /* Atmospheric layer controls */
+  --caustic-a: rgba(0, 187, 249, 0.16);
+  --caustic-b: rgba(0, 245, 212, 0.12);
+  --caustic-c: rgba(255, 42, 133, 0.10);
+  --grid-line: rgba(0, 245, 212, 0.22);
+  --scanline-col: rgba(0, 245, 212, 0.032);
+  --chrome-bg: rgba(2, 24, 32, 0.94);
+  --well-bg: #011017;
 
   /* Typography */
-  --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Trebuchet MS", "Arial Black", Impact, system-ui, sans-serif;
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Menlo, Consolas, monospace;
   --text-xs: 0.75rem;
   --text-sm: 0.85rem;
   --text-base: 1rem;
+  --text-md: 1.05rem;
   --text-lg: 1.125rem;
   --text-xl: 1.35rem;
   --text-2xl: 1.75rem;
   --text-3xl: clamp(2.2rem, 5vw, 3.5rem);
 
-  /* Spacing & radii */
+  /* Spacing & sharp 90's OS radii */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
@@ -76,25 +129,36 @@
   --space-6: 1.5rem;
   --space-8: 2rem;
   --space-10: 3rem;
-  --radius-xs: 6px;
-  --radius-sm: 9px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-pill: 999px;
+  --space-12: 3.5rem;
+  --radius-xs: 2px;
+  --radius-sm: 3px;
+  --radius-md: 4px;
+  --radius-lg: 4px;
+  --radius-pill: 4px;
+  --radius-full: 4px;
+  --touch-min: 44px;
 
-  /* Elevation & motion */
-  --shadow-sm: 0 1px 2px rgba(28, 24, 18, 0.05);
-  --shadow: 0 1px 3px rgba(28, 24, 18, 0.06), 0 6px 18px rgba(28, 24, 18, 0.04);
-  --shadow-lg: 0 12px 36px rgba(15, 18, 22, 0.16), 0 2px 8px rgba(15, 18, 22, 0.08);
+  /* Hard retro elevation & snappy motion */
+  --shadow-hard: 4px 4px 0px #010c11;
+  --shadow-sm: 2px 2px 0px #010c11;
+  --shadow: 4px 4px 0px #010c11;
+  --shadow-lg: 6px 6px 0px #010c11;
+  --shadow-xs: var(--shadow-sm);
+  --shadow-md: var(--shadow);
   --ease: cubic-bezier(0.2, 0, 0, 1);
-  --dur-fast: 120ms;
-  --dur-med: 200ms;
+  --dur-fast: 110ms;
+  --dur-med: 180ms;
+  --duration-fast: var(--dur-fast);
+  --duration-normal: var(--dur-med);
+  --ease-out: var(--ease);
 
-  /* Semantic v5 aliases (bridging DESIGN-V5.md & tool stylesheets) */
+  /* Semantic v5 & tool compatibility aliases */
   --bg-canvas: var(--bg);
   --bg-elevated: var(--surface);
   --bg-subtle: var(--surface-2);
   --bg-inset: var(--surface-3);
+  --surface-raised: var(--card);
+  --surface-inset: var(--well-bg);
   --text-primary: var(--ink);
   --text-secondary: var(--ink-2);
   --text-muted: var(--muted);
@@ -102,195 +166,391 @@
   --border-default: var(--border-strong);
   --accent-subtle: var(--accent-soft);
   --accent-text: var(--accent);
-  --accent-border: color-mix(in srgb, var(--accent) 38%, var(--border));
+  --accent-border: var(--bevel-light);
+  --accent-primary: var(--accent);
+  --accent-primary-ink: var(--on-accent);
+  --accent-primary-subtle: var(--accent-soft);
+  --focus-ring: rgba(181, 255, 0, 0.45);
   --ok-subtle: var(--ok-soft);
-  --ok-border: color-mix(in srgb, var(--ok) 38%, var(--border));
+  --ok-border: color-mix(in srgb, var(--ok) 52%, var(--border));
   --warn-subtle: var(--warn-soft);
-  --warn-border: color-mix(in srgb, var(--warn) 38%, var(--border));
+  --warn-border: color-mix(in srgb, var(--warn) 55%, var(--border));
   --danger-subtle: var(--danger-soft);
-  --danger-border: color-mix(in srgb, var(--danger) 38%, var(--border));
+  --danger-border: color-mix(in srgb, var(--alert-red) 62%, var(--border));
   --info-subtle: var(--info-soft);
-  --info-border: color-mix(in srgb, var(--info) 38%, var(--border));
-  --text-md: 1.05rem;
-  --space-12: 3.5rem;
+  --info-border: color-mix(in srgb, var(--info) 55%, var(--border));
   --container-sm: 640px;
   --container-md: 880px;
   --container-lg: 1120px;
   --container-xl: 1280px;
-  --radius-full: var(--radius-pill);
-  --shadow-xs: var(--shadow-sm);
-  --shadow-md: var(--shadow);
-  --duration-fast: var(--dur-fast);
-  --duration-normal: var(--dur-med);
-  --ease-out: var(--ease);
 
-  color-scheme: light dark;
+  color-scheme: dark;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #121519;
-    --card: #1a1e24;
-    --surface: #1a1e24;
-    --surface-2: #232830;
-    --surface-3: #2c323c;
-    --chip: #232830;
-    --code-bg: #232830;
-    --ink: #eae8e3;
-    --ink-2: #c8ccd2;
-    --muted: #9ba3ae;
-    --line: #2b313a;
-    --border: #2b313a;
-    --border-strong: #3d4552;
+/* ---- 1b. Sunlit Reef 99 (Light Mode) ---- */
+:root[data-theme="light"] {
+  --bg-abyss: #dff7f4;
+  --bg-deep: #c9efea;
+  --grid-cyan: #007672;
+  --dolphin-blue: #005f99;
+  --vapor-pink: #d41465;
+  --acid-lime: #1b6b2d;
+  --warn-amber: #8a5000;
+  --alert-red: #c4105c;
 
-    --accent: #6fd0c8;
-    --accent-hover: #8ae0d9;
-    --accent-soft: rgba(111, 208, 200, 0.14);
-    --on-accent: #121519;
+  --win-bg: rgba(244, 255, 254, 0.96);
+  --win-card: #ccf0ec;
+  --win-card-alt: #b6e5df;
+  --bevel-light: #ffffff;
+  --bevel-mid: #2b8a99;
+  --bevel-dark: #0c4652;
 
-    --ok: #7cd488;
-    --ok-soft: rgba(124, 212, 136, 0.14);
-    --good: #7cd488;
-    --built: #7cd488;
+  --bg: #dff7f4;
+  --card: rgba(244, 255, 254, 0.96);
+  --card-2: #ccf0ec;
+  --surface: rgba(244, 255, 254, 0.96);
+  --surface-2: #ccf0ec;
+  --surface-3: #b6e5df;
+  --chip: #ccf0ec;
+  --code-bg: #d2f2ee;
+  --ink: #03232c;
+  --ink-2: #0b3d4a;
+  --muted: #215864; /* WCAG AA >= 6.2:1 on --bg, --card, --surface-2 */
+  --line: #5daab4;
+  --border: #5daab4;
+  --border-strong: #1e7c8a;
 
-    --warn: #f0b254;
-    --warn-soft: rgba(240, 178, 84, 0.14);
-    --warm: #f2a65a;
-    --warn-ink: #f0b254;
+  --accent: #007672; /* AA >= 5.3:1 on light surfaces */
+  --accent-hover: #005a57;
+  --accent-soft: rgba(0, 118, 114, 0.13);
+  --on-accent: #f4fffe;
 
-    --danger: #f27d72;
-    --danger-soft: rgba(242, 125, 114, 0.14);
-    --err: #f27d72;
-    --alert: #f27d72;
-    --alert-muted: #9ba3ae;
+  --ok: #1b6b2d;
+  --ok-soft: rgba(27, 107, 45, 0.13);
+  --good: #1b6b2d;
+  --built: #1b6b2d;
 
-    --info: #74c2ec;
-    --info-soft: rgba(116, 194, 236, 0.14);
-    --data: #66d6df;
+  --warn: #8a5000;
+  --warn-soft: rgba(138, 80, 0, 0.13);
+  --warm: #8a5000;
+  --warn-ink: #7a4500;
 
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
-    --shadow: 0 1px 3px rgba(0, 0, 0, 0.35), 0 6px 20px rgba(0, 0, 0, 0.28);
-    --shadow-lg: 0 16px 42px rgba(0, 0, 0, 0.55), 0 4px 12px rgba(0, 0, 0, 0.35);
+  --danger: #c4105c;
+  --danger-soft: rgba(196, 16, 92, 0.12);
+  --err: #c4105c;
+  --alert: #c4105c;
+  --alert-muted: #215864;
+
+  --info: #005f99;
+  --info-soft: rgba(0, 95, 153, 0.13);
+  --data: #007672;
+
+  --titlebar-grad: linear-gradient(90deg, #0077b6 0%, #00c4b4 55%, #ff2a85 100%);
+  --titlebar-plate-bg: rgba(244, 255, 254, 0.94);
+  --titlebar-plate-fg: #03232c;
+  --titlebar-plate-border: #0c4652;
+
+  --caustic-a: rgba(0, 187, 249, 0.16);
+  --caustic-b: rgba(0, 212, 184, 0.16);
+  --caustic-c: rgba(255, 42, 133, 0.08);
+  --grid-line: rgba(0, 118, 114, 0.15);
+  --scanline-col: rgba(3, 35, 44, 0.022);
+  --chrome-bg: rgba(223, 247, 244, 0.95);
+  --well-bg: #ffffff;
+
+  --shadow-hard: 4px 4px 0px rgba(3, 35, 44, 0.22);
+  --shadow-sm: 2px 2px 0px rgba(3, 35, 44, 0.18);
+  --shadow: 4px 4px 0px rgba(3, 35, 44, 0.22);
+  --shadow-lg: 6px 6px 0px rgba(3, 35, 44, 0.26);
+  --accent-border: #007672;
+  --focus-ring: rgba(0, 118, 114, 0.35);
+
+  color-scheme: light;
+}
+
+/* Explicit "Follow system" mode selected in Settings */
+@media (prefers-color-scheme: light) {
+  :root[data-theme="system"] {
+    --bg-abyss: #dff7f4;
+    --bg-deep: #c9efea;
+    --grid-cyan: #007672;
+    --dolphin-blue: #005f99;
+    --vapor-pink: #d41465;
+    --acid-lime: #1b6b2d;
+    --warn-amber: #8a5000;
+    --alert-red: #c4105c;
+    --win-bg: rgba(244, 255, 254, 0.96);
+    --win-card: #ccf0ec;
+    --win-card-alt: #b6e5df;
+    --bevel-light: #ffffff;
+    --bevel-mid: #2b8a99;
+    --bevel-dark: #0c4652;
+    --bg: #dff7f4;
+    --card: rgba(244, 255, 254, 0.96);
+    --card-2: #ccf0ec;
+    --surface: rgba(244, 255, 254, 0.96);
+    --surface-2: #ccf0ec;
+    --surface-3: #b6e5df;
+    --chip: #ccf0ec;
+    --code-bg: #d2f2ee;
+    --ink: #03232c;
+    --ink-2: #0b3d4a;
+    --muted: #215864;
+    --line: #5daab4;
+    --border: #5daab4;
+    --border-strong: #1e7c8a;
+    --accent: #007672;
+    --accent-hover: #005a57;
+    --accent-soft: rgba(0, 118, 114, 0.13);
+    --on-accent: #f4fffe;
+    --ok: #1b6b2d;
+    --ok-soft: rgba(27, 107, 45, 0.13);
+    --good: #1b6b2d;
+    --built: #1b6b2d;
+    --warn: #8a5000;
+    --warn-soft: rgba(138, 80, 0, 0.13);
+    --warm: #8a5000;
+    --warn-ink: #7a4500;
+    --danger: #c4105c;
+    --danger-soft: rgba(196, 16, 92, 0.12);
+    --err: #c4105c;
+    --alert: #c4105c;
+    --alert-muted: #215864;
+    --info: #005f99;
+    --info-soft: rgba(0, 95, 153, 0.13);
+    --data: #007672;
+    --titlebar-grad: linear-gradient(90deg, #0077b6 0%, #00c4b4 55%, #ff2a85 100%);
+    --titlebar-plate-bg: rgba(244, 255, 254, 0.94);
+    --titlebar-plate-fg: #03232c;
+    --titlebar-plate-border: #0c4652;
+    --caustic-a: rgba(0, 187, 249, 0.16);
+    --caustic-b: rgba(0, 212, 184, 0.16);
+    --caustic-c: rgba(255, 42, 133, 0.08);
+    --grid-line: rgba(0, 118, 114, 0.15);
+    --scanline-col: rgba(3, 35, 44, 0.022);
+    --chrome-bg: rgba(223, 247, 244, 0.95);
+    --well-bg: #ffffff;
+    --shadow-hard: 4px 4px 0px rgba(3, 35, 44, 0.22);
+    --shadow-sm: 2px 2px 0px rgba(3, 35, 44, 0.18);
+    --shadow: 4px 4px 0px rgba(3, 35, 44, 0.22);
+    --shadow-lg: 6px 6px 0px rgba(3, 35, 44, 0.26);
+    --accent-border: #007672;
+    --focus-ring: rgba(0, 118, 114, 0.35);
+    color-scheme: light;
   }
 }
 
-:root[data-theme="light"] {
-  --bg: #f5f3ee;
-  --card: #fffdf9;
-  --surface: #fffdf9;
-  --surface-2: #efece4;
-  --surface-3: #e6e1d6;
-  --chip: #efece4;
-  --code-bg: #efece4;
-  --ink: #1e2329;
-  --ink-2: #353c45;
-  --muted: #586069;
-  --line: #e2ddd2;
-  --border: #e2ddd2;
-  --border-strong: #cbc4b5;
-
-  --accent: #286661;
-  --accent-hover: #1f524e;
-  --accent-soft: #e1efed;
-  --on-accent: #fffdf9;
-
-  --ok: #2d7438;
-  --ok-soft: #e3f2e6;
-  --good: #2d7438;
-  --built: #2d7438;
-
-  --warn: #8a5612;
-  --warn-soft: #f9eedb;
-  --warm: #b86f1b;
-  --warn-ink: #825110;
-
-  --danger: #b42f24;
-  --danger-soft: #fbe6e4;
-  --err: #b42f24;
-  --alert: #b42f24;
-  --alert-muted: #555c66;
-
-  --info: #235f86;
-  --info-soft: #e1eff8;
-  --data: #286661;
-
-  --shadow-sm: 0 1px 2px rgba(28, 24, 18, 0.05);
-  --shadow: 0 1px 3px rgba(28, 24, 18, 0.06), 0 6px 18px rgba(28, 24, 18, 0.04);
-  --shadow-lg: 0 12px 36px rgba(15, 18, 22, 0.16), 0 2px 8px rgba(15, 18, 22, 0.08);
+/* ---- 1c. Calm / Emergency High-Contrast Mode ---- */
+:root[data-calm="on"] {
+  --bg: #0b1115;
+  --bg-abyss: #0b1115;
+  --bg-deep: #0e171d;
+  --card: #131d24;
+  --card-2: #192630;
+  --surface: #131d24;
+  --surface-2: #192630;
+  --surface-3: #22323e;
+  --chip: #192630;
+  --code-bg: #0e171d;
+  --well-bg: #0b1115;
+  --chrome-bg: #0b1115;
+  --win-bg: #131d24;
+  --win-card: #192630;
+  --win-card-alt: #22323e;
+  --ink: #ffffff;
+  --ink-2: #e2ecf2;
+  --muted: #a9bfce;
+  --line: #355061;
+  --border: #355061;
+  --border-strong: #53768c;
+  --bevel-light: #53768c;
+  --bevel-mid: #355061;
+  --bevel-dark: #1d2d38;
+  --accent: #58c4ff;
+  --accent-hover: #8cd8ff;
+  --accent-soft: rgba(88, 196, 255, 0.16);
+  --accent-border: #58c4ff;
+  --on-accent: #0b1115;
+  --ok: #56d364;
+  --good: #56d364;
+  --built: #56d364;
+  --warn: #e3b341;
+  --warm: #e3b341;
+  --warn-ink: #e3b341;
+  --danger: #ff7b8a;
+  --err: #ff7b8a;
+  --alert: #ff7b8a;
+  --info: #79c0ff;
+  --data: #58c4ff;
+  --titlebar-grad: #1a2a35;
+  --titlebar-plate-bg: transparent;
+  --titlebar-plate-fg: #ffffff;
+  --titlebar-plate-border: transparent;
+  --shadow-hard: none;
+  --shadow-sm: none;
+  --shadow: none;
+  --shadow-lg: 0 4px 18px rgba(0, 0, 0, 0.55);
 }
 
-:root[data-theme="dark"] {
-  --bg: #121519;
-  --card: #1a1e24;
-  --surface: #1a1e24;
-  --surface-2: #232830;
-  --surface-3: #2c323c;
-  --chip: #232830;
-  --code-bg: #232830;
-  --ink: #eae8e3;
-  --ink-2: #c8ccd2;
-  --muted: #9ba3ae;
-  --line: #2b313a;
-  --border: #2b313a;
-  --border-strong: #3d4552;
-
-  --accent: #6fd0c8;
-  --accent-hover: #8ae0d9;
-  --accent-soft: rgba(111, 208, 200, 0.14);
-  --on-accent: #121519;
-
-  --ok: #7cd488;
-  --ok-soft: rgba(124, 212, 136, 0.14);
-  --good: #7cd488;
-  --built: #7cd488;
-
-  --warn: #f0b254;
-  --warn-soft: rgba(240, 178, 84, 0.14);
-  --warm: #f2a65a;
-  --warn-ink: #f0b254;
-
-  --danger: #f27d72;
-  --danger-soft: rgba(242, 125, 114, 0.14);
-  --err: #f27d72;
-  --alert: #f27d72;
-  --alert-muted: #9ba3ae;
-
-  --info: #74c2ec;
-  --info-soft: rgba(116, 194, 236, 0.14);
-  --data: #66d6df;
-
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
-  --shadow: 0 1px 3px rgba(0, 0, 0, 0.35), 0 6px 20px rgba(0, 0, 0, 0.28);
-  --shadow-lg: 0 16px 42px rgba(0, 0, 0, 0.55), 0 4px 12px rgba(0, 0, 0, 0.35);
+:root[data-calm="on"][data-theme="light"] {
+  --bg: #f6f8fa;
+  --bg-abyss: #f6f8fa;
+  --bg-deep: #eef3f6;
+  --card: #ffffff;
+  --card-2: #eef3f6;
+  --surface: #ffffff;
+  --surface-2: #eef3f6;
+  --surface-3: #e1e9ee;
+  --chip: #eef3f6;
+  --code-bg: #e9f0f4;
+  --well-bg: #ffffff;
+  --chrome-bg: #f6f8fa;
+  --win-bg: #ffffff;
+  --win-card: #eef3f6;
+  --win-card-alt: #e1e9ee;
+  --ink: #0b1115;
+  --ink-2: #243440;
+  --muted: #465a68;
+  --line: #9fb2bf;
+  --border: #9fb2bf;
+  --border-strong: #6c8393;
+  --bevel-light: #6c8393;
+  --bevel-mid: #9fb2bf;
+  --bevel-dark: #465a68;
+  --accent: #0b5cad;
+  --accent-hover: #084685;
+  --accent-soft: rgba(11, 92, 173, 0.12);
+  --accent-border: #0b5cad;
+  --on-accent: #ffffff;
+  --ok: #1a692b;
+  --good: #1a692b;
+  --built: #1a692b;
+  --warn: #874d00;
+  --warm: #874d00;
+  --warn-ink: #874d00;
+  --danger: #b81d38;
+  --err: #b81d38;
+  --alert: #b81d38;
+  --info: #0a5a9e;
+  --data: #0b5cad;
+  --titlebar-grad: #e1e9ee;
+  --titlebar-plate-bg: transparent;
+  --titlebar-plate-fg: #0b1115;
+  --titlebar-plate-border: transparent;
+  --shadow-hard: none;
+  --shadow-sm: none;
+  --shadow: none;
+  --shadow-lg: 0 4px 18px rgba(11, 17, 21, 0.16);
 }
 
-/* ---- 2. Reset & Base Typography ---- */
-* { box-sizing: border-box; margin: 0; }
+/* ---- 2. Reset, Atmospheric Layers & Base Typography ---- */
+*, *::before, *::after { box-sizing: border-box; margin: 0; }
 [hidden] { display: none !important; }
-html { -webkit-text-size-adjust: 100%; }
-body {
+html {
+  -webkit-text-size-adjust: 100%;
   background: var(--bg);
+  min-height: 100%;
+  overflow-x: clip;
+}
+body {
+  background: transparent;
   color: var(--ink);
   font: 16px/1.55 var(--font-sans);
+  min-height: 100vh;
+  position: relative;
+  z-index: 0;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
+
+/* Signature Seapunk Pure-CSS Atmospheric Layers (auto-injected by core/suite.js) */
+.caustic-bg {
+  position: fixed;
+  inset: -12%;
+  z-index: -3;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 22% 24%, var(--caustic-a), transparent 44%),
+    radial-gradient(circle at 78% 32%, var(--caustic-b), transparent 46%),
+    radial-gradient(circle at 50% 78%, var(--caustic-c), transparent 50%),
+    linear-gradient(180deg, var(--bg-abyss) 0%, var(--bg-deep) 100%);
+  will-change: transform;
+  animation: seaCausticDrift 24s ease-in-out infinite alternate;
+}
+@keyframes seaCausticDrift {
+  0% { transform: translate3d(-2%, -1.5%, 0) scale(1); }
+  100% { transform: translate3d(2%, 1.5%, 0) scale(1.03); }
+}
+
+.wireframe-floor {
+  position: fixed;
+  left: -22vw;
+  right: -22vw;
+  bottom: -8vh;
+  height: 36vh;
+  z-index: -2;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 48px 42px;
+  transform: perspective(420px) rotateX(65deg);
+  mask-image: linear-gradient(to bottom, transparent, #000 48%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 48%);
+}
+
+.scanlines {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--scanline-col) 0px,
+    var(--scanline-col) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
+:root[data-calm="on"] .caustic-bg,
+:root[data-calm="on"] .wireframe-floor,
+:root[data-calm="on"] .scanlines,
+body.calm-mode .caustic-bg,
+body.calm-mode .wireframe-floor,
+body.calm-mode .scanlines {
+  display: none !important;
+  animation: none !important;
+}
+
+:root[data-calm="on"],
+:root[data-calm="on"] *,
+body.calm-mode,
+body.calm-mode * {
+  animation: none !important;
+  transition: none !important;
+}
+
 .mono { font-family: var(--font-mono); }
 .tabular, .disp { font-variant-numeric: tabular-nums; }
 .eyebrow {
-  font-size: 0.73rem;
-  font-weight: 600;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.07em;
+  letter-spacing: 0.08em;
   color: var(--muted);
 }
 a { color: var(--accent); text-underline-offset: 2px; }
+a:hover { color: var(--accent-hover); }
 code {
   font-family: var(--font-mono);
   font-size: 0.86em;
   background: var(--code-bg);
-  padding: 0.1em 0.35em;
-  border-radius: 5px;
+  border: 1px solid color-mix(in srgb, var(--line) 65%, transparent);
+  padding: 0.08em 0.35em;
+  border-radius: var(--radius-xs);
 }
 
 /* ---- 3. Layout Containers ---- */
@@ -308,59 +568,65 @@ code {
 }
 @media (max-width: 640px) {
   .tool-shell {
-    padding: var(--space-3) var(--space-4) var(--space-10);
+    padding: var(--space-3) var(--space-3) var(--space-10);
   }
 }
 .spacer { flex: 1; }
 
-/* ---- 4. Shared Chrome & App Bar ---- */
-/* Legacy v1/v4 back link and floating buttons stay untouched outside .app-bar */
+/* ---- 4. Shared Chrome & 90's OS App Bar ---- */
 .back {
   color: var(--accent);
   text-decoration: none;
-  font-size: 0.9rem;
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  font-weight: 700;
 }
-.back:hover {
-  text-decoration: underline;
-}
-.theme-btn {
+.back:hover { text-decoration: underline; color: var(--accent-hover); }
+
+.theme-btn,
+.fav-btn,
+.calm-btn {
   float: right;
-  border: 1px solid var(--line);
-  background: var(--card);
+  border: 2px outset var(--bevel-mid);
+  background: var(--surface-2);
   color: var(--ink);
-  border-radius: var(--radius-pill);
-  padding: 0.34rem 0.8rem;
+  border-radius: var(--radius-sm);
+  padding: 0.3rem 0.68rem;
   cursor: pointer;
-  font: inherit;
-  font-size: 0.84rem;
-  font-weight: 500;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 700;
   line-height: 1.25;
   white-space: nowrap;
-  transition: border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
-}
-.theme-btn:hover { border-color: var(--accent); }
-
-.fav-btn {
-  float: right;
-  border: 1px solid var(--line);
-  background: var(--card);
-  color: var(--muted);
-  border-radius: var(--radius-pill);
-  padding: 0.34rem 0.62rem;
-  cursor: pointer;
-  font: inherit;
-  font-size: 0.85rem;
-  margin-right: 0.45rem;
-  line-height: 1.25;
+  box-shadow: var(--shadow-sm);
   transition: border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
 }
-.fav-btn:hover { border-color: var(--accent); color: var(--ink); }
-.fav-btn.on {
-  color: var(--accent);
+.theme-btn:hover,
+.fav-btn:hover,
+.calm-btn:hover {
   border-color: var(--accent);
-  background: var(--accent-soft);
+  background: var(--surface-3);
+  color: var(--ink);
 }
-:is(.app-bar, .topbar, .top, .app-actions, .app-bar-actions, .hub-actions, .notes-actions) :is(.theme-btn, .fav-btn) {
+.theme-btn:active,
+.fav-btn:active,
+.calm-btn:active {
+  border-style: inset;
+  transform: translate(1px, 1px);
+}
+.fav-btn,
+.calm-btn {
+  margin-right: 0.4rem;
+  color: var(--muted);
+}
+.fav-btn.on,
+.calm-btn.on,
+.calm-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--bevel-light);
+}
+:is(.app-bar, .topbar, .top, .app-actions, .app-bar-actions, .hub-actions, .notes-actions) :is(.theme-btn, .fav-btn, .calm-btn) {
   float: none;
   margin-right: 0;
 }
@@ -368,14 +634,17 @@ code {
   margin-left: auto;
 }
 
-/* Standard v5 Compact Tool App Bar (Row 1 = back + title + actions; Optional Row 2 = context) */
+/* Standard Local Sea Compact 90's OS App Bar */
 .app-bar {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  padding-bottom: var(--space-3);
+  padding: var(--space-3) var(--space-4);
   margin-bottom: var(--space-4);
-  border-bottom: 1px solid var(--line);
+  background: var(--chrome-bg);
+  border: 2px outset var(--bevel-mid);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow);
 }
 .app-bar-top, .app-bar-row {
   display: flex;
@@ -387,23 +656,35 @@ code {
 .app-bar-title {
   display: flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.48rem;
   flex: 1 1 auto;
   min-width: 0;
   color: var(--ink);
 }
 .app-bar-title h1, .app-bar-title strong {
-  font-size: clamp(1.05rem, 2vw, 1.35rem);
-  font-weight: 700;
-  letter-spacing: -0.022em;
+  font-family: var(--font-display);
+  font-size: clamp(1.05rem, 2.1vw, 1.38rem);
+  font-weight: 800;
+  letter-spacing: 0.02em;
   line-height: 1.2;
-  color: var(--ink);
+  color: var(--accent);
+  text-shadow: 1px 1px 0 var(--vapor-pink);
   margin: 0;
   padding: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   min-width: 0;
+}
+:root[data-theme="light"] .app-bar-title h1,
+:root[data-theme="light"] .app-bar-title strong {
+  color: var(--ink);
+  text-shadow: 1px 1px 0 rgba(0, 245, 212, 0.55);
+}
+:root[data-calm="on"] .app-bar-title h1,
+:root[data-calm="on"] .app-bar-title strong {
+  color: var(--ink);
+  text-shadow: none;
 }
 .app-actions, .app-bar-actions {
   display: inline-flex;
@@ -420,6 +701,8 @@ code {
   gap: 0.4rem 0.75rem;
   flex-wrap: wrap;
   min-width: 0;
+  padding-top: var(--space-2);
+  border-top: 1px dashed color-mix(in srgb, var(--line) 70%, transparent);
   font-size: var(--text-xs);
   color: var(--muted);
 }
@@ -434,105 +717,123 @@ code {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.25rem;
-  height: 2.15rem;
+  gap: 0.28rem;
+  height: 2.2rem;
   padding: 0 0.72rem;
-  color: var(--accent);
+  color: var(--ink);
   text-decoration: none;
-  font-size: 0.82rem;
-  font-weight: 600;
-  border: 1px solid var(--line);
-  background: var(--card);
-  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  border: 2px outset var(--bevel-mid);
+  background: var(--surface-2);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sm);
   white-space: nowrap;
   transition: border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
 }
 .app-bar .back:hover, a.suite-link:hover {
   border-color: var(--accent);
-  background: var(--accent-soft);
+  background: var(--surface-3);
+  color: var(--accent);
   text-decoration: none;
 }
+.app-bar .back:active, a.suite-link:active {
+  border-style: inset;
+  transform: translate(1px, 1px);
+}
 
-/* Consistent icon-button style for v5 chrome (Hub + Tool App Bar) */
+/* Consistent Beveled Icon Buttons (Hub + Tool App Bar) */
 .icon-btn,
-:is(.app-bar, .hub-topbar) :is(.theme-btn, .fav-btn) {
+:is(.app-bar, .hub-topbar) :is(.theme-btn, .fav-btn, .calm-btn) {
   flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2.15rem;
-  height: 2.15rem;
+  width: 2.2rem;
+  height: 2.2rem;
   padding: 0;
-  border: 1px solid var(--line);
-  background: var(--card);
-  color: var(--ink-2);
+  border: 2px outset var(--bevel-mid);
+  background: var(--surface-2);
+  color: var(--ink);
   border-radius: var(--radius-sm);
-  font: inherit;
+  font-family: var(--font-mono);
   font-size: 0.96rem;
+  font-weight: 700;
   line-height: 1;
   text-decoration: none;
   cursor: pointer;
   float: none;
   margin: 0;
+  box-shadow: var(--shadow-sm);
   transition: border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
 }
 .icon-btn:hover,
-:is(.app-bar, .hub-topbar) :is(.theme-btn, .fav-btn):hover {
+:is(.app-bar, .hub-topbar) :is(.theme-btn, .fav-btn, .calm-btn):hover {
   border-color: var(--accent);
-  background: var(--surface-2);
-  color: var(--ink);
+  background: var(--surface-3);
+  color: var(--accent);
   text-decoration: none;
 }
+.icon-btn:active,
+:is(.app-bar, .hub-topbar) :is(.theme-btn, .fav-btn, .calm-btn):active {
+  border-style: inset;
+  transform: translate(1px, 1px);
+}
 .icon-btn[aria-pressed="true"],
-:is(.app-bar, .hub-topbar) .fav-btn.on {
-  color: var(--accent);
-  border-color: var(--accent);
-  background: var(--accent-soft);
+:is(.app-bar, .hub-topbar) .fav-btn.on,
+:is(.app-bar, .hub-topbar) .calm-btn.on {
+  color: var(--on-accent);
+  border-color: var(--bevel-light);
+  background: var(--accent);
 }
 :is(.app-bar-actions, .app-actions) .btn-sm {
-  height: 2.15rem;
+  height: 2.2rem;
   padding: 0 0.65rem;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
 }
+
 @media (max-width: 520px) {
-  .app-bar-top, .app-bar-row { gap: 0.35rem; }
-  .app-bar .back, a.suite-link { padding: 0 0.52rem; font-size: 0.76rem; height: 2rem; }
-  .app-bar-title { gap: 0.32rem; }
-  .app-bar-title h1, .app-bar-title strong { font-size: 0.95rem; }
-  .app-actions, .app-bar-actions { gap: 0.25rem; }
-  .icon-btn, :is(.app-bar, .hub-topbar) :is(.theme-btn, .fav-btn) { width: 2rem; height: 2rem; font-size: 0.9rem; }
-  :is(.app-bar-actions, .app-actions) .btn-sm { height: 2rem; padding: 0 0.48rem; font-size: 0.75rem; }
+  .app-bar { padding: var(--space-2) var(--space-3); }
+  .app-bar-top, .app-bar-row { gap: 0.3rem; }
+  .app-bar .back, a.suite-link { padding: 0 0.48rem; font-size: 0.74rem; height: 2.1rem; }
+  .app-bar-title { gap: 0.28rem; }
+  .app-bar-title h1, .app-bar-title strong { font-size: 0.94rem; }
+  .app-actions, .app-bar-actions { gap: 0.22rem; }
+  .icon-btn, :is(.app-bar, .hub-topbar) :is(.theme-btn, .fav-btn, .calm-btn) { width: 2.1rem; height: 2.1rem; font-size: 0.88rem; }
+  :is(.app-bar-actions, .app-actions) .btn-sm { height: 2.1rem; padding: 0 0.46rem; font-size: 0.74rem; }
 }
 
 .loc-pill {
   display: inline-flex;
   align-items: center;
   gap: 0.38rem;
-  border: 1px solid var(--line);
-  background: var(--card);
+  border: 2px outset var(--bevel-mid);
+  background: var(--surface-2);
   color: var(--ink-2);
-  border-radius: var(--radius-pill);
-  padding: 0.32rem 0.78rem;
-  font-size: 0.83rem;
+  border-radius: var(--radius-sm);
+  padding: 0.28rem 0.68rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
   text-decoration: none;
   cursor: pointer;
   white-space: nowrap;
+  box-shadow: var(--shadow-sm);
   transition: border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
 }
 .loc-pill:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
-.loc-pill b { color: var(--ink); font-weight: 600; }
+.loc-pill b { color: var(--ink); font-weight: 700; }
 .loc-pill .loc-dot {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--accent);
+  background: var(--ok);
+  box-shadow: 0 0 6px var(--ok);
 }
-.loc-pill.unset .loc-dot {
-  background: var(--muted);
-}
+.loc-pill.unset .loc-dot { background: var(--muted); box-shadow: none; }
 
 /* ---- 5. Page Header ---- */
-.page-header { margin-bottom: 1.35rem; }
+.page-header { margin-bottom: 1.25rem; }
 .page-header-row {
   display: flex;
   align-items: baseline;
@@ -541,16 +842,17 @@ code {
   flex-wrap: wrap;
 }
 .page-header h1, header h1 {
-  font-size: clamp(1.5rem, 2.6vw, 1.95rem);
-  font-weight: 700;
-  letter-spacing: -0.022em;
+  font-family: var(--font-display);
+  font-size: clamp(1.45rem, 2.6vw, 1.9rem);
+  font-weight: 800;
+  letter-spacing: 0.015em;
   line-height: 1.2;
 }
 .page-header .tag, header .tag {
   color: var(--muted);
   margin-top: 0.35rem;
   max-width: 52rem;
-  font-size: 0.95rem;
+  font-size: 0.92rem;
   line-height: 1.5;
 }
 .page-meta {
@@ -560,11 +862,11 @@ code {
   flex-wrap: wrap;
 }
 
-/* ---- 6. Cards & Panels ---- */
+/* ---- 6. 90's OS Windows, Cards & Panels ---- */
 .card {
   background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
+  border: 2px outset var(--bevel-mid);
+  border-radius: var(--radius-md);
   padding: 1.05rem 1.15rem 1rem;
   box-shadow: var(--shadow);
   display: flex;
@@ -573,69 +875,171 @@ code {
 }
 .card-block {
   display: block;
-  padding: 1.2rem 1.3rem;
+  padding: 1.15rem 1.25rem;
 }
-.panel {
+.panel,
+.os-window {
   background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
+  border: 3px outset var(--bevel-mid);
+  border-radius: var(--radius-md);
   box-shadow: var(--shadow);
   overflow: hidden;
+  min-width: 0;
 }
-.panel-head, .p-label {
+.panel-head,
+.p-label,
+.win-titlebar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.65rem;
-  padding: 0.85rem 1.15rem;
-  border-bottom: 1px solid var(--line);
+  gap: 0.6rem;
+  padding: 0.48rem 0.75rem;
+  border-bottom: 2px solid var(--bevel-dark);
+  background: var(--titlebar-grad);
+  font-family: var(--font-mono);
   font-size: 0.76rem;
-  font-weight: 600;
+  font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--muted);
+  letter-spacing: 0.06em;
+  color: var(--titlebar-plate-fg);
 }
-.panel-head h2, .panel-title {
-  font-size: 0.98rem;
-  font-weight: 650;
-  letter-spacing: -0.01em;
-  text-transform: none;
-  color: var(--ink);
+.panel-head > span:first-child,
+.panel-head > h2,
+.panel-head > .panel-title,
+.p-label > span:first-child,
+.win-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  background: var(--titlebar-plate-bg);
+  color: var(--titlebar-plate-fg);
+  border: 1px solid var(--titlebar-plate-border);
+  padding: 0.18rem 0.55rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1.25;
+  text-transform: uppercase;
   margin: 0;
+  min-width: 0;
 }
-.panel-body { padding: 1.1rem 1.15rem; }
+.panel-head a,
+.p-label a {
+  background: var(--titlebar-plate-bg);
+  color: var(--accent);
+  border: 1px solid var(--titlebar-plate-border);
+  padding: 0.14rem 0.48rem;
+  text-decoration: none;
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: none;
+}
+.panel-head a:hover,
+.p-label a:hover {
+  color: var(--ok);
+  border-color: var(--ok);
+  text-decoration: none;
+}
+
+/* Category-tinted 90's titlebars */
+.bar-sky { background: var(--bar-sky); }
+.bar-earth { background: var(--bar-earth); }
+.bar-space { background: var(--bar-space); }
+.bar-travel { background: var(--bar-travel); }
+.bar-money { background: var(--bar-money); }
+.bar-health { background: var(--bar-health); }
+.bar-civic { background: var(--bar-civic); }
+.bar-ref { background: var(--bar-ref); }
+.bar-work { background: var(--bar-work); }
+.bar-time { background: var(--bar-time); }
+.bar-media { background: var(--bar-media); }
+.bar-util { background: var(--bar-util); }
+.bar-games { background: var(--bar-games); }
+.bar-beta { background: var(--bar-beta); }
+
+:root[data-calm="on"] .panel,
+:root[data-calm="on"] .card,
+:root[data-calm="on"] .os-window,
+:root[data-calm="on"] .app-bar,
+:root[data-calm="on"] .modal {
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+:root[data-calm="on"] .panel-head,
+:root[data-calm="on"] .p-label,
+:root[data-calm="on"] .win-titlebar {
+  background: var(--titlebar-grad) !important;
+  border-bottom: 1px solid var(--border);
+}
+:root[data-calm="on"] .panel-head > *,
+:root[data-calm="on"] .p-label > *,
+:root[data-calm="on"] .win-title {
+  background: transparent;
+  border-color: transparent;
+}
+
+.win-actions { display: flex; align-items: center; gap: 0.3rem; flex-shrink: 0; }
+.win-btn {
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0 0.42rem;
+  background: var(--surface-2);
+  color: var(--ink);
+  border: 2px outset var(--bevel-light);
+  border-radius: var(--radius-xs);
+  font-family: var(--font-mono);
+  font-weight: 800;
+  font-size: 0.85rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.win-btn:hover { background: var(--surface-3); color: var(--accent); }
+.win-btn:active { border-style: inset; }
+
+.os-window.collapsed .win-body { display: none; }
+.panel-body, .win-body { padding: 1rem 1.1rem; }
 .panel-foot {
-  padding: 0.75rem 1.15rem;
+  padding: 0.7rem 1.1rem;
   border-top: 1px solid var(--line);
   background: var(--surface-2);
-  font-size: var(--text-sm);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
   color: var(--muted);
 }
 
-/* ---- 7. Buttons ---- */
+/* ---- 7. Beveled 90's Buttons ---- */
 .btn, .tbtn, .btn-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
-  border: 1px solid var(--line);
-  background: var(--card);
+  border: 2px outset var(--bevel-mid);
+  background: var(--surface-2);
   color: var(--ink);
   border-radius: var(--radius-sm);
-  padding: 0.52rem 0.95rem;
-  font: inherit;
-  font-size: 0.88rem;
-  font-weight: 600;
+  padding: 0.48rem 0.9rem;
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  font-weight: 700;
   line-height: 1.25;
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
+  box-shadow: var(--shadow-sm);
   transition: background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), filter var(--dur-fast) var(--ease);
 }
 .btn:hover, .tbtn:hover, .btn-icon:hover {
   border-color: var(--accent);
+  background: var(--surface-3);
   color: var(--ink);
   text-decoration: none;
+}
+.btn:active, .tbtn:active, .btn-icon:active {
+  border-style: inset;
+  transform: translate(1px, 1px);
 }
 .btn:disabled, .tbtn:disabled, .btn-icon:disabled {
   opacity: 0.45;
@@ -644,56 +1048,52 @@ code {
 }
 .btn-primary, .btn.primary {
   background: var(--accent);
-  border-color: var(--accent);
+  border-color: var(--bevel-light);
   color: var(--on-accent);
 }
 .btn-primary:hover, .btn.primary:hover {
   background: var(--accent-hover);
-  border-color: var(--accent-hover);
+  border-color: var(--bevel-light);
   color: var(--on-accent);
 }
 .btn-secondary, .btn.secondary {
   background: var(--surface-2);
-  border-color: var(--line);
+  border-color: var(--bevel-mid);
   color: var(--ink);
 }
-.btn-secondary:hover, .btn.secondary:hover {
-  border-color: var(--accent);
-}
+.btn-secondary:hover, .btn.secondary:hover { border-color: var(--accent); }
 .btn-ghost, .btn.ghost {
-  background: transparent;
-  border-color: var(--line);
+  background: color-mix(in srgb, var(--surface-2) 65%, transparent);
+  border-color: var(--bevel-mid);
   color: var(--ink-2);
 }
 .btn-ghost:hover, .btn.ghost:hover {
-  background: var(--surface-2);
+  background: var(--surface-3);
   border-color: var(--accent);
   color: var(--ink);
 }
 .btn-danger, .btn.danger {
-  background: transparent;
-  border-color: color-mix(in srgb, var(--danger) 55%, var(--line));
+  background: var(--danger-soft);
+  border-color: var(--alert-red);
   color: var(--danger);
 }
 .btn-danger:hover, .btn.danger:hover {
-  background: var(--danger-soft);
-  border-color: var(--danger);
-  color: var(--danger);
+  background: color-mix(in srgb, var(--alert-red) 28%, var(--surface-2));
+  border-color: var(--vapor-pink);
+  color: var(--ink);
 }
 .btn-sm, .tbtn {
-  padding: 0.34rem 0.72rem;
-  font-size: 0.82rem;
-  font-weight: 500;
+  padding: 0.32rem 0.68rem;
+  font-size: 0.78rem;
+  font-weight: 700;
   border-radius: var(--radius-sm);
 }
 .btn-icon {
-  border-radius: var(--radius-pill);
-  padding: 0.36rem 0.78rem;
-  font-size: 0.84rem;
-  font-weight: 500;
+  padding: 0.34rem 0.72rem;
+  font-size: 0.8rem;
 }
 
-/* ---- 8. Form Controls & Field Layouts ---- */
+/* ---- 8. Recessed Terminal Form Controls ---- */
 .field {
   display: flex;
   flex-direction: column;
@@ -701,11 +1101,12 @@ code {
 }
 .field-label, label.fldlab {
   display: block;
-  font-size: 0.73rem;
-  font-weight: 600;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
   color: var(--muted);
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.07em;
 }
 .field-hint, .hint {
   font-size: 0.8rem;
@@ -715,12 +1116,12 @@ code {
 .input, .select, .textarea,
 :is(.tool-shell, .modal) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), select, textarea) {
   width: 100%;
-  padding: 0.56rem 0.75rem;
-  font: inherit;
-  font-size: 0.95rem;
+  padding: 0.54rem 0.72rem;
+  font-family: var(--font-mono);
+  font-size: 0.92rem;
   color: var(--ink);
-  background: var(--bg);
-  border: 1px solid var(--line);
+  background: var(--well-bg);
+  border: 2px inset var(--bevel-mid);
   border-radius: var(--radius-sm);
   outline: none;
   transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
@@ -732,25 +1133,24 @@ code {
 .input:focus, .select:focus, .textarea:focus,
 :is(.tool-shell, .modal) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), select, textarea):focus {
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-soft);
+  box-shadow: 0 0 0 2px var(--accent-soft);
 }
 .textarea { min-height: 120px; resize: vertical; line-height: 1.55; }
 .search {
   width: 100%;
-  padding: 0.68rem 1rem;
-  font: inherit;
-  font-size: 0.98rem;
+  padding: 0.62rem 0.95rem;
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
   color: var(--ink);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--card);
-  box-shadow: var(--shadow-sm);
+  border: 2px inset var(--bevel-mid);
+  border-radius: var(--radius-sm);
+  background: var(--well-bg);
   outline: none;
   transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
 }
 .search:focus {
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-soft);
+  box-shadow: 0 0 0 2px var(--accent-soft);
 }
 .inrow, .input-row {
   display: grid;
@@ -771,29 +1171,29 @@ code {
 /* ---- 9. Segmented Controls, Pills & Tabs ---- */
 .seg {
   display: inline-flex;
-  border: 1px solid var(--line);
-  background: var(--surface-2);
-  border-radius: var(--radius-pill);
+  border: 2px inset var(--bevel-mid);
+  background: var(--well-bg);
+  border-radius: var(--radius-sm);
   padding: 2px;
   gap: 2px;
 }
 .seg button {
-  border: none;
+  border: 1px solid transparent;
   background: transparent;
   color: var(--muted);
-  padding: 0.34rem 0.85rem;
-  border-radius: var(--radius-pill);
+  padding: 0.34rem 0.8rem;
+  border-radius: var(--radius-xs);
   cursor: pointer;
-  font: inherit;
-  font-size: 0.83rem;
-  font-weight: 500;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
   transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
 }
 .seg button:hover { color: var(--ink); }
 .seg button[aria-pressed="true"], .seg button.on {
   background: var(--accent);
   color: var(--on-accent);
-  font-weight: 600;
+  border-color: var(--bevel-light);
 }
 
 .pills, .tabs {
@@ -803,14 +1203,14 @@ code {
   align-items: center;
 }
 .pill, .tab {
-  border: 1px solid var(--line);
-  background: var(--card);
+  border: 2px outset var(--bevel-mid);
+  background: var(--surface-2);
   color: var(--muted);
-  border-radius: var(--radius-pill);
-  padding: 0.32rem 0.82rem;
-  font: inherit;
-  font-size: 0.83rem;
-  font-weight: 500;
+  border-radius: var(--radius-sm);
+  padding: 0.32rem 0.78rem;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
   transition: background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
@@ -818,9 +1218,8 @@ code {
 .pill:hover, .tab:hover { border-color: var(--accent); color: var(--ink); }
 .pill.on, .pill[aria-pressed="true"], .tab.on, .tab[aria-pressed="true"] {
   background: var(--accent);
-  border-color: var(--accent);
+  border-color: var(--bevel-light);
   color: var(--on-accent);
-  font-weight: 600;
 }
 .pill.tog.on {
   background: var(--accent-soft);
@@ -828,71 +1227,78 @@ code {
   border-color: var(--accent);
 }
 
-/* ---- 10. Chips, Badges & Status Dots ---- */
+/* ---- 10. Hardware LED Badges, Chips & Status Dots ---- */
 .chips, .badges {
   display: flex;
   flex-wrap: wrap;
   gap: 0.35rem;
   align-items: center;
 }
-.chip, .badge {
+.chip, .badge, .led {
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
-  font-size: 0.72rem;
-  font-weight: 500;
+  gap: 0.32rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
   line-height: 1.3;
-  padding: 0.16rem 0.56rem;
-  border-radius: var(--radius-pill);
-  background: var(--chip);
+  letter-spacing: 0.04em;
+  padding: 0.16rem 0.52rem;
+  border-radius: var(--radius-xs);
+  background: var(--well-bg);
+  border: 1px solid var(--bevel-mid);
   color: var(--muted);
   white-space: nowrap;
 }
-.chip.good, .badge-ok, .badge-fresh, .badge-accent {
-  background: var(--accent-soft);
+.chip.good, .badge-ok, .badge-fresh, .badge-accent, .led.live {
+  background: var(--well-bg);
+  border-color: var(--ok);
+  color: var(--ok);
+}
+.badge-accent {
+  border-color: var(--accent);
   color: var(--accent);
 }
 .badge-neutral {
   background: var(--surface-2);
+  border-color: var(--bevel-mid);
   color: var(--ink-2);
 }
-.chip.warn, .badge-warn, .badge-stale {
-  background: var(--warn-soft);
+.chip.warn, .badge-warn, .badge-stale, .led.cached {
+  background: var(--well-bg);
+  border-color: var(--warn);
   color: var(--warn);
 }
-.chip.err, .badge-danger, .badge-offline {
+.chip.err, .badge-danger, .badge-offline, .led.offline {
   background: var(--danger-soft);
+  border-color: var(--alert-red);
   color: var(--danger);
 }
-.badge-info {
+.badge-info, .badge-beta {
   background: var(--info-soft);
+  border-color: var(--info);
   color: var(--info);
-}
-.badge-beta {
-  background: var(--info-soft);
-  color: var(--info);
-  font-weight: 600;
 }
 .dot {
-  width: 0.55rem;
-  height: 0.55rem;
+  width: 0.52rem;
+  height: 0.52rem;
   border-radius: 50%;
   background: var(--ok);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 22%, transparent);
+  box-shadow: 0 0 6px var(--ok);
   flex: none;
   display: inline-block;
 }
 .dot.built, .dot.ok {
-  background: var(--built);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--built) 22%, transparent);
+  background: var(--ok);
+  box-shadow: 0 0 6px var(--ok);
 }
 .dot.stale {
-  background: var(--warm);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--warm) 22%, transparent);
+  background: var(--warn);
+  box-shadow: 0 0 6px var(--warn);
 }
 .dot.err {
-  background: var(--danger);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 22%, transparent);
+  background: var(--alert-red);
+  box-shadow: 0 0 6px var(--alert-red);
 }
 
 /* ---- 11. Stat Tiles & Result Grids ---- */
@@ -903,6 +1309,7 @@ code {
   align-items: baseline;
 }
 .stat b {
+  font-family: var(--font-mono);
   font-size: 1.45rem;
   display: block;
   line-height: 1.15;
@@ -910,7 +1317,8 @@ code {
   font-variant-numeric: tabular-nums;
 }
 .stat span {
-  font-size: 0.76rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
   color: var(--muted);
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -921,27 +1329,31 @@ code {
   gap: 0.6rem;
 }
 .stat-tile, .res {
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
+  border: 1px solid var(--bevel-mid);
+  border-radius: var(--radius-sm);
   padding: 0.65rem 0.8rem;
-  background: var(--bg);
+  background: var(--surface-2);
   display: flex;
   flex-direction: column;
   gap: 0.15rem;
 }
 .stat-tile .stat-label, .res span {
-  font-size: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
   color: var(--muted);
 }
 .stat-tile .stat-value, .res b {
+  font-family: var(--font-mono);
   font-size: 1.25rem;
-  font-weight: 650;
+  font-weight: 800;
   color: var(--accent);
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
   word-break: break-word;
 }
-.stat-tile.hot .stat-value, .res.hot b { color: var(--ink); }
+.stat-tile.hot .stat-value, .res.hot b { color: var(--ok); }
 .stat-tile.hot, .res.hot {
   border-color: var(--accent);
   background: var(--accent-soft);
@@ -952,9 +1364,9 @@ code {
   position: relative;
   width: 100%;
   overflow-x: auto;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--card);
+  border: 2px inset var(--bevel-mid);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
 }
 .table {
   width: 100%;
@@ -963,76 +1375,80 @@ code {
 }
 .table th {
   text-align: left;
-  color: var(--muted);
-  font-size: 0.72rem;
-  font-weight: 600;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.71rem;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   padding: 0.55rem 0.75rem;
-  border-bottom: 1px solid var(--line);
-  background: var(--surface-2);
+  border-bottom: 2px solid var(--bevel-mid);
+  background: var(--well-bg);
 }
 .table td {
   padding: 0.55rem 0.75rem;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid color-mix(in srgb, var(--bevel-mid) 65%, transparent);
   vertical-align: top;
 }
 .table tbody tr:last-child td { border-bottom: none; }
-.table tbody tr:hover { background: color-mix(in srgb, var(--surface-2) 55%, transparent); }
+.table tbody tr:hover { background: var(--accent-soft); }
 
 /* ---- 13. Callouts & Alerts ---- */
 .callout, .alert {
-  border: 1px solid var(--line);
+  border: 2px solid var(--bevel-mid);
   border-left: 4px solid var(--accent);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   padding: 0.85rem 1.05rem;
-  background: var(--card);
+  background: var(--surface-2);
   font-size: 0.9rem;
 }
 .callout-info {
   background: var(--info-soft);
-  border-color: color-mix(in srgb, var(--info) 35%, var(--line));
+  border-color: var(--info);
   border-left-color: var(--info);
 }
 .callout-ok {
   background: var(--ok-soft);
-  border-color: color-mix(in srgb, var(--ok) 35%, var(--line));
+  border-color: var(--ok);
   border-left-color: var(--ok);
 }
 .callout-warn {
   background: var(--warn-soft);
-  border-color: color-mix(in srgb, var(--warn) 35%, var(--line));
+  border-color: var(--warn);
   border-left-color: var(--warn);
 }
 .callout-danger, .alert {
-  background: color-mix(in srgb, var(--danger) 11%, var(--card));
-  border-color: color-mix(in srgb, var(--danger) 42%, transparent);
-  border-left-color: var(--danger);
+  background: var(--danger-soft);
+  border-color: var(--alert-red);
+  border-left-color: var(--vapor-pink);
 }
 
 /* ---- 14. Skeleton Loaders, States, Toasts & Dialogs ---- */
 .skel {
-  background: linear-gradient(90deg, var(--chip) 0%, color-mix(in srgb, var(--ink) 8%, var(--card)) 50%, var(--chip) 100%);
+  background: linear-gradient(90deg, var(--surface-2) 0%, color-mix(in srgb, var(--accent) 22%, var(--surface-2)) 50%, var(--surface-2) 100%);
   background-size: 200% 100%;
   animation: suite-shimmer 1.3s infinite;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-xs);
 }
 @keyframes suite-shimmer { to { background-position: -200% 0; } }
 
 .state-box, .msg-box {
-  padding: 2rem 1.25rem;
+  padding: 1.85rem 1.25rem;
   text-align: center;
   color: var(--muted);
   font-size: 0.92rem;
-  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  border: 1px dashed var(--bevel-mid);
+  border-radius: var(--radius-sm);
 }
 .state-box .state-title, .msg .big {
-  font-weight: 650;
-  font-size: 1.15rem;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.12rem;
   color: var(--ink);
   margin-bottom: 0.4rem;
 }
-.state-box .state-desc { max-width: 38rem; margin: 0 auto; }
+.state-box .state-desc { max-width: 38rem; margin: 0 auto; color: var(--ink-2); }
 .state-box .detail, .msg .detail {
   font-family: var(--font-mono);
   font-size: 0.76rem;
@@ -1051,8 +1467,8 @@ code {
 .backdrop {
   position: fixed;
   inset: 0;
-  background: color-mix(in srgb, #0b0e12 52%, transparent);
-  backdrop-filter: blur(3px);
+  background: rgba(1, 12, 17, 0.84);
+  backdrop-filter: blur(2px);
   display: none;
   place-items: center;
   z-index: 60;
@@ -1061,10 +1477,10 @@ code {
 .backdrop.open { display: grid; }
 .modal {
   background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  width: min(460px, 100%);
-  padding: 1.5rem;
+  border: 3px outset var(--bevel-light);
+  border-radius: var(--radius-md);
+  width: min(480px, 100%);
+  padding: 1.35rem;
   box-shadow: var(--shadow-lg);
 }
 
@@ -1081,16 +1497,35 @@ code {
 }
 .toast {
   pointer-events: auto;
-  background: var(--ink);
-  color: var(--bg);
-  border-radius: var(--radius-md);
+  background: var(--well-bg);
+  color: var(--ok);
+  border: 2px solid var(--accent);
+  border-radius: var(--radius-sm);
   padding: 0.6rem 0.95rem;
-  font-size: 0.86rem;
-  font-weight: 500;
-  box-shadow: var(--shadow-lg);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 700;
+  box-shadow: var(--shadow);
+}
+.toast-err, .toast-danger {
+  color: var(--danger);
+  border-color: var(--alert-red);
+}
+.toast-warn {
+  color: var(--warn);
+  border-color: var(--warn);
 }
 
-/* ---- 15. Toolbars, Grids & Footer ---- */
+/* ---- 15. Toolbars, Grids, SVG Icons & Footer ---- */
+.ico {
+  width: 18px;
+  height: 18px;
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+.ico-lg { width: 26px; height: 26px; }
+
 .toolbar {
   display: flex;
   align-items: center;
@@ -1112,11 +1547,12 @@ code {
 }
 
 footer {
-  margin-top: 3rem;
+  margin-top: 2.5rem;
   color: var(--muted);
-  font-size: 0.84rem;
-  border-top: 1px solid var(--line);
-  padding-top: 1.1rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  border-top: 2px dashed var(--bevel-mid);
+  padding-top: 1rem;
 }
 
 .sr-only, .sr-status {
@@ -1129,59 +1565,209 @@ footer {
   white-space: nowrap;
 }
 
-/* ---- 16. Accessibility & Reduced Motion (QUALITY.md §2) ---- */
+/* ---- 16. Accessibility, Reduced Motion & Print Safety ---- */
 a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible,
 textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--ok);
   outline-offset: 2px;
 }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: .01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: .01ms !important;
   }
+  .caustic-bg, .wireframe-floor, .scanlines {
+    animation: none !important;
+  }
+}
+
+@media print {
+  .caustic-bg, .wireframe-floor, .scanlines, .ticker-bar, .mobile-dock {
+    display: none !important;
+  }
+  html, body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
 }
 </style>
 <style>
-  .hub-shell {
-    max-width: var(--container-xl);
-    margin: 0 auto;
-    padding: var(--space-5) var(--space-5) var(--space-12);
+  /* Local Sea Hub — GoWave99 Seapunk × 90's Bento OS Desktop */
+  body {
+    padding-bottom: 1rem;
   }
+
+  /* Live Local Telemetry Marquee Ticker (zero network requests) */
+  .ticker-bar {
+    min-height: 32px;
+    background: var(--well-bg);
+    border-bottom: 2px solid var(--accent);
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--ok);
+    width: 100%;
+    position: relative;
+    z-index: 30;
+  }
+  .ticker-track {
+    display: inline-flex;
+    align-items: center;
+    gap: 28px;
+    white-space: nowrap;
+    padding: 5px 0 5px 100%;
+    animation: seaHubMarquee 40s linear -12s infinite;
+  }
+  .ticker-bar:hover .ticker-track { animation-play-state: paused; }
+  @keyframes seaHubMarquee {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-100%); }
+  }
+  .ticker-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .ticker-tag {
+    background: var(--vapor-pink);
+    color: #ffffff;
+    padding: 1px 6px;
+    border-radius: 2px;
+    font-size: 0.68rem;
+    letter-spacing: 0.05em;
+  }
+  .ticker-sep {
+    color: var(--accent);
+    opacity: 0.7;
+  }
+
+  :root[data-calm="on"] .ticker-bar {
+    height: auto;
+    padding: 6px 12px;
+    border-bottom: 1px solid var(--border);
+    color: var(--ink);
+  }
+  :root[data-calm="on"] .ticker-track {
+    animation: none;
+    white-space: normal;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    transform: none !important;
+  }
+  :root[data-calm="on"] .ticker-tag {
+    background: var(--surface-3);
+    color: var(--ink);
+    border: 1px solid var(--border);
+  }
+
+  .hub-shell {
+    max-width: 1420px;
+    margin: 0 auto;
+    padding: var(--space-4) var(--space-4) var(--space-12);
+  }
+
+  /* 90's Sticky Command Header */
   .hub-header {
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
-    padding-bottom: var(--space-4);
-    border-bottom: 1px solid var(--border-subtle);
+    padding: var(--space-3) var(--space-4);
+    background: var(--chrome-bg);
+    border: 3px outset var(--bevel-mid);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow);
   }
   .hub-topbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-2);
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     min-width: 0;
   }
   .hub-brand {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-2);
+    gap: 0.65rem;
     min-width: 0;
-    flex: 0 1 auto;
+    flex: 1 1 auto;
+  }
+  .brand-logo-box {
+    width: 42px;
+    height: 42px;
+    border-radius: var(--radius-sm);
+    background: radial-gradient(circle at 30% 30%, var(--accent), #005f73 68%, #011017);
+    border: 2px outset var(--bevel-light);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #ebffff;
+    box-shadow: var(--shadow-sm);
+    flex-shrink: 0;
+  }
+  :root[data-theme="light"] .brand-logo-box {
+    background: radial-gradient(circle at 30% 30%, #00f5d4, #007672 72%, #03232c);
+    color: #f4fffe;
+  }
+  :root[data-calm="on"] .brand-logo-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--ink);
+    box-shadow: none;
+  }
+  .brand-text {
+    min-width: 0;
+  }
+  .brand-headline {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .hub-header h1 {
+    font-family: var(--font-display);
+    font-size: clamp(1.35rem, 3.2vw, 1.9rem);
+    font-weight: 900;
+    letter-spacing: 0.05em;
+    line-height: 1.05;
+    margin: 0;
+    color: var(--accent);
+    text-shadow: 2px 2px 0 var(--vapor-pink);
+  }
+  :root[data-theme="light"] .hub-header h1 {
+    color: var(--ink);
+    text-shadow: 2px 2px 0 rgba(0, 245, 212, 0.7);
+  }
+  :root[data-calm="on"] .hub-header h1 {
+    color: var(--ink);
+    text-shadow: none;
   }
   .hub-version {
     font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    font-weight: 600;
-    color: var(--accent-text);
-    background: var(--accent-subtle);
-    border: 1px solid var(--accent-border);
-    padding: 0.22rem 0.6rem;
-    border-radius: var(--radius-full);
+    font-size: 0.7rem;
+    font-weight: 800;
+    color: var(--on-accent);
+    background: var(--accent);
+    border: 1px solid var(--bevel-light);
+    padding: 0.14rem 0.48rem;
+    border-radius: var(--radius-xs);
     white-space: nowrap;
   }
+  .hub-tagline {
+    color: var(--text-secondary);
+    font-size: 0.86rem;
+    max-width: 68ch;
+    margin-top: 0.25rem;
+    line-height: 1.4;
+  }
+
   .hub-actions {
     display: inline-flex;
     align-items: center;
@@ -1195,125 +1781,112 @@ textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
     display: inline-flex;
     align-items: center;
     gap: 0.38rem;
-    height: 2.15rem;
-    font-size: var(--text-xs);
-    font-weight: 500;
+    height: 2.2rem;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 700;
     color: var(--text-primary);
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-default);
-    border-radius: var(--radius-full);
-    padding: 0 0.72rem;
+    background: var(--surface-2);
+    border: 2px outset var(--bevel-mid);
+    border-radius: var(--radius-sm);
+    padding: 0 0.65rem;
     text-decoration: none;
     white-space: nowrap;
     min-width: 0;
+    box-shadow: var(--shadow-sm);
   }
   .loc-switch {
-    padding: 0 0.45rem 0 0.68rem;
+    padding: 0 0.35rem 0 0.6rem;
   }
   .loc-pill[hidden],
   .loc-switch[hidden] {
     display: none !important;
   }
-  .loc-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--accent);
-    flex: 0 0 auto;
-  }
-  .loc-pill.unset .loc-dot {
-    background: var(--text-muted);
-  }
   .loc-switch select {
     width: auto;
-    max-width: 180px;
-    height: 1.9rem;
+    max-width: 170px;
+    height: 1.85rem;
     border: 0;
     background: transparent;
-    padding: 0 0.25rem 0 0.1rem;
-    font: inherit;
-    font-size: var(--text-xs);
-    font-weight: 600;
+    padding: 0 0.2rem 0 0.1rem;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 700;
     color: var(--text-primary);
     cursor: pointer;
     outline: none;
     text-overflow: ellipsis;
   }
-  .loc-switch:focus-within {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px var(--accent-subtle);
+  .loc-switch option {
+    background: var(--well-bg);
+    color: var(--ink);
   }
 
-  .hub-hero {
+  .hub-subbar {
     display: flex;
-    align-items: flex-end;
+    align-items: center;
     justify-content: space-between;
-    gap: var(--space-4);
+    gap: var(--space-2);
     flex-wrap: wrap;
-  }
-  .hub-hero h1 {
-    font-size: var(--text-2xl);
-    font-weight: 700;
-    letter-spacing: -0.03em;
-    line-height: 1.12;
-  }
-  .hub-tagline {
-    color: var(--text-secondary);
-    font-size: var(--text-base);
-    max-width: 64ch;
-    margin-top: var(--space-1);
-    line-height: 1.45;
+    padding-top: var(--space-2);
+    border-top: 1px dashed var(--bevel-mid);
   }
   .hub-stats {
     display: flex;
     align-items: center;
-    gap: var(--space-2);
+    gap: 0.45rem;
     flex-wrap: wrap;
-    font-size: var(--text-xs);
-    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.73rem;
   }
   .hub-stat-pill {
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
-    background: var(--bg-subtle);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-full);
-    padding: 0.22rem 0.65rem;
-    color: var(--text-secondary);
-    font-weight: 500;
+    gap: 0.32rem;
+    background: var(--well-bg);
+    border: 1px solid var(--bevel-mid);
+    border-radius: var(--radius-xs);
+    padding: 0.2rem 0.55rem;
+    color: var(--text-muted);
+    font-weight: 700;
   }
   .hub-stat-pill strong {
-    color: var(--text-primary);
+    color: var(--accent);
+    font-family: var(--font-mono);
+  }
+  .hub-posture {
     font-family: var(--font-mono);
   }
 
   /* Origin hint banner */
   .origin-hint {
-    margin-top: var(--space-4);
+    margin-top: var(--space-3);
     padding: var(--space-3) var(--space-4);
-    border: 1px solid var(--border-default);
-    border-left: 3px solid var(--accent);
-    border-radius: var(--radius-md);
-    background: var(--bg-elevated);
+    border: 2px solid var(--accent);
+    border-left: 5px solid var(--vapor-pink);
+    border-radius: var(--radius-sm);
+    background: var(--card);
     color: var(--text-secondary);
     font-size: var(--text-sm);
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-3);
+    box-shadow: var(--shadow-sm);
   }
   .origin-hint[hidden] { display: none; }
 
-  /* Sticky Search & Filter Bar */
+  /* Sticky Search & Category Filter Command Deck */
   .hub-controls {
     position: sticky;
     top: 0;
-    z-index: 20;
-    background: var(--bg-canvas);
-    padding: var(--space-3) 0;
-    margin-bottom: var(--space-2);
-    border-bottom: 1px solid var(--border-subtle);
+    z-index: 25;
+    background: var(--chrome-bg);
+    border: 2px outset var(--bevel-mid);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    padding: var(--space-3);
+    margin-top: var(--space-3);
   }
   .search-toolbar {
     display: flex;
@@ -1327,39 +1900,40 @@ textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
   }
   .search-box .search-icon {
     position: absolute;
-    left: 0.85rem;
+    left: 0.78rem;
     top: 50%;
     transform: translateY(-50%);
-    color: var(--text-muted);
+    color: var(--accent);
     pointer-events: none;
-    font-size: var(--text-sm);
+    font-size: 0.95rem;
   }
   #q {
     width: 100%;
-    padding: 0.55rem 4.8rem 0.55rem 2.35rem;
-    font-size: var(--text-base);
+    padding: 0.56rem 5.2rem 0.56rem 2.2rem;
+    font-family: var(--font-mono);
+    font-size: 0.94rem;
     color: var(--text-primary);
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-default);
-    border-radius: var(--radius-md);
-    box-shadow: var(--shadow-xs);
+    background: var(--well-bg);
+    border: 2px inset var(--bevel-mid);
+    border-radius: var(--radius-sm);
     outline: none;
   }
   #q:focus {
     border-color: var(--accent);
-    box-shadow: 0 0 0 3px var(--accent-subtle);
+    box-shadow: 0 0 0 2px var(--accent-soft);
   }
   .search-kbd {
     position: absolute;
-    right: 0.65rem;
+    right: 0.55rem;
     top: 50%;
     transform: translateY(-50%);
     font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    color: var(--text-muted);
-    background: var(--bg-subtle);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-sm);
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--muted);
+    background: var(--surface-2);
+    border: 1px solid var(--bevel-mid);
+    border-radius: var(--radius-xs);
     padding: 0.1rem 0.4rem;
     pointer-events: none;
   }
@@ -1371,30 +1945,31 @@ textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
   }
   .view-toggle {
     display: inline-flex;
-    background: var(--bg-subtle);
-    border: 1px solid var(--border-default);
-    border-radius: var(--radius-md);
+    background: var(--well-bg);
+    border: 2px inset var(--bevel-mid);
+    border-radius: var(--radius-sm);
     padding: 2px;
+    gap: 2px;
   }
   .view-toggle button {
-    border: 0;
+    border: 1px solid transparent;
     background: transparent;
-    color: var(--text-secondary);
-    font: inherit;
-    font-size: var(--text-xs);
-    font-weight: 500;
-    padding: 0.28rem 0.58rem;
-    border-radius: calc(var(--radius-md) - 2px);
-    min-height: 28px;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 0.3rem 0.58rem;
+    border-radius: var(--radius-xs);
+    min-height: 30px;
     cursor: pointer;
   }
   .view-toggle button[aria-pressed="true"] {
-    background: var(--bg-elevated);
-    color: var(--text-primary);
-    box-shadow: var(--shadow-xs);
+    background: var(--accent);
+    color: var(--on-accent);
+    border-color: var(--bevel-light);
   }
 
-  /* Category Pill Strip: multi-row wrap on desktop, scrollable with edge fade on phone */
+  /* Category Filter Pills */
   .cat-nav-wrap {
     position: relative;
     margin-top: var(--space-2);
@@ -1411,60 +1986,62 @@ textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
     display: inline-flex;
     align-items: center;
     gap: 0.32rem;
-    font: inherit;
-    font-size: var(--text-xs);
-    font-weight: 500;
-    padding: 0.3rem 0.68rem;
-    border-radius: var(--radius-full);
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-default);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 0.32rem 0.62rem;
+    min-height: 34px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    border: 2px outset var(--bevel-mid);
     color: var(--text-secondary);
     cursor: pointer;
     white-space: nowrap;
-    transition: all var(--duration-fast) var(--ease-out);
+    transition: border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
   }
   .cat-pill:hover {
-    border-color: var(--border-strong);
+    border-color: var(--accent);
     color: var(--text-primary);
-    background: var(--bg-subtle);
+    background: var(--surface-3);
+  }
+  .cat-pill:active {
+    border-style: inset;
   }
   .cat-pill[aria-pressed="true"] {
     background: var(--accent);
-    border-color: var(--accent);
+    border-color: var(--bevel-light);
     color: var(--on-accent);
   }
   .cat-pill .cat-pill-count {
     font-family: var(--font-mono);
     font-size: 0.68rem;
-    opacity: 0.82;
+    opacity: 0.85;
   }
 
-  /* Quick Access: Favorites & Recents */
-  .quick-sec {
+  /* OS-Windowed Quick Access & Category Modules */
+  .quick-sec,
+  .cat-sec {
     margin-top: var(--space-5);
-    padding: var(--space-4);
-    background: var(--bg-subtle);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-lg);
   }
-  .quick-sec[hidden] { display: none; }
-  .quick-head {
+  .quick-sec[hidden],
+  .cat-sec[hidden] { display: none; }
+
+  .cat-meta-bar {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-2);
+    flex-wrap: wrap;
     margin-bottom: var(--space-3);
+    padding-bottom: var(--space-2);
+    border-bottom: 1px dashed color-mix(in srgb, var(--bevel-mid) 70%, transparent);
   }
-  .quick-head h2 {
-    font-size: var(--text-xs);
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+  .cat-desc {
+    font-size: var(--text-sm);
     color: var(--text-secondary);
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
+    margin: 0;
   }
+
   .rec-row {
     display: flex;
     flex-wrap: wrap;
@@ -1473,15 +2050,17 @@ textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
   .rec-row a {
     display: inline-flex;
     align-items: center;
-    font-size: var(--text-sm);
-    font-weight: 500;
-    padding: 0.35rem 0.75rem;
-    border-radius: var(--radius-full);
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-default);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 0.36rem 0.72rem;
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    border: 2px outset var(--bevel-mid);
     color: var(--text-primary);
     text-decoration: none;
-    transition: border-color var(--duration-fast) var(--ease-out), background var(--duration-fast) var(--ease-out);
+    box-shadow: var(--shadow-sm);
+    transition: border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
   }
   .rec-row a::before {
     content: attr(data-icon);
@@ -1490,98 +2069,54 @@ textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
   }
   .rec-row a:hover {
     border-color: var(--accent);
-    background: var(--accent-subtle);
-    color: var(--accent-text);
+    background: var(--surface-3);
+    color: var(--accent);
   }
   .rec-clear {
-    font: inherit;
-    font-size: var(--text-xs);
-    padding: 0.2rem 0.55rem;
-    min-height: 26px;
-    color: var(--text-muted);
-    background: transparent;
-    border: 1px solid transparent;
-    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 0.16rem 0.55rem;
+    min-height: 28px;
+    color: var(--ink);
+    background: var(--surface-2);
+    border: 2px outset var(--bevel-light);
+    border-radius: var(--radius-xs);
     cursor: pointer;
   }
   .rec-clear:hover {
-    color: var(--text-primary);
-    border-color: var(--border-default);
-    background: var(--bg-elevated);
+    color: var(--accent);
+    background: var(--surface-3);
   }
 
-  /* Category Sections */
-  .cat-sec {
-    margin-top: var(--space-8);
-  }
-  .cat-sec[hidden] { display: none; }
-  .cat-header {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--space-3);
-    flex-wrap: wrap;
-    margin-bottom: var(--space-3);
-    padding-bottom: var(--space-2);
-    border-bottom: 1px solid var(--border-subtle);
-  }
-  .cat-title-wrap {
-    display: flex;
-    align-items: baseline;
-    gap: var(--space-2);
-    flex-wrap: wrap;
-  }
-  .cat-header h2 {
-    font-size: var(--text-lg);
-    font-weight: 650;
-    color: var(--text-primary);
-    letter-spacing: -0.015em;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-  }
-  .cat-count {
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    color: var(--text-muted);
-    background: var(--bg-subtle);
-    padding: 0.1rem 0.45rem;
-    border-radius: var(--radius-full);
-  }
-  .cat-desc {
-    font-size: var(--text-sm);
-    color: var(--text-secondary);
-  }
-
-  /* Tool Grid & Uniform Cards:
-     [icon + title + star] row -> description directly below (clamped 2-3 lines) -> badges pinned at bottom */
+  /* Tool Grid & Retro Beveled Tool Cards */
   .tool-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
     gap: var(--space-3);
     align-items: stretch;
   }
   article.card {
     position: relative;
-    scroll-margin-top: 130px;
+    scroll-margin-top: 150px;
     display: flex;
     flex-direction: column;
     justify-content: flex-start;
     gap: 0.45rem;
     height: 100%;
-    padding: var(--space-4);
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-md);
-    box-shadow: var(--shadow-xs);
-    transition: border-color var(--duration-fast) var(--ease-out),
-                box-shadow var(--duration-fast) var(--ease-out),
-                transform var(--duration-fast) var(--ease-out);
+    padding: 0.88rem 0.95rem;
+    background: var(--surface-2);
+    border: 2px outset var(--bevel-mid);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-sm);
+    transition: border-color var(--dur-fast) var(--ease),
+                background var(--dur-fast) var(--ease),
+                transform var(--dur-fast) var(--ease);
   }
   article.card:hover {
-    border-color: var(--accent-border);
-    box-shadow: var(--shadow-md);
-    transform: translateY(-1px);
+    border-color: var(--accent);
+    background: var(--surface-3);
+    transform: translate(-1px, -1px);
   }
   .card-top {
     display: flex;
@@ -1590,8 +2125,9 @@ textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
     gap: var(--space-2);
   }
   article.card h3 {
-    font-size: var(--text-base);
-    font-weight: 600;
+    font-family: var(--font-sans);
+    font-size: 0.96rem;
+    font-weight: 700;
     line-height: 1.3;
     margin: 0;
     display: flex;
@@ -1601,15 +2137,15 @@ textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
     flex: 1;
   }
   .tool-icon {
-    flex: 0 0 1.65rem;
-    width: 1.65rem;
-    height: 1.65rem;
+    flex: 0 0 1.75rem;
+    width: 1.75rem;
+    height: 1.75rem;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    background: var(--bg-subtle);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-sm);
+    background: var(--well-bg);
+    border: 1px solid var(--bevel-mid);
+    border-radius: var(--radius-xs);
     font-size: 0.95rem;
     line-height: 1;
   }
@@ -1629,35 +2165,39 @@ textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
     z-index: 1;
   }
   article.card h3 a:hover {
-    color: var(--accent-text);
+    color: var(--accent);
   }
   article.card .fav-btn {
     position: relative;
     z-index: 2;
-    scroll-margin-top: 130px;
+    scroll-margin-top: 150px;
     flex: 0 0 auto;
     float: none;
     margin: 0;
-    border: 0;
+    border: 1px solid transparent;
     background: transparent;
-    color: var(--border-strong);
-    padding: 0.15rem 0.3rem;
-    min-height: 26px;
-    font-size: 0.95rem;
+    box-shadow: none;
+    color: var(--muted);
+    padding: 0.15rem 0.34rem;
+    min-height: 28px;
+    font-size: 1rem;
     line-height: 1;
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-xs);
   }
   article.card .fav-btn:hover {
     color: var(--warn);
-    background: var(--bg-subtle);
+    border-color: var(--bevel-mid);
+    background: var(--well-bg);
   }
   article.card .fav-btn[aria-pressed="true"] {
     color: var(--warn);
+    background: transparent;
+    border-color: transparent;
   }
   article.card p {
-    font-size: var(--text-sm);
+    font-size: 0.84rem;
     color: var(--text-secondary);
-    line-height: 1.45;
+    line-height: 1.44;
     margin: 0;
     display: -webkit-box;
     -webkit-line-clamp: 3;
@@ -1667,36 +2207,30 @@ textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
   .card-badges {
     display: flex;
     align-items: center;
-    gap: var(--space-1);
+    gap: 0.3rem;
     flex-wrap: wrap;
     margin-top: auto;
     padding-top: var(--space-2);
   }
-  .card-badges:empty {
-    display: none;
-  }
+  .card-badges:empty { display: none; }
 
   /* Compact List View Mode */
   .view-list .tool-grid {
     grid-template-columns: 1fr;
-    gap: var(--space-2);
+    gap: 0.45rem;
   }
   .view-list article.card {
     flex-direction: row;
     align-items: center;
-    padding: var(--space-2) var(--space-3);
+    padding: 0.5rem 0.75rem;
     gap: var(--space-3);
   }
-  .view-list article.card:hover {
-    transform: none;
-  }
+  .view-list article.card:hover { transform: none; }
   .view-list .card-top {
-    flex: 0 0 240px;
+    flex: 0 0 245px;
     align-items: center;
   }
-  .view-list article.card h3 {
-    align-items: center;
-  }
+  .view-list article.card h3 { align-items: center; }
   .view-list article.card h3 a {
     padding-top: 0;
     display: block;
@@ -1718,56 +2252,79 @@ textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
 
   .res-status {
     margin-top: var(--space-4);
-    font-size: var(--text-sm);
-    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--accent);
   }
   .res-status:empty { display: none; }
 
+  /* Sticky 1-Thumb Mobile Bottom Dock */
+  .mobile-dock {
+    display: none;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 60;
+    background: var(--chrome-bg);
+    border-top: 2px solid var(--accent);
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .dock-btn {
+    min-height: var(--touch-min);
+    padding: 4px 2px;
+    background: var(--surface-2);
+    color: var(--ink);
+    border: 2px outset var(--bevel-mid);
+    border-radius: var(--radius-xs);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 800;
+    text-decoration: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+  }
+  .dock-btn.active {
+    background: var(--accent);
+    color: var(--on-accent);
+    border-color: var(--bevel-light);
+  }
+
+  @media (max-width: 767px) {
+    body { padding-bottom: calc(var(--touch-min) + 26px); }
+    .mobile-dock { display: grid; }
+  }
+
   @media (max-width: 640px) {
     .hub-shell {
-      padding: var(--space-3) var(--space-4) var(--space-10);
+      padding: var(--space-3) var(--space-3) var(--space-10);
     }
     .hub-header {
+      padding: var(--space-3);
       gap: var(--space-2);
-      padding-bottom: var(--space-3);
     }
-    .hub-posture {
-      display: none;
-    }
-    .loc-pill,
-    .loc-switch {
-      max-width: 148px;
-    }
-    .loc-switch select {
-      max-width: 112px;
-    }
-    .hub-hero h1 {
-      font-size: 1.45rem;
-    }
-    .hub-tagline {
-      font-size: var(--text-sm);
-    }
-    .hub-stats {
-      display: none;
-    }
+    .brand-logo-box { width: 36px; height: 36px; }
+    .hub-posture { display: none; }
+    .loc-pill, .loc-switch { max-width: 142px; font-size: 0.72rem; }
+    .loc-switch select { max-width: 106px; }
+    .hub-tagline { font-size: 0.8rem; }
     .hub-controls {
       position: static;
-      padding: var(--space-2) 0;
+      padding: var(--space-2);
     }
-    #q {
-      padding: 0.5rem 0.85rem 0.5rem 2.2rem;
-    }
-    .search-kbd {
-      display: none;
-    }
+    #q { padding: 0.5rem 0.8rem 0.5rem 2.1rem; font-size: 0.9rem; }
+    .search-kbd { display: none; }
     .toolbar-right {
       width: 100%;
       justify-content: space-between;
     }
-    .view-toggle {
-      margin-left: auto;
-    }
-    /* Phone horizontal scroll with obvious edge fade */
+    .view-toggle { margin-left: auto; }
     .cat-nav {
       flex-wrap: nowrap;
       overflow-x: auto;
@@ -1775,57 +2332,62 @@ textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
       scrollbar-width: none;
       padding: 0.2rem 2.25rem 0.25rem 0;
     }
-    .cat-nav::-webkit-scrollbar {
-      display: none;
-    }
+    .cat-nav::-webkit-scrollbar { display: none; }
     .cat-nav-wrap::before,
     .cat-nav-wrap::after {
       content: "";
       position: absolute;
       top: 0;
       bottom: 0;
-      width: 2.4rem;
+      width: 2.2rem;
       pointer-events: none;
       z-index: 2;
-      transition: opacity var(--duration-fast) var(--ease-out);
+      transition: opacity var(--dur-fast) var(--ease);
     }
     .cat-nav-wrap::before {
       left: 0;
-      background: linear-gradient(to right, var(--bg-canvas) 20%, transparent);
+      background: linear-gradient(to right, var(--chrome-bg) 20%, transparent);
       opacity: 0;
     }
-    .cat-nav-wrap.is-scrolled::before {
-      opacity: 1;
-    }
+    .cat-nav-wrap.is-scrolled::before { opacity: 1; }
     .cat-nav-wrap::after {
       right: 0;
-      background: linear-gradient(to left, var(--bg-canvas) 35%, transparent);
+      background: linear-gradient(to left, var(--chrome-bg) 35%, transparent);
       opacity: 1;
     }
-    .cat-nav-wrap.is-end::after {
-      opacity: 0;
-    }
+    .cat-nav-wrap.is-end::after { opacity: 0; }
     .view-list article.card {
       flex-direction: column;
       align-items: stretch;
     }
-    .view-list .card-top {
-      flex: initial;
-    }
-    .view-list article.card p {
-      white-space: normal;
-    }
+    .view-list .card-top { flex: initial; }
+    .view-list article.card p { white-space: normal; }
   }
 </style>
 </head>
 <body>
+<div class="ticker-bar" role="region" aria-label="Local Sea status ticker">
+  <div class="ticker-track" id="seaTicker">
+    <span class="ticker-item"><span class="ticker-tag">SYS</span> LOCAL SEA v1.0.0 // BOOTING 106 SINGLE-FILE SEAPUNK TOOLS...</span>
+  </div>
+</div>
+
 <div class="hub-shell" id="hubMain">
   <header class="hub-header">
     <div class="hub-topbar">
       <div class="hub-brand">
-        <span class="hub-version">Local Suite 5</span>
-        <span class="badge badge-neutral hub-posture">Zero tracking · Local-first</span>
+        <div class="brand-logo-box" aria-hidden="true">
+          <svg class="ico ico-lg"><use href="#ico-dolphin"></use></svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-headline">
+            <h1>LOCAL SEA</h1>
+            <span class="hub-version">v1.0.0</span>
+          </div>
+          <p class="hub-tagline">106 self-contained Seapunk single-file tools for weather, earth, space, civic data, writing, and daily work — running directly in your browser.</p>
+        </div>
       </div>
+
       <div class="hub-actions">
         <a class="loc-pill unset" id="locPill" href="settings.html#prefsCard" title="Set your default location in Settings">
           <span class="loc-dot" id="locDot" aria-hidden="true"></span>
@@ -1836,22 +2398,19 @@ textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
           <select id="activeLoc" aria-label="Active location" title="Active location (shared across tools)"></select>
           <span id="locSwitchStatus" class="sr-only" aria-live="polite"></span>
         </div>
-        <a class="icon-btn" href="settings.html" aria-label="Suite settings" title="Suite settings — locations, API keys &amp; backup">⚙&#xfe0e;</a>
-        <button class="theme-btn icon-btn" id="themeBtn" type="button" aria-label="Toggle light/dark theme" title="Toggle light/dark theme">◐</button>
+        <a class="icon-btn" href="settings.html" aria-label="Local Sea settings" title="Local Sea settings — locations, theme, Calm Mode, API keys &amp; backup">⚙&#xfe0e;</a>
+        <button class="theme-btn icon-btn" id="themeBtn" type="button" aria-label="Toggle Abyssal dark / Sunlit Reef light theme" title="Toggle Abyssal dark / Sunlit Reef light theme">◐</button>
       </div>
     </div>
 
-    <div class="hub-hero">
-      <div>
-        <h1>Local Suite 5</h1>
-        <p class="hub-tagline">106 self-contained single-file tools for weather, earth, science, civic data, writing, and daily work — running directly in your browser.</p>
-      </div>
+    <div class="hub-subbar">
       <div class="hub-stats" id="summary"></div>
+      <span class="badge badge-accent hub-posture">ZERO TRACKING · LOCAL-FIRST · FILE:// READY</span>
     </div>
   </header>
 
   <aside class="origin-hint" id="originHint" hidden>
-    <span>Opening the hosted or installed suite for the first time? Each browser origin has its own local storage — use <strong>Settings → Export / Import</strong> to carry your data over.</span>
+    <span>Opening the hosted or installed Local Sea for the first time? Each browser origin has its own local storage — use <strong>Settings → Export / Import</strong> to carry your data over.</span>
     <button type="button" class="btn btn-sm" id="originHintDismiss">Dismiss</button>
   </aside>
 
@@ -1860,7 +2419,7 @@ textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
       <div class="search-box">
         <span class="search-icon" aria-hidden="true">⌕</span>
         <input id="q" type="search" placeholder="Search 106 tools by name, task, or topic…" autocomplete="off" aria-label="Filter tools">
-        <kbd class="search-kbd" aria-hidden="true">/ to search</kbd>
+        <kbd class="search-kbd" aria-hidden="true">/ search</kbd>
       </div>
       <div class="toolbar-right">
         <button type="button" class="cat-pill" id="fltOffline" aria-pressed="false" title="Show only tools that make zero network requests">⚡ Offline only</button>
@@ -1877,19 +2436,28 @@ textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
     </div>
   </div>
 
-  <section class="quick-sec" id="favSec" aria-labelledby="favHead" hidden>
-    <div class="quick-head">
-      <h2 id="favHead">★ Favorites</h2>
+  <section class="quick-sec os-window" id="favSec" aria-labelledby="favHead" hidden>
+    <div class="win-titlebar bar-games">
+      <h2 class="win-title" id="favHead">★ FAVORITES.DIR</h2>
+      <div class="win-actions">
+        <span class="led live" id="favLed">0 PINNED</span>
+      </div>
     </div>
-    <div class="tool-grid" id="favGrid"></div>
+    <div class="win-body">
+      <div class="tool-grid" id="favGrid"></div>
+    </div>
   </section>
 
-  <section class="quick-sec" id="recSec" aria-labelledby="recHead" hidden>
-    <div class="quick-head">
-      <h2 id="recHead">↺ Recently opened</h2>
-      <button type="button" class="rec-clear" id="recClear">Clear</button>
+  <section class="quick-sec os-window" id="recSec" aria-labelledby="recHead" hidden>
+    <div class="win-titlebar bar-time">
+      <h2 class="win-title" id="recHead">↺ RECENTS.LOG</h2>
+      <div class="win-actions">
+        <button type="button" class="rec-clear" id="recClear">Clear</button>
+      </div>
     </div>
-    <div class="rec-row" id="recRow"></div>
+    <div class="win-body">
+      <div class="rec-row" id="recRow"></div>
+    </div>
   </section>
 
   <div class="res-status" id="resStatus" aria-live="polite"></div>
@@ -1897,13 +2465,24 @@ textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
   <main id="cats"></main>
 
   <footer>
-    Local Suite 5 (v5.0.0) · Self-contained single-file tools · Preferences and saved state stay in your browser's <code>suite.*</code> localStorage.
+    LOCAL SEA (v1.0.0) // 106 self-contained Seapunk single-file tools · All preferences, locations &amp; caches remain on your device in <code>suite.*</code> localStorage.
   </footer>
 </div>
 
+<nav class="mobile-dock" aria-label="Mobile Quick Navigation">
+  <button type="button" class="dock-btn active" data-dock="all">🌊 ALL</button>
+  <button type="button" class="dock-btn" data-dock="favs">★ FAVS</button>
+  <button type="button" class="dock-btn" data-dock="search">⌕ FIND</button>
+  <button type="button" class="dock-btn" data-dock="sky">⛅ SKY</button>
+  <a class="dock-btn" href="settings.html">⚙ CFG</a>
+</nav>
+
 <script>
-/* Local Suite 5 — core/suite.js
-   One IIFE, one global. Small, boring, dependency-free. Spec: ARCHITECTURE.md §3, DESIGN-V5.md §5. */
+/* Local Sea (v1.0.0) — core/suite.js
+   One IIFE, one global (Suite). Zero external dependencies.
+   Preserves 100% suite.* localStorage compatibility + adds Abyssal Seapunk default,
+   Sunlit Reef 99 light toggle, Calm Mode (suite.calm), pure-CSS atmospheric layers,
+   inline Seapunk SVG sprite sheet, and hardware LED freshness badges. */
 (() => {
 "use strict";
 
@@ -1934,30 +2513,24 @@ function assertNamespaced(key) {
 }
 
 const store = {
-  /* v1 wrote some keys as bare strings ("dark", "F") and some as JSON.
-     Read both: JSON first, raw string when parsing fails. */
   get(key, fallback = null) {
     assertNamespaced(key);
     const raw = backend.getItem(key);
     if (raw === null) return fallback === undefined ? null : fallback;
     try { return JSON.parse(raw); } catch (e) { return raw; }
   },
-  /* Strings are written bare so v1 tools keep reading their keys unchanged. */
   set(key, value) {
     assertNamespaced(key);
     try {
       const raw = typeof value === "string" ? value : JSON.stringify(value);
       backend.setItem(key, raw);
       return backend.getItem(key) === raw;
-    } catch (e) { return false; /* quota exceeded or denied - never fatal */ }
+    } catch (e) { return false; }
   },
-  /* Deletes a key outright (v1 tools used removeItem for unpin/clear flows). */
   remove(key) {
     assertNamespaced(key);
     try { backend.removeItem(key); return backend.getItem(key) === null; } catch (e) { return false; }
   },
-  /* Ordered migrations gated by suite.meta.schemaVersion (ARCHITECTURE.md §6).
-     Baseline v2 = v1 layout, so the suite-wide list starts empty. */
   migrate(fns) {
     const KEY = "suite.meta.schemaVersion";
     let v = store.get(KEY, 0);
@@ -1967,59 +2540,214 @@ const store = {
   }
 };
 
-/* ---- theme: the suite.theme convention (absent = follow system) ---- */
-function activeTheme() {
-  return document.documentElement.dataset.theme ||
-    (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+/* ---- Local Sea Atmospheric Backdrop & Inline Seapunk SVG Sprites ---- */
+const SVG_NS = "http://www.w3.org/2000/svg";
+const SEA_SPRITES = [
+  ["ico-dolphin", "0 0 32 32", [
+    ["path", { d: "M4 22c4-10 14-14 23-10-3 2-5 4-4 7-4-2-9-1-12 3-2 2-5 2-7 0z", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linejoin": "round" }],
+    ["circle", { cx: "20", cy: "13", r: "1.2", fill: "currentColor" }]
+  ]],
+  ["ico-globe", "0 0 32 32", [
+    ["circle", { cx: "16", cy: "16", r: "12", fill: "none", stroke: "currentColor", "stroke-width": "2" }],
+    ["ellipse", { cx: "16", cy: "16", rx: "6", ry: "12", fill: "none", stroke: "currentColor", "stroke-width": "1.5" }],
+    ["line", { x1: "4", y1: "16", x2: "28", y2: "16", stroke: "currentColor", "stroke-width": "1.5" }],
+    ["line", { x1: "6", y1: "10", x2: "26", y2: "10", stroke: "currentColor", "stroke-width": "1.2" }],
+    ["line", { x1: "6", y1: "22", x2: "26", y2: "22", stroke: "currentColor", "stroke-width": "1.2" }]
+  ]],
+  ["ico-palm", "0 0 32 32", [
+    ["path", { d: "M16 28V12M16 12C12 8 7 9 5 12M16 12C20 8 25 9 27 12M16 12C13 6 19 6 22 7M16 12C11 6 8 6 7 7", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round" }],
+    ["path", { d: "M10 28h12", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round" }]
+  ]],
+  ["ico-yinyang", "0 0 32 32", [
+    ["circle", { cx: "16", cy: "16", r: "12", fill: "none", stroke: "currentColor", "stroke-width": "2" }],
+    ["path", { d: "M16 4a6 6 0 0 1 0 12 6 6 0 0 0 0 12", fill: "none", stroke: "currentColor", "stroke-width": "2" }],
+    ["circle", { cx: "16", cy: "10", r: "1.6", fill: "currentColor" }],
+    ["circle", { cx: "16", cy: "22", r: "1.6", fill: "none", stroke: "currentColor", "stroke-width": "1.5" }]
+  ]],
+  ["ico-radar", "0 0 32 32", [
+    ["circle", { cx: "16", cy: "16", r: "11", fill: "none", stroke: "currentColor", "stroke-width": "2" }],
+    ["circle", { cx: "16", cy: "16", r: "6", fill: "none", stroke: "currentColor", "stroke-width": "1.2", "stroke-dasharray": "2 2" }],
+    ["path", { d: "M16 16l8-6", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round" }],
+    ["circle", { cx: "16", cy: "16", r: "2", fill: "currentColor" }]
+  ]],
+  ["ico-hazard", "0 0 32 32", [
+    ["path", { d: "M16 4L3 27h26L16 4z", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linejoin": "round" }],
+    ["line", { x1: "16", y1: "12", x2: "16", y2: "19", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round" }],
+    ["circle", { cx: "16", cy: "23", r: "1.4", fill: "currentColor" }]
+  ]],
+  ["ico-wave", "0 0 32 32", [
+    ["path", { d: "M3 15c4-5 8-5 12 0s8 5 14 0M3 22c4-4 8-4 12 0s8 4 14 0", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round" }]
+  ]],
+  ["ico-money", "0 0 32 32", [
+    ["rect", { x: "4", y: "7", width: "24", height: "18", fill: "none", stroke: "currentColor", "stroke-width": "2" }],
+    ["circle", { cx: "16", cy: "16", r: "4", fill: "none", stroke: "currentColor", "stroke-width": "2" }],
+    ["line", { x1: "7", y1: "11", x2: "9", y2: "11", stroke: "currentColor", "stroke-width": "2" }],
+    ["line", { x1: "23", y1: "21", x2: "25", y2: "21", stroke: "currentColor", "stroke-width": "2" }]
+  ]],
+  ["ico-news", "0 0 32 32", [
+    ["rect", { x: "5", y: "6", width: "22", height: "20", fill: "none", stroke: "currentColor", "stroke-width": "2" }],
+    ["line", { x1: "9", y1: "12", x2: "23", y2: "12", stroke: "currentColor", "stroke-width": "2" }],
+    ["line", { x1: "9", y1: "17", x2: "23", y2: "17", stroke: "currentColor", "stroke-width": "2" }],
+    ["line", { x1: "9", y1: "21", x2: "17", y2: "21", stroke: "currentColor", "stroke-width": "2" }]
+  ]],
+  ["ico-share", "0 0 32 32", [
+    ["path", { d: "M16 5v15M10 11l6-6 6 6M6 21v5h20v-5", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round" }]
+  ]]
+];
+
+function injectSeaAtmosphere() {
+  if (typeof document === "undefined" || !document.body) return;
+  if (!document.querySelector(".caustic-bg")) {
+    const caustic = document.createElement("div");
+    caustic.className = "caustic-bg";
+    caustic.setAttribute("aria-hidden", "true");
+    const grid = document.createElement("div");
+    grid.className = "wireframe-floor";
+    grid.setAttribute("aria-hidden", "true");
+    document.body.prepend(caustic, grid);
+  }
+  if (!document.querySelector(".scanlines")) {
+    const scan = document.createElement("div");
+    scan.className = "scanlines";
+    scan.setAttribute("aria-hidden", "true");
+    document.body.append(scan);
+  }
+  if (!document.getElementById("suiteSeaSprites")) {
+    const svg = document.createElementNS(SVG_NS, "svg");
+    svg.id = "suiteSeaSprites";
+    svg.style.display = "none";
+    svg.setAttribute("aria-hidden", "true");
+    for (const [id, vb, shapes] of SEA_SPRITES) {
+      const sym = document.createElementNS(SVG_NS, "symbol");
+      sym.id = id;
+      sym.setAttribute("viewBox", vb);
+      for (const [tag, attrs] of shapes) {
+        const el = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+        sym.append(el);
+      }
+      svg.append(sym);
+    }
+    document.body.prepend(svg);
+  }
 }
-function paintThemeButtons() {
-  document.querySelectorAll("#themeBtn, .theme-btn").forEach(btn => {
-    btn.setAttribute("aria-pressed", String(activeTheme() === "dark"));
+
+/* ---- Calm / Emergency High-Contrast Mode (suite.calm) ---- */
+const CALM_KEY = "suite.calm";
+function paintCalmButtons() {
+  const on = calm.isOn();
+  document.querySelectorAll("#calmBtn, .calm-btn").forEach(btn => {
+    btn.setAttribute("aria-pressed", String(on));
+    btn.classList.toggle("on", on);
+    btn.title = on ? "Disable Calm Mode (restore Seapunk FX)" : "Enable Calm / High-Contrast Mode (freeze FX)";
   });
 }
+function applyCalmDom(on) {
+  if (on) {
+    document.documentElement.dataset.calm = "on";
+    if (document.body) document.body.classList.add("calm-mode");
+  } else {
+    delete document.documentElement.dataset.calm;
+    if (document.body) document.body.classList.remove("calm-mode");
+  }
+  paintCalmButtons();
+}
+const calm = {
+  isOn() { return store.get(CALM_KEY) === "on"; },
+  set(on) {
+    const val = !!on;
+    if (val) store.set(CALM_KEY, "on");
+    else store.remove(CALM_KEY);
+    applyCalmDom(val);
+    try { window.dispatchEvent(new CustomEvent("suite:calmchange", { detail: { calm: val } })); } catch (e) {}
+    return val;
+  },
+  toggle() { return calm.set(!calm.isOn()); },
+  init() {
+    applyCalmDom(calm.isOn());
+    document.querySelectorAll("#calmBtn, .calm-btn").forEach(btn => {
+      if (btn.dataset.calmBound) return;
+      btn.dataset.calmBound = "1";
+      btn.addEventListener("click", calm.toggle);
+    });
+    paintCalmButtons();
+  }
+};
+
+/* ---- Theme: Abyssal Seapunk default (dark), Sunlit Reef 99 (light), or OS system ---- */
+function activeTheme() {
+  const dt = document.documentElement.dataset.theme;
+  if (dt === "light") return "light";
+  if (dt === "system") {
+    return matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+  }
+  return "dark";
+}
+function paintThemeButtons() {
+  const isDark = activeTheme() === "dark";
+  document.querySelectorAll("#themeBtn, .theme-btn").forEach(btn => {
+    btn.setAttribute("aria-pressed", String(isDark));
+    btn.title = isDark ? "Switch to Sunlit Reef 99 (Light)" : "Switch to Abyssal Seapunk (Dark)";
+  });
+}
+let themeListenersWired = false;
 const theme = {
   init() {
     const saved = store.get("suite.theme");
-    if (saved === "light" || saved === "dark") {
+    if (saved === "light" || saved === "dark" || saved === "system") {
       document.documentElement.dataset.theme = saved;
+    } else {
+      document.documentElement.dataset.theme = "dark";
     }
+    injectSeaAtmosphere();
     document.querySelectorAll("#themeBtn, .theme-btn").forEach(btn => {
-      if (!btn.getAttribute("aria-label")) btn.setAttribute("aria-label", "Toggle light/dark theme");
-      if (!btn.getAttribute("title")) btn.setAttribute("title", "Toggle light/dark theme");
+      if (!btn.getAttribute("aria-label")) btn.setAttribute("aria-label", "Toggle Abyssal dark / Sunlit Reef light theme");
       if (btn.closest(".app-bar, .hub-topbar")) {
         btn.classList.add("icon-btn");
         if (/theme/i.test(btn.textContent)) btn.textContent = "◐";
       }
-      btn.addEventListener("click", theme.toggle);
+      if (!btn.dataset.themeBound) {
+        btn.dataset.themeBound = "1";
+        btn.addEventListener("click", theme.toggle);
+      }
     });
     paintThemeButtons();
     initToolChrome();
+    calm.init();
+    if (!themeListenersWired) {
+      themeListenersWired = true;
+      window.addEventListener("storage", e => {
+        if (e.key === "suite.theme") {
+          const s = store.get("suite.theme");
+          document.documentElement.dataset.theme =
+            (s === "light" || s === "dark" || s === "system") ? s : "dark";
+          paintThemeButtons();
+          try { window.dispatchEvent(new CustomEvent("suite:themechange", { detail: { theme: activeTheme() } })); } catch (_) {}
+        }
+        if (e.key === CALM_KEY) {
+          applyCalmDom(calm.isOn());
+          try { window.dispatchEvent(new CustomEvent("suite:calmchange", { detail: { calm: calm.isOn() } })); } catch (_) {}
+        }
+      });
+    }
   },
   toggle() {
     const next = activeTheme() === "dark" ? "light" : "dark";
     document.documentElement.dataset.theme = next;
     store.set("suite.theme", next);
     paintThemeButtons();
-  }
+    try { window.dispatchEvent(new CustomEvent("suite:themechange", { detail: { theme: next } })); } catch (e) {}
+  },
+  active: activeTheme
 };
 
-/* ---- fetch: one helper for the whole suite ----
-   Returns an envelope {v, t, stale, fromCache}:
-     v         the JSON payload
-     t         epoch ms the payload was fetched
-     stale     true when the network failed and this is the cached fallback -
-               render the "Offline - cached from <time>" card
-     fromCache true when no request was made (fresh within ttl, or stale)
-   Cache lives at localStorage["suite.cache." + cacheKey] as {t, v}
-   (the v1 envelope - v1 caches keep working). ttl is in ms; 0 = always fetch. */
+/* ---- fetch: one helper for the whole suite ---- */
 async function fetchJSON(url, opts = {}) {
   const {
     timeout = 12000, cacheKey = null, ttl = 0, fallbackToCache = true,
     accept = "application/json", tries = 1, headers = {}
   } = opts;
   const fullKey = cacheKey ? "suite.cache." + cacheKey : null;
-  /* A location switch may happen in this or another tab while a request is in
-     flight. Never render or cache a response whose location context changed. */
   const locationAtStart = JSON.stringify(store.get("suite.location"));
 
   let cached = null;
@@ -2054,7 +2782,7 @@ async function fetchJSON(url, opts = {}) {
         return { v, t, stale: false, fromCache: false };
       }
       lastErr = new Error("HTTP " + r.status);
-      if (r.status === 404) break; /* a 404 will not improve on retry */
+      if (r.status === 404) break;
     } catch (e) {
       clearTimeout(timer);
       if (e && e.locationChanged) throw e;
@@ -2064,10 +2792,6 @@ async function fetchJSON(url, opts = {}) {
   }
   if (fallbackToCache && cached) {
     if (JSON.stringify(store.get("suite.location")) !== locationAtStart) {
-      /* Same rejection as the successful-response path above, and it must carry the same
-         marker: callers distinguish "your location context moved, ask again" from a real
-         source failure, and without the flag a stale-cache rejection was indistinguishable
-         from "no cached data exists". */
       const changed = new Error("active location changed during request");
       changed.locationChanged = true;
       throw changed;
@@ -2087,9 +2811,7 @@ function liveRegion(el) {
   return el;
 }
 
-/* ---- shared locations ----
-   suite.location remains the active-location mirror, so every v1/v2 tool keeps
-   working unchanged. suite.locations stores the named collection used by v3. */
+/* ---- shared locations ---- */
 const LOCATIONS_KEY = "suite.locations";
 const LOCATIONS_SCHEMA = 1;
 
@@ -2102,10 +2824,8 @@ function cleanLocation(l) {
   return { lat: +l.lat, lon: +l.lon, label: String(l.label || "").trim() };
 }
 
-/* Only state that is unsafe or derived from the active location is reset.
-   Coordinate/station/query-keyed caches and global feeds remain available. */
 const LOCATION_RESET_KEYS = [
-  "suite.cache.wildfire.all", /* legacy unscoped key; v3 writes coordinate-scoped keys */
+  "suite.cache.wildfire.all",
   "suite.radar.station", "suite.tides.station", "suite.normals.station",
   "suite.state", "suite.alerts.seen"
 ];
@@ -2174,7 +2894,7 @@ function uniqueId(c, label) {
   return id;
 }
 function requireSupported(c) {
-  if (c && c.unsupported) throw new Error("Saved locations were created by a newer Local Suite version");
+  if (c && c.unsupported) throw new Error("Saved locations were created by a newer Local Sea version");
   if (c && c.invalid) throw new Error("Saved locations are damaged; restore a backup before editing them");
   return c;
 }
@@ -2205,33 +2925,17 @@ const loc = {
   }
 };
 
-/* ---- first-run location, acquired once and shared ----
-   The suite has always shared one location; what it never did was acquire the
-   first one for you, so every tool cold-started into a "type a ZIP" card. This
-   asks the browser once — no network request, so it works under every tool's
-   generated CSP and from file:// — and hands the result to loc.set(), which is
-   the same path the manual buttons already use. Off switch: suite.location.auto.
-   A refusal is remembered so the prompt never appears twice. */
 const AUTO_KEY = "suite.location.auto";
 const AUTO_DENIED_KEY = "suite.location.autoDenied";
 const GEO_TIMEOUT_MS = 10000;
 
 Object.assign(loc, {
-  autoEnabled() { return store.get(AUTO_KEY) !== "off"; },   /* absent = on */
-  /* sentinel is non-numeric on purpose: store.get JSON-parses first, so "1"
-     would come back as the number 1 and never match a string compare */
+  autoEnabled() { return store.get(AUTO_KEY) !== "off"; },
   autoDenied() { return store.get(AUTO_DENIED_KEY) === "denied"; },
   setAuto(on) {
-    /* turning it back on is also how you take back a "Block" — otherwise a
-       single misclick would be unrecoverable without the storage viewer */
     if (on) { store.remove(AUTO_DENIED_KEY); return store.remove(AUTO_KEY); }
     return store.set(AUTO_KEY, "off");
   },
-  /* Keep an already-open location tool responsive when Settings, the hub, or
-     another tool changes the shared location in a different tab/window. Reload
-     is the safe default because tools consume location in several shapes and
-     some snapshot it at parse time. The caller may supply a focused re-render
-     callback when it can fully rebind its own state and in-flight work. */
   watch(callback) {
     const refresh = typeof callback === "function"
       ? callback : () => window.location.reload();
@@ -2241,8 +2945,6 @@ Object.assign(loc, {
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
   },
-  /* true when asking could actually get somewhere — used to stay silent rather
-     than paint a "finding you…" state that can never resolve */
   autoPossible() {
     return !loc.get() && loc.autoEnabled() && !loc.autoDenied() &&
       typeof navigator !== "undefined" && !!navigator.geolocation;
@@ -2262,19 +2964,10 @@ Object.assign(loc, {
             try {
               loc.set({ lat, lon, label: "My location (" + lat + ", " + lon + ")" });
             } catch (e) { return done(null); }
-            /* resolve only on a write that actually stuck: a failed write (storage
-               full, denied, private mode) must not report success, or autoBoot
-               would reload into the same empty page forever */
             done(loc.get());
           },
           err => {
-            if (!err || err.code !== 1) return done(null);   // 1 = PERMISSION_DENIED
-            /* Remember only a refusal someone actually made. Automation, headless
-               runs and enterprise policy all report the same code 1 while the
-               permission state is still "prompt" — persisting that would switch
-               the feature off for good for a user who was never asked. When the
-               Permissions API can't say (older Safari rejects for geolocation),
-               treat it as a real refusal: re-prompting on every load is worse. */
+            if (!err || err.code !== 1) return done(null);
             let q = null;
             try {
               q = navigator.permissions && navigator.permissions.query({ name: "geolocation" });
@@ -2293,17 +2986,6 @@ Object.assign(loc, {
       } catch (e) { done(null); }
     });
   },
-  /* Drop-in for a tool's boot: does nothing at all unless this is a genuine cold
-     start, then reloads once the location lands. Reload rather than re-render
-     because tools read the location in a dozen different shapes — several cache
-     it at parse time — and on a cold start there is nothing on screen to lose:
-     the page is showing its empty "set your location" card. Same move those
-     tools already make on the cross-tab storage event.
-
-     But not every tool blocks on a location — geo, elevation, recalls and the
-     station pickers are usable straight away — so anything the user has typed
-     cancels the reload. The location is saved and shared either way; only the
-     free re-render is given up, and the next visit opens on it. */
   autoBoot() {
     if (!loc.autoPossible()) return Promise.resolve(null);
     let typed = false;
@@ -2327,8 +3009,6 @@ Object.assign(loc, {
 });
 
 const locations = {
-  /* Migration is explicit: only v3 entry points (hub/settings) call init().
-     Older tools that merely read suite.location do not gain a surprise key. */
   init() {
     let c = readLocations();
     if (c && (c.unsupported || c.invalid)) return c;
@@ -2420,12 +3100,11 @@ const locations = {
   }
 };
 
-/* ---- API keys: the suite.key.<name> convention (API-AND-RELAY.md §3) ----
-   Officially published demo/public keys only — never a personal key. */
+/* ---- API keys: suite.key.<name> ---- */
 const DEMO_KEYS = {
-  nasa: "DEMO_KEY",              // api.nasa.gov demo tier: 30/hr, 50/day
-  usda: "DEMO_KEY",              // USDA FoodData Central demo tier
-  bart: "MW9S-E7SL-26DU-VV8V"    // BART's officially published public key
+  nasa: "DEMO_KEY",
+  usda: "DEMO_KEY",
+  bart: "MW9S-E7SL-26DU-VV8V"
 };
 function key(name) {
   const v = store.get("suite.key." + name);
@@ -2434,13 +3113,7 @@ function key(name) {
   return { value: null, isDemo: false };
 }
 
-/* ---- favorites & recently used: suite-wide quick access (v4) ----
-   suite.hub.favorites is an array of tool ids; suite.hub.recents is
-   [{id, t}] newest-first, bounded. The per-tool chrome star is injected next
-   to the theme button by theme.init() — every built page already calls it, so
-   no tool needed new markup. The hub renders its own card stars plus the
-   Favorites and Recently used sections; it is excluded here (and Settings is
-   excluded from recents) so "recently used" stays about actual tools. */
+/* ---- favorites, recents & Calm Mode chrome injection ---- */
 const FAV_KEY = "suite.hub.favorites";
 const RECENTS_KEY = "suite.hub.recents";
 const RECENTS_MAX = 10;
@@ -2450,7 +3123,6 @@ function toolId() {
     const file = decodeURIComponent((location.pathname.split("/").pop() || ""));
     const m = file.match(/^([a-z][a-z0-9-]*)\.html$/);
     if (m) return m[1];
-    /* a hosted scope root ("…/local-suite-4/") serves the hub */
     return /\/$/.test(location.pathname) ? "index" : null;
   } catch (e) { return null; }
 }
@@ -2461,7 +3133,6 @@ const favorites = {
     return Array.isArray(v) ? v.filter(x => typeof x === "string" && x) : [];
   },
   has(id) { return favorites.all().includes(id); },
-  /* returns the new state; a write that does not stick reports the old one */
   toggle(id) {
     if (typeof id !== "string" || !id) return false;
     const cur = favorites.all();
@@ -2495,27 +3166,49 @@ function paintFavButtons() {
   });
 }
 
-/* Runs once from theme.init() on every page except the hub: notes the visit in
-   recents and adds the chrome star beside the theme button. */
 function initToolChrome() {
+  const anchor = document.querySelector("#themeBtn, .theme-btn");
   const id = toolId();
+  const appBar = anchor && anchor.closest(".app-bar, .hub-topbar");
+  const actionsGroup = anchor && (
+    anchor.closest(".app-bar-actions, .app-actions, .hub-actions") ||
+    (appBar && appBar.querySelector(".app-bar-actions, .app-actions, .hub-actions"))
+  );
+
+  /* Inject Calm Mode toggle button beside theme button on every page */
+  if (anchor && !document.querySelector("#calmBtn, .calm-btn")) {
+    const cbtn = document.createElement("button");
+    cbtn.type = "button";
+    cbtn.id = "calmBtn";
+    cbtn.className = (actionsGroup || appBar) ? "calm-btn icon-btn" : "calm-btn";
+    cbtn.textContent = "⚡";
+    cbtn.setAttribute("aria-label", "Toggle Calm / High-Contrast Mode");
+    cbtn.setAttribute("aria-pressed", String(calm.isOn()));
+    if (actionsGroup && actionsGroup.contains(anchor)) {
+      anchor.insertAdjacentElement("beforebegin", cbtn);
+    } else if (actionsGroup) {
+      actionsGroup.append(cbtn);
+    } else {
+      anchor.insertAdjacentElement("afterend", cbtn);
+    }
+  }
+
   if (!id || id === "index") return;
   recents.record(id);
-  const anchor = document.querySelector("#themeBtn, .theme-btn");
   if (!anchor || document.querySelector(".fav-btn")) return;
-  const appBar = anchor.closest(".app-bar");
-  const actionsGroup = anchor.closest(".app-bar-actions, .app-actions") ||
-    (appBar && appBar.querySelector(".app-bar-actions, .app-actions"));
+
   const btn = document.createElement("button");
   btn.type = "button";
   btn.className = (actionsGroup || appBar) ? "fav-btn icon-btn" : "fav-btn";
   btn.dataset.tool = id;
   btn.title = "Favorite this tool";
-  btn.setAttribute("aria-label", "Favorite this tool — favorites appear first on the suite hub");
+  btn.setAttribute("aria-label", "Favorite this tool — favorites appear first on the Local Sea hub");
   btn.addEventListener("click", () => { favorites.toggle(id); paintFavButtons(); });
+  const calmAnchor = actionsGroup && actionsGroup.querySelector("#calmBtn, .calm-btn");
   if (actionsGroup) {
-    if (actionsGroup.contains(anchor)) {
-      anchor.insertAdjacentElement("beforebegin", btn);
+    const target = (calmAnchor && actionsGroup.contains(calmAnchor)) ? calmAnchor : anchor;
+    if (actionsGroup.contains(target)) {
+      target.insertAdjacentElement("beforebegin", btn);
     } else {
       actionsGroup.append(btn);
     }
@@ -2533,8 +3226,7 @@ function initToolChrome() {
   window.addEventListener("storage", e => { if (e.key === FAV_KEY) paintFavButtons(); });
 }
 
-/* ---- optional power-user relay (API-AND-RELAY.md §6) ----
-   Unset for everyone by default: tools use their link-out/embedded paths. */
+/* ---- optional power-user relay ---- */
 function relay(url) {
   const base = store.get("suite.relay.url");
   if (typeof base !== "string" || !base.trim()) return null;
@@ -2542,9 +3234,7 @@ function relay(url) {
   return b + (b.includes("?") ? "&" : "?") + "url=" + encodeURIComponent(url);
 }
 
-/* ---- v5 shared UI helpers (DESIGN-V5.md §5) ----
-   Small, dependency-free DOM helpers for consistent state rendering,
-   freshness/offline badges, and polite toast notifications. */
+/* ---- Shared UI helpers (Local Sea LED freshness, OS state boxes, toasts) ---- */
 function fmtTime(ms) {
   if (!isFinite(ms)) return "";
   const d = new Date(ms);
@@ -2565,22 +3255,20 @@ function relTime(ms) {
 }
 
 const STATE_DEFAULTS = {
-  loading:         { title: "Loading…", message: "Fetching data…" },
-  empty:           { title: "Nothing here yet", message: "" },
-  error:           { title: "Couldn't load data", message: "Check your connection and try again." },
-  offline:         { title: "Offline", message: "Network is unavailable and no cached copy exists yet." },
-  "needs-key":     { title: "Free API key needed", message: "Add your free personal API key in Suite Settings to use this data source." },
-  key:             { title: "Free API key needed", message: "Add your free personal API key in Suite Settings to use this data source." },
-  "needs-location":{ title: "Location needed", message: "Set your shared location to load local conditions." },
-  location:        { title: "Location needed", message: "Set your shared location to load local conditions." },
-  info:            { title: "", message: "" }
+  loading:          { title: "Loading…", message: "Fetching telemetry…" },
+  empty:            { title: "Nothing here yet", message: "" },
+  error:            { title: "Couldn't load data", message: "Check your connection and try again." },
+  offline:          { title: "Offline", message: "Network is unavailable and no cached copy exists yet." },
+  "needs-key":      { title: "Free API key needed", message: "Add your free personal API key in Local Sea Settings to use this data source." },
+  key:              { title: "Free API key needed", message: "Add your free personal API key in Local Sea Settings to use this data source." },
+  "needs-location": { title: "Location needed", message: "Set your shared location to load local conditions." },
+  location:         { title: "Location needed", message: "Set your shared location to load local conditions." },
+  info:             { title: "", message: "" }
 };
 
 const ui = {
   fmtTime,
   relTime,
-  /* Render a standard state box inside el:
-     Suite.ui.state(el, { kind, title, message, detail, actions }) */
   state(el, opts = {}) {
     if (!el) return null;
     liveRegion(el);
@@ -2651,32 +3339,30 @@ const ui = {
     return box;
   },
 
-  /* Render or return an honest freshness / cache / offline badge:
-     Suite.ui.freshness(el, { t, stale, fromCache, label }) */
   freshness(targetOrOpts, maybeOpts) {
     const hasEl = targetOrOpts && typeof targetOrOpts === "object" && "nodeType" in targetOrOpts;
     const el = hasEl ? targetOrOpts : null;
     const o = (hasEl ? maybeOpts : targetOrOpts) || {};
     const stamp = o.t ? fmtTime(o.t) : "";
     let text = o.label || "";
-    let cls = "badge-fresh";
+    let cls = "badge-fresh led live";
     let dotCls = "ok";
 
     if (o.error) {
-      text = text || "Unavailable";
-      cls = "badge-offline";
+      text = text || "ERR · UNAVAILABLE";
+      cls = "badge-offline led offline";
       dotCls = "err";
     } else if (o.stale || o.offline) {
-      text = text || (stamp ? "Offline — cached from " + stamp : "Offline — cached data");
-      cls = "badge-stale";
+      text = text || (stamp ? "OFFLINE · CACHED " + stamp : "OFFLINE · CACHED");
+      cls = "badge-stale led cached";
       dotCls = "stale";
     } else if (o.fromCache) {
-      text = text || (stamp ? "Cached · " + stamp : "Cached");
-      cls = "badge-ok";
+      text = text || (stamp ? "CACHED · " + stamp : "CACHED");
+      cls = "badge-ok led cached";
       dotCls = "ok";
     } else {
-      text = text || (stamp ? "Updated " + stamp : "Live");
-      cls = "badge-fresh";
+      text = text || (stamp ? "LIVE · " + stamp : "LIVE");
+      cls = "badge-fresh led live";
       dotCls = "ok";
     }
 
@@ -2697,8 +3383,6 @@ const ui = {
     return badge;
   },
 
-  /* Polite, auto-dismissing toast notification:
-     Suite.ui.toast("Copied to clipboard", { kind: "ok", duration: 2400 }) */
   toast(message, opts = {}) {
     if (typeof document === "undefined" || !document.body) return null;
     let region = document.getElementById("suiteToastRegion");
@@ -2719,12 +3403,10 @@ const ui = {
   }
 };
 
-window.Suite = { theme, fetchJSON, store, esc, liveRegion, location: loc, locations,
+window.Suite = { theme, calm, fetchJSON, store, esc, liveRegion, location: loc, locations,
   favorites, favs: favorites, recents, key, relay, ui };
 
-/* ---- PWA registration (PWA.md §1) — inert from file://, forever ----
-   The .catch keeps a failed registration from ever costing console noise on a
-   page that works perfectly well without the service worker. */
+/* ---- PWA registration (PWA.md §1) — inert from file://, forever ---- */
 if (location.protocol.startsWith("http") && "serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js").catch(() => {});
 }
@@ -2738,47 +3420,55 @@ Suite.store.migrate([]);
 const TOOLS = /* @suite:tools */[{"id": "focus", "file": "focus.html", "name": "Focus Timer", "cat": "time", "cx": "S", "desc": "Pomodoro with gentle WebAudio chimes and a big calm clock.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.focus.settings", "suite.focus.log"], "cacheTtlMin": null, "since": "v1", "flags": ["xp"]}, {"id": "weather", "file": "weather.html", "name": "Weather Station", "cat": "sky", "cx": "M", "desc": "Current conditions, forecast and details for your saved location. The original.", "network": "cors-open", "key": null, "endpoints": ["https://api.weather.gov", "https://api.zippopotam.us", "https://radar.weather.gov"], "storage": ["suite.theme", "suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.units", "suite.cache.weather.*"], "cacheTtlMin": 10, "since": "v1", "flags": []}, {"id": "almanac", "file": "almanac.html", "name": "Sun & Moon Almanac", "cat": "sky", "cx": "M", "desc": "Sunrise, golden hour, moon phase, solstice countdowns — all computed in the file.", "network": "offline", "key": null, "endpoints": ["https://api.zippopotam.us"], "storage": ["suite.theme", "suite.location", "suite.location.auto", "suite.location.autoDenied"], "cacheTtlMin": null, "since": "v1", "flags": []}, {"id": "holidays", "file": "holidays.html", "name": "Holiday & Observance Calendar", "cat": "time", "cx": "S", "desc": "Federal holidays, DST changes, long-weekend countdowns.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme"], "cacheTtlMin": null, "since": "v1", "flags": []}, {"id": "voting", "file": "voting.html", "name": "Election & Voting Info", "cat": "civic", "cx": "S", "desc": "Registration deadlines and lookup links for your state, refreshed each cycle.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.voting.state", "suite.location"], "cacheTtlMin": null, "since": "v1", "flags": ["static-curated"]}, {"id": "emergency", "file": "emergency.html", "name": "Emergency Quick-Reference", "cat": "health", "cx": "S", "desc": "Printable family emergency card, 110 BPM CPR metronome with cycle counter, searchable first-aid reference, and persisted readiness checklists.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.emergency.card"], "cacheTtlMin": null, "since": "v1", "flags": []}, {"id": "convert", "file": "convert.html", "name": "Unit & Kitchen Converter", "cat": "work", "cx": "S", "desc": "Cooking volumes and weights, temperatures, \"half this recipe.\"", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme"], "cacheTtlMin": null, "since": "v1", "flags": []}, {"id": "worldclock", "file": "worldclock.html", "name": "World Clock & Meeting Planner", "cat": "time", "cx": "S", "desc": "Your people's time zones as clocks, plus a civil-hour meeting slider.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.worldclock.zones"], "cacheTtlMin": null, "since": "v1", "flags": []}, {"id": "dates", "file": "dates.html", "name": "Countdown & Date Calculator", "cat": "time", "cx": "S", "desc": "Days until anything, business-day math, age calculator.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.dates.countdowns"], "cacheTtlMin": null, "since": "v1", "flags": []}, {"id": "daylight", "file": "daylight.html", "name": "Daylight Planner", "cat": "time", "cx": "M", "desc": "Year-at-a-glance sunrise/sunset curves for your latitude.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.location", "suite.location.auto", "suite.location.autoDenied"], "cacheTtlMin": null, "since": "v1", "flags": []}, {"id": "printables", "file": "printables.html", "name": "Printable Calendar & Planner", "cat": "time", "cx": "S", "desc": "Clean monthly calendars, weekly planners, habit trackers — print CSS.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme"], "cacheTtlMin": null, "since": "v1", "flags": ["print-css"]}, {"id": "tripcost", "file": "tripcost.html", "name": "Trip Cost Estimator", "cat": "travel", "cx": "S", "desc": "Distance + MPG + gas price = what the road trip costs.", "network": "offline", "key": {"name": "eia", "signup": "https://www.eia.gov/opendata/register.php", "demo": false}, "endpoints": ["https://api.eia.gov", "https://router.project-osrm.org"], "storage": ["suite.theme", "suite.tripcost.current", "suite.tripcost.vehicles", "suite.key.eia"], "cacheTtlMin": null, "since": "v1", "flags": []}, {"id": "qr", "file": "qr.html", "name": "QR Code Maker", "cat": "util", "cx": "S", "desc": "Text, URL, or wifi credentials → QR on canvas. Print a sheet.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme"], "cacheTtlMin": null, "since": "v1", "flags": []}, {"id": "text", "file": "text.html", "name": "Text Toolbox", "cat": "util", "cx": "S", "desc": "Counts, case, sort/dedupe, diff, SHA-256, URL/Base64.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme"], "cacheTtlMin": null, "since": "v1", "flags": []}, {"id": "color", "file": "color.html", "name": "Color Studio", "cat": "media", "cx": "M", "desc": "Picker, palettes, WCAG contrast, colors from a photo.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.color.palettes"], "cacheTtlMin": null, "since": "v1", "flags": []}, {"id": "random", "file": "random.html", "name": "Decision Maker", "cat": "work", "cx": "S", "desc": "Dice, coins, spinners, pick-from-list — fair, crypto-random.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme"], "cacheTtlMin": null, "since": "v1", "flags": []}, {"id": "notes", "file": "notes.html", "name": "Notepad That Stays", "cat": "work", "cx": "M", "desc": "Autosaving markdown-ish notes that never leave the machine.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.notes"], "cacheTtlMin": null, "since": "v1", "flags": ["xp"]}, {"id": "dataviewer", "file": "dataviewer.html", "name": "Data Viewer", "cat": "util", "cx": "M", "desc": "Drop a JSON/CSV file → collapsible, searchable table.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme"], "cacheTtlMin": null, "since": "v1", "flags": []}, {"id": "sound", "file": "sound.html", "name": "Sound Machine", "cat": "media", "cx": "M", "desc": "White/pink/brown noise and rain-ish synthesis, sleep timer.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.sound"], "cacheTtlMin": null, "since": "v1", "flags": []}, {"id": "paper", "file": "paper.html", "name": "Paper Generator", "cat": "media", "cx": "S", "desc": "Print-perfect graph, lined, dot-grid, and staff paper.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme"], "cacheTtlMin": null, "since": "v1", "flags": ["print-css"]}, {"id": "timers", "file": "timers.html", "name": "Stopwatch & Kitchen Timers", "cat": "time", "cx": "S", "desc": "Multiple named timers, laps, chimes, big type.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.timers.v1"], "cacheTtlMin": null, "since": "v1", "flags": []}, {"id": "loan", "file": "loan.html", "name": "Mortgage & Loan Workbench", "cat": "money", "cx": "M", "desc": "Amortization, extra-payment what-ifs, refinance compare — all local.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.loan.v1"], "cacheTtlMin": null, "since": "v1", "flags": []}, {"id": "flashcards", "file": "flashcards.html", "name": "Flashcards", "cat": "ref", "cx": "M", "desc": "Spaced-repetition-lite cards in localStorage, JSON/CSV import-export.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.flashcards.v1"], "cacheTtlMin": null, "since": "v1", "flags": ["xp"]}, {"id": "alerts", "file": "alerts.html", "name": "Severe Weather Alert Board", "cat": "sky", "cx": "S", "desc": "Watches and warnings for your area, sorted by severity — turns red when it matters.", "network": "cors-open", "key": null, "endpoints": ["https://api.weather.gov", "https://api.zippopotam.us"], "storage": ["suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.cache.alerts", "suite.alerts.notify", "suite.alerts.seen"], "cacheTtlMin": 5, "since": "v1", "flags": []}, {"id": "radar", "file": "radar.html", "name": "Radar & Satellite Viewer", "cat": "sky", "cx": "S", "desc": "Animated radar loop and GOES satellite imagery for your region.", "network": "cors-open", "key": null, "endpoints": ["https://radar.weather.gov", "https://cdn.star.nesdis.noaa.gov", "https://api.zippopotam.us"], "storage": ["suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.radar.station", "suite.radar.sector", "suite.radar.product"], "cacheTtlMin": null, "since": "v1", "flags": []}, {"id": "air", "file": "air.html", "name": "Air Quality & UV Panel", "cat": "sky", "cx": "S", "desc": "AQI with pollutant breakdown on the EPA color scale, plus today's UV index.", "network": "cors-open", "key": null, "endpoints": ["https://air-quality-api.open-meteo.com", "https://api.zippopotam.us"], "storage": ["suite.theme", "suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.cache.air"], "cacheTtlMin": 10, "since": "v1", "flags": []}, {"id": "spaceweather", "file": "spaceweather.html", "name": "Space Weather & Aurora", "cat": "sky", "cx": "M", "desc": "Kp index, solar wind, flares, and “can I see the aurora tonight?”", "network": "cors-open", "key": null, "endpoints": ["https://services.swpc.noaa.gov", "https://api.zippopotam.us"], "storage": ["suite.theme", "suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.cache.spaceweather", "suite.cache.spaceweather.*"], "cacheTtlMin": 10, "since": "v1", "flags": []}, {"id": "tides", "file": "tides.html", "name": "Tides & Currents Board", "cat": "sky", "cx": "M", "desc": "Next high/low tides, today's tide curve, and water temperature.", "network": "cors-open", "key": null, "endpoints": ["https://api.tidesandcurrents.noaa.gov"], "storage": ["suite.theme", "suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.tides.station", "suite.cache.tides.*"], "cacheTtlMin": 60, "since": "v1", "flags": []}, {"id": "marine", "file": "marine.html", "name": "Buoy & Marine Conditions", "cat": "sky", "cx": "M", "desc": "Wave height, period, wind and water temp near you.", "network": "cors-open", "key": null, "endpoints": ["https://marine-api.open-meteo.com", "https://api.open-meteo.com", "https://api.zippopotam.us"], "storage": ["suite.theme", "suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.cache.marine.*"], "cacheTtlMin": 30, "since": "v1", "flags": []}, {"id": "normals", "file": "normals.html", "name": "Climate Normals Comparator", "cat": "sky", "cx": "L", "desc": "Today vs. 30-year normals and records: is this month actually unusual?", "network": "cors-open", "key": null, "endpoints": ["https://www.ncei.noaa.gov", "https://api.open-meteo.com", "https://archive-api.open-meteo.com"], "storage": ["suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.normals.station", "suite.cache.normals.*"], "cacheTtlMin": 10080, "since": "v1", "flags": []}, {"id": "quakes", "file": "quakes.html", "name": "Earthquake Monitor", "cat": "earth", "cx": "S", "desc": "Live quake list and map, filterable by magnitude and distance from you.", "network": "cors-open", "key": null, "endpoints": ["https://earthquake.usgs.gov", "https://api.zippopotam.us"], "storage": ["suite.theme", "suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.quakes.feed", "suite.quakes.minMag", "suite.quakes.maxDist", "suite.quakes.seen", "suite.cache.quakes.*"], "cacheTtlMin": 5, "since": "v1", "flags": []}, {"id": "rivers", "file": "rivers.html", "name": "River & Streamflow Gauges", "cat": "earth", "cx": "M", "desc": "Gauge height and flow for your rivers, with flood-stage context.", "network": "cors-open", "key": null, "endpoints": ["https://api.waterdata.usgs.gov", "https://api.zippopotam.us"], "storage": ["suite.theme", "suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.rivers.favs", "suite.cache.rivers.*"], "cacheTtlMin": 15, "since": "v1", "flags": []}, {"id": "flood", "file": "flood.html", "name": "Flood Risk & Conditions", "cat": "earth", "cx": "L", "desc": "FEMA flood-zone screening for one exact U.S. point, with active flood alerts and nearby forecast gauges.", "network": "cors-open", "key": null, "endpoints": ["https://hazards.fema.gov", "https://api.weather.gov", "https://api.water.noaa.gov", "https://geocoding.geo.census.gov"], "scriptEndpoints": ["https://geocoding.geo.census.gov"], "storage": ["suite.theme", "suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.flood.target", "suite.cache.flood.*"], "cacheTtlMin": 5, "since": "v4.1", "flags": []}, {"id": "wildfire", "file": "wildfire.html", "name": "Wildfire Watchboard", "cat": "earth", "cx": "M", "desc": "Active large fires near you: size, containment, distance.", "network": "cors-open", "key": null, "endpoints": ["https://services3.arcgis.com", "https://api.zippopotam.us"], "storage": ["suite.theme", "suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.wildfire.radius", "suite.wildfire.sort", "suite.cache.wildfire.*"], "cacheTtlMin": 30, "since": "v1", "flags": []}, {"id": "drought", "file": "drought.html", "name": "Drought Monitor", "cat": "earth", "cx": "S", "desc": "Your county's drought category and its trend over the year.", "network": "cors-open", "key": null, "endpoints": ["https://services9.arcgis.com", "https://geo.fcc.gov", "https://api.zippopotam.us"], "storage": ["suite.theme", "suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.cache.drought.*"], "cacheTtlMin": 1440, "since": "v1", "flags": []}, {"id": "volcano", "file": "volcano.html", "name": "Volcano Status Board", "cat": "earth", "cx": "S", "desc": "US volcanoes at elevated alert. Quietly reassuring, most days.", "network": "cors-open", "key": null, "endpoints": ["https://volcanoes.usgs.gov", "https://api.zippopotam.us"], "storage": ["suite.theme", "suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.cache.volcano.*"], "cacheTtlMin": 60, "since": "v1", "flags": []}, {"id": "snow", "file": "snow.html", "name": "Snowpack & SNOTEL", "cat": "earth", "cx": "M", "desc": "Mountain snow depth and snow-water equivalent from SNOTEL stations.", "network": "cors-open", "key": null, "endpoints": ["https://wcc.sc.egov.usda.gov", "https://api.zippopotam.us"], "storage": ["suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.pref.snow.fav", "suite.cache.snow.*"], "cacheTtlMin": 60, "since": "v1", "flags": []}, {"id": "wildlife", "file": "wildlife.html", "name": "Wildlife Sightings Nearby", "cat": "earth", "cx": "S", "desc": "Recent bird and wildlife observations around you.", "network": "cors-open", "key": {"name": "ebird", "signup": "https://ebird.org/api/keygen", "demo": false}, "endpoints": ["https://api.inaturalist.org", "https://inaturalist-open-data.s3.amazonaws.com", "https://static.inaturalist.org", "https://api.ebird.org", "https://api.zippopotam.us"], "storage": ["suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.key.ebird", "suite.cache.wildlife.*"], "cacheTtlMin": 30, "since": "v1", "flags": []}, {"id": "iss", "file": "iss.html", "name": "ISS Tracker", "cat": "space", "cx": "S", "desc": "Where the Space Station is right now, and when it passes over you.", "network": "cors-open", "key": null, "endpoints": ["https://api.wheretheiss.at", "https://api.zippopotam.us"], "storage": ["suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.cache.iss.*", "suite.theme"], "cacheTtlMin": 0, "since": "v1", "flags": []}, {"id": "asteroids", "file": "asteroids.html", "name": "Near-Earth Asteroid Watch", "cat": "space", "cx": "S", "desc": "Today's close approaches in lunar distances. Perspective with breakfast.", "network": "keyed", "key": {"name": "nasa", "signup": "https://api.nasa.gov", "demo": true}, "endpoints": ["https://api.nasa.gov"], "storage": ["suite.theme", "suite.key.nasa", "suite.cache.asteroids.*"], "cacheTtlMin": 1440, "since": "v1", "flags": ["rl"]}, {"id": "fedregister", "file": "fedregister.html", "name": "Federal Register Daily", "cat": "civic", "cx": "S", "desc": "What the federal government published today, filterable by agency.", "network": "cors-open", "key": null, "endpoints": ["https://www.federalregister.gov"], "storage": ["suite.theme", "suite.cache.fedregister.*"], "cacheTtlMin": 60, "since": "v1", "flags": []}, {"id": "recalls", "file": "recalls.html", "name": "Recall Radar", "cat": "civic", "cx": "M", "desc": "Food, vehicle, and product recalls that reach your household — one board.", "network": "cors-open", "key": null, "endpoints": ["https://api.fda.gov", "https://api.nhtsa.gov", "https://www.saferproducts.gov"], "storage": ["suite.theme", "suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.state", "suite.cars", "suite.cache.recalls.*"], "cacheTtlMin": 360, "since": "v1", "flags": []}, {"id": "treasury", "file": "treasury.html", "name": "Treasury & Debt Dashboard", "cat": "civic", "cx": "S", "desc": "Debt to the penny and the country's balance sheet at a glance.", "network": "cors-open", "key": null, "endpoints": ["https://api.fiscaldata.treasury.gov"], "storage": ["suite.theme", "suite.cache.treasury.latest", "suite.cache.treasury.series", "suite.cache.treasury.rates", "suite.cache.treasury.auctions"], "cacheTtlMin": 1440, "since": "v1", "flags": []}, {"id": "yields", "file": "yields.html", "name": "Treasury Yields & Savings", "cat": "money", "cx": "M", "desc": "The yield curve today vs. last quarter — the “move my savings?” glance.", "network": "cors-open", "key": null, "endpoints": ["https://api.fiscaldata.treasury.gov"], "storage": ["suite.theme", "suite.cache.yields.auctions", "suite.cache.yields.compare"], "cacheTtlMin": 1440, "since": "v1", "flags": []}, {"id": "currency", "file": "currency.html", "name": "Exchange Rate Board", "cat": "money", "cx": "S", "desc": "Currency board and converter with 30-day trend.", "network": "cors-open", "key": null, "endpoints": ["https://api.frankfurter.dev", "https://open.er-api.com"], "storage": ["suite.theme", "suite.cache.currency.latest", "suite.cache.currency.trend.*"], "cacheTtlMin": 1440, "since": "v1", "flags": []}, {"id": "illness", "file": "illness.html", "name": "Illness Activity Tracker", "cat": "health", "cx": "M", "desc": "Flu activity and COVID wastewater trend for your state.", "network": "cors-open", "key": null, "endpoints": ["https://data.cdc.gov"], "storage": ["suite.theme", "suite.state", "suite.location", "suite.cache.illness.ww.*", "suite.cache.illness.adm.*"], "cacheTtlMin": 1440, "since": "v1", "flags": []}, {"id": "medicine", "file": "medicine.html", "name": "Medicine Cabinet Lookup", "cat": "health", "cx": "M", "desc": "Drug label info in plain language: uses, warnings, recalls.", "network": "cors-open", "key": null, "endpoints": ["https://api.fda.gov"], "storage": ["suite.theme", "suite.medicine.history", "suite.cache.medicine.*"], "cacheTtlMin": 1440, "since": "v1", "flags": []}, {"id": "foodrecalls", "file": "foodrecalls.html", "name": "Food Recall Alerts", "cat": "health", "cx": "S", "desc": "Slim food-only recall board filtered to your state.", "network": "cors-open", "key": null, "endpoints": ["https://api.fda.gov"], "storage": ["suite.location", "suite.state", "suite.cache.foodrecalls.*"], "cacheTtlMin": 720, "since": "v1", "flags": []}, {"id": "dictionary", "file": "dictionary.html", "name": "Dictionary & Thesaurus", "cat": "ref", "cx": "S", "desc": "Instant definitions and synonyms — the no-ads dictionary.", "network": "cors-open", "key": null, "endpoints": ["https://api.dictionaryapi.dev", "https://en.wiktionary.org"], "storage": ["suite.dictionary.history", "suite.cache.dictionary.*"], "cacheTtlMin": 10080, "since": "v1", "flags": ["ea"]}, {"id": "wiki", "file": "wiki.html", "name": "Wikipedia Reader", "cat": "ref", "cx": "M", "desc": "Clean reader for summaries and articles; random button; on-this-day.", "network": "cors-open", "key": null, "endpoints": ["https://en.wikipedia.org", "https://upload.wikimedia.org", "https://thumb.wikimedia.org"], "storage": ["suite.theme", "suite.wiki.readlist", "suite.cache.wiki.*"], "cacheTtlMin": 1440, "since": "v1", "flags": ["ea"]}, {"id": "zip", "file": "zip.html", "name": "ZIP & Area Code Lookup", "cat": "ref", "cx": "S", "desc": "ZIP ↔ city/coordinates; area code → region.", "network": "cors-open", "key": null, "endpoints": ["https://api.zippopotam.us"], "storage": ["suite.theme", "suite.location", "suite.cache.zip.*"], "cacheTtlMin": 10080, "since": "v1", "flags": []}, {"id": "factbook", "file": "factbook.html", "name": "Country & State Factbook", "cat": "ref", "cx": "S", "desc": "Flags, capitals, populations, currencies; Census facts for states.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme"], "cacheTtlMin": null, "since": "v1", "flags": ["ea"]}, {"id": "books", "file": "books.html", "name": "Book & Library Lookup", "cat": "ref", "cx": "S", "desc": "Search books and editions, covers, ISBN lookup, read-next list.", "network": "cors-open", "key": null, "endpoints": ["https://openlibrary.org", "https://covers.openlibrary.org", "https://www.googleapis.com", "https://books.google.com"], "storage": ["suite.theme", "suite.books.readnext", "suite.cache.books.*"], "cacheTtlMin": 10080, "since": "v1", "flags": []}, {"id": "art", "file": "art.html", "name": "Museum Postcard", "cat": "media", "cx": "S", "desc": "A daily open-access artwork. APOD for art. (Met JSON blocks fetch — images don't.)", "network": "cors-open", "key": null, "endpoints": ["https://api.artic.edu", "https://www.artic.edu", "https://images.metmuseum.org"], "storage": ["suite.theme", "suite.art.favorites", "suite.cache.art.pool:*", "suite.cache.art.search:*"], "cacheTtlMin": 1440, "since": "v1", "flags": ["ea"]}, {"id": "geo", "file": "geo.html", "name": "Geocoder & Coordinate Toolbox", "cat": "travel", "cx": "S", "desc": "Address ↔ coordinates, distance/bearing, DMS conversions.", "network": "cors-open", "key": null, "endpoints": ["https://geocoding-api.open-meteo.com", "https://nominatim.openstreetmap.org", "https://geocoding.geo.census.gov"], "storage": ["suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.cache.geo.*"], "cacheTtlMin": 10080, "since": "v1", "flags": [], "scriptEndpoints": ["https://geocoding.geo.census.gov"]}, {"id": "elevation", "file": "elevation.html", "name": "Elevation Profiler", "cat": "travel", "cx": "S", "desc": "Elevation for any point; profile between two points.", "network": "cors-open", "key": null, "endpoints": ["https://epqs.nationalmap.gov", "https://api.open-elevation.com"], "storage": ["suite.theme", "suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.cache.elevation.*"], "cacheTtlMin": 10080, "since": "v1", "flags": []}, {"id": "network", "file": "network.html", "name": "What's My Network", "cat": "util", "cx": "S", "desc": "Public IP, ISP, and a latency sparkline — \"is it my wifi or the site?\"", "network": "cors-open", "key": null, "endpoints": ["https://api.ipify.org", "https://ipapi.co", "https://cloudflare.com", "https://www.google.com", "https://api.weather.gov", "https://en.wikipedia.org"], "storage": ["suite.theme", "suite.cache.network.geo", "suite.cache.network.ip"], "cacheTtlMin": 60, "since": "v1", "flags": []}, {"id": "apod", "file": "apod.html", "name": "Astronomy Picture of the Day", "cat": "space", "cx": "S", "desc": "NASA’s APOD with its explanation — a serene new-tab page.", "network": "keyed", "key": {"name": "nasa", "signup": "https://api.nasa.gov", "demo": true}, "endpoints": ["https://api.nasa.gov", "https://apod.nasa.gov", "https://img.youtube.com", "https://i.vimeocdn.com", "https://science.nasa.gov"], "storage": ["suite.theme", "suite.key.nasa", "suite.cache.apod.*"], "cacheTtlMin": 1440, "since": "v1", "flags": ["rl"]}, {"id": "nutrition", "file": "nutrition.html", "name": "Nutrition Lookup", "cat": "health", "cx": "M", "desc": "Search a food, get calories and nutrients; compare two foods.", "network": "keyed", "key": {"name": "usda", "signup": "https://fdc.nal.usda.gov/api-key-signup", "demo": true}, "endpoints": ["https://api.nal.usda.gov"], "storage": ["suite.theme", "suite.key.usda", "suite.cache.nutrition.*"], "cacheTtlMin": 10080, "since": "v1", "flags": ["rl"]}, {"id": "congress", "file": "congress.html", "name": "Congress Tracker", "cat": "civic", "cx": "M", "desc": "Recent bills, what passed this week, your delegation's activity.", "network": "keyed", "key": {"name": "congress", "signup": "https://api.congress.gov/sign-up/", "demo": false}, "endpoints": ["https://api.congress.gov"], "storage": ["suite.theme", "suite.key.congress", "suite.state", "suite.cache.congress.*"], "cacheTtlMin": 360, "since": "v1", "flags": []}, {"id": "gas", "file": "gas.html", "name": "Gas Price Tracker", "cat": "money", "cx": "S", "desc": "National and regional gas/diesel averages with trend lines.", "network": "keyed", "key": {"name": "eia", "signup": "https://www.eia.gov/opendata/register.php", "demo": false}, "endpoints": ["https://api.eia.gov"], "storage": ["suite.theme", "suite.key.eia", "suite.cache.gas.*"], "cacheTtlMin": 1440, "since": "v1", "flags": []}, {"id": "parks", "file": "parks.html", "name": "National Parks Explorer", "cat": "travel", "cx": "S", "desc": "Complete NPS explorer: alerts, trip planning, activities, learning, media, maps, and reference data.", "network": "keyed", "key": {"name": "nps", "signup": "https://www.nps.gov/subjects/developer/get-started.htm", "demo": false}, "endpoints": ["https://developer.nps.gov", "https://www.nps.gov"], "storage": ["suite.theme", "suite.key.nps", "suite.parks", "suite.cache.parks.*"], "cacheTtlMin": 120, "since": "v1", "flags": []}, {"id": "markets", "file": "markets.html", "name": "Market Snapshot", "cat": "money", "cx": "M", "desc": "Index levels once a day. Honest caveat: free keyless stock data doesn't exist.", "network": "keyed", "key": {"name": "finnhub", "signup": "https://finnhub.io/register", "demo": false}, "endpoints": ["https://api.coingecko.com", "https://finnhub.io"], "storage": ["suite.theme", "suite.key.finnhub", "suite.markets.tickers", "suite.cache.markets.crypto", "suite.cache.markets.stock.*", "suite.cache.markets.throttle"], "cacheTtlMin": 1440, "since": "v1", "flags": ["rl"]}, {"id": "launches", "file": "launches.html", "name": "Rocket Launch Schedule", "cat": "space", "cx": "S", "desc": "Upcoming launches worldwide with countdowns and mission blurbs.", "network": "cors-open", "key": null, "endpoints": ["https://ll.thespacedevs.com"], "storage": ["suite.theme", "suite.cache.launches.upcoming", "suite.launches.backoffUntil"], "cacheTtlMin": 60, "since": "v1", "flags": ["rl"]}, {"id": "nearby", "file": "nearby.html", "name": "Nearby Finder", "cat": "travel", "cx": "L", "desc": "Nearest pharmacy, EV charger, playground, library — from OpenStreetMap.", "network": "cors-open", "key": null, "endpoints": ["https://overpass-api.de", "https://overpass.kumi.systems", "https://tile.openstreetmap.org", "https://api.zippopotam.us"], "storage": ["suite.theme", "suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.cache.nearby.*"], "cacheTtlMin": 60, "since": "v1", "flags": ["rl"]}, {"id": "airport", "file": "airport.html", "name": "Airport & Flight-Weather Board", "cat": "travel", "cx": "M", "desc": "METARs/TAFs decoded to plain English, plus FAA delay status.", "network": "blocked", "key": null, "endpoints": [], "storage": ["suite.airports", "suite.cache.airport.metars", "suite.relay.url", "suite.relay"], "cacheTtlMin": null, "since": "v1", "flags": []}, {"id": "flight", "file": "flight.html", "name": "Flight Tracker", "cat": "travel", "cx": "M", "desc": "Track one dated flight's status, last-known position, and estimated arrival.", "network": "keyed", "key": {"name": "aviationstack", "signup": "https://aviationstack.com/signup/free", "demo": false}, "endpoints": ["https://api.aviationstack.com", "https://api.airplanes.live", "https://api.weather.gov", "https://api.open-meteo.com"], "storage": ["suite.theme", "suite.key.aviationstack", "suite.flight.refresh", "suite.flight.usage", "suite.cache.flight.*"], "cacheTtlMin": 1, "since": "v3", "flags": ["rl"]}, {"id": "jobs", "file": "jobs.html", "name": "Jobs & Unemployment Snapshot", "cat": "money", "cx": "S", "desc": "Unemployment rate and the latest jobs-report numbers.", "network": "blocked", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.data.jobs", "suite.relay.url", "suite.relay"], "cacheTtlMin": null, "since": "v1", "flags": ["embedded-data"]}, {"id": "inflation", "file": "inflation.html", "name": "Cost-of-Living Tracker (CPI)", "cat": "money", "cx": "M", "desc": "Headline and core inflation, plus the categories that hit home.", "network": "blocked", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.data.cpi", "suite.relay.url", "suite.relay"], "cacheTtlMin": null, "since": "v1", "flags": ["embedded-data"]}, {"id": "transit", "file": "transit.html", "name": "Transit Departure Board", "cat": "travel", "cx": "L", "desc": "Next departures for your stop, big-type. Scope per city — GTFS varies wildly.", "network": "keyed", "key": {"name": "bart", "signup": "https://api.bart.gov/api/register.aspx", "demo": true}, "endpoints": ["https://api.bart.gov"], "storage": ["suite.theme", "suite.transit.bartStation", "suite.transit.customUrl", "suite.transit.agencyLink", "suite.cache.transit.bartstations", "suite.cache.transit.etd.*", "suite.key.bart", "suite.relay.url"], "cacheTtlMin": 1, "since": "v1", "flags": []}, {"id": "password", "file": "password.html", "name": "Password & Passphrase Generator", "cat": "util", "cx": "S", "desc": "crypto.getRandomValues + embedded EFF wordlist. Sayable passphrases.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme"], "cacheTtlMin": null, "since": "v1", "flags": ["embedded-data"]}, {"id": "word", "file": "word.html", "name": "Word of the Day", "cat": "ref", "cx": "S", "desc": "A daily word with origin; keeps a “words I’ve met” list.", "network": "cors-open", "key": null, "endpoints": ["https://api.dictionaryapi.dev"], "storage": ["suite.word.met", "suite.cache.word.*"], "cacheTtlMin": 1440, "since": "v1", "flags": ["embedded-data", "ea"]}, {"id": "passes", "file": "passes.html", "name": "Satellite Pass Predictor", "cat": "space", "cx": "L", "desc": "When bright satellites cross your backyard sky tonight.", "network": "cors-open", "key": null, "endpoints": ["https://celestrak.org", "https://api.zippopotam.us"], "storage": ["suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.cache.passes.visual", "suite.theme"], "cacheTtlMin": 1440, "since": "v1", "flags": ["embedded-data"]}, {"id": "settings", "file": "settings.html", "name": "Suite Settings", "cat": "util", "cx": "M", "desc": "Backup and restore, guided API-key setup, relay, and storage — the suite's controls.", "network": "keyed", "key": null, "endpoints": ["https://api.nasa.gov", "https://api.congress.gov", "https://api.nal.usda.gov", "https://api.eia.gov", "https://developer.nps.gov", "https://finnhub.io", "https://api.ebird.org", "https://api.bart.gov", "https://api.aviationstack.com"], "storage": ["suite.* (reads/writes all suite keys by design)", "suite.profile.email", "suite.profile.first", "suite.profile.last", "suite.location.auto", "suite.location.autoDenied"], "cacheTtlMin": null, "since": "v2", "flags": []}, {"id": "arcade", "file": "arcade.html", "name": "The Arcade", "cat": "games", "cx": "S", "desc": "Eight playable browser games from the suite's workshop — one bundled locally for offline play plus seven live GitHub Pages cards with inlined art.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.arcade.pins", "suite.arcade.recent"], "cacheTtlMin": null, "since": "v4", "flags": ["embedded-data"]}, {"id": "calc", "file": "calc.html", "name": "Calculator & Percentage Workbench", "cat": "work", "cx": "M", "desc": "An editable calculation tape with percent, tip and split, unit-price, number-base, and duration math — no eval.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.calc.tape", "suite.calc.mode"], "cacheTtlMin": null, "since": "v4", "flags": []}, {"id": "hash", "file": "hash.html", "name": "File Integrity & Hash Desk", "cat": "util", "cx": "S", "desc": "SHA-256/SHA-1/MD5-free checksums for dropped files, computed locally; paste an expected digest to compare.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme"], "cacheTtlMin": null, "since": "v4", "flags": []}, {"id": "checklists", "file": "checklists.html", "name": "Checklist & Routine Tracker", "cat": "work", "cx": "M", "desc": "Reusable lists that reset — packing, groceries, opening/closing routines — with progress that stays local.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.checklists.v1"], "cacheTtlMin": null, "since": "v4", "flags": []}, {"id": "image", "file": "image.html", "name": "Image Toolbox", "cat": "media", "cx": "M", "desc": "Resize, convert, and re-encode photos entirely in the browser; re-encoding drops EXIF metadata.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme"], "cacheTtlMin": null, "since": "v4", "flags": []}, {"id": "ics", "file": "ics.html", "name": "Calendar Event & ICS Maker", "cat": "time", "cx": "M", "desc": "Build events — one-off or recurring — and download a standards-correct .ics file any calendar app can import.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.ics.draft"], "cacheTtlMin": null, "since": "v4", "flags": []}, {"id": "typing", "file": "typing.html", "name": "Typing Speed Trainer", "cat": "ref", "cx": "M", "desc": "Timed typing tests with live WPM and accuracy, a local best-score history, and no words sent anywhere.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.typing.stats"], "cacheTtlMin": null, "since": "v4", "flags": ["embedded-data"]}, {"id": "metronome", "file": "metronome.html", "name": "Metronome & Practice Tones", "cat": "media", "cx": "S", "desc": "A WebAudio metronome with accents and tap-tempo, plus reference tones for tuning by ear.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.metronome.v1"], "cacheTtlMin": null, "since": "v4", "flags": []}, {"id": "periodic", "file": "periodic.html", "name": "Periodic Table", "cat": "ref", "cx": "M", "desc": "All 118 elements with properties, categories, and search — embedded, so it works with zero network.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme"], "cacheTtlMin": null, "since": "v4", "flags": ["embedded-data"]}, {"id": "body", "file": "body.html", "name": "Body Metrics Calculator", "cat": "health", "cx": "S", "desc": "BMI with visual WHO spectrum, Mifflin-St Jeor BMR/TDEE, daily energy/protein references, and Karvonen heart-rate training zones.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.body.v1"], "cacheTtlMin": null, "since": "v4", "flags": []}, {"id": "savings", "file": "savings.html", "name": "Savings & Compound Interest Planner", "cat": "money", "cx": "M", "desc": "Compound growth with monthly contributions, inflation-adjusted balances, and \"when do I reach my goal?\"", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.savings.v1"], "cacheTtlMin": null, "since": "v4", "flags": []}, {"id": "budget", "file": "budget.html", "name": "Household Budget Planner", "cat": "money", "cx": "M", "desc": "Plan monthly income against categorized spending, see the 50/30/20 split, and keep it all on this machine.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.budget.v1"], "cacheTtlMin": null, "since": "v4", "flags": []}, {"id": "recipes", "file": "recipes.html", "name": "Recipe Box", "cat": "work", "cx": "M", "desc": "Your recipes in local storage: scale servings with fraction-aware math, print a clean card, import/export JSON.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.recipes.v1"], "cacheTtlMin": null, "since": "v4", "flags": ["print-css"]}, {"id": "fuellog", "file": "fuellog.html", "name": "Fuel & Mileage Log", "cat": "travel", "cx": "M", "desc": "Log fill-ups, get real MPG and cost-per-mile trends per vehicle — the truth behind the trip estimator.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.fuellog.v1"], "cacheTtlMin": null, "since": "v4", "flags": []}, {"id": "healthlog", "file": "healthlog.html", "name": "Personal Health Log", "cat": "health", "cx": "M", "desc": "Log blood pressure (with 2017 ACC/AHA bands, PP, and MAP), weight, sleep, and notes with 7-day averages, sparklines, clinician summary copy, and CSV export.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.healthlog.v1"], "cacheTtlMin": null, "since": "v4", "flags": []}, {"id": "skyevents", "file": "skyevents.html", "name": "Eclipses & Meteor Showers", "cat": "space", "cx": "S", "desc": "Upcoming solar and lunar eclipses and the year's meteor showers, with dates, peaks, and viewing notes.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme"], "cacheTtlMin": null, "since": "v4", "flags": ["embedded-data", "static-curated"]}, {"id": "dns", "file": "dns.html", "name": "DNS Lookup", "cat": "util", "cx": "S", "desc": "Query any record type over DNS-over-HTTPS and compare Google vs Cloudflare answers side by side.", "network": "cors-open", "key": null, "endpoints": ["https://dns.google", "https://cloudflare-dns.com"], "storage": ["suite.theme", "suite.dns.history", "suite.cache.dns.*"], "cacheTtlMin": 10, "since": "v4", "flags": []}, {"id": "overhead", "file": "overhead.html", "name": "Aircraft Overhead", "cat": "travel", "cx": "M", "desc": "Live ADS-B aircraft near you, sorted by distance, with altitude, heading, and \"what plane is that?\"", "network": "cors-open", "key": null, "endpoints": ["https://api.airplanes.live", "https://api.zippopotam.us"], "storage": ["suite.theme", "suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.cache.overhead.*"], "cacheTtlMin": 1, "since": "v4", "flags": ["rl"]}, {"id": "spending", "file": "spending.html", "name": "Federal Spending Explorer", "cat": "civic", "cx": "M", "desc": "Where federal money goes: top agencies by budgetary resources and award spending in your state, from USAspending.", "network": "cors-open", "key": null, "endpoints": ["https://api.usaspending.gov"], "storage": ["suite.theme", "suite.state", "suite.cache.spending.*"], "cacheTtlMin": 1440, "since": "v4", "flags": []}, {"id": "rhymes", "file": "rhymes.html", "name": "Rhyme & Word Finder", "cat": "ref", "cx": "S", "desc": "Rhymes, near-rhymes, sounds-like, means-like, and \"describes it\" word hunting for writers and lyricists.", "network": "cors-open", "key": null, "endpoints": ["https://api.datamuse.com"], "storage": ["suite.theme", "suite.cache.rhymes.*"], "cacheTtlMin": 10080, "since": "v4", "flags": []}, {"id": "cite", "file": "cite.html", "name": "Citation Builder", "cat": "ref", "cx": "M", "desc": "Paste a DOI or search a title — get APA, MLA, and BibTeX citations with a local reading list.", "network": "cors-open", "key": null, "endpoints": ["https://api.crossref.org"], "storage": ["suite.theme", "suite.cite.list", "suite.cache.cite.*"], "cacheTtlMin": 10080, "since": "v4", "flags": []}, {"id": "weatherhistory", "file": "weatherhistory.html", "name": "Weather Time Machine", "cat": "sky", "cx": "M", "desc": "What the weather actually was on any date since 1940, anywhere — reanalysis history for the day you're curious about.", "network": "cors-open", "key": null, "endpoints": ["https://archive-api.open-meteo.com", "https://geocoding-api.open-meteo.com"], "storage": ["suite.theme", "suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.cache.weatherhistory.*"], "cacheTtlMin": 1440, "since": "v4", "flags": []}, {"id": "tropical", "file": "tropical.html", "name": "Tropical Cyclone Outlook", "cat": "sky", "cx": "M", "desc": "The National Hurricane Center's Atlantic and Pacific outlooks plus any active tropical alerts for your area.", "network": "cors-open", "key": null, "endpoints": ["https://api.weather.gov"], "storage": ["suite.theme", "suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.cache.tropical.*"], "cacheTtlMin": 60, "since": "v4", "flags": []}, {"id": "discussion", "file": "discussion.html", "name": "Forecast Discussion Reader", "cat": "sky", "cx": "S", "desc": "Your local forecast office's Area Forecast Discussion — the meteorologist's own narrative, readable and archived hourly.", "network": "cors-open", "key": null, "endpoints": ["https://api.weather.gov", "https://api.zippopotam.us"], "storage": ["suite.theme", "suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.cache.discussion.*"], "cacheTtlMin": 60, "since": "v4", "flags": []}, {"id": "nasaimages", "file": "nasaimages.html", "name": "NASA Image Library", "cat": "space", "cx": "M", "desc": "Search 140,000+ NASA photos — missions, planets, launches — keyless, with full-size views and honest credits.", "network": "cors-open", "key": null, "endpoints": ["https://images-api.nasa.gov", "https://images-assets.nasa.gov"], "storage": ["suite.theme", "suite.cache.nasaimages.*"], "cacheTtlMin": 1440, "since": "v4", "flags": []}, {"id": "worldbank", "file": "worldbank.html", "name": "Country Indicator Trends", "cat": "ref", "cx": "M", "desc": "GDP, population, life expectancy, and more for any country as sparkline trends from World Bank open data.", "network": "cors-open", "key": null, "endpoints": ["https://api.worldbank.org"], "storage": ["suite.theme", "suite.cache.worldbank.*"], "cacheTtlMin": 10080, "since": "v4", "flags": []}, {"id": "wayback", "file": "wayback.html", "name": "Wayback Machine Lookup", "cat": "util", "cx": "S", "desc": "Check whether a page is archived, find the capture closest to a date, and jump to it on web.archive.org.", "network": "cors-open", "key": null, "endpoints": ["https://archive.org"], "storage": ["suite.theme", "suite.wayback.history", "suite.cache.wayback.*"], "cacheTtlMin": 1440, "since": "v4", "flags": []}, {"id": "optical", "file": "optical.html", "name": "Optical Transfer", "cat": "util", "cx": "L", "desc": "Send files or text screen-to-camera as an endless fountain-coded QR stream, with verified recovery and no network path.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme"], "cacheTtlMin": null, "since": "v4.2", "flags": ["camera-secure-context", "large-inline-asset"], "cspExtra": {"scriptSrc": ["'wasm-unsafe-eval'"], "connectSrc": ["data:"], "imgSrc": ["blob:"], "mediaSrc": ["blob:", "mediastream:"], "workerSrc": ["blob:"]}}, {"id": "audio", "file": "audio.html", "name": "Audio Transfer", "cat": "beta", "cx": "L", "desc": "Send files speaker-to-microphone with C0/R1 audible OFDM, BPSK fountain data, and SHA-256 verified recovery.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme"], "cacheTtlMin": null, "since": "v4.3.2", "flags": ["microphone-secure-context", "audible-output", "large-inline-asset"], "cspExtra": {"scriptSrc": ["data:"], "mediaSrc": ["mediastream:"], "workerSrc": ["blob:"]}}, {"id": "chromalink", "file": "chromalink.html", "name": "ChromaLink", "cat": "beta", "cx": "L", "desc": "Send a file phone-to-phone as animated 8-color frames read by the camera, with RaptorQ fountain recovery and SHA-256 verification.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme"], "cacheTtlMin": null, "since": "v4.3.3", "flags": ["camera-secure-context", "large-inline-asset"], "cspExtra": {"scriptSrc": ["'wasm-unsafe-eval'"], "mediaSrc": ["mediastream:", "blob:"], "workerSrc": ["blob:"]}}, {"id": "optical-beta", "file": "optical-beta.html", "name": "Optical Transfer Beta", "cat": "beta", "cx": "L", "desc": "Test 90/120 FPS camera requests for fountain-coded QR transfer while retaining the stable Optical Transfer tool.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme"], "cacheTtlMin": null, "since": "v4.3.4", "flags": ["camera-secure-context", "large-inline-asset"], "cspExtra": {"scriptSrc": ["'wasm-unsafe-eval'"], "connectSrc": ["data:"], "imgSrc": ["blob:"], "mediaSrc": ["blob:", "mediastream:"], "workerSrc": ["blob:"]}}, {"id": "optical-beta-test-1", "file": "optical-beta-test-1.html", "name": "Optical Transfer Beta Test 1", "cat": "beta", "cx": "L", "desc": "Run the selected H66-R2 faster optical-transfer package with QR V37/2,563-byte frames, ECC L mask 4, 30 presentations/s, processor capture, and adaptive H40 residual recovery.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme"], "cacheTtlMin": null, "since": "v4.3.5", "flags": ["camera-secure-context", "large-inline-asset"], "cspExtra": {"scriptSrc": ["'wasm-unsafe-eval'"], "connectSrc": ["data:"], "imgSrc": ["blob:"], "mediaSrc": ["blob:", "mediastream:"], "workerSrc": ["blob:"]}}]/* /@suite:tools */;
 
 const CATS = [
-  ["sky",    "Weather & Sky",             "⛅", "Local forecasts, severe alerts, radar, air & water quality, tides, and solar & lunar cycles."],
-  ["earth",  "Earth & Hazards",           "🌋", "Earthquakes, volcanoes, wildfires, drought, flood risk, and geological layers."],
-  ["space",  "Space & Astronomy",         "🛰️", "NASA imagery, ISS pass predictions, near-Earth asteroids, Mars rovers, exoplanets, and solar storms."],
-  ["travel", "Outdoors, Travel & Transit","🧭", "National parks, live flights, highway weather, Amtrak trains, ferries, bikeshare, and wildlife sightings."],
-  ["money",  "Money & Economy",           "📈", "Inflation, jobs, Treasury debt, exchange rates, crypto, electricity prices, and energy grids."],
-  ["health", "Health, Food & Safety",     "🩺", "Nutrition facts, FDA recalls & adverse events, clinical trials, Medicare providers, and product safety."],
-  ["civic",  "Civic, Law & Places",       "🏛️", "Census demographics, Congress, federal register, court opinions, state stats, and local representatives."],
-  ["ref",    "Culture & Reference",       "📚", "Wikipedia, dictionary, poetry, books, world museums, trivia, recipes, drinks, and the periodic table."],
-  ["work",   "Writing, Math & Documents", "✍️", "Scratchpad notes, calculator workbench, unit converter, markdown preview, regex, diff, and readable view."],
-  ["time",   "Time, Planning & Routines", "⏱️", "Pomodoro timer, world clock, countdowns, habit streaks, flashcards, and holiday calendars."],
-  ["media",  "Audio, Color & Media",      "🎨", "Metronome, tuner, ambient soundscapes, drone synth, color palettes, contrast checker, and EXIF stripper."],
-  ["util",   "Device, Files & Utilities", "🧰", "Settings, QR codes, passwords, hashes, JSON/CSV tools, DNS & IP lookup, Optical Transfer, and diagnostics."],
-  ["games",  "Games & Decisions",         "🎲", "The Arcade, daily word puzzle, chess board, dice roller, and random decision pickers."],
-  ["beta",   "Experimental & Labs",       "🧪", "Experimental acoustic and optical device-to-device file transfer protocols with explicit claim boundaries."]
+  ["sky",    "Weather & Sky",             "⛅", "NOAA_SKY.EXE",     "Local forecasts, severe alerts, radar, air & water quality, tides, and solar & lunar cycles."],
+  ["earth",  "Earth & Hazards",           "🌋", "EARTH_NET.EXE",    "Earthquakes, volcanoes, wildfires, drought, flood risk, and geological layers."],
+  ["space",  "Space & Astronomy",         "🛰️", "SPACE_LAB.EXE",    "NASA imagery, ISS pass predictions, near-Earth asteroids, sky events, and launches."],
+  ["travel", "Outdoors, Travel & Transit","🧭", "TRAVEL_NAV.SYS",   "National parks, live flights, airports, transit departures, elevation, and wildlife."],
+  ["money",  "Money & Economy",           "📈", "TREASURY_99.XLS",  "Inflation, jobs, Treasury debt, exchange rates, yields, loans, and budgeting."],
+  ["health", "Health, Food & Safety",     "🩺", "HEALTH_RX.SYS",    "Nutrition facts, FDA recalls, emergency reference, body metrics, and health logs."],
+  ["civic",  "Civic, Law & Places",       "🏛️", "CIVIC_WIRE.EXE",   "Federal Register, Congress, spending, recalls, and voting info."],
+  ["ref",    "Culture & Reference",       "📚", "ARCHIVE_REF.DIR",  "Wikipedia, dictionary, books, periodic table, citations, factbook, and flashcards."],
+  ["work",   "Writing, Math & Documents", "✍️", "WORKBENCH.EXE",    "Scratchpad notes, calculator workbench, unit converter, checklists, and recipes."],
+  ["time",   "Time, Planning & Routines", "⏱️", "CHRONO_99.SYS",    "Focus timer, world clock, daylight, dates, holidays, printables, and calendar ICS."],
+  ["media",  "Audio, Color & Media",      "🎨", "MEDIA_SYNTH.EXE",  "Metronome, ambient sound, color studio, art explorer, paper templates, and image toolbox."],
+  ["util",   "Device, Files & Utilities", "🧰", "SYSTEM_UTIL.CFG",  "Settings, QR codes, passwords, hashes, data viewer, DNS, network, and Optical Transfer."],
+  ["games",  "Games & Decisions",         "🎲", "ARCADE_99.ROM",    "The Arcade — eight curated browser games including bundled offline Mushroom Death Garden."],
+  ["beta",   "Experimental & Labs",       "🧪", "BETA_LABS.BIN",    "Experimental acoustic and optical device-to-device file transfer protocols with explicit claim boundaries."]
 ];
 
 const TOOL_ICONS = {
-  "weather": "⛅", "alerts": "⚠️", "radar": "📡", "air": "🌬️", "tides": "🌊", "water": "💧",
-  "sun": "☀️", "aurora": "🌌", "metar": "✈️", "wind": "🍃", "snow": "❄️", "pollen": "🌾",
-  "quakes": "📉", "volcano": "🌋", "wildfires": "🔥", "drought": "🏜️", "flood": "🌊", "elevation": "⛰️", "geology": "🪨",
-  "apod": "🔭", "iss": "🛰️", "neo": "☄️", "mars": "🪐", "exoplanets": "✨", "eonet": "🌍", "spaceweather": "⚡", "launch": "🚀", "planets": "🪐",
-  "parks": "🏞️", "flights": "🛫", "roads": "🛣️", "trains": "🚆", "transit": "🚇", "bikeshare": "🚲", "ferries": "⛴️", "gbif": "🦋", "ebird": "🦅",
-  "rates": "💱", "crypto": "🪙", "stocks": "📊", "inflation": "🏷️", "debt": "🏛️", "jobs": "👷", "fred": "📈", "energy": "⛽", "grid": "🔌",
-  "nutrition": "🍎", "recalls": "🚨", "drugs": "💊", "trials": "🔬", "medicare": "🏥", "safety": "🛡️", "epa": "🏭",
-  "census": "👥", "congress": "🏛️", "fedreg": "📜", "reps": "🗳️", "zip": "📮", "holidays": "📅", "countries": "🌐", "statestats": "🗺️", "courts": "⚖️", "patents": "💡",
-  "wiki": "📖", "dict": "🔤", "books": "📚", "papers": "📄", "news": "📰", "trivia": "❓", "poetry": "🪶", "art": "🖼️", "recipes": "🍲", "drinks": "🍹", "elements": "⚛️",
-  "notes": "📝", "calc": "🧮", "convert": "⇄", "markdown": "📑", "regex": "🔍", "diff": "±", "words": "✍️", "reader": "👓",
-  "pomodoro": "🍅", "worldclock": "🕒", "countdown": "⏳", "stopwatch": "⏱️", "habits": "✅", "flashcards": "🗂️",
-  "metronome": "🎵", "tuner": "🎸", "ambient": "🌧️", "synth": "🎹", "color": "🎨", "contrast": "◐", "exif": "📷",
-  "settings": "⚙️", "qr": "▣", "password": "🔑", "hash": "#️⃣", "json": "{}", "csv": "📋", "cron": "⏲️", "ip": "🌐", "dns": "🧭", "whois": "🪪", "SysInfo": "💻", "optical": "📲",
-  "arcade": "🕹️", "wordgame": "🔤", "dice": "🎲", "picker": "🎯", "chess": "♟️",
-  "audio": "🔊", "chromalink": "🌈", "optical-beta": "📲", "optical-beta-test-1": "⚡"
+  "weather": "⛅", "alerts": "⚠️", "radar": "📡", "air": "🌬️", "tides": "🌊", "marine": "⚓",
+  "almanac": "🌗", "normals": "🌡️", "weatherhistory": "🗓️", "tropical": "🌀", "discussion": "📋", "spaceweather": "⚡",
+  "quakes": "📉", "volcano": "🌋", "wildfire": "🔥", "drought": "🏜️", "flood": "🌊", "elevation": "⛰️", "rivers": "🏞️", "snow": "❄️", "wildlife": "🦅",
+  "apod": "🔭", "iss": "🛰️", "asteroids": "☄️", "launches": "🚀", "passes": "📡", "skyevents": "🌌", "nasaimages": "🪐",
+  "parks": "🌲", "flight": "🛫", "airport": "✈️", "transit": "🚇", "overhead": "🛩️", "tripcost": "🚗", "geo": "📍", "nearby": "🧭", "fuellog": "⛽",
+  "currency": "💱", "markets": "📊", "inflation": "🏷️", "treasury": "🏛️", "jobs": "👷", "yields": "📈", "loan": "🏦", "savings": "🪙", "budget": "🧾", "gas": "⛽",
+  "nutrition": "🍎", "recalls": "🚨", "foodrecalls": "🥫", "medicine": "💊", "illness": "🩺", "emergency": "🚑", "body": "⚖️", "healthlog": "📓",
+  "congress": "🏛️", "fedregister": "📜", "voting": "🗳️", "spending": "💰", "zip": "📮", "holidays": "📅", "factbook": "🌐", "worldbank": "🌍",
+  "wiki": "📖", "dictionary": "🔤", "books": "📚", "word": "🧩", "typing": "⌨️", "periodic": "⚛️", "rhymes": "🪶", "cite": "📑", "flashcards": "🗂️",
+  "notes": "📝", "calc": "🧮", "convert": "⇄", "random": "🎲", "checklists": "✅", "recipes": "🍲",
+  "focus": "🍅", "worldclock": "🕒", "dates": "📆", "daylight": "☀️", "timers": "⏱️", "ics": "📅", "printables": "🖨️",
+  "metronome": "🎵", "sound": "🌊", "color": "🎨", "art": "🖼️", "paper": "📄", "image": "📷",
+  "settings": "⚙️", "qr": "▣", "password": "🔑", "hash": "#️⃣", "text": "✍️", "dataviewer": "{}", "dns": "🧭", "network": "🌐", "wayback": "🕰️", "optical": "📲",
+  "arcade": "🕹️", "audio": "🔊", "chromalink": "🌈", "optical-beta": "📲", "optical-beta-test-1": "⚡"
 };
 
 const esc = Suite.esc;
 const byId = Object.fromEntries(TOOLS.map((t) => [t.id, t]));
 const catMeta = Object.fromEntries(CATS.map((c) => [c[0], c]));
+const COLLAPSE_KEY = "suite.hub.collapsed";
 
 let activeCat = "all";
 let onlyOffline = false;
 let onlyKeyless = false;
+
+function getCollapsed() {
+  const v = Suite.store.get(COLLAPSE_KEY, []);
+  return new Set(Array.isArray(v) ? v.filter((x) => typeof x === "string") : []);
+}
+function saveCollapsed(set) {
+  Suite.store.set(COLLAPSE_KEY, [...set]);
+}
 
 function iconFor(t) {
   if (TOOL_ICONS[t.id]) return TOOL_ICONS[t.id];
@@ -2789,21 +3479,21 @@ function iconFor(t) {
 function badgesHtml(t) {
   const out = [];
   if (t.cat === "beta" || (t.flags && t.flags.includes("beta"))) {
-    out.push('<span class="badge badge-warn">beta</span>');
+    out.push('<span class="badge badge-warn">BETA</span>');
   }
   if (t.network === "offline") {
-    out.push('<span class="badge badge-accent">offline</span>');
+    out.push('<span class="badge badge-accent">OFFLINE</span>');
   } else if (t.key && !t.key.demo) {
-    out.push('<span class="badge badge-warn">needs key</span>');
+    out.push('<span class="badge badge-warn">NEEDS KEY</span>');
   } else if (t.key && t.key.demo) {
-    out.push('<span class="badge badge-neutral">demo key</span>');
+    out.push('<span class="badge badge-info">DEMO KEY</span>');
   } else if (t.network === "blocked") {
-    out.push('<span class="badge badge-neutral">embedded</span>');
+    out.push('<span class="badge badge-neutral">EMBEDDED</span>');
   } else {
-    out.push('<span class="badge badge-neutral">live API</span>');
+    out.push('<span class="badge badge-ok">LIVE API</span>');
   }
   if ((t.storage || []).includes("suite.location")) {
-    out.push('<span class="badge badge-neutral">location</span>');
+    out.push('<span class="badge badge-neutral">LOC</span>');
   }
   return out.join("");
 }
@@ -2824,7 +3514,6 @@ function cardHtml(t, favSet) {
   </article>`;
 }
 
-// Fuzzy match on name + description + id + category label
 function fuzzyTokenMatch(token, nameLc, descLc, idLc, catLc) {
   if (nameLc.includes(token) || descLc.includes(token) || idLc.includes(token) || catLc.includes(token)) {
     return true;
@@ -2850,14 +3539,51 @@ function matchesQuery(t, rawQuery) {
   return tokens.every((tok) => fuzzyTokenMatch(tok, nameLc, descLc, idLc, catLc));
 }
 
+function renderTicker() {
+  const track = document.getElementById("seaTicker");
+  if (!track) return;
+  const total = TOOLS.length;
+  const offlineCount = TOOLS.filter((t) => t.network === "offline").length;
+  const noKeyCount = TOOLS.filter((t) => !t.key).length;
+  const favCount = Suite.favorites.all().filter((id) => byId[id]).length;
+  const loc = Suite.locations.active();
+  const locText = loc ? (loc.label || `${Number(loc.lat).toFixed(2)}, ${Number(loc.lon).toFixed(2)}`) : "UNSET (SET IN SETTINGS)";
+  const nowStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  const items = [
+    ["SYS", `LOCAL SEA v1.0.0 // ${total} SINGLE-FILE TOOLS ONLINE`],
+    ["OFFLINE", `${offlineCount} ZERO-NETWORK UTILITIES READY`],
+    ["KEYLESS", `${noKeyCount} TOOLS REQUIRE NO API KEY`],
+    ["LOC", locText.toUpperCase()],
+    ["FAVS", `${favCount} PINNED TOOL${favCount === 1 ? "" : "S"}`],
+    ["CLK", `LOCAL ${nowStr}`]
+  ];
+  track.replaceChildren();
+  items.forEach(([tag, text], idx) => {
+    const span = document.createElement("span");
+    span.className = "ticker-item";
+    const badge = document.createElement("span");
+    badge.className = "ticker-tag";
+    badge.textContent = tag;
+    span.append(badge, document.createTextNode(" " + text));
+    track.append(span);
+    if (idx < items.length - 1) {
+      const sep = document.createElement("span");
+      sep.className = "ticker-sep";
+      sep.setAttribute("aria-hidden", "true");
+      sep.textContent = "///";
+      track.append(sep);
+    }
+  });
+}
+
 function renderSummary() {
   const total = TOOLS.length;
   const offlineCount = TOOLS.filter((t) => t.network === "offline").length;
   const noKeyCount = TOOLS.filter((t) => !t.key).length;
   document.getElementById("summary").innerHTML =
-    `<span class="hub-stat-pill"><strong>${esc(total)}</strong> tools</span>` +
-    `<span class="hub-stat-pill"><strong>${esc(offlineCount)}</strong> 100% offline</span>` +
-    `<span class="hub-stat-pill"><strong>${esc(noKeyCount)}</strong> no API key</span>`;
+    `<span class="hub-stat-pill"><strong>${esc(total)}</strong> TOOLS</span>` +
+    `<span class="hub-stat-pill"><strong>${esc(offlineCount)}</strong> 100% OFFLINE</span>` +
+    `<span class="hub-stat-pill"><strong>${esc(noKeyCount)}</strong> NO API KEY</span>`;
 }
 
 function updateCatNavFade() {
@@ -2873,7 +3599,7 @@ function renderCatNav() {
   const counts = {};
   for (const t of TOOLS) counts[t.cat] = (counts[t.cat] || 0) + 1;
   const nav = document.getElementById("catNav");
-  const allBtn = `<button type="button" class="cat-pill" data-cat-filter="all" aria-pressed="${activeCat === "all" ? "true" : "false"}">All <span class="cat-pill-count">${esc(TOOLS.length)}</span></button>`;
+  const allBtn = `<button type="button" class="cat-pill" data-cat-filter="all" aria-pressed="${activeCat === "all" ? "true" : "false"}">ALL <span class="cat-pill-count">${esc(TOOLS.length)}</span></button>`;
   const pills = CATS.filter(([key]) => counts[key]).map(([key, label, ico]) => {
     const pressed = activeCat === key ? "true" : "false";
     return `<button type="button" class="cat-pill" data-cat-filter="${esc(key)}" aria-pressed="${pressed}">${esc(ico)} ${esc(label)} <span class="cat-pill-count">${esc(counts[key])}</span></button>`;
@@ -2886,27 +3612,34 @@ function renderCats() {
   const root = document.getElementById("cats");
   if (!TOOLS.length) {
     root.innerHTML = `<section class="cat-sec"><article class="card wip">
-      <h3>This is the source hub — the built suite lives in dist/</h3>
+      <h3>This is the source hub — the built Local Sea lives in dist/</h3>
       <p>The tool list is injected by build.py, so this un-built file has no tool links. Open the built hub instead — every tool works from there, straight off the disk.</p>
-      <div class="card-badges"><a href="../dist/index.html">Open the built suite (dist/index.html) →</a></div>
+      <div class="card-badges"><a href="../dist/index.html">Open the built Local Sea (dist/index.html) →</a></div>
     </article></section>`;
     return;
   }
   const favSet = new Set(Suite.favorites.all());
+  const collapsed = getCollapsed();
   const byCat = {};
   for (const t of TOOLS) (byCat[t.cat] = byCat[t.cat] || []).push(t);
 
-  root.innerHTML = CATS.filter(([k]) => byCat[k]).map(([key, label, ico, desc]) => {
+  root.innerHTML = CATS.filter(([k]) => byCat[k]).map(([key, label, ico, exeName, desc]) => {
     const list = byCat[key];
-    return `<section class="cat-sec" data-cat-sec="${esc(key)}">
-      <div class="cat-header">
-        <div class="cat-title-wrap">
-          <h2><span aria-hidden="true">${esc(ico)}</span> ${esc(label)}</h2>
-          <span class="cat-count">${esc(list.length)}</span>
+    const isCol = collapsed.has(key);
+    return `<section class="cat-sec os-window${isCol ? " collapsed" : ""}" data-cat-sec="${esc(key)}">
+      <div class="win-titlebar bar-${esc(key)}">
+        <h2 class="win-title"><span aria-hidden="true">${esc(ico)}</span> ${esc(exeName)} · ${esc(label)}</h2>
+        <div class="win-actions">
+          <span class="led live">${esc(list.length)} ${list.length === 1 ? "TOOL" : "TOOLS"}</span>
+          <button type="button" class="win-btn" data-collapse-cat="${esc(key)}" aria-expanded="${isCol ? "false" : "true"}" aria-label="Toggle ${esc(label)} window" title="Collapse or expand window">${isCol ? "+" : "_"}</button>
         </div>
-        <p class="cat-desc">${esc(desc)}</p>
       </div>
-      <div class="tool-grid">${list.map((t) => cardHtml(t, favSet)).join("")}</div>
+      <div class="win-body">
+        <div class="cat-meta-bar">
+          <p class="cat-desc">${esc(desc)}</p>
+        </div>
+        <div class="tool-grid">${list.map((t) => cardHtml(t, favSet)).join("")}</div>
+      </div>
     </section>`;
   }).join("");
 }
@@ -2921,7 +3654,9 @@ function renderQuickAccess() {
   const favSet = new Set(favIds);
   const favSec = document.getElementById("favSec");
   const favGrid = document.getElementById("favGrid");
+  const favLed = document.getElementById("favLed");
   const filtered = isFilterActive();
+  if (favLed) favLed.textContent = `${favIds.length} PINNED`;
   if (favIds.length) {
     favGrid.innerHTML = favIds.map((id) => cardHtml(byId[id], favSet)).join("");
     favSec.hidden = filtered;
@@ -2950,10 +3685,13 @@ function renderQuickAccess() {
     recRow.innerHTML = "";
     recSec.hidden = true;
   }
+  renderTicker();
 }
 
 function applyFilters() {
   const rawQ = document.getElementById("q").value;
+  const hasActiveFilter = isFilterActive();
+  const collapsed = getCollapsed();
   let shown = 0;
 
   document.querySelectorAll("#cats section.cat-sec").forEach((sec) => {
@@ -2973,11 +3711,16 @@ function applyFilters() {
     });
 
     sec.hidden = visInSec === 0;
+    /* Temporarily expand matching windows when filtering so matches stay visible */
+    if (hasActiveFilter && visInSec > 0) {
+      sec.classList.remove("collapsed");
+    } else if (!hasActiveFilter) {
+      sec.classList.toggle("collapsed", collapsed.has(catKey));
+    }
     shown += visInSec;
   });
 
   const status = document.getElementById("resStatus");
-  const hasActiveFilter = isFilterActive();
   if (hasActiveFilter) {
     document.getElementById("favSec").hidden = true;
     document.getElementById("recSec").hidden = true;
@@ -2995,7 +3738,6 @@ function applyFilters() {
   }
 }
 
-// Unified Single Location Control (#locPill when unset, #locSwitch when 1+ saved)
 function locLabel(l) {
   if (!l) return "";
   return l.label || `${Number(l.lat).toFixed(2)}, ${Number(l.lon).toFixed(2)}`;
@@ -3016,6 +3758,7 @@ function paintLocationSwitch() {
     pill.classList.add("unset");
     pillText.textContent = "Set location";
     pill.title = "30+ tools use your default location — click to set one in Settings";
+    renderTicker();
     return;
   }
 
@@ -3029,10 +3772,10 @@ function paintLocationSwitch() {
   }
   pill.hidden = true;
   wrap.hidden = false;
+  renderTicker();
 }
 window.paintLocationSwitch = paintLocationSwitch;
 
-// View Mode (Grid vs Compact List)
 function applyViewMode(mode) {
   const hubMain = document.getElementById("hubMain");
   const isList = mode === "list";
@@ -3056,15 +3799,22 @@ function initViewMode() {
   });
 }
 
-// Initial render
+function setActiveCategory(cat) {
+  activeCat = cat || "all";
+  document.querySelectorAll("#catNav [data-cat-filter]").forEach((b) => {
+    b.setAttribute("aria-pressed", b.getAttribute("data-cat-filter") === activeCat ? "true" : "false");
+  });
+  applyFilters();
+}
+
 renderSummary();
 renderCatNav();
 renderCats();
 renderQuickAccess();
 paintLocationSwitch();
 initViewMode();
+renderTicker();
 
-// First-visit automatic location acquisition at the front door
 if (Suite.location.autoPossible()) {
   const status = document.getElementById("locSwitchStatus");
   document.getElementById("locPill").hidden = true;
@@ -3081,7 +3831,6 @@ if (Suite.location.autoPossible()) {
   });
 }
 
-// Event wiring
 document.getElementById("activeLoc").addEventListener("change", (e) => {
   const r = Suite.locations.activate(e.target.value);
   const status = document.getElementById("locSwitchStatus");
@@ -3123,14 +3872,53 @@ document.addEventListener("click", (e) => {
     renderQuickAccess();
     return;
   }
+  const colBtn = e.target.closest("[data-collapse-cat]");
+  if (colBtn) {
+    const key = colBtn.getAttribute("data-collapse-cat");
+    const sec = colBtn.closest("section.cat-sec");
+    if (key && sec) {
+      const collapsed = getCollapsed();
+      const willCollapse = !sec.classList.contains("collapsed");
+      sec.classList.toggle("collapsed", willCollapse);
+      colBtn.setAttribute("aria-expanded", willCollapse ? "false" : "true");
+      colBtn.textContent = willCollapse ? "+" : "_";
+      if (willCollapse) collapsed.add(key);
+      else collapsed.delete(key);
+      saveCollapsed(collapsed);
+    }
+    return;
+  }
   const catBtn = e.target.closest("[data-cat-filter]");
   if (catBtn) {
-    activeCat = catBtn.getAttribute("data-cat-filter") || "all";
-    document.querySelectorAll("#catNav [data-cat-filter]").forEach((b) => {
-      b.setAttribute("aria-pressed", b.getAttribute("data-cat-filter") === activeCat ? "true" : "false");
-    });
+    setActiveCategory(catBtn.getAttribute("data-cat-filter") || "all");
     catBtn.scrollIntoView({ block: "nearest", inline: "nearest" });
-    applyFilters();
+    return;
+  }
+  const dockBtn = e.target.closest("[data-dock]");
+  if (dockBtn) {
+    const act = dockBtn.getAttribute("data-dock");
+    document.querySelectorAll(".mobile-dock [data-dock]").forEach((b) => {
+      b.classList.toggle("active", b === dockBtn);
+    });
+    if (act === "all") {
+      document.getElementById("q").value = "";
+      setActiveCategory("all");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } else if (act === "favs") {
+      document.getElementById("q").value = "";
+      setActiveCategory("all");
+      const favSec = document.getElementById("favSec");
+      if (!favSec.hidden) favSec.scrollIntoView({ behavior: "smooth" });
+      else Suite.ui.toast("Tap ☆ on any tool card to pin favorites.");
+    } else if (act === "search") {
+      const qEl = document.getElementById("q");
+      qEl.scrollIntoView({ behavior: "smooth", block: "center" });
+      qEl.focus();
+    } else if (act === "sky") {
+      setActiveCategory("sky");
+      const skySec = document.querySelector('section.cat-sec[data-cat-sec="sky"]');
+      if (skySec) skySec.scrollIntoView({ behavior: "smooth" });
+    }
   }
 });
 
@@ -3181,14 +3969,13 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
-// Origin-isolation hint (PWA.md §4)
 try {
   if ((location.protocol === "http:" || location.protocol === "https:") &&
       localStorage.getItem("suite.originHintDismissed") !== "1") {
     let anySuiteKey = false;
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
-      if (k && k.startsWith("suite.")) { anySuiteKey = true; break; }
+      if (k && k.startsWith("suite.") && k !== "suite.meta.schemaVersion") { anySuiteKey = true; break; }
     }
     if (!anySuiteKey) {
       const hint = document.getElementById("originHint");

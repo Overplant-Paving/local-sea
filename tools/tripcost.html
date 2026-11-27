@@ -3,18 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Trip Cost Estimator · Local Suite 5</title>
+<title>Trip Cost Estimator · Local Sea</title>
 <link rel="stylesheet" href="../core/suite.css" data-suite-inline>
 <style>
   .wrap.tool-shell { max-width: 900px; }
   .card {
+    position: relative;
+    overflow: hidden;
     display: block;
     background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    padding: 1.15rem 1.25rem;
-    box-shadow: var(--shadow-sm);
+    border: 2px outset var(--bevel-mid);
+    border-radius: var(--radius-md);
+    padding: 1.25rem 1.25rem 1.15rem;
+    box-shadow: var(--shadow);
     margin-top: 1rem;
+  }
+  .card::before {
+    content: "";
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: var(--bar-travel);
   }
   .card-head {
     display: flex;
@@ -24,103 +36,67 @@
     margin-bottom: 0.8rem;
   }
   .card h2 {
-    font-size: 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: var(--muted);
-    font-weight: 650;
+    color: var(--accent);
+    font-weight: 800;
     margin: 0 0 0.8rem;
   }
   .card-head h2 { margin-bottom: 0; }
-  label { font-size: 0.8125rem; color: var(--ink-2); font-weight: 500; display: block; margin-bottom: 0.3rem; }
-  input, select {
-    width: 100%;
-    padding: 0.55rem 0.75rem;
-    font-size: 0.95rem;
-    color: var(--ink);
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-md);
-    background: var(--surface);
-  }
-  input:focus, select:focus {
-    border-color: var(--accent);
-    outline: none;
-    box-shadow: 0 0 0 3px var(--focus-ring);
+  label {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    font-weight: 700;
+    display: block;
+    margin-bottom: 0.3rem;
   }
   .field { margin-bottom: 0.8rem; }
   .row { display: flex; gap: 0.75rem; }
   .row > * { flex: 1; min-width: 0; }
   @media (max-width: 560px) { .row { flex-direction: column; gap: 0; } }
-  .seg {
-    display: inline-flex;
-    border: 1px solid var(--border-strong);
-    background: var(--bg-subtle);
-    border-radius: var(--radius-pill);
-    padding: 0.2rem;
-    gap: 0.15rem;
-    margin-bottom: 0.95rem;
-  }
-  .seg button {
-    border: none;
-    background: transparent;
-    color: var(--muted);
-    padding: 0.35rem 0.9rem;
-    border-radius: var(--radius-pill);
-    cursor: pointer;
-    font-size: 0.84rem;
-    font-weight: 550;
-  }
-  .seg button:hover { color: var(--ink); }
-  .seg button.on { background: var(--accent); color: var(--on-accent); font-weight: 600; }
-  .btn {
-    border: 1px solid var(--border-strong);
-    background: var(--surface);
-    color: var(--ink);
-    border-radius: var(--radius-md);
-    padding: 0.48rem 0.88rem;
-    cursor: pointer;
-    font-size: 0.875rem;
-    font-weight: 550;
-  }
-  .btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
-  .btn.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 600; }
-  .btn.primary:hover { background: var(--accent-hover); color: var(--on-accent); }
-  .btn-sm { padding: 0.3rem 0.65rem; font-size: 0.78rem; }
+  .seg { margin-bottom: 0.95rem; }
   .hint { font-size: 0.82rem; color: var(--muted); margin-top: 0.4rem; }
-  .err { color: var(--bad); }
+  .err { color: var(--danger); font-weight: 600; }
   .veh-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.95rem; }
   @media (max-width: 640px) { .veh-grid { grid-template-columns: 1fr; } }
   .veh {
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
+    border: 2px outset var(--bevel-mid);
+    border-radius: var(--radius-sm);
     padding: 0.95rem 1rem;
-    background: var(--bg-subtle);
+    background: var(--surface-2);
+    box-shadow: var(--shadow-sm);
   }
   .veh h3 {
-    font-size: 0.95rem;
-    font-weight: 650;
+    font-family: var(--font-display);
+    font-size: 0.98rem;
+    font-weight: 800;
     margin-bottom: 0.75rem;
     display: flex;
     justify-content: space-between;
     align-items: center;
   }
-  .veh h3 .cost { color: var(--accent); font-weight: 700; font-family: var(--font-mono); }
+  .veh h3 .cost { color: var(--accent); font-weight: 800; font-family: var(--font-mono); }
   .results {
     display: grid;
     grid-template-columns: 1fr auto;
     gap: 0.45rem 1rem;
     margin-top: 0.65rem;
     padding-top: 0.65rem;
-    border-top: 1px solid var(--border);
+    border-top: 1px dashed var(--bevel-mid);
     font-size: 0.875rem;
   }
   .results .k { color: var(--muted); }
-  .results .v { text-align: right; font-weight: 600; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  .results .v { text-align: right; font-weight: 700; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
   .big-cost {
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: 1.95rem;
-    line-height: 1.05;
+    font-family: var(--font-mono);
+    font-weight: 800;
+    font-size: 1.9rem;
+    line-height: 1.08;
     color: var(--accent);
     margin: 0.2rem 0 0.15rem;
     font-variant-numeric: tabular-nums;
@@ -128,42 +104,55 @@
   .save-row { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; margin-top: 0.65rem; }
   .chips { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.65rem; }
   .vchip {
-    border: 1px solid var(--border-strong);
-    background: var(--surface);
+    border: 2px outset var(--bevel-mid);
+    background: var(--surface-2);
     color: var(--ink);
-    border-radius: var(--radius-pill);
-    padding: 0.25rem 0.72rem;
-    font-size: 0.82rem;
+    border-radius: var(--radius-sm);
+    padding: 0.24rem 0.68rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
     cursor: pointer;
     display: inline-flex;
     gap: 0.45rem;
     align-items: center;
+    box-shadow: var(--shadow-sm);
   }
-  .vchip:hover { border-color: var(--accent); background: var(--accent-soft); }
-  .vchip .x { color: var(--muted); font-weight: 700; padding: 0 0.1rem; }
-  .vchip .x:hover { color: var(--bad); }
+  .vchip:hover { border-color: var(--accent); background: var(--surface-3); color: var(--accent); }
+  .vchip .x { color: var(--muted); font-weight: 800; padding: 0 0.1rem; }
+  .vchip .x:hover { color: var(--danger); }
   .winner {
     font-size: 0.92rem;
     color: var(--ink-2);
     margin-top: 0.85rem;
-    padding: 0.65rem 0.85rem;
-    border-radius: var(--radius-md);
-    background: var(--accent-soft);
-    border: 1px solid var(--border);
+    padding: 0.68rem 0.9rem;
+    border-radius: var(--radius-sm);
+    background: var(--ok-soft);
+    border: 2px solid var(--ok);
+    border-left: 4px solid var(--ok);
   }
   .winner:empty { display: none; }
   .winner b { color: var(--ink); }
   details { margin-top: 0.9rem; font-size: 0.875rem; }
-  details summary { cursor: pointer; color: var(--accent); font-weight: 550; }
+  details summary { cursor: pointer; color: var(--accent); font-family: var(--font-mono); font-weight: 700; font-size: 0.82rem; }
   footer { margin-top: 2.25rem; font-size: 0.8125rem; padding-top: 1rem; }
-  code { font-family: var(--font-mono); font-size: 0.82rem; background: var(--chip); padding: 0.08rem 0.35rem; border-radius: 5px; }
+
+  :root[data-calm="on"] .card,
+  :root[data-calm="on"] .veh,
+  :root[data-calm="on"] .vchip,
+  :root[data-calm="on"] .winner {
+    border: 1px solid var(--border);
+    box-shadow: none;
+  }
+  :root[data-calm="on"] .winner { border-left: 4px solid var(--ok); }
+  :root[data-calm="on"] .card::before { display: none; }
 </style>
 </head>
 <body>
 <div class="tool-shell wrap">
   <header class="app-bar topbar">
     <div class="app-bar-top">
-      <a class="back" href="index.html">← suite</a>
+      <a class="back" href="index.html">← Local Sea</a>
       <div class="app-bar-title">
         <h1>Trip Cost Estimator</h1>
       </div>

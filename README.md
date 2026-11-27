@@ -1,7 +1,9 @@
-# Local Suite 5
+# Local Sea
 
-This is **Local Suite 5** (**v5.0.0**), built on the verified v2/v3/v4 single-file architecture. **v5.0.0** contains
-**106 manifest tools** across **14 task-oriented categories**, the redesigned v5 hub, and a bundled Arcade game (108 distributable HTML files), backed by the new Local Suite 5 Design System ([DESIGN-V5.md](DESIGN-V5.md)) and `Suite.ui` runtime helpers.
+This is **Local Sea** (**v1.0.0**), a Seapunk × 90's Maximalist Retrofuturist transformation of **Local Suite 5** (`v5.0.0`), built on the verified single-file architecture. **Local Sea v1.0.0** contains **106 manifest tools** across **14 task-oriented categories**, a redesigned Seapunk 90's Bento OS Hub (`index.html`), and a bundled Arcade game (108 distributable HTML files), powered by [DESIGN-LOCAL-SEA.md](DESIGN-LOCAL-SEA.md) (Abyssal Seapunk dark default, Sunlit Reef 99 light mode, and Calm / Emergency High-Contrast Mode).
+
+Current release: **Local Sea v1.0.0** (2026-11-26). Transformed from Local Suite 5 (**v5.0.0**): unified Seapunk × 90's retrofuturist design system, pure-CSS underwater caustics + neon perspective wireframe floor + subtle CRT scanlines, beveled 90's OS window chrome with category-tinted gradient titlebars, hardware LED freshness telemetry, Calm Mode (`suite.calm`), Bento OS Hub with live local marquee ticker & mobile thumb dock, and full-suite palette/SVG/canvas harmonization across all 106 tools. All `suite.*` localStorage keys and functions remain backward compatible. Release evidence: `tests/evidence/local-sea-v1/`.
+
 It retains **Optical Transfer Beta Test 1**, stable Optical Transfer, Optical Transfer Beta, Audio Transfer, and ChromaLink, and bundles **Mushroom Death Garden** for local, offline Arcade play.
 
 Optical Transfer Beta Test 1 packages the selected H66-R2 faster QR carrier: V37/2,563-byte frames,
