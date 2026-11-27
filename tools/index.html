@@ -1,0 +1,1239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Local Suite 5</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  .hub-shell {
+    max-width: var(--container-xl);
+    margin: 0 auto;
+    padding: var(--space-5) var(--space-5) var(--space-12);
+  }
+  .hub-header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding-bottom: var(--space-4);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .hub-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    flex-wrap: nowrap;
+    min-width: 0;
+  }
+  .hub-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+    flex: 0 1 auto;
+  }
+  .hub-version {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--accent-text);
+    background: var(--accent-subtle);
+    border: 1px solid var(--accent-border);
+    padding: 0.22rem 0.6rem;
+    border-radius: var(--radius-full);
+    white-space: nowrap;
+  }
+  .hub-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+    margin-left: auto;
+  }
+  .loc-pill,
+  .loc-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+    height: 2.15rem;
+    font-size: var(--text-xs);
+    font-weight: 500;
+    color: var(--text-primary);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-full);
+    padding: 0 0.72rem;
+    text-decoration: none;
+    white-space: nowrap;
+    min-width: 0;
+  }
+  .loc-switch {
+    padding: 0 0.45rem 0 0.68rem;
+  }
+  .loc-pill[hidden],
+  .loc-switch[hidden] {
+    display: none !important;
+  }
+  .loc-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex: 0 0 auto;
+  }
+  .loc-pill.unset .loc-dot {
+    background: var(--text-muted);
+  }
+  .loc-switch select {
+    width: auto;
+    max-width: 180px;
+    height: 1.9rem;
+    border: 0;
+    background: transparent;
+    padding: 0 0.25rem 0 0.1rem;
+    font: inherit;
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--text-primary);
+    cursor: pointer;
+    outline: none;
+    text-overflow: ellipsis;
+  }
+  .loc-switch:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-subtle);
+  }
+
+  .hub-hero {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-4);
+    flex-wrap: wrap;
+  }
+  .hub-hero h1 {
+    font-size: var(--text-2xl);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.12;
+  }
+  .hub-tagline {
+    color: var(--text-secondary);
+    font-size: var(--text-base);
+    max-width: 64ch;
+    margin-top: var(--space-1);
+    line-height: 1.45;
+  }
+  .hub-stats {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    flex-wrap: wrap;
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+  }
+  .hub-stat-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-full);
+    padding: 0.22rem 0.65rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+  .hub-stat-pill strong {
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+  }
+
+  /* Origin hint banner */
+  .origin-hint {
+    margin-top: var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--border-default);
+    border-left: 3px solid var(--accent);
+    border-radius: var(--radius-md);
+    background: var(--bg-elevated);
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+  .origin-hint[hidden] { display: none; }
+
+  /* Sticky Search & Filter Bar */
+  .hub-controls {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--bg-canvas);
+    padding: var(--space-3) 0;
+    margin-bottom: var(--space-2);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .search-toolbar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    flex-wrap: wrap;
+  }
+  .search-box {
+    position: relative;
+    flex: 1 1 260px;
+  }
+  .search-box .search-icon {
+    position: absolute;
+    left: 0.85rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    pointer-events: none;
+    font-size: var(--text-sm);
+  }
+  #q {
+    width: 100%;
+    padding: 0.55rem 4.8rem 0.55rem 2.35rem;
+    font-size: var(--text-base);
+    color: var(--text-primary);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-xs);
+    outline: none;
+  }
+  #q:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-subtle);
+  }
+  .search-kbd {
+    position: absolute;
+    right: 0.65rem;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 0.1rem 0.4rem;
+    pointer-events: none;
+  }
+  .toolbar-right {
+    display: flex;
+    align-items: center;
+    gap: 0.38rem;
+    flex-wrap: wrap;
+  }
+  .view-toggle {
+    display: inline-flex;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    padding: 2px;
+  }
+  .view-toggle button {
+    border: 0;
+    background: transparent;
+    color: var(--text-secondary);
+    font: inherit;
+    font-size: var(--text-xs);
+    font-weight: 500;
+    padding: 0.28rem 0.58rem;
+    border-radius: calc(var(--radius-md) - 2px);
+    min-height: 28px;
+    cursor: pointer;
+  }
+  .view-toggle button[aria-pressed="true"] {
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    box-shadow: var(--shadow-xs);
+  }
+
+  /* Category Pill Strip: multi-row wrap on desktop, scrollable with edge fade on phone */
+  .cat-nav-wrap {
+    position: relative;
+    margin-top: var(--space-2);
+  }
+  .cat-nav {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    padding: 0.15rem 0;
+  }
+  .cat-pill {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32rem;
+    font: inherit;
+    font-size: var(--text-xs);
+    font-weight: 500;
+    padding: 0.3rem 0.68rem;
+    border-radius: var(--radius-full);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-default);
+    color: var(--text-secondary);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all var(--duration-fast) var(--ease-out);
+  }
+  .cat-pill:hover {
+    border-color: var(--border-strong);
+    color: var(--text-primary);
+    background: var(--bg-subtle);
+  }
+  .cat-pill[aria-pressed="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+  }
+  .cat-pill .cat-pill-count {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    opacity: 0.82;
+  }
+
+  /* Quick Access: Favorites & Recents */
+  .quick-sec {
+    margin-top: var(--space-5);
+    padding: var(--space-4);
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+  }
+  .quick-sec[hidden] { display: none; }
+  .quick-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    margin-bottom: var(--space-3);
+  }
+  .quick-head h2 {
+    font-size: var(--text-xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-secondary);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .rec-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .rec-row a {
+    display: inline-flex;
+    align-items: center;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    padding: 0.35rem 0.75rem;
+    border-radius: var(--radius-full);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-default);
+    color: var(--text-primary);
+    text-decoration: none;
+    transition: border-color var(--duration-fast) var(--ease-out), background var(--duration-fast) var(--ease-out);
+  }
+  .rec-row a::before {
+    content: attr(data-icon);
+    margin-right: 0.4rem;
+    font-size: 0.95em;
+  }
+  .rec-row a:hover {
+    border-color: var(--accent);
+    background: var(--accent-subtle);
+    color: var(--accent-text);
+  }
+  .rec-clear {
+    font: inherit;
+    font-size: var(--text-xs);
+    padding: 0.2rem 0.55rem;
+    min-height: 26px;
+    color: var(--text-muted);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+  }
+  .rec-clear:hover {
+    color: var(--text-primary);
+    border-color: var(--border-default);
+    background: var(--bg-elevated);
+  }
+
+  /* Category Sections */
+  .cat-sec {
+    margin-top: var(--space-8);
+  }
+  .cat-sec[hidden] { display: none; }
+  .cat-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3);
+    flex-wrap: wrap;
+    margin-bottom: var(--space-3);
+    padding-bottom: var(--space-2);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .cat-title-wrap {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-2);
+    flex-wrap: wrap;
+  }
+  .cat-header h2 {
+    font-size: var(--text-lg);
+    font-weight: 650;
+    color: var(--text-primary);
+    letter-spacing: -0.015em;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .cat-count {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+    background: var(--bg-subtle);
+    padding: 0.1rem 0.45rem;
+    border-radius: var(--radius-full);
+  }
+  .cat-desc {
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+  }
+
+  /* Tool Grid & Uniform Cards:
+     [icon + title + star] row -> description directly below (clamped 2-3 lines) -> badges pinned at bottom */
+  .tool-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: var(--space-3);
+    align-items: stretch;
+  }
+  article.card {
+    position: relative;
+    scroll-margin-top: 130px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 0.45rem;
+    height: 100%;
+    padding: var(--space-4);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-xs);
+    transition: border-color var(--duration-fast) var(--ease-out),
+                box-shadow var(--duration-fast) var(--ease-out),
+                transform var(--duration-fast) var(--ease-out);
+  }
+  article.card:hover {
+    border-color: var(--accent-border);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-1px);
+  }
+  .card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+  article.card h3 {
+    font-size: var(--text-base);
+    font-weight: 600;
+    line-height: 1.3;
+    margin: 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    min-width: 0;
+    flex: 1;
+  }
+  .tool-icon {
+    flex: 0 0 1.65rem;
+    width: 1.65rem;
+    height: 1.65rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    font-size: 0.95rem;
+    line-height: 1;
+  }
+  article.card h3 a {
+    color: var(--text-primary);
+    text-decoration: none;
+    padding-top: 0.1rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  article.card h3 a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+  article.card h3 a:hover {
+    color: var(--accent-text);
+  }
+  article.card .fav-btn {
+    position: relative;
+    z-index: 2;
+    scroll-margin-top: 130px;
+    flex: 0 0 auto;
+    float: none;
+    margin: 0;
+    border: 0;
+    background: transparent;
+    color: var(--border-strong);
+    padding: 0.15rem 0.3rem;
+    min-height: 26px;
+    font-size: 0.95rem;
+    line-height: 1;
+    border-radius: var(--radius-sm);
+  }
+  article.card .fav-btn:hover {
+    color: var(--warn);
+    background: var(--bg-subtle);
+  }
+  article.card .fav-btn[aria-pressed="true"] {
+    color: var(--warn);
+  }
+  article.card p {
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+    line-height: 1.45;
+    margin: 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .card-badges {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    flex-wrap: wrap;
+    margin-top: auto;
+    padding-top: var(--space-2);
+  }
+  .card-badges:empty {
+    display: none;
+  }
+
+  /* Compact List View Mode */
+  .view-list .tool-grid {
+    grid-template-columns: 1fr;
+    gap: var(--space-2);
+  }
+  .view-list article.card {
+    flex-direction: row;
+    align-items: center;
+    padding: var(--space-2) var(--space-3);
+    gap: var(--space-3);
+  }
+  .view-list article.card:hover {
+    transform: none;
+  }
+  .view-list .card-top {
+    flex: 0 0 240px;
+    align-items: center;
+  }
+  .view-list article.card h3 {
+    align-items: center;
+  }
+  .view-list article.card h3 a {
+    padding-top: 0;
+    display: block;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .view-list article.card p {
+    flex: 1 1 auto;
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .view-list .card-badges {
+    margin-top: 0;
+    padding-top: 0;
+    flex: 0 0 auto;
+  }
+
+  .res-status {
+    margin-top: var(--space-4);
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+  }
+  .res-status:empty { display: none; }
+
+  @media (max-width: 640px) {
+    .hub-shell {
+      padding: var(--space-3) var(--space-4) var(--space-10);
+    }
+    .hub-header {
+      gap: var(--space-2);
+      padding-bottom: var(--space-3);
+    }
+    .hub-posture {
+      display: none;
+    }
+    .loc-pill,
+    .loc-switch {
+      max-width: 148px;
+    }
+    .loc-switch select {
+      max-width: 112px;
+    }
+    .hub-hero h1 {
+      font-size: 1.45rem;
+    }
+    .hub-tagline {
+      font-size: var(--text-sm);
+    }
+    .hub-stats {
+      display: none;
+    }
+    .hub-controls {
+      position: static;
+      padding: var(--space-2) 0;
+    }
+    #q {
+      padding: 0.5rem 0.85rem 0.5rem 2.2rem;
+    }
+    .search-kbd {
+      display: none;
+    }
+    .toolbar-right {
+      width: 100%;
+      justify-content: space-between;
+    }
+    .view-toggle {
+      margin-left: auto;
+    }
+    /* Phone horizontal scroll with obvious edge fade */
+    .cat-nav {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding: 0.2rem 2.25rem 0.25rem 0;
+    }
+    .cat-nav::-webkit-scrollbar {
+      display: none;
+    }
+    .cat-nav-wrap::before,
+    .cat-nav-wrap::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2.4rem;
+      pointer-events: none;
+      z-index: 2;
+      transition: opacity var(--duration-fast) var(--ease-out);
+    }
+    .cat-nav-wrap::before {
+      left: 0;
+      background: linear-gradient(to right, var(--bg-canvas) 20%, transparent);
+      opacity: 0;
+    }
+    .cat-nav-wrap.is-scrolled::before {
+      opacity: 1;
+    }
+    .cat-nav-wrap::after {
+      right: 0;
+      background: linear-gradient(to left, var(--bg-canvas) 35%, transparent);
+      opacity: 1;
+    }
+    .cat-nav-wrap.is-end::after {
+      opacity: 0;
+    }
+    .view-list article.card {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .view-list .card-top {
+      flex: initial;
+    }
+    .view-list article.card p {
+      white-space: normal;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="hub-shell" id="hubMain">
+  <header class="hub-header">
+    <div class="hub-topbar">
+      <div class="hub-brand">
+        <span class="hub-version">Local Suite 5</span>
+        <span class="badge badge-neutral hub-posture">Zero tracking · Local-first</span>
+      </div>
+      <div class="hub-actions">
+        <a class="loc-pill unset" id="locPill" href="settings.html#prefsCard" title="Set your default location in Settings">
+          <span class="loc-dot" id="locDot" aria-hidden="true"></span>
+          <span id="locPillText">Set location</span>
+        </a>
+        <div class="loc-switch" id="locSwitch" hidden>
+          <span class="loc-dot" aria-hidden="true"></span>
+          <select id="activeLoc" aria-label="Active location" title="Active location (shared across tools)"></select>
+          <span id="locSwitchStatus" class="sr-only" aria-live="polite"></span>
+        </div>
+        <a class="icon-btn" href="settings.html" aria-label="Suite settings" title="Suite settings — locations, API keys &amp; backup">⚙&#xfe0e;</a>
+        <button class="theme-btn icon-btn" id="themeBtn" type="button" aria-label="Toggle light/dark theme" title="Toggle light/dark theme">◐</button>
+      </div>
+    </div>
+
+    <div class="hub-hero">
+      <div>
+        <h1>Local Suite 5</h1>
+        <p class="hub-tagline">106 self-contained single-file tools for weather, earth, science, civic data, writing, and daily work — running directly in your browser.</p>
+      </div>
+      <div class="hub-stats" id="summary"></div>
+    </div>
+  </header>
+
+  <aside class="origin-hint" id="originHint" hidden>
+    <span>Opening the hosted or installed suite for the first time? Each browser origin has its own local storage — use <strong>Settings → Export / Import</strong> to carry your data over.</span>
+    <button type="button" class="btn btn-sm" id="originHintDismiss">Dismiss</button>
+  </aside>
+
+  <div class="hub-controls controls">
+    <div class="search-toolbar">
+      <div class="search-box">
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <input id="q" type="search" placeholder="Search 106 tools by name, task, or topic…" autocomplete="off" aria-label="Filter tools">
+        <kbd class="search-kbd" aria-hidden="true">/ to search</kbd>
+      </div>
+      <div class="toolbar-right">
+        <button type="button" class="cat-pill" id="fltOffline" aria-pressed="false" title="Show only tools that make zero network requests">⚡ Offline only</button>
+        <button type="button" class="cat-pill" id="fltKeyless" aria-pressed="false" title="Show only tools that need no API key">🔓 No API key</button>
+        <div class="view-toggle" role="group" aria-label="Tool layout view">
+          <button type="button" id="viewGridBtn" aria-pressed="true" title="Grid view">⊞ Grid</button>
+          <button type="button" id="viewListBtn" aria-pressed="false" title="Compact list view">☰ List</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="cat-nav-wrap" id="catNavWrap">
+      <nav class="cat-nav" id="catNav" aria-label="Tool categories"></nav>
+    </div>
+  </div>
+
+  <section class="quick-sec" id="favSec" aria-labelledby="favHead" hidden>
+    <div class="quick-head">
+      <h2 id="favHead">★ Favorites</h2>
+    </div>
+    <div class="tool-grid" id="favGrid"></div>
+  </section>
+
+  <section class="quick-sec" id="recSec" aria-labelledby="recHead" hidden>
+    <div class="quick-head">
+      <h2 id="recHead">↺ Recently opened</h2>
+      <button type="button" class="rec-clear" id="recClear">Clear</button>
+    </div>
+    <div class="rec-row" id="recRow"></div>
+  </section>
+
+  <div class="res-status" id="resStatus" aria-live="polite"></div>
+
+  <main id="cats"></main>
+
+  <footer>
+    Local Suite 5 (v5.0.0) · Self-contained single-file tools · Preferences and saved state stay in your browser's <code>suite.*</code> localStorage.
+  </footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+Suite.theme.init();
+Suite.store.migrate([]);
+
+const TOOLS = /* @suite:tools */[]/* /@suite:tools */;
+
+const CATS = [
+  ["sky",    "Weather & Sky",             "⛅", "Local forecasts, severe alerts, radar, air & water quality, tides, and solar & lunar cycles."],
+  ["earth",  "Earth & Hazards",           "🌋", "Earthquakes, volcanoes, wildfires, drought, flood risk, and geological layers."],
+  ["space",  "Space & Astronomy",         "🛰️", "NASA imagery, ISS pass predictions, near-Earth asteroids, Mars rovers, exoplanets, and solar storms."],
+  ["travel", "Outdoors, Travel & Transit","🧭", "National parks, live flights, highway weather, Amtrak trains, ferries, bikeshare, and wildlife sightings."],
+  ["money",  "Money & Economy",           "📈", "Inflation, jobs, Treasury debt, exchange rates, crypto, electricity prices, and energy grids."],
+  ["health", "Health, Food & Safety",     "🩺", "Nutrition facts, FDA recalls & adverse events, clinical trials, Medicare providers, and product safety."],
+  ["civic",  "Civic, Law & Places",       "🏛️", "Census demographics, Congress, federal register, court opinions, state stats, and local representatives."],
+  ["ref",    "Culture & Reference",       "📚", "Wikipedia, dictionary, poetry, books, world museums, trivia, recipes, drinks, and the periodic table."],
+  ["work",   "Writing, Math & Documents", "✍️", "Scratchpad notes, calculator workbench, unit converter, markdown preview, regex, diff, and readable view."],
+  ["time",   "Time, Planning & Routines", "⏱️", "Pomodoro timer, world clock, countdowns, habit streaks, flashcards, and holiday calendars."],
+  ["media",  "Audio, Color & Media",      "🎨", "Metronome, tuner, ambient soundscapes, drone synth, color palettes, contrast checker, and EXIF stripper."],
+  ["util",   "Device, Files & Utilities", "🧰", "Settings, QR codes, passwords, hashes, JSON/CSV tools, DNS & IP lookup, Optical Transfer, and diagnostics."],
+  ["games",  "Games & Decisions",         "🎲", "The Arcade, daily word puzzle, chess board, dice roller, and random decision pickers."],
+  ["beta",   "Experimental & Labs",       "🧪", "Experimental acoustic and optical device-to-device file transfer protocols with explicit claim boundaries."]
+];
+
+const TOOL_ICONS = {
+  "weather": "⛅", "alerts": "⚠️", "radar": "📡", "air": "🌬️", "tides": "🌊", "water": "💧",
+  "sun": "☀️", "aurora": "🌌", "metar": "✈️", "wind": "🍃", "snow": "❄️", "pollen": "🌾",
+  "quakes": "📉", "volcano": "🌋", "wildfires": "🔥", "drought": "🏜️", "flood": "🌊", "elevation": "⛰️", "geology": "🪨",
+  "apod": "🔭", "iss": "🛰️", "neo": "☄️", "mars": "🪐", "exoplanets": "✨", "eonet": "🌍", "spaceweather": "⚡", "launch": "🚀", "planets": "🪐",
+  "parks": "🏞️", "flights": "🛫", "roads": "🛣️", "trains": "🚆", "transit": "🚇", "bikeshare": "🚲", "ferries": "⛴️", "gbif": "🦋", "ebird": "🦅",
+  "rates": "💱", "crypto": "🪙", "stocks": "📊", "inflation": "🏷️", "debt": "🏛️", "jobs": "👷", "fred": "📈", "energy": "⛽", "grid": "🔌",
+  "nutrition": "🍎", "recalls": "🚨", "drugs": "💊", "trials": "🔬", "medicare": "🏥", "safety": "🛡️", "epa": "🏭",
+  "census": "👥", "congress": "🏛️", "fedreg": "📜", "reps": "🗳️", "zip": "📮", "holidays": "📅", "countries": "🌐", "statestats": "🗺️", "courts": "⚖️", "patents": "💡",
+  "wiki": "📖", "dict": "🔤", "books": "📚", "papers": "📄", "news": "📰", "trivia": "❓", "poetry": "🪶", "art": "🖼️", "recipes": "🍲", "drinks": "🍹", "elements": "⚛️",
+  "notes": "📝", "calc": "🧮", "convert": "⇄", "markdown": "📑", "regex": "🔍", "diff": "±", "words": "✍️", "reader": "👓",
+  "pomodoro": "🍅", "worldclock": "🕒", "countdown": "⏳", "stopwatch": "⏱️", "habits": "✅", "flashcards": "🗂️",
+  "metronome": "🎵", "tuner": "🎸", "ambient": "🌧️", "synth": "🎹", "color": "🎨", "contrast": "◐", "exif": "📷",
+  "settings": "⚙️", "qr": "▣", "password": "🔑", "hash": "#️⃣", "json": "{}", "csv": "📋", "cron": "⏲️", "ip": "🌐", "dns": "🧭", "whois": "🪪", "SysInfo": "💻", "optical": "📲",
+  "arcade": "🕹️", "wordgame": "🔤", "dice": "🎲", "picker": "🎯", "chess": "♟️",
+  "audio": "🔊", "chromalink": "🌈", "optical-beta": "📲", "optical-beta-test-1": "⚡"
+};
+
+const esc = Suite.esc;
+const byId = Object.fromEntries(TOOLS.map((t) => [t.id, t]));
+const catMeta = Object.fromEntries(CATS.map((c) => [c[0], c]));
+
+let activeCat = "all";
+let onlyOffline = false;
+let onlyKeyless = false;
+
+function iconFor(t) {
+  if (TOOL_ICONS[t.id]) return TOOL_ICONS[t.id];
+  const cm = catMeta[t.cat];
+  return cm ? cm[2] : "🔧";
+}
+
+function badgesHtml(t) {
+  const out = [];
+  if (t.cat === "beta" || (t.flags && t.flags.includes("beta"))) {
+    out.push('<span class="badge badge-warn">beta</span>');
+  }
+  if (t.network === "offline") {
+    out.push('<span class="badge badge-accent">offline</span>');
+  } else if (t.key && !t.key.demo) {
+    out.push('<span class="badge badge-warn">needs key</span>');
+  } else if (t.key && t.key.demo) {
+    out.push('<span class="badge badge-neutral">demo key</span>');
+  } else if (t.network === "blocked") {
+    out.push('<span class="badge badge-neutral">embedded</span>');
+  } else {
+    out.push('<span class="badge badge-neutral">live API</span>');
+  }
+  if ((t.storage || []).includes("suite.location")) {
+    out.push('<span class="badge badge-neutral">location</span>');
+  }
+  return out.join("");
+}
+
+function cardHtml(t, favSet) {
+  const starred = favSet.has(t.id);
+  const ico = iconFor(t);
+  const bHtml = badgesHtml(t);
+  return `<article class="card" data-cat="${esc(t.cat)}" data-net="${esc(t.network)}" data-id="${esc(t.id)}">
+    <div class="card-top">
+      <h3><span class="tool-icon" aria-hidden="true">${esc(ico)}</span><a href="${esc(t.file)}">${esc(t.name)}</a></h3>
+      <button type="button" class="fav-btn" data-tool="${esc(t.id)}"
+        aria-label="Favorite ${esc(t.name)}" aria-pressed="${starred ? "true" : "false"}"
+        title="${starred ? "Remove from favorites" : "Add to favorites"}">${starred ? "★" : "☆"}</button>
+    </div>
+    <p>${esc(t.desc)}</p>
+    ${bHtml ? `<div class="card-badges">${bHtml}</div>` : ""}
+  </article>`;
+}
+
+// Fuzzy match on name + description + id + category label
+function fuzzyTokenMatch(token, nameLc, descLc, idLc, catLc) {
+  if (nameLc.includes(token) || descLc.includes(token) || idLc.includes(token) || catLc.includes(token)) {
+    return true;
+  }
+  if (token.length >= 2 && token.length <= 7) {
+    let qi = 0;
+    for (let i = 0; i < nameLc.length && qi < token.length; i++) {
+      if (nameLc[i] === token[qi]) qi++;
+    }
+    if (qi === token.length) return true;
+  }
+  return false;
+}
+
+function matchesQuery(t, rawQuery) {
+  const q = rawQuery.trim().toLowerCase();
+  if (!q) return true;
+  const nameLc = t.name.toLowerCase();
+  const descLc = t.desc.toLowerCase();
+  const idLc = t.id.toLowerCase();
+  const catLc = (catMeta[t.cat] ? catMeta[t.cat][1] : "").toLowerCase();
+  const tokens = q.split(/\s+/).filter(Boolean);
+  return tokens.every((tok) => fuzzyTokenMatch(tok, nameLc, descLc, idLc, catLc));
+}
+
+function renderSummary() {
+  const total = TOOLS.length;
+  const offlineCount = TOOLS.filter((t) => t.network === "offline").length;
+  const noKeyCount = TOOLS.filter((t) => !t.key).length;
+  document.getElementById("summary").innerHTML =
+    `<span class="hub-stat-pill"><strong>${esc(total)}</strong> tools</span>` +
+    `<span class="hub-stat-pill"><strong>${esc(offlineCount)}</strong> 100% offline</span>` +
+    `<span class="hub-stat-pill"><strong>${esc(noKeyCount)}</strong> no API key</span>`;
+}
+
+function updateCatNavFade() {
+  const nav = document.getElementById("catNav");
+  const wrap = document.getElementById("catNavWrap");
+  if (!nav || !wrap) return;
+  const maxScroll = nav.scrollWidth - nav.clientWidth;
+  wrap.classList.toggle("is-scrolled", nav.scrollLeft > 6);
+  wrap.classList.toggle("is-end", maxScroll <= 4 || nav.scrollLeft >= maxScroll - 6);
+}
+
+function renderCatNav() {
+  const counts = {};
+  for (const t of TOOLS) counts[t.cat] = (counts[t.cat] || 0) + 1;
+  const nav = document.getElementById("catNav");
+  const allBtn = `<button type="button" class="cat-pill" data-cat-filter="all" aria-pressed="${activeCat === "all" ? "true" : "false"}">All <span class="cat-pill-count">${esc(TOOLS.length)}</span></button>`;
+  const pills = CATS.filter(([key]) => counts[key]).map(([key, label, ico]) => {
+    const pressed = activeCat === key ? "true" : "false";
+    return `<button type="button" class="cat-pill" data-cat-filter="${esc(key)}" aria-pressed="${pressed}">${esc(ico)} ${esc(label)} <span class="cat-pill-count">${esc(counts[key])}</span></button>`;
+  }).join("");
+  nav.innerHTML = allBtn + pills;
+  updateCatNavFade();
+}
+
+function renderCats() {
+  const root = document.getElementById("cats");
+  if (!TOOLS.length) {
+    root.innerHTML = `<section class="cat-sec"><article class="card wip">
+      <h3>This is the source hub — the built suite lives in dist/</h3>
+      <p>The tool list is injected by build.py, so this un-built file has no tool links. Open the built hub instead — every tool works from there, straight off the disk.</p>
+      <div class="card-badges"><a href="../dist/index.html">Open the built suite (dist/index.html) →</a></div>
+    </article></section>`;
+    return;
+  }
+  const favSet = new Set(Suite.favorites.all());
+  const byCat = {};
+  for (const t of TOOLS) (byCat[t.cat] = byCat[t.cat] || []).push(t);
+
+  root.innerHTML = CATS.filter(([k]) => byCat[k]).map(([key, label, ico, desc]) => {
+    const list = byCat[key];
+    return `<section class="cat-sec" data-cat-sec="${esc(key)}">
+      <div class="cat-header">
+        <div class="cat-title-wrap">
+          <h2><span aria-hidden="true">${esc(ico)}</span> ${esc(label)}</h2>
+          <span class="cat-count">${esc(list.length)}</span>
+        </div>
+        <p class="cat-desc">${esc(desc)}</p>
+      </div>
+      <div class="tool-grid">${list.map((t) => cardHtml(t, favSet)).join("")}</div>
+    </section>`;
+  }).join("");
+}
+
+function isFilterActive() {
+  const rawQ = document.getElementById("q").value;
+  return rawQ.trim() !== "" || activeCat !== "all" || onlyOffline || onlyKeyless;
+}
+
+function renderQuickAccess() {
+  const favIds = Suite.favorites.all().filter((id) => byId[id]);
+  const favSet = new Set(favIds);
+  const favSec = document.getElementById("favSec");
+  const favGrid = document.getElementById("favGrid");
+  const filtered = isFilterActive();
+  if (favIds.length) {
+    favGrid.innerHTML = favIds.map((id) => cardHtml(byId[id], favSet)).join("");
+    favSec.hidden = filtered;
+  } else {
+    favGrid.innerHTML = "";
+    favSec.hidden = true;
+  }
+
+  document.querySelectorAll("#cats .fav-btn").forEach((btn) => {
+    const on = favSet.has(btn.dataset.tool);
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+    btn.title = on ? "Remove from favorites" : "Add to favorites";
+    btn.textContent = on ? "★" : "☆";
+  });
+
+  const recIds = Suite.recents.all().map((r) => r.id).filter((id) => byId[id]);
+  const recSec = document.getElementById("recSec");
+  const recRow = document.getElementById("recRow");
+  if (recIds.length) {
+    recRow.innerHTML = recIds.map((id) => {
+      const t = byId[id];
+      return `<a href="${esc(t.file)}" data-icon="${esc(iconFor(t))}">${esc(t.name)}</a>`;
+    }).join("");
+    recSec.hidden = filtered;
+  } else {
+    recRow.innerHTML = "";
+    recSec.hidden = true;
+  }
+}
+
+function applyFilters() {
+  const rawQ = document.getElementById("q").value;
+  let shown = 0;
+
+  document.querySelectorAll("#cats section.cat-sec").forEach((sec) => {
+    const catKey = sec.getAttribute("data-cat-sec");
+    const catMatch = (activeCat === "all" || activeCat === catKey);
+    let visInSec = 0;
+
+    sec.querySelectorAll("article.card").forEach((card) => {
+      const id = card.getAttribute("data-id");
+      const t = byId[id];
+      if (!t) return;
+      let ok = catMatch && matchesQuery(t, rawQ);
+      if (ok && onlyOffline && t.network !== "offline") ok = false;
+      if (ok && onlyKeyless && t.key) ok = false;
+      card.hidden = !ok;
+      if (ok) visInSec++;
+    });
+
+    sec.hidden = visInSec === 0;
+    shown += visInSec;
+  });
+
+  const status = document.getElementById("resStatus");
+  const hasActiveFilter = isFilterActive();
+  if (hasActiveFilter) {
+    document.getElementById("favSec").hidden = true;
+    document.getElementById("recSec").hidden = true;
+  } else {
+    renderQuickAccess();
+  }
+  if (!hasActiveFilter) {
+    status.textContent = "";
+  } else if (shown === 0) {
+    status.textContent = rawQ.trim()
+      ? `No tools match "${rawQ.trim()}". Press Escape to clear.`
+      : "No tools match the active filters.";
+  } else {
+    status.textContent = `${shown} tool${shown === 1 ? "" : "s"} shown`;
+  }
+}
+
+// Unified Single Location Control (#locPill when unset, #locSwitch when 1+ saved)
+function locLabel(l) {
+  if (!l) return "";
+  return l.label || `${Number(l.lat).toFixed(2)}, ${Number(l.lon).toFixed(2)}`;
+}
+
+function paintLocationSwitch() {
+  const pill = document.getElementById("locPill");
+  const pillText = document.getElementById("locPillText");
+  const wrap = document.getElementById("locSwitch");
+  const sel = document.getElementById("activeLoc");
+  const list = Suite.locations.all();
+  const active = Suite.locations.active();
+
+  sel.replaceChildren();
+  if (!list.length) {
+    wrap.hidden = true;
+    pill.hidden = false;
+    pill.classList.add("unset");
+    pillText.textContent = "Set location";
+    pill.title = "30+ tools use your default location — click to set one in Settings";
+    return;
+  }
+
+  const activeId = active ? active.id : null;
+  for (const loc of list) {
+    const opt = document.createElement("option");
+    opt.value = loc.id;
+    opt.textContent = locLabel(loc) || "Saved location";
+    if (loc.id === activeId) opt.selected = true;
+    sel.appendChild(opt);
+  }
+  pill.hidden = true;
+  wrap.hidden = false;
+}
+window.paintLocationSwitch = paintLocationSwitch;
+
+// View Mode (Grid vs Compact List)
+function applyViewMode(mode) {
+  const hubMain = document.getElementById("hubMain");
+  const isList = mode === "list";
+  hubMain.classList.toggle("view-list", isList);
+  document.getElementById("viewGridBtn").setAttribute("aria-pressed", isList ? "false" : "true");
+  document.getElementById("viewListBtn").setAttribute("aria-pressed", isList ? "true" : "false");
+}
+
+function initViewMode() {
+  let saved = "grid";
+  try { saved = localStorage.getItem("suite.hub.view") || "grid"; } catch (_) {}
+  applyViewMode(saved === "list" ? "list" : "grid");
+
+  document.getElementById("viewGridBtn").addEventListener("click", () => {
+    try { localStorage.setItem("suite.hub.view", "grid"); } catch (_) {}
+    applyViewMode("grid");
+  });
+  document.getElementById("viewListBtn").addEventListener("click", () => {
+    try { localStorage.setItem("suite.hub.view", "list"); } catch (_) {}
+    applyViewMode("list");
+  });
+}
+
+// Initial render
+renderSummary();
+renderCatNav();
+renderCats();
+renderQuickAccess();
+paintLocationSwitch();
+initViewMode();
+
+// First-visit automatic location acquisition at the front door
+if (Suite.location.autoPossible()) {
+  const status = document.getElementById("locSwitchStatus");
+  document.getElementById("locPill").hidden = true;
+  document.getElementById("locSwitch").hidden = false;
+  status.textContent = "Finding your location…";
+  Suite.location.auto().then((l) => {
+    if (l) {
+      paintLocationSwitch();
+      status.textContent = (l.label || "Your location") + " is now active and shared with every tool.";
+    } else {
+      paintLocationSwitch();
+      status.textContent = "";
+    }
+  });
+}
+
+// Event wiring
+document.getElementById("activeLoc").addEventListener("change", (e) => {
+  const r = Suite.locations.activate(e.target.value);
+  const status = document.getElementById("locSwitchStatus");
+  if (!r.saved) {
+    status.textContent = "Couldn't switch locations because browser storage is unavailable.";
+    paintLocationSwitch();
+    return;
+  }
+  status.textContent = (r.location.label || "Saved location") + " is now active" +
+    (r.purged ? "; location-specific station, state, or alert choices were reset." : ".");
+  paintLocationSwitch();
+});
+Suite.location.watch(paintLocationSwitch);
+
+const catNavEl = document.getElementById("catNav");
+catNavEl.addEventListener("scroll", updateCatNavFade, { passive: true });
+window.addEventListener("resize", updateCatNavFade);
+
+catNavEl.addEventListener("keydown", (e) => {
+  if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(e.key)) return;
+  const btns = [...catNavEl.querySelectorAll("[data-cat-filter]")];
+  const idx = btns.indexOf(document.activeElement);
+  if (idx < 0) return;
+  e.preventDefault();
+  let nextIdx = idx;
+  if (e.key === "ArrowRight") nextIdx = (idx + 1) % btns.length;
+  else if (e.key === "ArrowLeft") nextIdx = (idx - 1 + btns.length) % btns.length;
+  else if (e.key === "Home") nextIdx = 0;
+  else if (e.key === "End") nextIdx = btns.length - 1;
+  btns[nextIdx].focus();
+  btns[nextIdx].scrollIntoView({ block: "nearest", inline: "nearest" });
+});
+
+document.addEventListener("click", (e) => {
+  const favBtn = e.target.closest(".fav-btn");
+  if (favBtn && favBtn.dataset.tool) {
+    e.preventDefault();
+    Suite.favorites.toggle(favBtn.dataset.tool);
+    renderQuickAccess();
+    return;
+  }
+  const catBtn = e.target.closest("[data-cat-filter]");
+  if (catBtn) {
+    activeCat = catBtn.getAttribute("data-cat-filter") || "all";
+    document.querySelectorAll("#catNav [data-cat-filter]").forEach((b) => {
+      b.setAttribute("aria-pressed", b.getAttribute("data-cat-filter") === activeCat ? "true" : "false");
+    });
+    catBtn.scrollIntoView({ block: "nearest", inline: "nearest" });
+    applyFilters();
+  }
+});
+
+document.getElementById("fltOffline").addEventListener("click", (e) => {
+  onlyOffline = !onlyOffline;
+  e.currentTarget.setAttribute("aria-pressed", onlyOffline ? "true" : "false");
+  applyFilters();
+});
+
+document.getElementById("fltKeyless").addEventListener("click", (e) => {
+  onlyKeyless = !onlyKeyless;
+  e.currentTarget.setAttribute("aria-pressed", onlyKeyless ? "true" : "false");
+  applyFilters();
+});
+
+document.getElementById("recClear").addEventListener("click", () => {
+  Suite.recents.clear();
+  renderQuickAccess();
+  document.getElementById("resStatus").textContent = "Recently used cleared.";
+});
+
+window.addEventListener("storage", (e) => {
+  if (!e.key || e.key === "suite.hub.favorites" || e.key === "suite.hub.recents") {
+    renderQuickAccess();
+  }
+  if (!e.key || e.key === "suite.location" || e.key === "suite.locations") {
+    paintLocationSwitch();
+  }
+});
+
+window.addEventListener("pageshow", () => {
+  renderQuickAccess();
+  paintLocationSwitch();
+  updateCatNavFade();
+});
+
+const q = document.getElementById("q");
+q.addEventListener("input", applyFilters);
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "/" && document.activeElement !== q && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) {
+    e.preventDefault();
+    q.focus();
+  } else if (e.key === "Escape" && (document.activeElement === q || q.value)) {
+    q.value = "";
+    q.blur();
+    applyFilters();
+  }
+});
+
+// Origin-isolation hint (PWA.md §4)
+try {
+  if ((location.protocol === "http:" || location.protocol === "https:") &&
+      localStorage.getItem("suite.originHintDismissed") !== "1") {
+    let anySuiteKey = false;
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith("suite.")) { anySuiteKey = true; break; }
+    }
+    if (!anySuiteKey) {
+      const hint = document.getElementById("originHint");
+      hint.hidden = false;
+      document.getElementById("originHintDismiss").addEventListener("click", () => {
+        try { localStorage.setItem("suite.originHintDismissed", "1"); } catch (_) {}
+        hint.hidden = true;
+      });
+    }
+  }
+} catch (_) {}
+</script>
+</body>
+</html>

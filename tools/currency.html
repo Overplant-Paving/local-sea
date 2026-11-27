@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exchange Rate Board · Local Suite 5</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  /* tool accents: chart grid + up/down trend colors (3-layer, same pattern as core) */
+  :root { --grid:#e9e5db; --pos:#3a7d44; --neg:#b23b3b; }
+  @media (prefers-color-scheme: dark) {
+    :root { --grid:#262a31; --pos:#7dc487; --neg:#e0736b; }
+  }
+  :root[data-theme="light"] { --grid:#e9e5db; --pos:#3a7d44; --neg:#b23b3b; }
+  :root[data-theme="dark"] { --grid:#262a31; --pos:#7dc487; --neg:#e0736b; }
+
+  .statusline { font-size:.8rem; color:var(--muted); margin-top:.35rem; font-variant-numeric:tabular-nums; }
+  .card { display:block; flex-direction:row; gap:normal; padding:1.15rem 1.25rem; margin-top:1.1rem; border-radius:var(--radius-lg); box-shadow:var(--shadow-xs); }
+  .card h2 { font-size:.82rem; font-weight:650; text-transform:uppercase; letter-spacing:.07em; color:var(--muted); margin-bottom:.75rem; }
+  .conv { display:flex; gap:.65rem; align-items:end; flex-wrap:wrap; }
+  .conv .fld { flex:1; min-width:115px; }
+  .conv label { font-size:.72rem; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; display:block; margin-bottom:.3rem; }
+  .conv input, .conv select { width:100%; background:var(--bg); border:1px solid var(--line); color:var(--ink);
+    border-radius:var(--radius-sm); padding:.55rem .7rem; font:inherit; font-size:.98rem; font-variant-numeric:tabular-nums; }
+  .conv input:focus, .conv select:focus { outline:none; border-color:var(--accent); box-shadow:var(--focus-ring); }
+  .swap { border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:var(--radius-sm);
+    width:42px; height:42px; cursor:pointer; font-size:1.1rem; flex:none; display:inline-flex; align-items:center; justify-content:center; }
+  .swap:hover { border-color:var(--accent); color:var(--accent); background:var(--accent-soft); }
+
+  .conv-footer { display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:.8rem; margin-top:.95rem; padding-top:.85rem; border-top:1px solid var(--line-subtle); }
+  .result { font-size:1.35rem; font-weight:650; font-variant-numeric:tabular-nums; line-height:1.3; }
+  .result small { font-size:.84rem; color:var(--muted); font-weight:400; }
+  .conv-tools { display:flex; gap:.35rem; flex-wrap:wrap; align-items:center; }
+  .amt-chip { border:1px solid var(--line); background:var(--surface-muted); color:var(--ink-soft); border-radius:var(--radius-pill); padding:.25rem .6rem; font:inherit; font-size:.78rem; font-weight:550; cursor:pointer; font-variant-numeric:tabular-nums; }
+  .amt-chip:hover { border-color:var(--accent); color:var(--accent); }
+  .btn-sm { border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:var(--radius-sm); padding:.32rem .7rem; font:inherit; font-size:.8rem; font-weight:550; cursor:pointer; display:inline-flex; align-items:center; gap:.3rem; }
+  .btn-sm:hover { border-color:var(--accent); color:var(--accent); }
+
+  .board { display:grid; grid-template-columns:repeat(auto-fill,minmax(145px,1fr)); gap:.7rem; }
+  .fx { border:1px solid var(--line); border-radius:var(--radius-md); padding:.75rem .85rem; cursor:pointer; background:var(--card); text-align:left; font:inherit; color:var(--ink); transition:border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out); }
+  .fx:hover { border-color:var(--accent); }
+  .fx.sel { border-color:var(--accent); box-shadow:0 0 0 2px var(--accent-soft); background:color-mix(in srgb, var(--accent-soft) 35%, var(--card)); }
+  .fx .top { display:flex; align-items:center; gap:.4rem; }
+  .fx .flag { font-size:1.2rem; line-height:1; }
+  .fx .code { font-weight:650; font-size:.95rem; }
+  .fx .name { font-size:.72rem; color:var(--muted); margin-top:.1rem; }
+  .fx .rate { font-size:1.25rem; font-weight:650; margin-top:.35rem; font-variant-numeric:tabular-nums; }
+  .fx .per { font-size:.72rem; color:var(--muted); }
+
+  .chartbox { width:100%; overflow-x:auto; }
+  svg.chart { width:100%; height:auto; display:block; min-width:440px; }
+  .trendhead { display:flex; justify-content:space-between; align-items:baseline; gap:.6rem; flex-wrap:wrap; margin-bottom:.6rem; }
+  .trendhead-left { display:flex; align-items:baseline; gap:.6rem; flex-wrap:wrap; }
+  .trendhead .big { font-size:1.2rem; font-weight:650; }
+  .trendnote { font-size:.82rem; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .trend-stats { display:grid; grid-template-columns:repeat(auto-fit, minmax(120px, 1fr)); gap:.6rem; margin-bottom:.75rem; }
+  .t-stat { background:var(--surface-muted); border:1px solid var(--line-subtle); border-radius:var(--radius-sm); padding:.45rem .65rem; }
+  .t-stat .k { font-size:.68rem; font-weight:600; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
+  .t-stat .v { font-size:.95rem; font-weight:650; color:var(--ink); font-variant-numeric:tabular-nums; margin-top:.1rem; }
+  .errbox { color:var(--neg); font-size:.9rem; }
+  .skel { color:var(--muted); font-size:.9rem; }
+</style>
+</head>
+<body>
+<div class="tool-shell wrap">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← suite</a>
+      <div class="app-bar-title">
+        <h1>Exchange Rate Board</h1>
+      </div>
+      <div class="app-bar-actions">
+        <button type="button" class="theme-btn icon-btn" id="themeBtn" title="Toggle light/dark theme" aria-label="Toggle light/dark theme">◐</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag">Live currency rates and a converter, with a 30-day trend for travel or remittances.
+        Rates are European Central Bank reference rates via Frankfurter — updated on business days.</p>
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem;margin-top:.35rem">
+        <div class="statusline" id="status" style="margin-top:0">Loading rates…</div>
+        <button type="button" class="btn-sm" id="refreshBtn" title="Refresh exchange rates">↻ Refresh</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="card">
+    <h2>Converter</h2>
+    <div class="conv">
+      <div class="fld"><label for="amt">Amount</label><input id="amt" inputmode="decimal" value="100"></div>
+      <div class="fld"><label for="from">From</label><select id="from"></select></div>
+      <button type="button" class="swap" id="swapBtn" title="Swap currencies" aria-label="Swap">⇄</button>
+      <div class="fld"><label for="to">To</label><select id="to"></select></div>
+    </div>
+    <div class="conv-footer">
+      <div class="result" id="convResult">—</div>
+      <div class="conv-tools">
+        <button type="button" class="amt-chip" data-amt="100">100</button>
+        <button type="button" class="amt-chip" data-amt="500">500</button>
+        <button type="button" class="amt-chip" data-amt="1000">1,000</button>
+        <button type="button" class="amt-chip" data-amt="5000">5,000</button>
+        <button type="button" class="btn-sm" id="copyConvBtn">Copy result</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Board <small style="font-weight:400;color:var(--muted);font-size:.82rem;text-transform:none;letter-spacing:0">— per 1 USD · tap a currency for its trend</small></h2>
+    <div class="board" id="board"><div class="skel">Loading…</div></div>
+  </div>
+
+  <div class="card">
+    <div class="trendhead">
+      <div class="trendhead-left">
+        <span class="big" id="trendTitle">30-day trend</span>
+        <span class="trendnote" id="trendNote"></span>
+      </div>
+    </div>
+    <div class="trend-stats" id="trendStats"></div>
+    <div class="chartbox"><svg class="chart" id="chart" viewBox="0 0 720 240" preserveAspectRatio="xMidYMid meet"></svg></div>
+    <div id="trendErr"></div>
+  </div>
+
+  <footer class="tool-footer" id="footer">Data: Frankfurter (European Central Bank reference rates) · api.frankfurter.dev</footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+
+Suite.theme.init();
+const esc = Suite.esc;
+
+/* ---------- currency board ---------- */
+const CUR={
+  USD:["🇺🇸","US Dollar"], EUR:["🇪🇺","Euro"], GBP:["🇬🇧","British Pound"], JPY:["🇯🇵","Japanese Yen"],
+  CHF:["🇨🇭","Swiss Franc"], CAD:["🇨🇦","Canadian Dollar"], AUD:["🇦🇺","Australian Dollar"], CNY:["🇨🇳","Chinese Yuan"],
+  INR:["🇮🇳","Indian Rupee"], MXN:["🇲🇽","Mexican Peso"], BRL:["🇧🇷","Brazilian Real"], KRW:["🇰🇷","South Korean Won"], SGD:["🇸🇬","Singapore Dollar"]
+};
+const BOARD=["EUR","GBP","JPY","CHF","CAD","AUD","CNY","INR","MXN","BRL","KRW","SGD"];
+const ALL=["USD",...BOARD];
+
+const state={ rates:null, base:"USD", date:null, source:null, sel:"EUR", trend:null };
+
+/* aria-live: fetch status, conversion result and trend summary announce their updates */
+Suite.liveRegion(document.getElementById("status"));
+Suite.liveRegion(document.getElementById("convResult"));
+Suite.liveRegion(document.getElementById("trendNote"));
+Suite.liveRegion(document.getElementById("trendErr"));
+
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim();}
+function fmtRate(v){ if(v>=100) return v.toLocaleString(undefined,{maximumFractionDigits:2}); if(v>=1) return v.toFixed(3); return v.toFixed(4); }
+function fmtStamp(t){
+  const d=new Date(t), sameDay=new Date().toDateString()===d.toDateString();
+  return d.toLocaleTimeString([], {hour:"numeric", minute:"2-digit"}) + (sameDay ? "" : " " + d.toLocaleDateString([], {month:"short", day:"numeric"}));
+}
+
+/* ---------- latest rates: Suite.fetchJSON with the v1 cache key ---------- */
+const TTL = 1440 * 60000;              // manifest cacheTtlMin: 1440 — ECB publishes once per business day
+const LATEST_KEY = "currency.latest";  // suite.cache.currency.latest — the v1 key
+
+function normalizeLatest(v){
+  if(!v || typeof v!=="object" || !v.rates) return null;
+  if(v.source) return { rates:v.rates, date:v.date, source:v.source };
+  if(v.result==="success")
+    return { rates:v.rates, date:(v.time_last_update_utc||"").slice(0,16)||"today", source:"erapi" };
+  const rates=Object.assign({},v.rates); rates.USD=1;
+  return { rates, date:v.date, source:"frankfurter" };
+}
+
+async function loadLatest(forceRefresh){
+  let r=null;
+  try{
+    r=await Suite.fetchJSON("https://api.frankfurter.dev/v1/latest?base=USD",
+      { cacheKey:LATEST_KEY, ttl:forceRefresh?0:TTL, fallbackToCache:false });
+  }catch(e){
+    try{
+      r=await Suite.fetchJSON("https://open.er-api.com/v6/latest/USD",
+        { cacheKey:LATEST_KEY, ttl:0 });
+    }catch(e2){ r=null; }
+  }
+  const v=r && normalizeLatest(r.v);
+  if(!v){
+    if(!state.rates){
+      document.getElementById("status").innerHTML=`<span style="color:var(--neg)">Couldn't reach a rate source. Check your connection and reload.</span>`;
+      document.getElementById("board").innerHTML=`<div class="errbox">No rates available offline.</div>`;
+    }
+    return;
+  }
+  if(!r.fromCache) Suite.store.set("suite.cache."+LATEST_KEY, { t:r.t, v });
+  applyLatest(v, r, forceRefresh);
+}
+
+function applyLatest(v, r, forceRefresh){
+  state.rates=v.rates; state.date=v.date; state.source=v.source;
+  const srcTxt=v.source==="frankfurter"
+    ? `Rates as of ${v.date} · European Central Bank via Frankfurter`
+    : `Rates as of ${v.date} · Rates by exchangerate-api.com (fallback source)`;
+  document.getElementById("status").textContent = (r && r.stale)
+    ? `Offline — cached from ${fmtStamp(r.t)} · ${srcTxt}`
+    : srcTxt;
+  document.getElementById("footer").innerHTML = v.source==="frankfurter"
+    ? "Data: Frankfurter (European Central Bank reference rates) · api.frankfurter.dev"
+    : "Data: Rates By Exchange Rate API · open.er-api.com — used as a fallback (attribution required)";
+  renderBoard(); updateConv();
+  if(v.source==="frankfurter") loadTrend(state.sel, forceRefresh);
+  else {
+    state.trend=null;
+    document.getElementById("chart").innerHTML="";
+    document.getElementById("trendStats").innerHTML="";
+    document.getElementById("trendErr").innerHTML=`<div class="trendnote">30-day trend needs the Frankfurter source (historical data). Currently on the fallback source.</div>`;
+    document.getElementById("trendTitle").textContent="30-day trend unavailable";
+  }
+}
+
+function renderBoard(){
+  const el=document.getElementById("board");
+  const boardHtml=BOARD.map(code=>{
+    const r=state.rates[code]; const [flag,name]=CUR[code]||["🏳️",code];
+    return `<button type="button" class="fx ${esc(code===state.sel?"sel":"")}" data-code="${esc(code)}" aria-pressed="${esc(String(code===state.sel))}">
+      <div class="top"><span class="flag">${esc(flag)}</span><span class="code">${esc(code)}</span></div>
+      <div class="name">${esc(name)}</div>
+      <div class="rate">${r!=null?esc(fmtRate(r)):"—"}</div>
+      <div class="per">per 1 USD</div></button>`;
+  }).join("");
+  el.innerHTML=boardHtml;
+  el.querySelectorAll(".fx").forEach(b=>b.addEventListener("click",()=>{
+    state.sel=b.dataset.code;
+    renderBoard();
+    if(state.source==="frankfurter") loadTrend(state.sel, false);
+  }));
+}
+
+/* ---------- converter ---------- */
+function fillSelects(){
+  const opt=code=>`<option value="${esc(code)}">${esc(CUR[code]?CUR[code][0]+" ":"")}${esc(code)} — ${esc(CUR[code]?CUR[code][1]:code)}</option>`;
+  document.getElementById("from").innerHTML=ALL.map(opt).join("");
+  document.getElementById("to").innerHTML=ALL.map(opt).join("");
+  document.getElementById("from").value="USD";
+  document.getElementById("to").value="EUR";
+}
+function updateConv(){
+  if(!state.rates) return;
+  const amt=parseFloat(document.getElementById("amt").value);
+  const from=document.getElementById("from").value, to=document.getElementById("to").value;
+  const rf=state.rates[from], rt=state.rates[to];
+  const out=document.getElementById("convResult");
+  if(isNaN(amt)||rf==null||rt==null){ out.textContent="—"; return; }
+  const usd=amt/rf; const val=usd*rt;
+  const one=(1/rf)*rt;
+  const inv=(1/rt)*rf;
+  out.innerHTML=`${esc(amt.toLocaleString(undefined,{maximumFractionDigits:2}))} ${esc(from)} = <span style="color:var(--accent)">${esc(val.toLocaleString(undefined,{maximumFractionDigits:2}))} ${esc(to)}</span>
+    <br><small>1 ${esc(from)} = ${esc(fmtRate(one))} ${esc(to)} · 1 ${esc(to)} = ${esc(fmtRate(inv))} ${esc(from)}</small>`;
+}
+document.getElementById("amt").addEventListener("input",updateConv);
+document.getElementById("from").addEventListener("change",updateConv);
+document.getElementById("to").addEventListener("change",updateConv);
+document.getElementById("swapBtn").addEventListener("click",()=>{
+  const f=document.getElementById("from"),t=document.getElementById("to");
+  const tmp=f.value; f.value=t.value; t.value=tmp; updateConv();
+});
+document.querySelectorAll(".amt-chip").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    document.getElementById("amt").value=btn.dataset.amt;
+    updateConv();
+  });
+});
+document.getElementById("copyConvBtn").addEventListener("click",async()=>{
+  const out=document.getElementById("convResult").textContent.replace(/\s+/g," ").trim();
+  if(!out || out==="—") return;
+  try{
+    await navigator.clipboard.writeText(out);
+    Suite.ui.toast("Conversion copied to clipboard");
+  }catch(_){
+    Suite.ui.toast("Could not copy conversion");
+  }
+});
+
+/* ---------- 30-day trend ---------- */
+function ymd(d){ return d.toISOString().slice(0,10); }
+async function loadTrend(code, forceRefresh){
+  document.getElementById("trendErr").innerHTML="";
+  document.getElementById("trendTitle").textContent=`${code} · 30-day trend`;
+  document.getElementById("trendNote").textContent="loading…";
+  const end=new Date(); const start=new Date(end.getTime()-30*86400000);
+  try{
+    const r=await Suite.fetchJSON(`https://api.frankfurter.dev/v1/${ymd(start)}..${ymd(end)}?base=USD&symbols=${code}`,
+      { cacheKey:"currency.trend."+code, ttl:forceRefresh?0:TTL });
+    const data=r.v;
+    const days=Object.keys(data.rates||{}).sort();
+    state.trend=days.map(d=>({d, v:+data.rates[d][code]})).filter(p=>isFinite(p.v));
+    drawTrend();
+    if(r.stale){
+      document.getElementById("trendErr").innerHTML=`<div class="trendnote">Offline — trend cached from ${esc(fmtStamp(r.t))}.</div>`;
+    }
+  }catch(e){
+    state.trend=null; document.getElementById("chart").innerHTML="";
+    document.getElementById("trendStats").innerHTML="";
+    document.getElementById("trendNote").textContent="";
+    document.getElementById("trendErr").innerHTML=`<div class="errbox">Couldn't load the 30-day trend (${esc(e.message||e)}).</div>`;
+  }
+}
+function drawTrend(){
+  const pts=state.trend; const svg=document.getElementById("chart");
+  const statsEl=document.getElementById("trendStats");
+  if(!pts||!pts.length){ svg.innerHTML=""; statsEl.innerHTML=""; return; }
+  const W=720,H=240,padL=52,padR=16,padT=16,padB=34;
+  const vals=pts.map(p=>p.v);
+  const rawLo=Math.min(...vals), rawHi=Math.max(...vals);
+  const avg=vals.reduce((a,b)=>a+b,0)/vals.length;
+  let lo=rawLo, hi=rawHi;
+  const pad=(hi-lo)*0.15||hi*0.01; lo-=pad; hi+=pad;
+  const n=pts.length;
+  const x=i=>padL+(n<=1?0:i/(n-1))*(W-padL-padR);
+  const y=v=>padT+(1-(v-lo)/(hi-lo))*(H-padT-padB);
+  const grid=css("--grid"),muted=css("--muted");
+  const up=pts[n-1].v>=pts[0].v; const col=up?css("--pos"):css("--neg");
+  let g="";
+  for(let k=0;k<=4;k++){const v=lo+(hi-lo)*k/4;const yy=y(v).toFixed(1);
+    g+=`<line x1="${padL}" y1="${yy}" x2="${W-padR}" y2="${yy}" stroke="${grid}" stroke-width="1"/>`;
+    g+=`<text x="${padL-6}" y="${(+yy+3).toFixed(1)}" text-anchor="end" font-size="10" fill="${muted}">${fmtRate(v)}</text>`;}
+  const fmtD=s=>{const [y2,m,d]=s.split("-");return new Date(y2,m-1,d).toLocaleDateString("en-US",{month:"short",day:"numeric"});};
+  for(let i=0;i<n;i+=Math.max(1,Math.floor(n/5))){g+=`<text x="${x(i).toFixed(1)}" y="${H-padB+16}" text-anchor="middle" font-size="10" fill="${muted}">${esc(fmtD(pts[i].d))}</text>`;}
+  g+=`<text x="${x(n-1).toFixed(1)}" y="${H-padB+16}" text-anchor="end" font-size="10" fill="${muted}">${esc(fmtD(pts[n-1].d))}</text>`;
+  const line=pts.map((p,i)=>(i?"L":"M")+x(i).toFixed(1)+" "+y(p.v).toFixed(1)).join(" ");
+  const area=`M${x(0).toFixed(1)} ${y(pts[0].v).toFixed(1)} `+pts.map((p,i)=>"L"+x(i).toFixed(1)+" "+y(p.v).toFixed(1)).join(" ")+` L${x(n-1).toFixed(1)} ${y(lo).toFixed(1)} L${x(0).toFixed(1)} ${y(lo).toFixed(1)} Z`;
+  g+=`<path d="${area}" fill="${col}" opacity="0.10"/>`;
+  g+=`<path d="${line}" fill="none" stroke="${col}" stroke-width="2.2"/>`;
+  g+=`<circle cx="${x(n-1).toFixed(1)}" cy="${y(pts[n-1].v).toFixed(1)}" r="3.2" fill="${col}"/>`;
+  svg.innerHTML=g;
+  const first=pts[0].v,last=pts[n-1].v,chg=(last/first-1)*100;
+  document.getElementById("trendNote").textContent=`${fmtRate(first)} → ${fmtRate(last)} per USD · ${(chg>=0?"+":"")+chg.toFixed(2)}% over the period`;
+  const statsHtml=`
+    <div class="t-stat"><div class="k">30-Day Low</div><div class="v">${esc(fmtRate(rawLo))}</div></div>
+    <div class="t-stat"><div class="k">30-Day High</div><div class="v">${esc(fmtRate(rawHi))}</div></div>
+    <div class="t-stat"><div class="k">30-Day Average</div><div class="v">${esc(fmtRate(avg))}</div></div>
+    <div class="t-stat"><div class="k">Latest (${esc(pts[n-1].d)})</div><div class="v">${esc(fmtRate(last))}</div></div>`;
+  statsEl.innerHTML=statsHtml;
+}
+
+document.getElementById("themeBtn").addEventListener("click",()=>{ if(state.rates)drawTrend(); });
+document.getElementById("refreshBtn").addEventListener("click",()=>{
+  loadLatest(true);
+  Suite.ui.toast("Refreshing exchange rates…");
+});
+
+fillSelects();
+loadLatest(false);
+</script>
+</body>
+</html>

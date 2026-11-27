@@ -1,0 +1,783 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>World Clock &amp; Meeting Planner · Local Suite 5</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  /* Tool accents: day/night tints + status colors (3-layer contract, WCAG AA verified) */
+  :root {
+    --day: #f4ead0;
+    --night: #232a3a;
+    --ok: #2d7438;
+    --warn: #8a5612;
+    --bad: #b42f24;
+    --soft-muted: #555c68;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --day: #33507a;
+      --night: #10131c;
+      --ok: #7cd488;
+      --warn: #f0b254;
+      --bad: #f27d72;
+      --soft-muted: #9ba3ae;
+    }
+  }
+  :root[data-theme="light"] {
+    --day: #f4ead0;
+    --night: #232a3a;
+    --ok: #2d7438;
+    --warn: #8a5612;
+    --bad: #b42f24;
+    --soft-muted: #555c68;
+  }
+  :root[data-theme="dark"] {
+    --day: #33507a;
+    --night: #10131c;
+    --ok: #7cd488;
+    --warn: #f0b254;
+    --bad: #f27d72;
+    --soft-muted: #9ba3ae;
+  }
+
+  .sec-title {
+    font-size: var(--text-lg);
+    font-weight: 650;
+    margin: var(--space-5) 0 var(--space-3);
+  }
+
+  .add-card {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: var(--space-4);
+    box-shadow: var(--shadow-xs);
+    margin-bottom: var(--space-4);
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    align-items: center;
+  }
+  .row select {
+    flex: 1 1 13rem;
+    min-width: 0;
+  }
+  .row input[type="text"] {
+    flex: 1 1 14rem;
+    min-width: 0;
+  }
+  .btn:not(.ghost) {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+  }
+  .btn:not(.ghost):hover {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+    color: var(--on-accent);
+  }
+  .btn.ghost {
+    background: var(--bg-elevated);
+    border-color: var(--border-default);
+    color: var(--text-primary);
+  }
+  .btn.ghost:hover {
+    border-color: var(--accent);
+    color: var(--accent-text);
+    background: var(--bg-subtle);
+  }
+
+  .clocks {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: var(--space-3);
+  }
+  .clock {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 1.05rem 1.15rem;
+    box-shadow: var(--shadow-xs);
+    position: relative;
+    overflow: hidden;
+  }
+  .clock .tint {
+    position: absolute;
+    inset: 0;
+    opacity: 0.15;
+    pointer-events: none;
+  }
+  .clock .top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    position: relative;
+    padding-right: 1.5rem;
+  }
+  .clock .label {
+    font-weight: 650;
+    font-size: 1rem;
+    color: var(--text-primary);
+  }
+  .clock .zone {
+    font-family: var(--font-mono);
+    font-size: 0.73rem;
+    color: var(--text-muted);
+    position: relative;
+    margin-top: 0.1rem;
+  }
+  .clock .time {
+    font-family: var(--font-mono);
+    font-size: 2.35rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin: 0.35rem 0 0.15rem;
+    position: relative;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+  }
+  .clock .time .sec {
+    font-size: 1.05rem;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+  .clock .date {
+    font-size: var(--text-xs);
+    color: var(--text-secondary);
+    position: relative;
+    font-variant-numeric: tabular-nums;
+  }
+  .clock .badge {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 600;
+    padding: 0.1rem 0.45rem;
+    border-radius: var(--radius-full);
+    background: var(--accent-soft);
+    color: var(--accent-text);
+    margin-left: 0.35rem;
+    vertical-align: middle;
+  }
+  .clock .rm {
+    position: absolute;
+    top: 0.55rem;
+    right: 0.55rem;
+    z-index: 2;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 1.05rem;
+    line-height: 1;
+    padding: 0.25rem 0.38rem;
+    border-radius: var(--radius-xs);
+  }
+  .clock .rm:hover {
+    color: var(--bad);
+    background: var(--bg-subtle);
+  }
+  .clock.night .sun {
+    color: #b9c4e0;
+  }
+  .clock.night .zone,
+  .clock.night .date,
+  .clock.night .time .sec {
+    color: var(--soft-muted);
+  }
+  .clock .sun {
+    position: absolute;
+    bottom: 0.75rem;
+    right: 0.85rem;
+    font-size: 1.2rem;
+    opacity: 0.85;
+  }
+  .empty {
+    color: var(--text-muted);
+    padding: var(--space-4) 0;
+    font-size: var(--text-sm);
+  }
+
+  /* Meeting planner */
+  .planner {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: var(--space-5);
+    box-shadow: var(--shadow-xs);
+  }
+  .plan-ctl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-4);
+    align-items: center;
+    margin-bottom: var(--space-3);
+  }
+  .plan-ctl label {
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    flex-wrap: wrap;
+  }
+  .plan-ctl select {
+    width: auto !important;
+    min-width: 11rem;
+  }
+  input[type="range"] {
+    width: min(280px, 55vw);
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  .plan-actions {
+    display: flex;
+    gap: var(--space-2);
+    flex-wrap: wrap;
+    margin-left: auto;
+  }
+  .legend {
+    display: flex;
+    gap: var(--space-3) var(--space-4);
+    flex-wrap: wrap;
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+    margin-bottom: var(--space-3);
+  }
+  .legend i {
+    display: inline-block;
+    width: 0.8rem;
+    height: 0.8rem;
+    border-radius: 3px;
+    vertical-align: middle;
+    margin-right: 0.3rem;
+  }
+  .gridwrap {
+    overflow-x: auto;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    background: var(--bg-elevated);
+  }
+  table.grid {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 720px;
+  }
+  table.grid th,
+  table.grid td {
+    padding: 0;
+    text-align: center;
+    font-size: 0.72rem;
+    font-variant-numeric: tabular-nums;
+  }
+  table.grid .zh {
+    text-align: left;
+    padding: 0.48rem 0.65rem;
+    white-space: nowrap;
+    position: sticky;
+    left: 0;
+    background: var(--bg-elevated);
+    border-right: 1px solid var(--border-subtle);
+    z-index: 2;
+    font-weight: 600;
+  }
+  table.grid .zh small {
+    display: block;
+    color: var(--text-muted);
+    font-weight: 400;
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+  }
+  table.grid thead th {
+    padding: 0.42rem 0.1rem;
+    color: var(--text-muted);
+    font-weight: 500;
+    border-bottom: 1px solid var(--border-subtle);
+    background: var(--bg-subtle);
+  }
+  table.grid tbody td.cell {
+    height: 2.15rem;
+    border-left: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
+    color: #1c1c1c;
+    font-weight: 600;
+    font-family: var(--font-mono);
+    cursor: pointer;
+  }
+  table.grid td.cell.sel {
+    outline: 2px solid var(--ink);
+    outline-offset: -2px;
+  }
+  table.grid th.selcol {
+    color: var(--text-primary);
+    font-weight: 700;
+  }
+
+  .readout {
+    margin-top: var(--space-4);
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+    gap: var(--space-3);
+  }
+  .readout .r {
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 0.65rem 0.8rem;
+    background: var(--bg-subtle);
+  }
+  .readout .r .rl {
+    font-size: var(--text-xs);
+    color: var(--text-secondary);
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+  }
+  .readout .r .rt {
+    font-family: var(--font-mono);
+    font-size: 1.2rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    margin-top: 0.15rem;
+  }
+  .readout .r .rd {
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .readout .dot {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 0.38rem;
+    box-shadow: none;
+  }
+
+  @media (max-width: 560px) {
+    .planner {
+      padding: var(--space-4);
+    }
+    .plan-actions {
+      margin-left: 0;
+      width: 100%;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="tool-shell tool-shell--wide wrap">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← suite</a>
+      <div class="app-bar-title">
+        <h1>World Clock &amp; Meeting Planner</h1>
+      </div>
+      <div class="app-bar-actions">
+        <button type="button" class="theme-btn icon-btn" id="themeBtn" title="Toggle light/dark theme" aria-label="Toggle light/dark theme">◐</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag">Keep your people's time zones side by side, then slide or click across the day to find an hour that's civil for everyone. Computed from your browser's IANA time-zone database.</p>
+      <span class="badge badge-accent">100% offline</span>
+    </div>
+  </header>
+
+  <h2 class="sec-title" style="margin-top:0">Your clocks</h2>
+  <div class="add-card">
+    <div class="row">
+      <select id="citySel" aria-label="Add a city"></select>
+      <button type="button" class="btn" id="addCity">Add</button>
+      <input type="text" id="freeZone" aria-label="IANA time zone name" placeholder="…or an IANA zone, e.g. Asia/Kolkata">
+      <button type="button" class="btn ghost" id="addFree">Add zone</button>
+    </div>
+  </div>
+  <div class="clocks" id="clocks"></div>
+  <p class="empty" id="clocksEmpty" style="display:none">No clocks yet — add a city or a zone above.
+    Your local zone (<span id="localZone"></span>) is shown first.</p>
+
+  <h2 class="sec-title">Meeting planner</h2>
+  <div class="planner">
+    <div class="plan-ctl">
+      <label for="refSel">Reference: <select id="refSel"></select></label>
+      <label for="hourSlider">
+        Hour <input type="range" id="hourSlider" min="0" max="23" step="1">
+        <b id="hourLabel" class="mono tabular"></b>
+      </label>
+      <div class="plan-actions">
+        <button type="button" class="btn ghost btn-sm" id="nowHourBtn">Now</button>
+        <button type="button" class="btn ghost btn-sm" id="bestHourBtn">Best overlap</button>
+        <button type="button" class="btn ghost btn-sm" id="copyMeetingBtn">Copy times</button>
+      </div>
+    </div>
+    <div class="legend">
+      <span><i style="background:#8fce9b"></i>Comfortable (9–17)</span>
+      <span><i style="background:#e6c96a"></i>Early / late (7–9, 17–21)</span>
+      <span><i style="background:#d98b8b"></i>Night (21–7)</span>
+      <span>Click any cell or slide · Outlined = selected · Shaded header = now</span>
+    </div>
+    <div class="gridwrap">
+      <table class="grid" id="planGrid"></table>
+    </div>
+    <div class="readout" id="readout"></div>
+    <p class="empty" id="planEmpty" style="display:none">Add at least one clock to plan a meeting.</p>
+  </div>
+
+  <footer id="foot">No network — everything happens on your machine, using the browser's IANA time-zone data.</footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+
+Suite.theme.init();
+
+/* ---------- persistence ---------- */
+const KEY = "suite.worldclock.zones";
+function loadZones(){
+  const v = Suite.store.get(KEY);
+  return Array.isArray(v) ? v : null;
+}
+function saveZones(){ Suite.store.set(KEY, zones); }
+
+/* ---------- embedded city → IANA zone list (~80 major cities) ---------- */
+const CITIES = [
+  ["Honolulu, USA","Pacific/Honolulu"],["Anchorage, USA","America/Anchorage"],
+  ["Los Angeles, USA","America/Los_Angeles"],["Vancouver, Canada","America/Vancouver"],
+  ["Denver, USA","America/Denver"],["Phoenix, USA","America/Phoenix"],
+  ["Mexico City, Mexico","America/Mexico_City"],["Chicago, USA","America/Chicago"],
+  ["New York, USA","America/New_York"],["Toronto, Canada","America/Toronto"],
+  ["Bogotá, Colombia","America/Bogota"],["Lima, Peru","America/Lima"],
+  ["Santiago, Chile","America/Santiago"],["Caracas, Venezuela","America/Caracas"],
+  ["São Paulo, Brazil","America/Sao_Paulo"],["Buenos Aires, Argentina","America/Argentina/Buenos_Aires"],
+  ["Halifax, Canada","America/Halifax"],["Reykjavík, Iceland","Atlantic/Reykjavik"],
+  ["London, UK","Europe/London"],["Dublin, Ireland","Europe/Dublin"],
+  ["Lisbon, Portugal","Europe/Lisbon"],["Madrid, Spain","Europe/Madrid"],
+  ["Paris, France","Europe/Paris"],["Amsterdam, Netherlands","Europe/Amsterdam"],
+  ["Brussels, Belgium","Europe/Brussels"],["Berlin, Germany","Europe/Berlin"],
+  ["Zürich, Switzerland","Europe/Zurich"],["Rome, Italy","Europe/Rome"],
+  ["Vienna, Austria","Europe/Vienna"],["Stockholm, Sweden","Europe/Stockholm"],
+  ["Oslo, Norway","Europe/Oslo"],["Copenhagen, Denmark","Europe/Copenhagen"],
+  ["Warsaw, Poland","Europe/Warsaw"],["Prague, Czechia","Europe/Prague"],
+  ["Athens, Greece","Europe/Athens"],["Helsinki, Finland","Europe/Helsinki"],
+  ["Bucharest, Romania","Europe/Bucharest"],["Kyiv, Ukraine","Europe/Kyiv"],
+  ["Istanbul, Türkiye","Europe/Istanbul"],["Moscow, Russia","Europe/Moscow"],
+  ["Cairo, Egypt","Africa/Cairo"],["Lagos, Nigeria","Africa/Lagos"],
+  ["Nairobi, Kenya","Africa/Nairobi"],["Johannesburg, South Africa","Africa/Johannesburg"],
+  ["Casablanca, Morocco","Africa/Casablanca"],["Tel Aviv, Israel","Asia/Jerusalem"],
+  ["Riyadh, Saudi Arabia","Asia/Riyadh"],["Dubai, UAE","Asia/Dubai"],
+  ["Tehran, Iran","Asia/Tehran"],["Karachi, Pakistan","Asia/Karachi"],
+  ["Kolkata / Mumbai, India","Asia/Kolkata"],["Kathmandu, Nepal","Asia/Kathmandu"],
+  ["Dhaka, Bangladesh","Asia/Dhaka"],["Bangkok, Thailand","Asia/Bangkok"],
+  ["Jakarta, Indonesia","Asia/Jakarta"],["Ho Chi Minh City, Vietnam","Asia/Ho_Chi_Minh"],
+  ["Singapore","Asia/Singapore"],["Kuala Lumpur, Malaysia","Asia/Kuala_Lumpur"],
+  ["Hong Kong","Asia/Hong_Kong"],["Beijing / Shanghai, China","Asia/Shanghai"],
+  ["Manila, Philippines","Asia/Manila"],["Taipei, Taiwan","Asia/Taipei"],
+  ["Seoul, South Korea","Asia/Seoul"],["Tokyo, Japan","Asia/Tokyo"],
+  ["Perth, Australia","Australia/Perth"],["Adelaide, Australia","Australia/Adelaide"],
+  ["Brisbane, Australia","Australia/Brisbane"],["Sydney, Australia","Australia/Sydney"],
+  ["Melbourne, Australia","Australia/Melbourne"],["Auckland, New Zealand","Pacific/Auckland"],
+  ["Fiji","Pacific/Fiji"],["Nouméa, New Caledonia","Pacific/Noumea"],
+  ["Guam","Pacific/Guam"],["Port Moresby, PNG","Pacific/Port_Moresby"],
+  ["Almaty, Kazakhstan","Asia/Almaty"],["Tashkent, Uzbekistan","Asia/Tashkent"],
+  ["Baku, Azerbaijan","Asia/Baku"],["Tbilisi, Georgia","Asia/Tbilisi"],
+  ["Yangon, Myanmar","Asia/Yangon"],["Colombo, Sri Lanka","Asia/Colombo"],
+  ["Accra, Ghana","Africa/Accra"],["Addis Ababa, Ethiopia","Africa/Addis_Ababa"]
+];
+
+/* local browser zone as a default label */
+const LOCAL_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+function niceLabel(zone){ return zone.split("/").pop().replace(/_/g," "); }
+
+/* ---------- state ---------- */
+let zones = loadZones();
+if (!zones){ zones = [{ label: niceLabel(LOCAL_ZONE) + " (local)", zone: LOCAL_ZONE }]; saveZones(); }
+
+/* ---------- zone math ---------- */
+function zoneParts(date, zone){
+  const dtf = new Intl.DateTimeFormat("en-US", {
+    timeZone: zone, hourCycle: "h23",
+    year:"numeric", month:"2-digit", day:"2-digit",
+    hour:"2-digit", minute:"2-digit", second:"2-digit", weekday:"short"
+  });
+  const m = {};
+  dtf.formatToParts(date).forEach(p => { if (p.type !== "literal") m[p.type] = p.value; });
+  return m; // {year,month,day,hour,minute,second,weekday}
+}
+// minutes to add to UTC to get local wall time in the zone at this instant
+function zoneOffsetMin(date, zone){
+  const m = zoneParts(date, zone);
+  const asUTC = Date.UTC(+m.year, +m.month - 1, +m.day, +m.hour, +m.minute, +m.second);
+  return Math.round((asUTC - date.getTime()) / 60000);
+}
+function fmtOffset(min){
+  const sign = min < 0 ? "-" : "+";
+  const a = Math.abs(min), h = Math.floor(a/60), mm = a % 60;
+  return "GMT" + sign + h + (mm ? ":" + String(mm).padStart(2,"0") : "");
+}
+// build the UTC instant whose wall time in `zone` is the given Y/M/D h:m
+function wallToInstant(y, mo, d, h, mi, zone){
+  let guess = Date.UTC(y, mo - 1, d, h, mi);
+  let off = zoneOffsetMin(new Date(guess), zone);
+  let inst = Date.UTC(y, mo - 1, d, h, mi) - off * 60000;
+  const off2 = zoneOffsetMin(new Date(inst), zone);
+  if (off2 !== off) inst = Date.UTC(y, mo - 1, d, h, mi) - off2 * 60000;
+  return inst;
+}
+function dayNumber(m){ return Date.UTC(+m.year, +m.month - 1, +m.day) / 86400000; }
+
+/* ---------- render clocks ---------- */
+const clocksEl = document.getElementById("clocks");
+const clocksEmpty = document.getElementById("clocksEmpty");
+document.getElementById("localZone").textContent = LOCAL_ZONE;
+
+function buildClocks(){
+  clocksEl.textContent = "";
+  clocksEmpty.style.display = zones.length ? "none" : "block";
+  zones.forEach((z, idx) => {
+    const el = document.createElement("div");
+    el.className = "clock";
+    el.dataset.idx = idx;
+    el.innerHTML =
+      '<div class="tint"></div>' +
+      '<button type="button" class="rm" title="Remove">×</button>' +
+      '<div class="top"><span class="label"></span></div>' +
+      '<div class="zone"></div>' +
+      '<div class="time"></div>' +
+      '<div class="date"></div>' +
+      '<div class="sun"></div>';
+    const rm = el.querySelector(".rm");
+    rm.setAttribute("aria-label", "Remove clock: " + z.label);
+    rm.addEventListener("click", () => { zones.splice(idx, 1); saveZones(); fullRender(); });
+    el.querySelector(".label").textContent = z.label;
+    el.querySelector(".zone").textContent = z.zone;
+    clocksEl.append(el);
+  });
+  tick();
+}
+
+function tick(){
+  const now = new Date();
+  const localM = zoneParts(now, LOCAL_ZONE);
+  const localDay = dayNumber(localM);
+  clocksEl.querySelectorAll(".clock").forEach(el => {
+    const z = zones[+el.dataset.idx];
+    if (!z) return;
+    const m = zoneParts(now, z.zone);
+    const hour = +m.hour;
+    el.querySelector(".time").innerHTML =
+      m.hour + ":" + m.minute + '<span class="sec">:' + m.second + "</span>";
+    const off = fmtOffset(zoneOffsetMin(now, z.zone));
+    let badge = "";
+    const dd = dayNumber(m) - localDay;
+    if (dd >= 1) badge = '<span class="badge">Tomorrow</span>';
+    else if (dd <= -1) badge = '<span class="badge">Yesterday</span>';
+    el.querySelector(".date").innerHTML =
+      m.weekday + " " + m.month + "/" + m.day + " · " + off + badge;
+    const night = hour < 6 || hour >= 20;
+    const dusk = (hour >= 6 && hour < 8) || (hour >= 18 && hour < 20);
+    el.classList.toggle("night", night);
+    el.querySelector(".tint").style.background = night ? "var(--night)" : "var(--day)";
+    el.querySelector(".sun").textContent = night ? "🌙" : (dusk ? "🌆" : "☀️");
+  });
+}
+
+/* ---------- add controls ---------- */
+const citySel = document.getElementById("citySel");
+CITIES.slice().sort((a,b)=>a[0].localeCompare(b[0])).forEach(([name, zone]) => {
+  const o = document.createElement("option");
+  o.value = zone; o.textContent = name;
+  citySel.append(o);
+});
+document.getElementById("addCity").addEventListener("click", () => {
+  const opt = citySel.options[citySel.selectedIndex];
+  if (!opt) return;
+  zones.push({ label: opt.textContent, zone: opt.value });
+  saveZones(); fullRender();
+});
+document.getElementById("addFree").addEventListener("click", () => {
+  const raw = document.getElementById("freeZone").value.trim();
+  if (!raw) return;
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone: raw }); // throws if invalid
+    zones.push({ label: niceLabel(raw), zone: raw });
+    saveZones(); document.getElementById("freeZone").value = ""; fullRender();
+  } catch(e) {
+    alert('"' + raw + '" is not a valid IANA time zone.\nTry a name like "Asia/Kolkata" or "America/Denver".');
+  }
+});
+document.getElementById("freeZone").addEventListener("keydown", e => {
+  if (e.key === "Enter") document.getElementById("addFree").click();
+});
+
+/* ---------- meeting planner ---------- */
+const refSel = document.getElementById("refSel");
+const slider = document.getElementById("hourSlider");
+const hourLabel = Suite.liveRegion(document.getElementById("hourLabel"));
+const planGrid = document.getElementById("planGrid");
+const readoutEl = document.getElementById("readout");
+const planEmpty = document.getElementById("planEmpty");
+let refIdx = 0;
+
+function hourColor(h){
+  if (h >= 9 && h < 17) return "#8fce9b";
+  if ((h >= 7 && h < 9) || (h >= 17 && h < 21)) return "#e6c96a";
+  return "#d98b8b";
+}
+function hourScore(h){
+  if (h >= 9 && h < 17) return 3;
+  if ((h >= 7 && h < 9) || (h >= 17 && h < 21)) return 1;
+  return -3;
+}
+function h12(h){ const ap = h < 12 ? "am" : "pm"; let x = h % 12; if (x === 0) x = 12; return x + ap; }
+
+function buildRefSel(){
+  refSel.textContent = "";
+  zones.forEach((z, i) => {
+    const o = document.createElement("option");
+    o.value = i; o.textContent = z.label;
+    refSel.append(o);
+  });
+  if (refIdx >= zones.length) refIdx = 0;
+  refSel.value = refIdx;
+}
+refSel.addEventListener("change", () => { refIdx = +refSel.value; renderPlanner(); });
+slider.addEventListener("input", () => renderPlanner());
+
+planGrid.addEventListener("click", e => {
+  const cell = e.target.closest("[data-h]");
+  if (!cell) return;
+  slider.value = +cell.dataset.h;
+  renderPlanner();
+});
+
+document.getElementById("nowHourBtn").addEventListener("click", () => {
+  initSlider();
+  renderPlanner();
+  Suite.ui.toast("Jumped to current hour");
+});
+
+document.getElementById("bestHourBtn").addEventListener("click", () => {
+  if (!zones.length) return;
+  const now = new Date();
+  const refZone = zones[refIdx].zone;
+  const refNow = zoneParts(now, refZone);
+  const refY = +refNow.year, refMo = +refNow.month, refD = +refNow.day;
+  let bestH = 9, bestScore = -Infinity;
+  for (let h = 0; h < 24; h++) {
+    const inst = new Date(wallToInstant(refY, refMo, refD, h, 0, refZone));
+    let score = 0;
+    zones.forEach(z => {
+      const zh = +zoneParts(inst, z.zone).hour;
+      score += hourScore(zh);
+    });
+    if (score > bestScore) { bestScore = score; bestH = h; }
+  }
+  slider.value = bestH;
+  renderPlanner();
+  Suite.ui.toast(`Best overlap: ${String(bestH).padStart(2, "0")}:00 in ${zones[refIdx].label}`);
+});
+
+document.getElementById("copyMeetingBtn").addEventListener("click", () => {
+  const cards = [...readoutEl.querySelectorAll(".r")];
+  if (!cards.length) return;
+  const parts = cards.map(c => {
+    const lbl = c.querySelector(".rl").textContent.trim();
+    const tm = c.querySelector(".rt").textContent.trim();
+    const dt = c.querySelector(".rd").textContent.trim();
+    return `${lbl}: ${tm} (${dt})`;
+  });
+  const text = "Meeting time — " + parts.join(" · ");
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).catch(() => {});
+  }
+  Suite.ui.toast("Copied meeting times");
+});
+
+function renderPlanner(){
+  const has = zones.length > 0;
+  planEmpty.style.display = has ? "none" : "block";
+  planGrid.style.display = has ? "" : "none";
+  readoutEl.style.display = has ? "" : "none";
+  if (!has) return;
+
+  const now = new Date();
+  const refZone = zones[refIdx].zone;
+  const refNow = zoneParts(now, refZone);
+  const refY = +refNow.year, refMo = +refNow.month, refD = +refNow.day;
+  const nowHour = +refNow.hour;
+  const selHour = +slider.value;
+  hourLabel.textContent = String(selHour).padStart(2,"0") + ":00 (" + h12(selHour) + ") in " + zones[refIdx].label;
+
+  // precompute the UTC instant for each reference hour today
+  const instants = [];
+  for (let h = 0; h < 24; h++) instants.push(new Date(wallToInstant(refY, refMo, refD, h, 0, refZone)));
+
+  // header
+  let thead = "<thead><tr><th class='zh'>Zone</th>";
+  for (let h = 0; h < 24; h++){
+    const cls = (h === selHour ? " selcol" : "") + (h === nowHour ? " nowcol" : "");
+    const st = h === nowHour ? " style='background:var(--accent-soft)'" : "";
+    thead += "<th data-h='" + h + "' class='" + cls.trim() + "'" + st + ">" + (h % 2 === 0 ? h : "") + "</th>";
+  }
+  thead += "</tr></thead>";
+
+  let tbody = "<tbody>";
+  zones.forEach(z => {
+    tbody += "<tr><td class='zh'>" + Suite.esc(z.label) +
+             "<small>" + Suite.esc(z.zone) + "</small></td>";
+    for (let h = 0; h < 24; h++){
+      const m = zoneParts(instants[h], z.zone);
+      const zh = +m.hour;
+      const col = hourColor(zh);
+      const sel = h === selHour ? " sel" : "";
+      tbody += "<td data-h='" + h + "' class='cell" + sel + "' style='background:" + col + "' title='" +
+               Suite.esc(z.label) + " " + m.hour + ":00'>" + m.hour + "</td>";
+    }
+    tbody += "</tr>";
+  });
+  tbody += "</tbody>";
+  planGrid.innerHTML = thead + tbody;
+
+  // readout for the selected hour
+  const selInstant = instants[selHour];
+  const refDayNum = dayNumber(zoneParts(selInstant, refZone));
+  readoutEl.textContent = "";
+  zones.forEach(z => {
+    const m = zoneParts(selInstant, z.zone);
+    const zh = +m.hour;
+    const dd = dayNumber(m) - refDayNum;
+    const dayTag = dd >= 1 ? " (+1d)" : dd <= -1 ? " (−1d)" : "";
+    const r = document.createElement("div");
+    r.className = "r";
+    r.innerHTML =
+      '<div class="rl"><span class="dot" style="background:' + hourColor(zh) + '"></span>' + Suite.esc(z.label) + "</div>" +
+      '<div class="rt">' + m.hour + ":" + m.minute + "</div>" +
+      '<div class="rd">' + m.weekday + " " + m.month + "/" + m.day + dayTag + "</div>";
+    readoutEl.append(r);
+  });
+}
+
+/* ---------- orchestration ---------- */
+function fullRender(){
+  buildClocks();
+  buildRefSel();
+  renderPlanner();
+}
+function initSlider(){
+  const now = new Date();
+  const refZone = zones[refIdx] ? zones[refIdx].zone : LOCAL_ZONE;
+  slider.value = +zoneParts(now, refZone).hour;
+}
+
+/* ---------- boot ---------- */
+initSlider();
+fullRender();
+setInterval(tick, 1000);
+// refresh the planner each minute so "now" column and grid stay honest across the day
+setInterval(renderPlanner, 60000);
+</script>
+</body>
+</html>

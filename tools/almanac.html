@@ -1,0 +1,892 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sun &amp; Moon Almanac · Local Suite 5</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  /* tool accents: sun/moon palette (3-layer, same pattern as core) */
+  :root {
+    --sun: #d98a2b;
+    --moon: #f0ead6;
+    --night: #20242c;
+    --dawn: #c98a63;
+    --soft-muted: #555c68;
+    --err: #b0472f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --sun: #e6a24d;
+      --moon: #f0ead6;
+      --night: #0d0f14;
+      --dawn: #c98a63;
+      --soft-muted: #9aa0a8;
+      --err: #e07a6a;
+    }
+  }
+  :root[data-theme="light"] {
+    --sun: #d98a2b;
+    --moon: #f0ead6;
+    --night: #20242c;
+    --dawn: #c98a63;
+    --soft-muted: #555c68;
+    --err: #b0472f;
+  }
+  :root[data-theme="dark"] {
+    --sun: #e6a24d;
+    --moon: #f0ead6;
+    --night: #0d0f14;
+    --dawn: #c98a63;
+    --soft-muted: #9aa0a8;
+    --err: #e07a6a;
+  }
+
+  .locbar {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin: 0 0 var(--space-4);
+    padding: 0.65rem 0.9rem;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-xs);
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+  }
+  .locbar b {
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+  .loc-group, .date-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+  .mini {
+    border: 1px solid var(--border-default);
+    background: var(--bg-elevated);
+    color: var(--accent-text);
+    border-radius: var(--radius-full);
+    padding: 0.24rem 0.68rem;
+    cursor: pointer;
+    font: inherit;
+    font-size: var(--text-xs);
+    font-weight: 600;
+    line-height: 1.25;
+    white-space: nowrap;
+    transition: border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+  }
+  .mini:hover {
+    border-color: var(--accent);
+    background: var(--accent-subtle);
+  }
+  .datepick {
+    width: auto !important;
+    border: 1px solid var(--border-default) !important;
+    background: var(--bg-canvas) !important;
+    color: var(--text-primary) !important;
+    border-radius: var(--radius-sm) !important;
+    padding: 0.26rem 0.55rem !important;
+    font-size: var(--text-sm) !important;
+    font-family: var(--font-mono) !important;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+  @media (max-width: 720px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    padding: 1.15rem 1.25rem;
+    display: block;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-xs);
+  }
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    margin-bottom: 0.85rem;
+    padding-bottom: 0.55rem;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .card h2 {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    font-weight: 600;
+    margin: 0 0 0.8rem;
+  }
+  .card-head h2 {
+    margin: 0;
+  }
+  .bignum {
+    font-size: 2rem;
+    font-weight: 650;
+    color: var(--accent-text);
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+  }
+  .sub {
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+  }
+  .rows {
+    display: flex;
+    flex-direction: column;
+    gap: 0.05rem;
+  }
+  .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 0.45rem 0;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .row:last-child { border-bottom: none; }
+  .row .k {
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+  }
+  .row .v {
+    font-weight: 600;
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    color: var(--text-primary);
+  }
+  .row .v small {
+    font-family: var(--font-sans);
+    font-weight: 400;
+    color: var(--text-muted);
+    font-size: var(--text-xs);
+  }
+
+  .moon-card { text-align: center; }
+  .moon-card h2 { text-align: left; }
+  #moonCanvas {
+    width: 150px;
+    height: 150px;
+    margin: 0.2rem auto 0.65rem;
+    display: block;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px var(--border-default), 0 6px 22px rgba(0, 0, 0, 0.18);
+  }
+  .moon-name {
+    font-size: var(--text-lg);
+    font-weight: 650;
+    color: var(--text-primary);
+  }
+  .moon-pct {
+    color: var(--accent-text);
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+  }
+  .arc-wrap {
+    position: relative;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 0.5rem 0.75rem 0.25rem;
+  }
+  #sunArc {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .sun-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0 var(--space-6);
+    margin-top: 0.75rem;
+  }
+  .count-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+  @media (max-width: 820px) {
+    .count-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 440px) {
+    .count-grid { grid-template-columns: 1fr; }
+  }
+  .count {
+    background: var(--accent-subtle);
+    border: 1px solid var(--accent-border);
+    border-radius: var(--radius-md);
+    padding: 0.75rem 0.85rem;
+  }
+  .count .cd {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--accent-text);
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+  }
+  .count .cl {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-top: 0.2rem;
+  }
+  .count .cw {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--soft-muted);
+    margin-top: 0.18rem;
+  }
+
+  .firstrun {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: var(--space-6);
+    box-shadow: var(--shadow-sm);
+    max-width: 480px;
+    margin: var(--space-6) auto;
+  }
+  .firstrun h2 {
+    font-size: var(--text-lg);
+    font-weight: 700;
+    margin-bottom: 0.4rem;
+  }
+  .firstrun p {
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+    margin-bottom: var(--space-4);
+  }
+  .firstrun .fld {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 0.7rem;
+  }
+  .firstrun .fld input {
+    flex: 1;
+    min-width: 0;
+  }
+  .coord-details {
+    margin-top: var(--space-3);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--border-subtle);
+    font-size: var(--text-sm);
+  }
+  .coord-details summary {
+    cursor: pointer;
+    color: var(--accent-text);
+    font-weight: 600;
+    font-size: var(--text-xs);
+  }
+  .coord-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 0.45rem;
+    margin-top: 0.6rem;
+    align-items: center;
+  }
+  @media (max-width: 480px) {
+    .coord-row { grid-template-columns: 1fr; }
+  }
+  .err {
+    color: var(--err);
+    font-size: var(--text-sm);
+    margin-top: 0.35rem;
+    min-height: 1.1em;
+  }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="tool-shell tool-shell--wide wrap">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← suite</a>
+      <div class="app-bar-title">
+        <h1>Sun &amp; Moon Almanac</h1>
+      </div>
+      <div class="app-bar-actions">
+        <button type="button" class="theme-btn icon-btn" id="themeBtn" title="Toggle light/dark theme" aria-label="Toggle light/dark theme">◐</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag">Sunrise, twilight, golden hour, the moon tonight, and the turning of the seasons — all computed right here in the file.</p>
+      <span class="badge badge-accent">100% local math</span>
+    </div>
+  </header>
+
+  <div id="firstrun" class="firstrun hidden">
+    <h2>Where are you?</h2>
+    <p>The almanac needs a location to compute sun and moon times. Enter a US ZIP code, use your device location, or enter coordinates directly.</p>
+    <div class="fld">
+      <input id="zipIn" inputmode="numeric" placeholder="ZIP code (e.g. 92101)" maxlength="5" aria-label="US ZIP code">
+      <button type="button" class="btn btn-primary" id="zipBtn">Set</button>
+    </div>
+    <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
+      <button type="button" class="btn ghost" id="geoBtn">Use my location</button>
+    </div>
+    <div class="err" id="frErr"></div>
+    <details class="coord-details">
+      <summary>Or enter latitude &amp; longitude directly (offline / worldwide)</summary>
+      <div class="coord-row">
+        <input id="latIn" inputmode="decimal" placeholder="Lat (e.g. 32.715)" aria-label="Latitude">
+        <input id="lonIn" inputmode="decimal" placeholder="Lon (e.g. -117.161)" aria-label="Longitude">
+        <button type="button" class="btn btn-sm" id="coordBtn">Use coords</button>
+      </div>
+    </details>
+    <p style="margin-top:0.9rem;margin-bottom:0;font-size:var(--text-xs);color:var(--text-muted)">ZIP lookup uses zippopotam.us (one request). Everything else is offline math.</p>
+  </div>
+
+  <div id="app" class="hidden">
+    <div class="locbar">
+      <div class="loc-group">
+        <span>📍 <b id="locLabel">—</b></span>
+        <button type="button" class="mini" id="changeLoc">change</button>
+      </div>
+      <span class="spacer"></span>
+      <div class="date-group">
+        <button type="button" class="mini" id="prevDayBtn" title="Previous day ([)" aria-label="Previous day">←</button>
+        <label style="display:inline-flex;align-items:center;gap:0.35rem;font-size:var(--text-xs);color:var(--text-muted)">Date <input type="date" id="dateIn" class="datepick"></label>
+        <button type="button" class="mini" id="nextDayBtn" title="Next day (])" aria-label="Next day">→</button>
+        <button type="button" class="mini" id="todayBtn">today</button>
+        <button type="button" class="mini" id="copyBtn" title="Copy almanac summary">Copy summary</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <section class="card" style="grid-column:1/-1">
+        <div class="card-head">
+          <h2>Sun · <span id="sunDateLbl"></span></h2>
+          <span class="badge badge-neutral mono" id="sunAltNow"></span>
+        </div>
+        <div class="arc-wrap">
+          <svg id="sunArc" viewBox="0 0 600 200" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Daylight arc"></svg>
+        </div>
+        <div class="rows sun-grid" id="sunKeyRows"></div>
+      </section>
+
+      <section class="card">
+        <h2>Twilight &amp; golden hour</h2>
+        <div class="rows" id="twilightRows"></div>
+      </section>
+
+      <section class="card moon-card">
+        <h2>Moon tonight</h2>
+        <canvas id="moonCanvas" width="300" height="300" role="img" aria-label="Moon phase illustration"></canvas>
+        <div class="moon-name" id="moonName">—</div>
+        <div class="sub"><span class="moon-pct" id="moonPct">—</span> illuminated · <span id="moonAge">—</span></div>
+        <div class="rows" id="moonRows" style="margin-top:0.75rem;text-align:left"></div>
+      </section>
+
+      <section class="card" style="grid-column:1/-1">
+        <h2>Seasons ahead</h2>
+        <div class="count-grid" id="seasonGrid"></div>
+      </section>
+    </div>
+  </div>
+
+  <footer>
+    No network required for calculations — everything happens on your machine. Sun times use the NOAA solar equations;
+    moon phase and seasons use Meeus astronomical algorithms. Times shown in your device's local zone.
+    Accurate to about a minute; refraction near the horizon varies.
+  </footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+
+Suite.theme.init();
+Suite.location.watch();
+const esc = Suite.esc;
+/* the arc SVG and moon canvas sample CSS variables — repaint after a theme flip
+   (Suite.theme.init wired the toggle above; this listener runs after it) */
+document.getElementById("themeBtn").addEventListener("click", () => redraw());
+
+/* ---------- location (shared suite.location key) ---------- */
+let loc = Suite.location.get();
+
+/* ---------- astronomy math ---------- */
+const rad = Math.PI/180, deg = 180/Math.PI;
+const dayMs = 86400000, J1970 = 2440588, J2000 = 2451545;
+const toJulian = d => d.valueOf()/dayMs - 0.5 + J1970;
+const fromJulian = j => new Date((j + 0.5 - J1970) * dayMs);
+const toDays = d => toJulian(d) - J2000;
+const jdToDate = jd => new Date((jd - 2440587.5) * dayMs);
+
+const e0 = rad * 23.4397;
+const solarMeanAnomaly = d => rad * (357.5291 + 0.98560028 * d);
+function eclipticLongitude(M){
+  const C = rad * (1.9148*Math.sin(M) + 0.02*Math.sin(2*M) + 0.0003*Math.sin(3*M));
+  return M + C + rad*102.9372 + Math.PI;
+}
+const declination = (l,b) => Math.asin(Math.sin(b)*Math.cos(e0) + Math.cos(b)*Math.sin(e0)*Math.sin(l));
+const rightAscension = (l,b) => Math.atan2(Math.sin(l)*Math.cos(e0) - Math.tan(b)*Math.sin(e0), Math.cos(l));
+
+function sunCoords(d){
+  const M = solarMeanAnomaly(d), L = eclipticLongitude(M);
+  return { dec: declination(L,0), ra: rightAscension(L,0), M, L };
+}
+
+/* Sun event times for a given altitude angle (SunCalc method, returns Date objects) */
+function sunTimes(date, lat, lng){
+  const lw = rad*-lng, phi = rad*lat, d = toDays(date);
+  const n = Math.round(d - 0.0009 - lw/(2*Math.PI));
+  const ds = 0.0009 + lw/(2*Math.PI) + n;
+  const M = solarMeanAnomaly(ds), L = eclipticLongitude(M), dec = declination(L,0);
+  const Jnoon = J2000 + ds + 0.0053*Math.sin(M) - 0.0069*Math.sin(2*L);
+  function at(hDeg){
+    const h = hDeg*rad;
+    const co = (Math.sin(h) - Math.sin(phi)*Math.sin(dec)) / (Math.cos(phi)*Math.cos(dec));
+    if (co > 1)  return { rise:null, set:null, state:"below" }; // never rises to this altitude
+    if (co < -1) return { rise:null, set:null, state:"above" }; // always above this altitude
+    const w = Math.acos(co);
+    const Jset = J2000 + (0.0009 + (w + lw)/(2*Math.PI) + n) + 0.0053*Math.sin(M) - 0.0069*Math.sin(2*L);
+    return { rise: fromJulian(Jnoon - (Jset - Jnoon)), set: fromJulian(Jset), state:"ok" };
+  }
+  return { solarNoon: fromJulian(Jnoon), nadir: fromJulian(Jnoon - 0.5), dec, at };
+}
+
+/* Sun altitude at an instant (for drawing the arc and current readout) */
+function sunAltitude(date, lat, lng){
+  const lw = rad*-lng, phi = rad*lat, d = toDays(date);
+  const c = sunCoords(d);
+  const H = (rad*(280.16 + 360.9856235*d) - lw) - c.ra; // approx sidereal-based hour angle
+  return Math.asin(Math.sin(phi)*Math.sin(c.dec) + Math.cos(phi)*Math.cos(c.dec)*Math.cos(H)) * deg;
+}
+
+/* ---------- moon ---------- */
+function moonCoords(d){
+  const L = rad*(218.316 + 13.176396*d),
+        M = rad*(134.963 + 13.064993*d),
+        F = rad*(93.272  + 13.229350*d),
+        l = L + rad*6.289*Math.sin(M),
+        b = rad*5.128*Math.sin(F),
+        dt = 385001 - 20905*Math.cos(M);
+  return { ra: rightAscension(l,b), dec: declination(l,b), dist: dt };
+}
+function moonIllumination(date){
+  const d = toDays(date);
+  const s = sunCoords(d), m = moonCoords(d), sdist = 149598000;
+  const phi = Math.acos(Math.sin(s.dec)*Math.sin(m.dec) + Math.cos(s.dec)*Math.cos(m.dec)*Math.cos(s.ra - m.ra));
+  const inc = Math.atan2(sdist*Math.sin(phi), m.dist - sdist*Math.cos(phi));
+  const angle = Math.atan2(Math.cos(s.dec)*Math.sin(s.ra - m.ra),
+                           Math.sin(s.dec)*Math.cos(m.dec) - Math.cos(s.dec)*Math.sin(m.dec)*Math.cos(s.ra - m.ra));
+  const fraction = (1 + Math.cos(inc)) / 2;
+  let phase = 0.5 + 0.5*inc*(angle < 0 ? -1 : 1)/Math.PI;
+  if (phase < 0) phase += 1; if (phase >= 1) phase -= 1;
+  return { fraction, phase, waxing: phase < 0.5 };
+}
+function moonPhaseName(phase){
+  const p = phase;
+  if (p < 0.02 || p > 0.98) return "New Moon";
+  if (p < 0.24) return "Waxing Crescent";
+  if (p < 0.26) return "First Quarter";
+  if (p < 0.49) return "Waxing Gibbous";
+  if (p < 0.51) return "Full Moon";
+  if (p < 0.74) return "Waning Gibbous";
+  if (p < 0.76) return "Last Quarter";
+  return "Waning Crescent";
+}
+
+/* Meeus ch. 49 — instant of new / full moon near lunation k */
+function moonPhaseJDE(k){
+  const T = k/1236.85, T2=T*T, T3=T2*T, T4=T3*T;
+  let JDE = 2451550.09766 + 29.530588861*k + 0.00015437*T2 - 0.000000150*T3 + 0.00000000073*T4;
+  const E = 1 - 0.002516*T - 0.0000074*T2;
+  const M  = rad*(2.5534 + 29.10535670*k - 0.0000014*T2 - 0.00000011*T3);
+  const Mp = rad*(201.5643 + 385.81693528*k + 0.0107582*T2 + 0.00001238*T3 - 0.000000058*T4);
+  const F  = rad*(160.7108 + 390.67050284*k - 0.0016118*T2 - 0.00000227*T3 + 0.000000011*T4);
+  const Om = rad*(124.7746 - 1.56375588*k + 0.0020672*T2 + 0.00000215*T3);
+  const isNew = Math.abs(((k%1)+1)%1) < 0.001;
+  const a0 = isNew ? -0.40720 : -0.40614;
+  let c = a0*Math.sin(Mp) + 0.17241*E*Math.sin(M) + 0.01608*Math.sin(2*Mp)
+    + 0.01039*Math.sin(2*F) + 0.00739*E*Math.sin(Mp-M) - 0.00514*E*Math.sin(Mp+M)
+    + 0.00208*E*E*Math.sin(2*M) - 0.00111*Math.sin(Mp-2*F) - 0.00057*Math.sin(Mp+2*F)
+    + 0.00056*E*Math.sin(2*Mp+M) - 0.00042*Math.sin(3*Mp) + 0.00042*E*Math.sin(M+2*F)
+    + 0.00038*E*Math.sin(M-2*F) - 0.00024*E*Math.sin(2*Mp-M) - 0.00017*Math.sin(Om)
+    - 0.00007*Math.sin(Mp+2*M) + 0.00004*Math.sin(2*Mp-2*F) + 0.00004*Math.sin(3*M)
+    + 0.00003*Math.sin(Mp+M-2*F) + 0.00003*Math.sin(2*Mp+2*F) - 0.00003*Math.sin(Mp+M+2*F)
+    + 0.00003*Math.sin(Mp-M+2*F) - 0.00002*Math.sin(Mp-M-2*F) - 0.00002*Math.sin(3*Mp+M)
+    + 0.00002*Math.sin(4*Mp);
+  return JDE + c;
+}
+function nextPhase(fromDate, frac){ // frac 0 = new, 0.5 = full
+  const jdNow = toJulian(fromDate);
+  let k = Math.floor((jdNow - 2451550.09766)/29.530588861) - 1;
+  for (let i=0;i<6;i++){
+    const jde = moonPhaseJDE(k + frac);
+    if (jde > jdNow) return jdToDate(jde);
+    k++;
+  }
+  return null;
+}
+
+/* Meeus ch. 27 — equinoxes & solstices */
+const SEASON_TERMS = [
+  [485,324.96,1934.136],[203,337.23,32964.467],[199,342.08,20.186],[182,27.85,445267.112],
+  [156,73.14,45036.886],[136,171.52,22518.443],[77,222.54,65928.934],[74,296.72,3034.906],
+  [70,243.58,9037.513],[58,119.81,33718.147],[52,297.17,150.678],[50,21.02,2281.226],
+  [45,247.54,29929.562],[44,325.15,31555.956],[29,60.93,4443.417],[18,155.12,67555.328],
+  [17,288.79,4562.452],[16,198.04,62894.029],[14,199.76,31436.921],[12,95.39,14577.848],
+  [12,287.11,31931.756],[12,320.81,34777.259],[9,227.73,1222.114],[8,15.45,16859.074]
+];
+function seasonJDE(year, which){ // which: 0=Mar equinox,1=Jun solstice,2=Sep equinox,3=Dec solstice
+  const Y = (year-2000)/1000, Y2=Y*Y, Y3=Y2*Y, Y4=Y3*Y;
+  let J0;
+  if (which===0) J0 = 2451623.80984 + 365242.37404*Y + 0.05169*Y2 - 0.00411*Y3 - 0.00057*Y4;
+  else if (which===1) J0 = 2451716.56767 + 365241.62603*Y + 0.00325*Y2 + 0.00888*Y3 - 0.00030*Y4;
+  else if (which===2) J0 = 2451810.21715 + 365242.01767*Y - 0.11575*Y2 + 0.00337*Y3 + 0.00078*Y4;
+  else J0 = 2451900.05952 + 365242.74049*Y - 0.06223*Y2 - 0.00823*Y3 + 0.00032*Y4;
+  const T = (J0 - 2451545.0)/36525;
+  const W = rad*(35999.373*T - 2.47);
+  const dL = 1 + 0.0334*Math.cos(W) + 0.0007*Math.cos(2*W);
+  let S = 0;
+  for (const [A,B,C] of SEASON_TERMS) S += A*Math.cos(rad*(B + C*T));
+  return J0 + (0.00001*S)/dL;
+}
+function nextSeasons(fromDate, count){
+  const out = [];
+  const names = ["Spring Equinox","Summer Solstice","Autumn Equinox","Winter Solstice"];
+  const jdNow = toJulian(fromDate);
+  let year = fromDate.getFullYear();
+  for (let y=year; y<=year+2 && out.length<count; y++){
+    for (let w=0; w<4; w++){
+      const jde = seasonJDE(y, w);
+      if (jde > jdNow) out.push({ name:names[w], date:jdToDate(jde) });
+    }
+  }
+  out.sort((a,b)=>a.date-b.date);
+  return out.slice(0, count);
+}
+
+/* ---------- moon drawing ---------- */
+function drawMoon(phase, fraction){
+  const cv = document.getElementById("moonCanvas");
+  const ctx = cv.getContext("2d");
+  const dpr = window.devicePixelRatio || 1;
+  const size = 150; cv.width = size*dpr; cv.height = size*dpr;
+  cv.style.width = size+"px"; cv.style.height = size+"px";
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,size,size);
+  const cx = size/2, cy = size/2, r = size/2 - 4;
+  const css = getComputedStyle(document.documentElement);
+  const LIT = (css.getPropertyValue("--moon")||"#f0ead6").trim();
+  const DARK = (css.getPropertyValue("--night")||"#20242c").trim();
+
+  // dark base
+  ctx.beginPath(); ctx.arc(cx,cy,r,0,2*Math.PI); ctx.fillStyle = DARK; ctx.fill();
+
+  // lit region, clipped to the disc
+  ctx.save();
+  ctx.beginPath(); ctx.arc(cx,cy,r,0,2*Math.PI); ctx.clip();
+  const b = Math.cos(phase*2*Math.PI);         // terminator x-scale, +1 (new) .. -1 (full)
+  const rightLit = phase < 0.5;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, -Math.PI/2, Math.PI/2, !rightLit);   // lit limb (a vertical semicircle)
+  ctx.ellipse(cx, cy, Math.abs(b)*r, r, 0, Math.PI/2, -Math.PI/2, (b>0)===rightLit); // terminator
+  ctx.closePath();
+  const g = ctx.createRadialGradient(cx-r*0.25, cy-r*0.25, r*0.2, cx, cy, r*1.15);
+  g.addColorStop(0, LIT); g.addColorStop(1, shade(LIT,-14));
+  ctx.fillStyle = g; ctx.fill();
+
+  // faint craters for texture
+  ctx.globalAlpha = 0.10; ctx.fillStyle = "#5b5545";
+  [[0.32,-0.28,0.12],[-0.18,0.35,0.16],[0.42,0.30,0.09],[-0.35,-0.15,0.10],[0.05,0.05,0.14]]
+    .forEach(([x,y,rr])=>{ ctx.beginPath(); ctx.arc(cx+x*r, cy+y*r, rr*r, 0, 2*Math.PI); ctx.fill(); });
+  ctx.globalAlpha = 1;
+  ctx.restore();
+}
+function shade(hex, amt){
+  hex = hex.replace("#",""); if (hex.length===3) hex = hex.split("").map(c=>c+c).join("");
+  let r=parseInt(hex.slice(0,2),16), g=parseInt(hex.slice(2,4),16), b=parseInt(hex.slice(4,6),16);
+  r=Math.max(0,Math.min(255,r+amt)); g=Math.max(0,Math.min(255,g+amt)); b=Math.max(0,Math.min(255,b+amt));
+  return "#"+[r,g,b].map(x=>x.toString(16).padStart(2,"0")).join("");
+}
+
+/* ---------- formatting ---------- */
+function fmtTime(d){ if (!d || isNaN(d)) return "—"; return d.toLocaleTimeString([], {hour:"numeric", minute:"2-digit"}); }
+function fmtDur(ms){
+  if (ms==null || ms<0) return "—";
+  const m = Math.round(ms/60000), h = Math.floor(m/60);
+  return `${h}h ${String(m%60).padStart(2,"0")}m`;
+}
+function fmtDelta(ms){
+  if (ms == null || !isFinite(ms)) return "—";
+  const sign = ms >= 0 ? "+" : "−";
+  const sec = Math.round(Math.abs(ms) / 1000);
+  const m = Math.floor(sec / 60), s = sec % 60;
+  return `${sign}${m}m ${String(s).padStart(2, "0")}s`;
+}
+function fmtDate(d){ return d.toLocaleDateString([], {weekday:"short", month:"short", day:"numeric"}); }
+function fmtDateFull(d){ return d.toLocaleDateString([], {month:"long", day:"numeric", year:"numeric"}); }
+function countdown(target, from){
+  const ms = target - from;
+  const days = Math.floor(ms/dayMs);
+  if (days > 1) return days + " days";
+  if (days === 1) return "1 day";
+  const hrs = Math.floor(ms/3600000);
+  if (hrs >= 1) return hrs + (hrs===1?" hour":" hours");
+  const mins = Math.max(0, Math.floor(ms/60000));
+  return mins + (mins===1?" minute":" minutes");
+}
+
+/* ---------- render ---------- */
+let currentDate = new Date();
+let lastSummaryText = "";
+
+function selectedDateAtNoon(){
+  // anchor computations at local noon of the chosen day for stable sun events
+  const d = new Date(currentDate);
+  d.setHours(12,0,0,0);
+  return d;
+}
+
+function redraw(){
+  if (!loc){ return; }
+  const label = loc.label || `${loc.lat.toFixed(3)}, ${loc.lon.toFixed(3)}`;
+  document.getElementById("locLabel").textContent = label;
+  const noon = selectedDateAtNoon();
+  const now = new Date();
+  document.getElementById("sunDateLbl").textContent = fmtDateFull(noon);
+
+  const st = sunTimes(noon, loc.lat, loc.lon);
+  const rise = st.at(-0.833), civil = st.at(-6), naut = st.at(-12), astro = st.at(-18), golden = st.at(6);
+
+  // yesterday's day length for delta
+  const prevNoon = new Date(noon.getTime() - dayMs);
+  const prevRise = sunTimes(prevNoon, loc.lat, loc.lon).at(-0.833);
+  const dayLen = (rise.rise && rise.set) ? (rise.set - rise.rise) : null;
+  const prevLen = (prevRise.rise && prevRise.set) ? (prevRise.set - prevRise.rise) : null;
+  const deltaLen = (dayLen != null && prevLen != null) ? (dayLen - prevLen) : null;
+  const noonAlt = sunAltitude(st.solarNoon, loc.lat, loc.lon);
+
+  const isToday = now.toDateString() === noon.toDateString();
+  const curAlt = sunAltitude(now, loc.lat, loc.lon);
+  const altBadge = document.getElementById("sunAltNow");
+  if (altBadge) {
+    altBadge.textContent = isToday
+      ? `Now ${curAlt >= 0 ? "+" : ""}${curAlt.toFixed(1)}° alt`
+      : `Peak ${noonAlt.toFixed(1)}° alt`;
+  }
+
+  // sun key rows
+  const sunRows = [
+    ["Sunrise", fmtTime(rise.rise)],
+    ["Solar noon", `${fmtTime(st.solarNoon)} (${noonAlt.toFixed(1)}°)`],
+    ["Sunset", fmtTime(rise.set)],
+    ["Day length", dayLen!=null ? (deltaLen != null ? `${fmtDur(dayLen)} (${fmtDelta(deltaLen)})` : fmtDur(dayLen)) : polarNote(rise.state)],
+  ];
+  document.getElementById("sunKeyRows").innerHTML = sunRows.map(r=>rowHTML(r[0],r[1])).join("");
+
+  // twilight rows
+  const tw = [];
+  tw.push(["Astronomical dawn", fmtTime(astro.rise)]);
+  tw.push(["Nautical dawn", fmtTime(naut.rise)]);
+  tw.push(["Civil dawn", fmtTime(civil.rise)]);
+  tw.push(["Morning golden hour", rise.rise && golden.rise ? `${fmtTime(rise.rise)} – ${fmtTime(golden.rise)}` : "—"]);
+  tw.push(["Evening golden hour", golden.set && rise.set ? `${fmtTime(golden.set)} – ${fmtTime(rise.set)}` : "—"]);
+  tw.push(["Civil dusk", fmtTime(civil.set)]);
+  tw.push(["Nautical dusk", fmtTime(naut.set)]);
+  tw.push(["Astronomical dusk", fmtTime(astro.set)]);
+  document.getElementById("twilightRows").innerHTML = tw.map(r=>rowHTML(r[0],r[1])).join("");
+
+  drawSunArc(st, rise, civil, noon, now);
+
+  // moon (evaluated at 9pm local of the selected day for "tonight")
+  const moonMoment = new Date(currentDate); moonMoment.setHours(21,0,0,0);
+  const mi = moonIllumination(moonMoment);
+  drawMoon(mi.phase, mi.fraction);
+  const mName = moonPhaseName(mi.phase);
+  const mPct = Math.round(mi.fraction*100) + "%";
+  const ageDays = mi.phase * 29.530588861;
+  document.getElementById("moonName").textContent = mName;
+  document.getElementById("moonPct").textContent = mPct;
+  document.getElementById("moonAge").textContent = ageDays.toFixed(1) + "-day age";
+  const nextNew = nextPhase(moonMoment, 0), nextFull = nextPhase(moonMoment, 0.5);
+  const moonRows = [
+    ["Trend", mi.waxing ? "Waxing (growing)" : "Waning (shrinking)"],
+    ["Next full moon", nextFull ? `${fmtDate(nextFull)} · ${countdown(nextFull, now)}` : "—"],
+    ["Next new moon", nextNew ? `${fmtDate(nextNew)} · ${countdown(nextNew, now)}` : "—"],
+  ];
+  document.getElementById("moonRows").innerHTML = moonRows.map(r=>rowHTML(r[0],r[1])).join("");
+
+  // seasons
+  const seasons = nextSeasons(now, 4);
+  document.getElementById("seasonGrid").innerHTML = seasons.map(s=>`
+    <div class="count">
+      <div class="cd">${countdown(s.date, now)}</div>
+      <div class="cl">${s.name}</div>
+      <div class="cw">${fmtDate(s.date)}, ${s.date.getFullYear()} · ${fmtTime(s.date)}</div>
+    </div>`).join("");
+
+  lastSummaryText = [
+    `Sun & Moon Almanac — ${label} (${fmtDateFull(noon)})`,
+    `Sunrise: ${fmtTime(rise.rise)} · Solar noon: ${fmtTime(st.solarNoon)} (${noonAlt.toFixed(1)}°) · Sunset: ${fmtTime(rise.set)}`,
+    `Day length: ${dayLen != null ? fmtDur(dayLen) : polarNote(rise.state)}`,
+    `Civil twilight: ${fmtTime(civil.rise)} – ${fmtTime(civil.set)}`,
+    `Moon tonight: ${mName} (${mPct} illuminated, ${ageDays.toFixed(1)}-day age)`
+  ].join("\n");
+}
+function polarNote(state){ return state==="above" ? "Sun up all day" : state==="below" ? "Sun down all day" : "—"; }
+function rowHTML(k,v){ return `<div class="row"><span class="k">${esc(k)}</span><span class="v">${esc(v)}</span></div>`; }
+
+/* daylight arc SVG */
+function drawSunArc(st, rise, civil, noon, now){
+  const W=600, H=200, cx=300, cy=170, R=150;
+  const svg = document.getElementById("sunArc");
+  const css = getComputedStyle(document.documentElement);
+  const sunCol = (css.getPropertyValue("--sun")||"#d98a2b").trim();
+  const line = (css.getPropertyValue("--line")||"#e4e0d6").trim();
+  const muted = (css.getPropertyValue("--muted")||"#6b7280").trim();
+  const accent = (css.getPropertyValue("--accent")||"#2f6f6a").trim();
+
+  // map time-of-day fraction (0..1) to angle across a semicircle (180°=left, 0°=right)
+  const frac = d => { const x=(d - new Date(noon).setHours(0,0,0,0))/dayMs; return Math.max(0,Math.min(1,x)); };
+  const pt = f => { const a = Math.PI*(1-f); return [cx + R*Math.cos(a), cy - R*Math.sin(a)]; };
+
+  let s = `<line x1="${cx-R-10}" y1="${cy}" x2="${cx+R+10}" y2="${cy}" stroke="${line}" stroke-width="1.5"/>`;
+  // horizon base arc
+  s += `<path d="M ${cx-R} ${cy} A ${R} ${R} 0 0 1 ${cx+R} ${cy}" fill="none" stroke="${line}" stroke-width="1.5" stroke-dasharray="3 4"/>`;
+
+  if (rise.rise && rise.set){
+    const rf = frac(rise.rise), sf = frac(rise.set);
+    const [rx,ry]=pt(rf), [sx,sy]=pt(sf);
+    s += `<path d="M ${rx} ${ry} A ${R} ${R} 0 0 1 ${sx} ${sy}" fill="none" stroke="${sunCol}" stroke-width="3"/>`;
+    // sun position now (only if today)
+    const isToday = new Date().toDateString() === new Date(noon).toDateString();
+    if (isToday){
+      const nf = frac(now);
+      if (nf>=rf && nf<=sf){
+        const [nx,ny]=pt(nf);
+        s += `<circle cx="${nx}" cy="${ny}" r="9" fill="${sunCol}"/>`;
+        s += `<circle cx="${nx}" cy="${ny}" r="15" fill="none" stroke="${sunCol}" stroke-width="1" opacity="0.4"/>`;
+      }
+    }
+    // rise/set labels
+    s += `<circle cx="${rx}" cy="${ry}" r="4" fill="${sunCol}"/><text x="${rx}" y="${cy+18}" text-anchor="middle" font-size="12" fill="${muted}">${fmtTime(rise.rise)}</text>`;
+    s += `<circle cx="${sx}" cy="${sy}" r="4" fill="${sunCol}"/><text x="${sx}" y="${cy+18}" text-anchor="middle" font-size="12" fill="${muted}">${fmtTime(rise.set)}</text>`;
+    // noon marker
+    const [mx,my]=pt(frac(st.solarNoon));
+    s += `<text x="${mx}" y="${my-14}" text-anchor="middle" font-size="11" fill="${accent}">noon</text>`;
+  } else {
+    s += `<text x="${cx}" y="${cy-40}" text-anchor="middle" font-size="15" fill="${muted}">${polarNote(rise.state)}</text>`;
+  }
+  s += `<text x="${cx-R-16}" y="${cy+4}" text-anchor="end" font-size="10" fill="${muted}">rise</text>`;
+  s += `<text x="${cx+R+16}" y="${cy+4}" text-anchor="start" font-size="10" fill="${muted}">set</text>`;
+  svg.innerHTML = s;
+}
+
+/* ---------- first-run + location UI ---------- */
+const firstrun = document.getElementById("firstrun");
+const appEl = document.getElementById("app");
+const frErr = Suite.liveRegion(document.getElementById("frErr"));
+function showApp(){ firstrun.classList.add("hidden"); appEl.classList.remove("hidden");
+  const di = document.getElementById("dateIn");
+  di.value = toDateInput(currentDate);
+  redraw();
+}
+function showFirstRun(){ appEl.classList.add("hidden"); firstrun.classList.remove("hidden"); frErr.textContent=""; }
+function toDateInput(d){ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; }
+
+async function zipLookup(zip){
+  const r = await Suite.fetchJSON(`https://api.zippopotam.us/us/${zip}`, { accept: "application/json" });
+  const j = r.v;
+  const p = j.places && j.places[0];
+  if (!p) throw new Error("ZIP not found");
+  return { lat: parseFloat(p.latitude), lon: parseFloat(p.longitude),
+    label: `${p["place name"]}, ${p["state abbreviation"]} ${zip}` };
+}
+
+document.getElementById("zipBtn").addEventListener("click", async () => {
+  const zip = document.getElementById("zipIn").value.trim();
+  if (!/^\d{5}$/.test(zip)){ frErr.textContent = "Enter a 5-digit US ZIP code."; return; }
+  frErr.textContent = "Looking up…";
+  try { loc = await zipLookup(zip); Suite.location.set(loc); frErr.textContent=""; showApp(); }
+  catch(e){ frErr.textContent = "Couldn't find that ZIP. Check it and try again."; }
+});
+document.getElementById("zipIn").addEventListener("keydown", e => { if (e.key==="Enter") document.getElementById("zipBtn").click(); });
+
+document.getElementById("coordBtn").addEventListener("click", () => {
+  const lat = parseFloat(document.getElementById("latIn").value);
+  const lon = parseFloat(document.getElementById("lonIn").value);
+  if (!isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) {
+    frErr.textContent = "Enter valid coordinates (latitude −90..90, longitude −180..180).";
+    return;
+  }
+  loc = { lat: +lat.toFixed(4), lon: +lon.toFixed(4), label: `${lat.toFixed(3)}, ${lon.toFixed(3)}` };
+  Suite.location.set(loc);
+  frErr.textContent = "";
+  showApp();
+});
+
+document.getElementById("geoBtn").addEventListener("click", () => {
+  if (!navigator.geolocation){ frErr.textContent = "Geolocation isn't available here — use a ZIP code."; return; }
+  frErr.textContent = "Locating…";
+  navigator.geolocation.getCurrentPosition(
+    pos => { loc = { lat: pos.coords.latitude, lon: pos.coords.longitude,
+      label: `${pos.coords.latitude.toFixed(3)}, ${pos.coords.longitude.toFixed(3)}` };
+      Suite.location.set(loc); frErr.textContent=""; showApp(); },
+    e => { frErr.textContent = "Couldn't get location (" + e.message + "). Try a ZIP code — geolocation may need http://localhost."; }
+  );
+});
+
+function shiftDay(delta) {
+  currentDate = new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate() + delta);
+  document.getElementById("dateIn").value = toDateInput(currentDate);
+  redraw();
+}
+
+document.getElementById("changeLoc").addEventListener("click", showFirstRun);
+document.getElementById("prevDayBtn").addEventListener("click", () => shiftDay(-1));
+document.getElementById("nextDayBtn").addEventListener("click", () => shiftDay(1));
+document.getElementById("dateIn").addEventListener("change", e => {
+  const [y,m,d] = e.target.value.split("-").map(Number);
+  if (y && m && d){ currentDate = new Date(y, m-1, d); redraw(); }
+});
+document.getElementById("todayBtn").addEventListener("click", () => {
+  currentDate = new Date();
+  document.getElementById("dateIn").value = toDateInput(currentDate);
+  redraw();
+});
+document.getElementById("copyBtn").addEventListener("click", async () => {
+  if (!lastSummaryText) return;
+  try {
+    await navigator.clipboard.writeText(lastSummaryText);
+    Suite.ui.toast("Copied almanac summary");
+  } catch (e) {
+    Suite.ui.toast("Copy unavailable in this context", { kind: "warn" });
+  }
+});
+document.addEventListener("keydown", e => {
+  if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT")) return;
+  if (appEl.classList.contains("hidden")) return;
+  if (e.key === "[") { e.preventDefault(); shiftDay(-1); }
+  else if (e.key === "]") { e.preventDefault(); shiftDay(1); }
+});
+
+/* ---------- boot ---------- */
+if (loc) showApp(); else showFirstRun();
+
+/* First run: no location saved anywhere yet — ask the browser once and reload into
+   the normal view. Inert when a location exists, when the user turned detection off
+   in Settings, or when a previous request was refused (core: Suite.location). */
+Suite.location.autoBoot();
+</script>
+</body>
+</html>

@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ISS Tracker · Local Suite 5</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  /* 3-layer tool tokens: map surfaces, track, and WCAG AA error text */
+  :root {
+    --iss: #d9463e;
+    --land: #d8d2c3;
+    --ocean: #e8efed;
+    --grid: #c5ceca;
+    --track: #286661;
+    --err: #b42f24;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --iss: #f27d72;
+      --land: #2b323d;
+      --ocean: #141920;
+      --grid: #313946;
+      --track: #6fd0c8;
+      --err: #f27d72;
+    }
+  }
+  :root[data-theme="light"] {
+    --iss: #d9463e;
+    --land: #d8d2c3;
+    --ocean: #e8efed;
+    --grid: #c5ceca;
+    --track: #286661;
+    --err: #b42f24;
+  }
+  :root[data-theme="dark"] {
+    --iss: #f27d72;
+    --land: #2b323d;
+    --ocean: #141920;
+    --grid: #313946;
+    --track: #6fd0c8;
+    --err: #f27d72;
+  }
+
+  .iss-meta-right {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    flex-wrap: wrap;
+    margin-left: auto;
+  }
+  .locbar {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    flex-wrap: wrap;
+    font-size: var(--text-xs);
+    color: var(--text-secondary);
+  }
+  .locchip {
+    border: 1px solid var(--border-default);
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    border-radius: var(--radius-full);
+    padding: 0.28rem 0.75rem;
+    cursor: pointer;
+    font: inherit;
+    font-size: var(--text-xs);
+    font-weight: 500;
+    transition: border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+  }
+  .locchip:hover {
+    border-color: var(--accent);
+    background: var(--bg-subtle);
+  }
+  .locform {
+    margin-top: var(--space-2);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: var(--space-3) var(--space-4);
+    box-shadow: var(--shadow-sm);
+    display: none;
+    gap: var(--space-3) var(--space-5);
+    flex-wrap: wrap;
+    align-items: flex-end;
+  }
+  .locform.open {
+    display: flex;
+  }
+  .locform-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+  .locform-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    flex-wrap: wrap;
+  }
+  .locform input {
+    width: 7.5rem !important;
+    padding: 0.42rem 0.65rem !important;
+    font-size: var(--text-sm) !important;
+    font-family: var(--font-mono);
+  }
+  .loc-err {
+    color: var(--err);
+    font-size: var(--text-xs);
+    font-weight: 500;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+    gap: var(--space-3);
+    margin: var(--space-4) 0;
+  }
+  .stat {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-xs);
+    padding: 0.85rem 1rem;
+  }
+  .stat b {
+    font-size: clamp(1.35rem, 2.2vw, 1.65rem);
+    display: block;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+  }
+  .stat b small {
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+  .stat span {
+    display: block;
+    margin-top: 0.25rem;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 600;
+  }
+
+  .mapcard {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+    padding: var(--space-3);
+    overflow: hidden;
+  }
+  svg.map {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-md);
+    background: var(--ocean);
+    border: 1px solid var(--border-subtle);
+  }
+  .maprow {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+    margin-top: var(--space-3);
+    padding: 0 var(--space-2);
+  }
+  .legend {
+    font-size: var(--text-xs);
+    color: var(--text-secondary);
+    display: flex;
+    gap: var(--space-3);
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .dotk {
+    width: 0.65rem;
+    height: 0.65rem;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .vis {
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+  }
+  .vis b {
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+  .errbar {
+    color: var(--err);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    margin-top: var(--space-2);
+    min-height: 1.2em;
+  }
+
+  .telem-panel {
+    margin-top: var(--space-4);
+  }
+  .telem-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+  }
+  .telem-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+  .telem-item .t-k {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+  }
+  .telem-item .t-v {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+  }
+  @media (max-width: 520px) {
+    .iss-meta-right {
+      margin-left: 0;
+      width: 100%;
+      justify-content: space-between;
+    }
+    .locform input {
+      width: 100% !important;
+      flex: 1 1 6rem;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="tool-shell tool-shell--wide wrap">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← suite</a>
+      <div class="app-bar-title">
+        <span class="dot" id="statusDot" aria-hidden="true"></span>
+        <h1>ISS Tracker</h1>
+      </div>
+      <div class="app-bar-actions">
+        <button type="button" class="btn btn-sm" id="pauseBtn" aria-pressed="false" title="Pause or resume live 5s polling">Pause</button>
+        <button type="button" class="btn btn-sm" id="copyPosBtn" title="Copy current ISS coordinates and telemetry">Copy</button>
+        <button type="button" class="theme-btn icon-btn" id="themeBtn" title="Toggle light/dark">◐</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag">Where the International Space Station is right now — its position, speed, and altitude,
+        updated every few seconds, plotted with its recent ground track and the day/night line.</p>
+      <div class="iss-meta-right">
+        <div class="locbar" id="locbar"></div>
+        <span id="freshness"></span>
+      </div>
+    </div>
+    <div class="locform" id="locform">
+      <div class="locform-group">
+        <label class="field-label" for="zipInput">US ZIP code</label>
+        <div class="locform-row">
+          <input id="zipInput" inputmode="numeric" placeholder="US ZIP" maxlength="5" aria-label="US ZIP code">
+          <button type="button" class="btn btn-sm btn-primary" id="zipBtn">Look up ZIP</button>
+          <button type="button" class="btn btn-sm" id="geoBtn">Use my location</button>
+        </div>
+      </div>
+      <div class="locform-group">
+        <label class="field-label" for="latInput">Or coordinates</label>
+        <div class="locform-row">
+          <input id="latInput" inputmode="decimal" placeholder="Lat 34.05" aria-label="Latitude">
+          <input id="lonInput" inputmode="decimal" placeholder="Lon -118.24" aria-label="Longitude">
+          <button type="button" class="btn btn-sm" id="coordBtn">Set coords</button>
+        </div>
+      </div>
+      <span id="locErr" class="loc-err"></span>
+    </div>
+  </header>
+
+  <div class="stats" id="stats" aria-live="polite">
+    <div class="stat"><div class="skel" style="height:2rem;width:65%"></div><span>Latitude</span></div>
+    <div class="stat"><div class="skel" style="height:2rem;width:65%"></div><span>Longitude</span></div>
+    <div class="stat"><div class="skel" style="height:2rem;width:65%"></div><span>Altitude</span></div>
+    <div class="stat"><div class="skel" style="height:2rem;width:65%"></div><span>Speed</span></div>
+  </div>
+
+  <div class="mapcard">
+    <svg class="map" id="map" viewBox="0 0 360 180" preserveAspectRatio="xMidYMid meet" role="img" aria-label="World map with ISS position"></svg>
+    <div class="maprow">
+      <div class="legend">
+        <span><i class="dotk" style="background:var(--iss)"></i> ISS now</span>
+        <span><i class="dotk" style="background:var(--track)"></i> ground track</span>
+        <span><i class="dotk" style="background:var(--accent)"></i> you</span>
+        <span><i class="dotk" style="background:#f2b134"></i> subsolar point</span>
+      </div>
+      <div class="vis" id="visInfo"></div>
+    </div>
+  </div>
+  <div class="errbar" id="errbar"></div>
+
+  <section class="panel telem-panel" aria-label="Additional station telemetry">
+    <div class="panel-head">
+      <span>Station &amp; Observer Telemetry</span>
+      <a href="passes.html">Predict visible night passes →</a>
+    </div>
+    <div class="telem-grid" id="telemGrid">
+      <div class="telem-item"><span class="t-k">Footprint diameter</span><span class="t-v" id="tFootprint">—</span></div>
+      <div class="telem-item"><span class="t-k">Subsolar point</span><span class="t-v" id="tSubsolar">—</span></div>
+      <div class="telem-item"><span class="t-k">Observer bearing</span><span class="t-v" id="tBearing">Set location above</span></div>
+      <div class="telem-item"><span class="t-k">Track samples</span><span class="t-v" id="tSamples">0 points</span></div>
+    </div>
+  </section>
+
+  <footer>
+    Data: wheretheiss.at · api.wheretheiss.at (NORAD satellite 25544). Ground track is drawn from positions
+    observed while this tab is open; polling pauses when the tab is hidden or paused.
+  </footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+Suite.theme.init();
+Suite.location.watch();
+
+const $ = (s, r = document) => r.querySelector(s);
+const SVGNS = "http://www.w3.org/2000/svg";
+const errbar = Suite.liveRegion($("#errbar"));
+const locErr = Suite.liveRegion($("#locErr"));
+const statusDot = $("#statusDot");
+const freshnessEl = $("#freshness");
+
+/* ---------- helpers ---------- */
+function haversineMi(la1, lo1, la2, lo2) {
+  const R = 3958.8, r = Math.PI / 180;
+  const dLa = (la2 - la1) * r, dLo = (lo2 - lo1) * r;
+  const s = Math.sin(dLa / 2) ** 2 + Math.cos(la1 * r) * Math.cos(la2 * r) * Math.sin(dLo / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(s));
+}
+function bearingDeg(la1, lo1, la2, lo2) {
+  const r = Math.PI / 180;
+  const dLo = (lo2 - lo1) * r;
+  const y = Math.sin(dLo) * Math.cos(la2 * r);
+  const x = Math.cos(la1 * r) * Math.sin(la2 * r) - Math.sin(la1 * r) * Math.cos(la2 * r) * Math.cos(dLo);
+  return ((Math.atan2(y, x) / r) + 360) % 360;
+}
+const COMPASS = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
+function compassDir(deg) { return COMPASS[Math.round(deg / 22.5) % 16]; }
+const KM_TO_MI = 0.621371;
+// projection: lon/lat -> equirectangular viewBox 0..360 x, 0..180 y
+const px = lon => lon + 180;
+const py = lat => 90 - lat;
+function fmtStamp(t) {
+  const d = new Date(t), sameDay = new Date().toDateString() === d.toDateString();
+  return d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) +
+    (sameDay ? "" : " " + d.toLocaleDateString([], { month: "short", day: "numeric" }));
+}
+function fmtCoord(lat, lon) {
+  const la = Math.abs(lat).toFixed(2) + "°" + (lat >= 0 ? "N" : "S");
+  const lo = Math.abs(lon).toFixed(2) + "°" + (lon >= 0 ? "E" : "W");
+  return { la, lo };
+}
+
+/* ---------- coarse continent outlines (decorative, ~continent level) ---------- */
+const LAND = [
+  // North America
+  [[-165,68],[-160,71],[-140,70],[-125,70],[-95,68],[-82,62],[-80,52],[-64,52],[-60,47],[-66,45],[-70,43],[-75,37],[-81,31],[-80,25],[-97,16],[-105,20],[-112,25],[-117,33],[-124,40],[-124,48],[-133,54],[-150,59]],
+  // Greenland
+  [[-45,60],[-55,68],[-58,76],[-40,83],[-18,80],[-22,72],[-40,66]],
+  // South America
+  [[-81,8],[-70,11],[-60,10],[-50,0],[-40,-3],[-35,-7],[-40,-15],[-50,-25],[-58,-34],[-65,-45],[-70,-52],[-74,-50],[-72,-40],[-70,-30],[-72,-18],[-78,-8]],
+  // Africa
+  [[-16,20],[-10,28],[-2,36],[11,37],[24,33],[35,31],[43,11],[51,11],[42,-2],[40,-12],[32,-26],[20,-35],[13,-24],[9,-1],[3,6],[-8,5]],
+  // Europe
+  [[-10,37],[-9,44],[-1,49],[6,53],[11,58],[6,62],[18,68],[28,70],[40,66],[30,58],[38,48],[28,41],[20,40],[15,44],[19,45],[10,44],[3,43]],
+  // Asia
+  [[30,58],[40,66],[60,70],[78,73],[100,76],[125,73],[145,72],[160,68],[170,66],[160,60],[155,52],[142,48],[135,44],[128,42],[122,40],[121,31],[122,30],[121,23],[108,21],[106,10],[104,9],[100,8],[98,16],[92,21],[88,22],[80,13],[77,8],[73,18],[68,24],[61,25],[52,29],[48,30],[50,40],[45,42],[36,41],[28,44],[35,50],[40,52]],
+  // Australia
+  [[113,-22],[122,-18],[130,-12],[137,-12],[142,-11],[146,-19],[150,-25],[153,-28],[150,-38],[143,-39],[135,-35],[129,-32],[121,-34],[115,-34],[114,-22]],
+  // Antarctica (bottom band)
+  [[-180,-72],[-180,-85],[180,-85],[180,-72],[120,-70],[60,-70],[0,-72],[-60,-75],[-120,-73]]
+];
+
+function drawBaseMap() {
+  const svg = $("#map");
+  svg.textContent = "";
+
+  // land (uses CSS custom properties directly so theme switches apply immediately)
+  for (const ring of LAND) {
+    const p = document.createElementNS(SVGNS, "path");
+    let d = "M";
+    ring.forEach((pt, i) => { d += (i ? "L" : "") + px(pt[0]).toFixed(1) + " " + py(pt[1]).toFixed(1) + " "; });
+    d += "Z";
+    p.setAttribute("d", d);
+    p.setAttribute("fill", "var(--land)");
+    p.setAttribute("opacity", "0.9");
+    svg.append(p);
+  }
+  // graticule
+  for (let lon = -180; lon <= 180; lon += 30) {
+    const l = document.createElementNS(SVGNS, "line");
+    l.setAttribute("x1", px(lon)); l.setAttribute("y1", 0);
+    l.setAttribute("x2", px(lon)); l.setAttribute("y2", 180);
+    l.setAttribute("stroke", "var(--grid)"); l.setAttribute("stroke-width", "0.3"); l.setAttribute("opacity", "0.6");
+    svg.append(l);
+  }
+  for (let lat = -60; lat <= 60; lat += 30) {
+    const l = document.createElementNS(SVGNS, "line");
+    l.setAttribute("x1", 0); l.setAttribute("y1", py(lat));
+    l.setAttribute("x2", 360); l.setAttribute("y2", py(lat));
+    l.setAttribute("stroke", "var(--grid)"); l.setAttribute("stroke-width", "0.3"); l.setAttribute("opacity", "0.6");
+    svg.append(l);
+  }
+  // equator emphasis
+  const eq = document.createElementNS(SVGNS, "line");
+  eq.setAttribute("x1", 0); eq.setAttribute("y1", py(0)); eq.setAttribute("x2", 360); eq.setAttribute("y2", py(0));
+  eq.setAttribute("stroke", "var(--grid)"); eq.setAttribute("stroke-width", "0.5"); eq.setAttribute("opacity", "0.9");
+  svg.append(eq);
+
+  // overlay group for dynamic elements
+  const g = document.createElementNS(SVGNS, "g");
+  g.setAttribute("id", "overlay");
+  svg.append(g);
+}
+
+/* ---------- terminator (day/night) ---------- */
+function terminatorLat(lon, solLat, solLon) {
+  const r = Math.PI / 180;
+  const t = Math.tan(solLat * r);
+  if (Math.abs(t) < 1e-4) return 0;
+  return Math.atan(-Math.cos((lon - solLon) * r) / t) / r;
+}
+function drawTerminator(g, solLat, solLon) {
+  const pts = [];
+  for (let lon = -180; lon <= 180; lon += 2) pts.push([lon, terminatorLat(lon, solLat, solLon)]);
+  let d = "M" + px(-180) + " " + py(pts[0][1]);
+  for (const p of pts) d += "L" + px(p[0]).toFixed(1) + " " + py(p[1]).toFixed(1);
+  if (solLat >= 0) { d += "L" + px(180) + " " + py(-90) + "L" + px(-180) + " " + py(-90); }
+  else { d += "L" + px(180) + " " + py(90) + "L" + px(-180) + " " + py(90); }
+  d += "Z";
+  const night = document.createElementNS(SVGNS, "path");
+  night.setAttribute("d", d);
+  night.setAttribute("fill", "rgba(10,14,30,0.34)");
+  night.setAttribute("stroke", "none");
+  g.append(night);
+
+  let ld = "M" + px(pts[0][0]) + " " + py(pts[0][1]);
+  for (const p of pts) ld += "L" + px(p[0]).toFixed(1) + " " + py(p[1]).toFixed(1);
+  const line = document.createElementNS(SVGNS, "path");
+  line.setAttribute("d", ld);
+  line.setAttribute("fill", "none");
+  line.setAttribute("stroke", "#f2b134");
+  line.setAttribute("stroke-width", "0.5");
+  line.setAttribute("opacity", "0.8");
+  g.append(line);
+
+  const sun = document.createElementNS(SVGNS, "circle");
+  sun.setAttribute("cx", px(solLon)); sun.setAttribute("cy", py(solLat)); sun.setAttribute("r", "2.2");
+  sun.setAttribute("fill", "#f2b134"); sun.setAttribute("opacity", "0.9");
+  g.append(sun);
+}
+
+/* ---------- location bar ---------- */
+const locform = $("#locform");
+function setFormOpen(open) {
+  locform.classList.toggle("open", open);
+  const chip = $("#locbar .locchip");
+  if (chip) chip.setAttribute("aria-expanded", String(open));
+  if (open) {
+    const cur = Suite.location.get();
+    if (cur) {
+      $("#latInput").value = cur.lat;
+      $("#lonInput").value = cur.lon;
+    }
+  }
+}
+function renderLocBar() {
+  const bar = $("#locbar"); bar.textContent = "";
+  const loc = Suite.location.get();
+  const chip = document.createElement("button");
+  chip.type = "button";
+  chip.className = "locchip";
+  chip.textContent = loc ? "📍 " + (loc.label || (loc.lat.toFixed(2) + ", " + loc.lon.toFixed(2))) : "📍 Set location for distance";
+  chip.setAttribute("aria-expanded", String(locform.classList.contains("open")));
+  chip.addEventListener("click", () => setFormOpen(!locform.classList.contains("open")));
+  bar.append(chip);
+}
+async function lookupZip() {
+  const zip = $("#zipInput").value.trim(); locErr.textContent = "";
+  if (!/^\d{5}$/.test(zip)) { locErr.textContent = "Enter a 5-digit ZIP."; return; }
+  try {
+    const r = await Suite.fetchJSON("https://api.zippopotam.us/us/" + zip, { accept: "application/json" });
+    const p = r.v.places[0];
+    Suite.location.set({ lat: +p.latitude, lon: +p.longitude, label: p["place name"] + ", " + p["state abbreviation"] });
+    setFormOpen(false); renderLocBar(); if (last) paint(last);
+  } catch (e) { locErr.textContent = "ZIP not found."; }
+}
+function applyCoords() {
+  locErr.textContent = "";
+  const la = parseFloat($("#latInput").value.trim());
+  const lo = parseFloat($("#lonInput").value.trim());
+  if (!isFinite(la) || !isFinite(lo) || Math.abs(la) > 90 || Math.abs(lo) > 180) {
+    locErr.textContent = "Enter valid lat (-90..90) and lon (-180..180).";
+    return;
+  }
+  Suite.location.set({ lat: +la.toFixed(4), lon: +lo.toFixed(4), label: la.toFixed(2) + "°, " + lo.toFixed(2) + "°" });
+  setFormOpen(false); renderLocBar(); if (last) paint(last);
+}
+$("#zipBtn").addEventListener("click", lookupZip);
+$("#zipInput").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); lookupZip(); } });
+$("#coordBtn").addEventListener("click", applyCoords);
+$("#lonInput").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); applyCoords(); } });
+$("#geoBtn").addEventListener("click", () => {
+  locErr.textContent = "";
+  if (!navigator.geolocation) { locErr.textContent = "Geolocation unavailable."; return; }
+  $("#geoBtn").textContent = "Locating…";
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      Suite.location.set({ lat: +pos.coords.latitude.toFixed(4), lon: +pos.coords.longitude.toFixed(4), label: "My location" });
+      $("#geoBtn").textContent = "Use my location"; setFormOpen(false); renderLocBar(); if (last) paint(last);
+    },
+    err => { $("#geoBtn").textContent = "Use my location"; locErr.textContent = "Couldn't get location (may need http://)."; }
+  );
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && locform.classList.contains("open")) setFormOpen(false);
+});
+
+/* ---------- data + render ---------- */
+let track = [];       // recent [lon,lat]
+let last = null;      // last payload
+let paused = false;
+
+async function tick() {
+  if (document.hidden || paused) return;
+  try {
+    // ttl 0: position data is live — always fetch; the cacheKey exists purely
+    // for the stale offline fallback ("Offline — cached from <time>").
+    const r = await Suite.fetchJSON("https://api.wheretheiss.at/v1/satellites/25544",
+      { cacheKey: "iss.pos", ttl: 0 });
+    if (r.stale) {
+      statusDot.className = "dot stale";
+      Suite.ui.freshness(freshnessEl, { t: r.t, stale: true });
+      errbar.textContent = "Offline — position cached from " + fmtStamp(r.t) + " — retrying…";
+    } else {
+      statusDot.className = "dot ok";
+      Suite.ui.freshness(freshnessEl, { t: r.t, stale: false, fromCache: false });
+      errbar.textContent = "";
+    }
+    const d = r.v;
+    last = d;
+    const prev = track[track.length - 1];
+    if (!prev || prev[0] !== d.longitude || prev[1] !== d.latitude) track.push([d.longitude, d.latitude]);
+    if (track.length > 200) track = track.slice(-200);
+    paint(d);
+  } catch (e) {
+    statusDot.className = "dot err";
+    Suite.ui.freshness(freshnessEl, { error: true, label: "Offline" });
+    errbar.textContent = "Couldn't reach the tracker — retrying…";
+  }
+}
+
+function statBlock(value, unit, label) {
+  const d = document.createElement("div"); d.className = "stat";
+  const b = document.createElement("b");
+  b.textContent = value;
+  if (unit) { const s = document.createElement("small"); s.textContent = " " + unit; b.append(s); }
+  const sp = document.createElement("span"); sp.textContent = label;
+  d.append(b, sp); return d;
+}
+
+function paint(d) {
+  const stats = $("#stats"); stats.textContent = "";
+  const { la: latTxt, lo: lonTxt } = fmtCoord(d.latitude, d.longitude);
+  stats.append(
+    statBlock(latTxt, "", "Latitude"),
+    statBlock(lonTxt, "", "Longitude"),
+    statBlock(Math.round(d.altitude).toLocaleString(), "km", "Altitude · " + Math.round(d.altitude * KM_TO_MI).toLocaleString() + " mi"),
+    statBlock(Math.round(d.velocity).toLocaleString(), "km/h", "Speed · " + Math.round(d.velocity * KM_TO_MI).toLocaleString() + " mph")
+  );
+  const loc = Suite.location.get();
+  let distMi = null;
+  if (loc) {
+    distMi = haversineMi(loc.lat, loc.lon, d.latitude, d.longitude);
+    stats.append(statBlock(Math.round(distMi).toLocaleString(), "mi", "From " + (loc.label || "you")));
+  }
+
+  // visibility line
+  const vis = $("#visInfo");
+  const footRadiusMi = (d.footprint / 2) * KM_TO_MI;
+  const overhead = loc && distMi != null ? distMi < footRadiusMi : false;
+  vis.textContent = "";
+  const vb = document.createElement("b");
+  vb.textContent = d.visibility === "daylight" ? "In daylight" : d.visibility === "eclipsed" ? "In Earth's shadow" : (d.visibility || "—");
+  vis.append(vb);
+  if (loc) vis.append(document.createTextNode(overhead ? " · above your horizon now" : " · below your horizon"));
+
+  // secondary telemetry panel
+  $("#tFootprint").textContent = isFinite(d.footprint)
+    ? Math.round(d.footprint).toLocaleString() + " km (" + Math.round(d.footprint * KM_TO_MI).toLocaleString() + " mi)"
+    : "—";
+  if (isFinite(d.solar_lat) && isFinite(d.solar_lon)) {
+    const sol = fmtCoord(d.solar_lat, d.solar_lon);
+    $("#tSubsolar").textContent = sol.la + ", " + sol.lo;
+  } else {
+    $("#tSubsolar").textContent = "—";
+  }
+  if (loc && distMi != null) {
+    const brg = bearingDeg(loc.lat, loc.lon, d.latitude, d.longitude);
+    $("#tBearing").textContent = compassDir(brg) + " (" + Math.round(brg) + "°) · " +
+      (overhead ? "Inside horizon footprint" : Math.round(distMi / KM_TO_MI).toLocaleString() + " km away");
+  } else {
+    $("#tBearing").textContent = "Set location above";
+  }
+  $("#tSamples").textContent = track.length + (track.length === 1 ? " point" : " points");
+
+  // map overlay
+  drawBaseMap();
+  const g = $("#overlay");
+  if (isFinite(d.solar_lat) && isFinite(d.solar_lon)) drawTerminator(g, d.solar_lat, d.solar_lon);
+
+  // ground track (split when crossing antimeridian)
+  if (track.length > 1) {
+    let seg = "M" + px(track[0][0]).toFixed(1) + " " + py(track[0][1]).toFixed(1);
+    for (let i = 1; i < track.length; i++) {
+      const a = track[i - 1], b = track[i];
+      if (Math.abs(b[0] - a[0]) > 180) seg += "M" + px(b[0]).toFixed(1) + " " + py(b[1]).toFixed(1);
+      else seg += "L" + px(b[0]).toFixed(1) + " " + py(b[1]).toFixed(1);
+    }
+    const path = document.createElementNS(SVGNS, "path");
+    path.setAttribute("d", seg); path.setAttribute("fill", "none");
+    path.setAttribute("stroke", "var(--track)");
+    path.setAttribute("stroke-width", "0.85"); path.setAttribute("opacity", "0.85");
+    path.setAttribute("stroke-linejoin", "round"); path.setAttribute("stroke-linecap", "round");
+    g.append(path);
+  }
+
+  // footprint circle (visibility radius, approx in degrees)
+  const footRadDeg = (d.footprint / 2) / 111; // km -> deg lat approx
+  const foot = document.createElementNS(SVGNS, "ellipse");
+  foot.setAttribute("cx", px(d.longitude)); foot.setAttribute("cy", py(d.latitude));
+  foot.setAttribute("rx", (footRadDeg / Math.max(0.3, Math.cos(d.latitude * Math.PI / 180))).toFixed(1));
+  foot.setAttribute("ry", footRadDeg.toFixed(1));
+  foot.setAttribute("fill", "var(--iss)"); foot.setAttribute("opacity", "0.14");
+  foot.setAttribute("stroke", "var(--iss)"); foot.setAttribute("stroke-width", "0.35"); foot.setAttribute("stroke-opacity", "0.45");
+  g.append(foot);
+
+  // you marker
+  if (loc) {
+    const you = document.createElementNS(SVGNS, "circle");
+    you.setAttribute("cx", px(loc.lon)); you.setAttribute("cy", py(loc.lat)); you.setAttribute("r", "1.8");
+    you.setAttribute("fill", "var(--accent)"); you.setAttribute("stroke", "#fff"); you.setAttribute("stroke-width", "0.4");
+    g.append(you);
+  }
+
+  // ISS marker
+  const iss = document.createElementNS(SVGNS, "circle");
+  iss.setAttribute("cx", px(d.longitude)); iss.setAttribute("cy", py(d.latitude)); iss.setAttribute("r", "2.6");
+  iss.setAttribute("fill", "var(--iss)"); iss.setAttribute("stroke", "#fff"); iss.setAttribute("stroke-width", "0.6");
+  const title = document.createElementNS(SVGNS, "title");
+  title.textContent = "ISS · " + latTxt + " " + lonTxt;
+  iss.append(title);
+  g.append(iss);
+}
+
+/* ---------- actions (pause / copy) ---------- */
+const pauseBtn = $("#pauseBtn");
+pauseBtn.addEventListener("click", () => {
+  paused = !paused;
+  pauseBtn.setAttribute("aria-pressed", String(paused));
+  pauseBtn.textContent = paused ? "Resume" : "Pause";
+  if (!paused) startPolling();
+});
+$("#copyPosBtn").addEventListener("click", async () => {
+  if (!last) { Suite.ui.toast("Waiting for ISS telemetry…", { kind: "warn" }); return; }
+  const { la, lo } = fmtCoord(last.latitude, last.longitude);
+  const text = `ISS Position: ${la}, ${lo} · Alt ${Math.round(last.altitude).toLocaleString()} km (${Math.round(last.altitude * KM_TO_MI).toLocaleString()} mi) · Speed ${Math.round(last.velocity).toLocaleString()} km/h (${Math.round(last.velocity * KM_TO_MI).toLocaleString()} mph)`;
+  try {
+    await navigator.clipboard.writeText(text);
+    Suite.ui.toast("Copied ISS telemetry");
+  } catch (e) {
+    Suite.ui.toast(text);
+  }
+});
+
+/* ---------- boot + polling (pauses when hidden) ---------- */
+let timer = null;
+function startPolling() { if (timer) clearInterval(timer); tick(); timer = setInterval(tick, 5000); }
+function stopPolling() { if (timer) { clearInterval(timer); timer = null; } }
+document.addEventListener("visibilitychange", () => { if (document.hidden) stopPolling(); else if (!paused) startPolling(); });
+
+drawBaseMap();
+renderLocBar();
+startPolling();
+
+Suite.location.autoBoot();
+</script>
+</body>
+</html>

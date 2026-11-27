@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wildlife Sightings Nearby · Local Suite</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  /* tool accents (3-layer, same pattern as core) */
+  :root { --research: #3a7d44; --thumb: #eceadf; --on-accent: #fff; --err: #c0392b; }
+  @media (prefers-color-scheme: dark) {
+    :root { --research: #7dc487; --thumb: #262a31; --on-accent: #15171b; --err: #e0765a; }
+  }
+  :root[data-theme="light"] { --research: #3a7d44; --thumb: #eceadf; --on-accent: #fff; --err: #c0392b; }
+  :root[data-theme="dark"] { --research: #7dc487; --thumb: #262a31; --on-accent: #15171b; --err: #e0765a; }
+
+  .locbar { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; margin-top: .75rem; font-size: .85rem; color: var(--text-secondary); }
+  .locchip {
+    border: 1px solid var(--border-subtle); background: var(--bg-elevated); color: var(--text-primary);
+    border-radius: var(--radius-pill); padding: .3rem .75rem; cursor: pointer; font-size: .82rem; font-weight: 550;
+    transition: border-color var(--dur-fast), background var(--dur-fast);
+  }
+  .locchip:hover { border-color: var(--border-strong); background: var(--surface-2); }
+
+  .firstrun {
+    background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm); padding: 1.4rem; margin-top: 1.2rem; max-width: 34rem;
+  }
+  .firstrun h2 { font-size: 1.18rem; margin-bottom: .4rem; font-weight: 650; }
+  .firstrun p { color: var(--text-secondary); font-size: .89rem; margin-bottom: 1rem; line-height: 1.45; }
+  .row { display: flex; gap: .55rem; flex-wrap: wrap; align-items: center; }
+  input.txt {
+    border: 1px solid var(--border-subtle); background: var(--surface-2); color: var(--text-primary);
+    border-radius: var(--radius-md); padding: .52rem .7rem; font-size: .92rem;
+  }
+  .btn {
+    border: 1px solid var(--border-subtle); background: var(--surface-2); color: var(--text-primary);
+    border-radius: var(--radius-md); padding: .52rem .9rem; cursor: pointer; font-size: .88rem; font-weight: 550;
+  }
+  .btn:hover { border-color: var(--border-strong); background: var(--surface-3); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+  .err { color: var(--err); font-size: .82rem; }
+
+  .controls {
+    display: flex; gap: .8rem; align-items: center; flex-wrap: wrap; margin: 1rem 0 .5rem;
+    padding: .75rem .95rem; background: var(--bg-elevated); border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg); box-shadow: var(--shadow-xs);
+  }
+  .toggle { display: inline-flex; align-items: center; gap: .5rem; font-size: .86rem; cursor: pointer; user-select: none; font-weight: 500; }
+  .toggle input { appearance: none; width: 2.3rem; height: 1.25rem; border-radius: 999px; background: var(--surface-2);
+    border: 1px solid var(--border-subtle); position: relative; cursor: pointer; transition: .15s; flex: none; }
+  .toggle input:checked { background: var(--accent); border-color: var(--accent); }
+  .toggle input::after { content: ""; position: absolute; top: 1px; left: 1px; width: 1.05rem; height: 1.05rem;
+    border-radius: 50%; background: #fff; transition: .15s; }
+  .toggle input:checked::after { transform: translateX(1.05rem); }
+  .controls input[type=search] {
+    border: 1px solid var(--border-subtle); background: var(--surface-2); color: var(--text-primary);
+    border-radius: var(--radius-md); padding: .36rem .65rem; font-size: .83rem; min-width: 175px; flex: 1;
+  }
+  .controls select {
+    border: 1px solid var(--border-subtle); background: var(--surface-2); color: var(--text-primary);
+    border-radius: var(--radius-md); padding: .36rem .55rem; font-size: .82rem;
+  }
+  .count { font-size: .83rem; color: var(--text-secondary); font-variant-numeric: tabular-nums; margin-left: auto; font-weight: 500; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(245px, 1fr)); gap: .85rem; margin-top: .85rem; }
+  .obs {
+    background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-xs); overflow: hidden; display: flex; flex-direction: column;
+    transition: border-color var(--dur-fast), box-shadow var(--dur-fast);
+  }
+  .obs:hover { border-color: var(--border-strong); box-shadow: var(--shadow-sm); }
+  .obs .thumb { aspect-ratio: 4 / 3; background: var(--thumb); position: relative; overflow: hidden; }
+  .obs .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .obs .noimg { width: 100%; height: 100%; display: grid; place-items: center; font-size: 2.4rem; opacity: .5; }
+  .obs .qg { position: absolute; top: .5rem; right: .5rem; font-size: .68rem; font-weight: 650; padding: .14rem .52rem;
+    border-radius: 999px; background: rgba(0,0,0,.65); color: #fff; letter-spacing: .03em; }
+  .obs .qg.research { background: var(--research); color: var(--on-accent); }
+  .obs .body { padding: .75rem .85rem .85rem; display: flex; flex-direction: column; gap: .2rem; flex: 1; }
+  .obs .cn { font-weight: 650; font-size: .98rem; line-height: 1.25; color: var(--text-primary); }
+  .obs .sn { font-style: italic; color: var(--text-secondary); font-size: .8rem; }
+  .obs .meta { margin-top: auto; padding-top: .5rem; font-size: .78rem; color: var(--text-secondary); display: flex; gap: .6rem; flex-wrap: wrap; font-variant-numeric: tabular-nums; }
+  .obs .meta a { text-decoration: none; color: var(--accent); font-weight: 500; }
+  .obs .meta a:hover { text-decoration: underline; }
+  .card-msg {
+    background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-xs); padding: 2rem 1.5rem; text-align: center; color: var(--text-secondary); margin-top: 1.2rem;
+  }
+  .card-msg .big { font-size: 1.15rem; font-weight: 650; color: var(--text-primary); margin-bottom: .45rem; }
+  .stamp { font-size: .78rem; color: var(--text-secondary); margin-top: .95rem; font-variant-numeric: tabular-nums; }
+  .skelcard { background: var(--surface-2); border-radius: var(--radius-lg); height: 240px; animation: pulse 1.4s infinite; }
+  @keyframes pulse { 50% { opacity: .55; } }
+  @media (prefers-reduced-motion: reduce) { .skelcard { animation: none; } }
+
+  /* eBird panel */
+  .ebird { margin-top: 2.2rem; }
+  .ebird h2 { font-size: 1.12rem; font-weight: 650; display: flex; align-items: center; gap: .5rem; }
+  .ebird .keycard { background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-xs); padding: 1.15rem; margin-top: .7rem; max-width: 42rem; }
+  .ebird .keycard p { color: var(--text-secondary); font-size: .88rem; margin-bottom: .8rem; line-height: 1.45; }
+  .ebird-list { display: flex; flex-direction: column; gap: .5rem; margin-top: .8rem; }
+  .bird { background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); box-shadow: var(--shadow-xs);
+    padding: .7rem .9rem; display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; flex-wrap: wrap; }
+  .bird .bn { font-weight: 650; color: var(--text-primary); }
+  .bird .bs { font-style: italic; color: var(--text-secondary); font-size: .8rem; }
+  .bird .bm { font-size: .8rem; color: var(--text-secondary); text-align: right; font-variant-numeric: tabular-nums; }
+  footer { font-size: .8rem; margin-top: 2.2rem; padding-top: 1rem; color: var(--text-secondary); border-top: 1px solid var(--border-subtle); }
+  @media (max-width: 640px) {
+    .app-bar-top { flex-wrap: wrap; row-gap: .45rem; }
+    .app-bar-title { flex: 1 1 calc(100% - 90px); }
+    .app-bar-actions { margin-left: auto; }
+  }
+</style>
+</head>
+<body>
+<div class="tool-shell tool-shell--wide wrap">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← suite</a>
+      <div class="app-bar-title">
+        <span class="dot" aria-hidden="true"></span>
+        <h1>Wildlife Sightings Nearby</h1>
+      </div>
+      <div class="app-bar-actions">
+        <button class="btn btn-sm" id="refreshBtn" type="button" title="Refresh sightings (R)">↻ Refresh</button>
+        <button class="btn btn-sm" id="copyBtn" type="button" title="Copy sightings summary">⎘ Copy summary</button>
+        <button class="theme-btn icon-btn" id="themeBtn" type="button" title="Toggle light/dark">◐</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag">Recent plant and animal observations logged within about 25 miles of you, from the
+        iNaturalist community — most-recent first, with photos where people shared them.</p>
+    </div>
+  </header>
+  <div class="locbar" id="locbar"></div>
+
+  <div id="firstrun"></div>
+
+  <div class="controls" id="controls" style="display:none">
+    <label class="toggle">
+      <input type="checkbox" id="rgToggle" checked>
+      <span>Research-grade only</span>
+    </label>
+    <input type="search" id="obsSearch" placeholder="Search species or scientific name…" aria-label="Search species or scientific name">
+    <select id="taxonFilter" aria-label="Filter by taxonomic group">
+      <option value="all">All taxa</option>
+      <option value="Aves">🐦 Birds</option>
+      <option value="Plantae">🌿 Plants</option>
+      <option value="Insecta">🐛 Insects &amp; Arthropods</option>
+      <option value="Mammalia">🦌 Mammals</option>
+      <option value="Herps">🦎 Reptiles &amp; Amphibians</option>
+      <option value="Fungi">🍄 Fungi</option>
+    </select>
+    <span class="count" id="count"></span>
+  </div>
+
+  <main id="main"></main>
+
+  <section class="ebird" id="ebirdSection" style="display:none">
+    <h2>🐦 Recent birds <span style="font-weight:400;color:var(--text-secondary);font-size:.88rem">· eBird</span></h2>
+    <div id="ebirdBody"></div>
+  </section>
+
+  <footer>
+    Data: iNaturalist · api.inaturalist.org · and (optional) eBird · api.ebird.org. Observations and photos
+    are contributed by community members; each photo remains the property of its author.
+    Shortcuts: <kbd>/</kbd> search · <kbd>R</kbd> refresh.
+  </footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+
+Suite.theme.init();
+Suite.location.watch();
+
+const $ = (s, r = document) => r.querySelector(s);
+
+/* ---------- helpers ---------- */
+const TTL = 30 * 60 * 1000;
+const listOf = v => Array.isArray(v) ? v : (v && v.results) || [];
+function getLoc() { return Suite.location.get(); }
+function setLoc(l) { Suite.location.set(l); }
+function haversineMi(la1, lo1, la2, lo2) {
+  const R = 3958.8, r = Math.PI / 180;
+  const dLa = (la2 - la1) * r, dLo = (lo2 - lo1) * r;
+  const s = Math.sin(dLa / 2) ** 2 + Math.cos(la1 * r) * Math.cos(la2 * r) * Math.sin(dLo / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(s));
+}
+function timeAgo(iso) {
+  const d = new Date(iso); if (isNaN(d)) return iso;
+  const s = (Date.now() - d.getTime()) / 1000;
+  if (s < 3600) return Math.max(1, Math.round(s / 60)) + " min ago";
+  const h = s / 3600; if (h < 48) return Math.round(h) + " h ago";
+  const days = h / 24; if (days < 30) return Math.round(days) + " days ago";
+  return d.toLocaleDateString([], { month: "short", day: "numeric" });
+}
+function fmtStamp(t) {
+  const d = new Date(t);
+  const sameDay = new Date().toDateString() === d.toDateString();
+  return d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) +
+    (sameDay ? "" : " " + d.toLocaleDateString([], { month: "short", day: "numeric" }));
+}
+function parseCoordPair(s) {
+  const m = String(s || "").trim().match(/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/);
+  if (!m) return null;
+  const lat = parseFloat(m[1]), lon = parseFloat(m[2]);
+  if (!isFinite(lat) || !isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) return null;
+  return { lat: +lat.toFixed(4), lon: +lon.toFixed(4), label: `${lat.toFixed(3)}, ${lon.toFixed(3)}` };
+}
+const ICON = {
+  Aves: "🐦", Reptilia: "🦎", Amphibia: "🐸", Mammalia: "🦌", Insecta: "🐛", Arachnida: "🕷️",
+  Plantae: "🌿", Fungi: "🍄", Mollusca: "🐌", Actinopterygii: "🐟", Animalia: "🐾", Chromista: "🦠", Protozoa: "🔬"
+};
+
+let searchQuery = "";
+let taxonFilter = "all";
+let lastDrawn = { list: [], loc: null, stampMs: 0, stale: false };
+
+Suite.liveRegion($("#count"));
+
+/* ---------- location ---------- */
+function renderLocBar() {
+  const bar = $("#locbar"); bar.textContent = "";
+  const loc = getLoc();
+  if (!loc) return;
+  const chip = document.createElement("button");
+  chip.className = "locchip";
+  chip.textContent = "📍 " + loc.label + " · change";
+  chip.addEventListener("click", showFirstRun);
+  bar.append(chip);
+}
+function showFirstRun() {
+  $("#controls").style.display = "none";
+  $("#main").textContent = "";
+  $("#ebirdSection").style.display = "none";
+  const box = $("#firstrun");
+  box.innerHTML = "";
+  const card = document.createElement("div"); card.className = "firstrun";
+  const h = document.createElement("h2"); h.textContent = "Where are you?";
+  const p = document.createElement("p");
+  p.textContent = "Set a location so we can find sightings within about 25 miles. Enter a 5-digit US ZIP or coordinates (lat, lon), or use your browser location. This is saved for the whole suite.";
+  const r1 = document.createElement("div"); r1.className = "row";
+  const zip = document.createElement("input"); zip.className = "txt"; zip.placeholder = "US ZIP or lat, lon"; zip.maxLength = 32;
+  zip.setAttribute("aria-label", "US ZIP code or coordinates");
+  const zb = document.createElement("button"); zb.className = "btn primary"; zb.textContent = "Look up ZIP";
+  r1.append(zip, zb);
+  const r2 = document.createElement("div"); r2.className = "row"; r2.style.marginTop = ".6rem";
+  const gb = document.createElement("button"); gb.className = "btn"; gb.textContent = "Use my location";
+  r2.append(gb);
+  const err = Suite.liveRegion(document.createElement("div")); err.className = "err"; err.style.marginTop = ".5rem";
+  card.append(h, p, r1, r2, err); box.append(card);
+
+  const lookup = async () => {
+    const v = zip.value.trim(); err.textContent = "";
+    const coord = parseCoordPair(v);
+    if (coord) { setLoc(coord); boot(); return; }
+    if (!/^\d{5}$/.test(v)) { err.textContent = "Enter a 5-digit ZIP or lat, lon pair."; return; }
+    try {
+      const d = (await Suite.fetchJSON("https://api.zippopotam.us/us/" + v)).v;
+      const pl = d.places[0];
+      setLoc({ lat: +pl.latitude, lon: +pl.longitude, label: pl["place name"] + ", " + pl["state abbreviation"] });
+      boot();
+    } catch (e) { err.textContent = "ZIP not found."; }
+  };
+  zb.addEventListener("click", lookup);
+  zip.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); lookup(); } });
+  gb.addEventListener("click", () => {
+    err.textContent = "";
+    if (!navigator.geolocation) { err.textContent = "Geolocation unavailable in this browser."; return; }
+    gb.textContent = "Locating…";
+    navigator.geolocation.getCurrentPosition(
+      pos => { setLoc({ lat: +pos.coords.latitude.toFixed(4), lon: +pos.coords.longitude.toFixed(4), label: "My location" }); boot(); },
+      e => { gb.textContent = "Use my location"; err.textContent = "Couldn't get location (may need http://)."; }
+    );
+  });
+}
+
+/* ---------- iNaturalist ---------- */
+function loadObs(loc, researchOnly, cacheKey, force = false) {
+  const q = new URLSearchParams({
+    lat: loc.lat, lng: loc.lon, radius: "25", order_by: "observed_on", order: "desc",
+    per_page: "36", photos: "true", verifiable: "true"
+  });
+  if (researchOnly) q.set("quality_grade", "research");
+  const url = "https://api.inaturalist.org/v1/observations?" + q.toString();
+  return Suite.fetchJSON(url, { cacheKey, ttl: force ? 0 : TTL });
+}
+
+function obsCard(o, loc) {
+  const el = document.createElement("article"); el.className = "obs";
+  const t = o.taxon || {};
+  const thumb = document.createElement("div"); thumb.className = "thumb";
+  const ph = (o.photos && o.photos[0]) || (t.default_photo);
+  if (ph && ph.url) {
+    const img = document.createElement("img");
+    img.loading = "lazy"; img.decoding = "async";
+    img.src = ph.url.replace("square", "medium");
+    img.alt = t.preferred_common_name || t.name || "observation photo";
+    img.addEventListener("error", () => { thumb.innerHTML = ""; const n = document.createElement("div"); n.className = "noimg"; n.textContent = ICON[t.iconic_taxon_name] || "🔬"; thumb.append(n); });
+    thumb.append(img);
+  } else {
+    const n = document.createElement("div"); n.className = "noimg"; n.textContent = ICON[t.iconic_taxon_name] || "🔬";
+    thumb.append(n);
+  }
+  const qg = document.createElement("span");
+  qg.className = "qg" + (o.quality_grade === "research" ? " research" : "");
+  qg.textContent = o.quality_grade === "research" ? "research grade" : "needs ID";
+  thumb.append(qg);
+
+  const body = document.createElement("div"); body.className = "body";
+  const cn = document.createElement("div"); cn.className = "cn";
+  cn.textContent = (ICON[t.iconic_taxon_name] ? ICON[t.iconic_taxon_name] + " " : "") + (t.preferred_common_name || t.name || o.species_guess || "Unidentified");
+  const sn = document.createElement("div"); sn.className = "sn";
+  if (t.name && t.name !== t.preferred_common_name) sn.textContent = t.name;
+  const meta = document.createElement("div"); meta.className = "meta";
+  const when = document.createElement("span");
+  when.textContent = timeAgo(o.time_observed_at || o.observed_on || o.created_at);
+  meta.append(when);
+  if (loc && o.location) {
+    const parts = o.location.split(",").map(Number);
+    if (parts.length === 2 && parts.every(isFinite)) {
+      const dist = haversineMi(loc.lat, loc.lon, parts[0], parts[1]);
+      const ds = document.createElement("span"); ds.textContent = dist < 1 ? "< 1 mi" : Math.round(dist) + " mi";
+      meta.append(ds);
+    }
+  }
+  if (o.uri) {
+    const a = document.createElement("a"); a.href = o.uri; a.target = "_blank"; a.rel = "noopener"; a.textContent = "view →";
+    meta.append(a);
+  }
+  body.append(cn, sn, meta);
+  el.append(thumb, body);
+  return el;
+}
+
+function filterObservations(list) {
+  let out = list.slice();
+  if (taxonFilter !== "all") {
+    out = out.filter(o => {
+      const ic = o.taxon && o.taxon.iconic_taxon_name;
+      if (taxonFilter === "Insecta") return ic === "Insecta" || ic === "Arachnida";
+      if (taxonFilter === "Herps") return ic === "Reptilia" || ic === "Amphibia";
+      return ic === taxonFilter;
+    });
+  }
+  if (searchQuery) {
+    out = out.filter(o => {
+      const t = o.taxon || {};
+      const hay = `${t.preferred_common_name || ""} ${t.name || ""} ${o.species_guess || ""}`.toLowerCase();
+      return hay.includes(searchQuery);
+    });
+  }
+  return out;
+}
+
+function drawObs(rawList, loc, stampMs, stale) {
+  lastDrawn = { list: rawList, loc, stampMs, stale };
+  const main = $("#main"); main.textContent = "";
+  $("#controls").style.display = "flex";
+  const list = filterObservations(rawList);
+  $("#count").textContent = list.length + " recent " + (list.length === 1 ? "sighting" : "sightings");
+  if (!list.length) {
+    const c = document.createElement("div"); c.className = "card-msg";
+    const b = document.createElement("div"); b.className = "big"; b.textContent = "No recent sightings here";
+    const p = document.createElement("div"); p.textContent = rawList.length
+      ? "No sightings match your current search or taxon filter."
+      : "Nobody has logged observations near this spot lately. Try turning off the research-grade filter.";
+    c.append(b, p); main.append(c);
+    const stamp = document.createElement("div"); stamp.className = "stamp";
+    stamp.textContent = (stale ? "Offline — cached from " : "Updated ") + fmtStamp(stampMs);
+    main.append(stamp);
+    return;
+  }
+  const grid = document.createElement("div"); grid.className = "grid";
+  for (const o of list) grid.append(obsCard(o, loc));
+  main.append(grid);
+  const stamp = document.createElement("div"); stamp.className = "stamp";
+  stamp.textContent = (stale ? "Offline — cached from " : "Updated ") + fmtStamp(stampMs);
+  main.append(stamp);
+}
+
+function loadAndRender(force = false) {
+  const loc = getLoc(); if (!loc) return;
+  const researchOnly = $("#rgToggle").checked;
+  const key = "wildlife." + loc.lat.toFixed(2) + "," + loc.lon.toFixed(2) + "." + (researchOnly ? "rg" : "all");
+  const e = Suite.store.get("suite.cache." + key);
+  const cached = (e && typeof e === "object" && "t" in e && "v" in e) ? e : null;
+  if (cached) drawObs(listOf(cached.v), loc, cached.t, false);
+  else {
+    $("#main").innerHTML = '<div class="grid">' + '<div class="skelcard"></div>'.repeat(6) + '</div>';
+    $("#controls").style.display = "flex";
+  }
+  loadObs(loc, researchOnly, key, force)
+    .then(r => { drawObs(listOf(r.v), loc, r.t, r.stale); })
+    .catch(err => {
+      if (cached) return;
+      const main = $("#main"); main.textContent = "";
+      const c = document.createElement("div"); c.className = "card-msg";
+      const b = document.createElement("div"); b.className = "big"; b.textContent = "Couldn't reach iNaturalist";
+      const p = document.createElement("div"); p.textContent = "Check your connection and try again shortly.";
+      c.append(b, p); main.append(c);
+    });
+}
+
+$("#rgToggle").addEventListener("change", () => loadAndRender(false));
+$("#obsSearch").addEventListener("input", e => {
+  searchQuery = e.target.value.trim().toLowerCase();
+  if (lastDrawn.stampMs) drawObs(lastDrawn.list, lastDrawn.loc, lastDrawn.stampMs, lastDrawn.stale);
+});
+$("#taxonFilter").addEventListener("change", e => {
+  taxonFilter = e.target.value;
+  if (lastDrawn.stampMs) drawObs(lastDrawn.list, lastDrawn.loc, lastDrawn.stampMs, lastDrawn.stale);
+});
+
+$("#refreshBtn").addEventListener("click", () => { if (getLoc()) { loadAndRender(true); renderEbird(); } });
+$("#copyBtn").addEventListener("click", async () => {
+  const loc = getLoc();
+  const list = filterObservations(lastDrawn.list || []);
+  const lines = [
+    `Wildlife Sightings Nearby — ${loc ? loc.label : "Unset location"}`,
+    `Showing ${list.length} recent iNaturalist sighting(s)`
+  ];
+  for (const o of list.slice(0, 12)) {
+    const t = o.taxon || {};
+    const cn = t.preferred_common_name || t.name || o.species_guess || "Unidentified";
+    const sn = t.name && t.name !== cn ? ` (${t.name})` : "";
+    const when = timeAgo(o.time_observed_at || o.observed_on || o.created_at);
+    lines.push(`  • ${cn}${sn} — ${o.quality_grade === "research" ? "Research grade" : "Needs ID"} · ${when}`);
+  }
+  const btn = $("#copyBtn");
+  try {
+    await navigator.clipboard.writeText(lines.join("\n"));
+    btn.textContent = "✓ Copied";
+    setTimeout(() => { btn.textContent = "⎘ Copy summary"; }, 1800);
+  } catch (_) {
+    btn.textContent = "Copy unavailable";
+    setTimeout(() => { btn.textContent = "⎘ Copy summary"; }, 1800);
+  }
+});
+
+document.addEventListener("keydown", e => {
+  if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "SELECT" || e.target.tagName === "TEXTAREA")) return;
+  if (e.key === "/") {
+    const s = $("#obsSearch");
+    if (s && $("#controls").style.display !== "none") { e.preventDefault(); s.focus(); }
+  } else if ((e.key === "r" || e.key === "R") && getLoc()) {
+    e.preventDefault();
+    loadAndRender(true);
+  }
+});
+
+/* ---------- eBird (optional, free key) ---------- */
+async function ebirdFetch(url, key, cacheKey) {
+  const fullKey = "suite.cache." + cacheKey;
+  const e = Suite.store.get(fullKey);
+  const cached = (e && typeof e === "object" && "t" in e && "v" in e) ? e : null;
+  if (cached && Date.now() - cached.t < TTL) return { v: cached.v, t: cached.t, stale: false };
+  try {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 12000);
+    let r;
+    try {
+      r = await fetch(url, { signal: ctl.signal, headers: { "x-ebirdapitoken": key, "Accept": "application/json" } });
+    } finally { clearTimeout(timer); }
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const v = await r.json();
+    const t = Date.now();
+    Suite.store.set(fullKey, { t, v });
+    return { v, t, stale: false };
+  } catch (err) {
+    if (cached) return { v: cached.v, t: cached.t, stale: true };
+    throw err;
+  }
+}
+
+function renderEbird() {
+  const sec = $("#ebirdSection"); const body = $("#ebirdBody");
+  const loc = getLoc(); if (!loc) { sec.style.display = "none"; return; }
+  sec.style.display = "block"; body.textContent = "";
+  const stored = Suite.store.get("suite.key.ebird");
+  const key = stored == null || stored === "" ? null : String(stored);
+  if (!key) {
+    const card = document.createElement("div"); card.className = "keycard";
+    const p = document.createElement("p");
+    p.innerHTML = 'eBird needs a free API token. Get one in seconds at ' +
+      '<a href="https://ebird.org/api/keygen" target="_blank" rel="noopener">ebird.org/api/keygen</a>, then paste it here. ' +
+      'It is stored only on this machine.';
+    const r = document.createElement("div"); r.className = "row";
+    const inp = document.createElement("input"); inp.className = "txt"; inp.placeholder = "eBird API token"; inp.style.flex = "1"; inp.style.minWidth = "12rem";
+    inp.setAttribute("aria-label", "eBird API token");
+    const sb = document.createElement("button"); sb.className = "btn primary"; sb.textContent = "Save token";
+    const err = Suite.liveRegion(document.createElement("div")); err.className = "err"; err.style.marginTop = ".5rem";
+    r.append(inp, sb); card.append(p, r, err); body.append(card);
+    const save = () => {
+      const v = inp.value.trim();
+      if (!v) { err.textContent = "Paste a token first."; return; }
+      Suite.store.set("suite.key.ebird", v); renderEbird();
+    };
+    sb.addEventListener("click", save);
+    inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); save(); } });
+    return;
+  }
+  const wrap = document.createElement("div");
+  const bar = document.createElement("div"); bar.className = "row"; bar.style.marginBottom = ".4rem";
+  const forget = document.createElement("button"); forget.className = "btn"; forget.textContent = "Forget token"; forget.style.fontSize = ".8rem";
+  forget.addEventListener("click", () => { try { localStorage.removeItem("suite.key.ebird"); } catch (e) {} renderEbird(); });
+  bar.append(forget);
+  const list = Suite.liveRegion(document.createElement("div")); list.className = "ebird-list";
+  list.innerHTML = '<div class="card-msg" style="margin-top:0">Loading recent birds…</div>';
+  wrap.append(bar, list); body.append(wrap);
+
+  const url = "https://api.ebird.org/v2/data/obs/geo/recent?lat=" + loc.lat.toFixed(3) + "&lng=" + loc.lon.toFixed(3) + "&dist=25&maxResults=25";
+  ebirdFetch(url, key, "wildlife.ebird." + loc.lat.toFixed(3) + "," + loc.lon.toFixed(3))
+    .then(r => {
+      const rows = r.v;
+      list.textContent = "";
+      if (!rows || !rows.length) { list.innerHTML = '<div class="card-msg" style="margin-top:0">No recent bird reports nearby.</div>'; return; }
+      for (const b of rows) {
+        const row = document.createElement("div"); row.className = "bird";
+        const left = document.createElement("div");
+        const bn = document.createElement("div"); bn.className = "bn"; bn.textContent = b.comName || "Unknown";
+        const bs = document.createElement("div"); bs.className = "bs"; bs.textContent = b.sciName || "";
+        left.append(bn, bs);
+        const right = document.createElement("div"); right.className = "bm";
+        const dist = (isFinite(b.lat) && isFinite(b.lng)) ? Math.round(haversineMi(loc.lat, loc.lon, b.lat, b.lng)) + " mi · " : "";
+        right.textContent = dist + (b.obsDt ? timeAgo(b.obsDt.replace(" ", "T")) : "");
+        if (b.locName) { const ln = document.createElement("div"); ln.style.fontSize = ".76rem"; ln.textContent = b.locName; right.append(ln); }
+        row.append(left, right); list.append(row);
+      }
+      if (r.stale) {
+        const st = document.createElement("div"); st.className = "stamp";
+        st.textContent = "Offline — cached from " + fmtStamp(r.t);
+        list.append(st);
+      }
+    })
+    .catch(e => {
+      list.textContent = "";
+      const c = document.createElement("div"); c.className = "card-msg"; c.style.marginTop = "0";
+      const b = document.createElement("div"); b.className = "big"; b.textContent = "eBird request failed";
+      const p = document.createElement("div"); p.textContent = "The token may be invalid. Try re-pasting it.";
+      c.append(b, p); list.append(c);
+    });
+}
+
+/* ---------- boot ---------- */
+function boot() {
+  $("#firstrun").innerHTML = "";
+  renderLocBar();
+  loadAndRender();
+  renderEbird();
+}
+if (getLoc()) boot();
+else showFirstRun();
+document.addEventListener("visibilitychange", () => { if (!document.hidden && getLoc()) loadAndRender(); });
+
+Suite.location.autoBoot();
+</script>
+</body>
+</html>

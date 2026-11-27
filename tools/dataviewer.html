@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data Viewer · Local Suite 5</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  /* tool accents: JSON-type colors + warning tint (3-layer, same pattern as core) */
+  /* Phase 4 a11y: light --t-bool deepened #9a5cc0 -> #8a53ae (was 4.43:1 on the card) */
+  :root { --t-str: #3a7d44; --t-num: #2f6f6a; --t-bool: #8a53ae; --t-null: #a06a2a; --t-key: #b5544a; --warn: #b0752a; }
+  @media (prefers-color-scheme: dark) {
+    :root { --t-str: #8fd39b; --t-num: #6fb5ae; --t-bool: #c69ae8; --t-null: #d19a4e; --t-key: #e08a7d; --warn: #d19a4e; }
+  }
+  :root[data-theme="light"] { --t-str: #3a7d44; --t-num: #2f6f6a; --t-bool: #8a53ae; --t-null: #a06a2a; --t-key: #b5544a; --warn: #b0752a; }
+  :root[data-theme="dark"] { --t-str: #8fd39b; --t-num: #6fb5ae; --t-bool: #c69ae8; --t-null: #d19a4e; --t-key: #e08a7d; --warn: #d19a4e; }
+
+  .wrap { max-width: 1120px; margin: 0 auto; }
+  .drop {
+    border: 2px dashed var(--border-default, var(--line)); border-radius: var(--radius-lg, 16px);
+    background: var(--surface-raised, var(--card));
+    padding: 2.3rem 1.5rem; text-align: center; box-shadow: var(--shadow-sm, var(--shadow)); cursor: pointer;
+    transition: border-color var(--dur-fast, 120ms), background var(--dur-fast, 120ms);
+  }
+  .drop.over { border-color: var(--accent-primary, var(--accent)); background: var(--accent-primary-subtle, var(--accent-soft)); }
+  .drop h2 { font-size: 1.2rem; margin-bottom: .35rem; }
+  .drop p { color: var(--text-secondary, var(--muted)); font-size: .92rem; }
+  .drop .or { margin-top: .85rem; }
+  .drop .primary-pick {
+    border: none; background: var(--accent-primary, var(--accent)); color: var(--accent-primary-ink, var(--bg));
+    border-radius: var(--radius-md, 10px); padding: .55rem 1.15rem; font-size: .95rem; font-weight: 600;
+    cursor: pointer; margin-top: .45rem;
+  }
+  .drop .sample {
+    border: 1px solid var(--border-default, var(--line)); background: var(--surface-inset, var(--bg));
+    color: var(--accent-primary, var(--accent)); border-radius: var(--radius-sm, 8px);
+    padding: .42rem .82rem; font-size: .85rem; font-weight: 500; cursor: pointer; margin: .55rem .25rem 0;
+  }
+  .drop .sample:hover { border-color: var(--accent-primary, var(--accent)); }
+  .paste-drawer {
+    margin: .9rem auto 0; max-width: 640px; text-align: left; cursor: default;
+    background: var(--surface-inset, var(--bg)); border: 1px solid var(--border-subtle, var(--line));
+    border-radius: var(--radius-md, 10px); padding: .75rem;
+  }
+  .paste-drawer[hidden] { display: none !important; }
+  .paste-drawer textarea {
+    width: 100%; min-height: 110px; font: .86rem/1.45 var(--font-mono, monospace);
+    background: var(--surface-raised, var(--card)); color: var(--text-primary, var(--ink));
+    border: 1px solid var(--border-default, var(--line)); border-radius: var(--radius-sm, 8px);
+    padding: .55rem .7rem; resize: vertical;
+  }
+  .paste-actions { display: flex; justify-content: flex-end; gap: .5rem; margin-top: .5rem; }
+  .filebar {
+    display: none; align-items: center; gap: .7rem; flex-wrap: wrap; margin-bottom: 1rem;
+    padding: .65rem .9rem; background: var(--surface-raised, var(--card));
+    border: 1px solid var(--border-subtle, var(--line)); border-radius: var(--radius-md, 10px);
+    box-shadow: var(--shadow-xs);
+  }
+  .filebar.on { display: flex; }
+  .filebar .fname { font-weight: 600; font-family: var(--font-mono, monospace); font-size: .92rem; }
+  .filebar .meta { color: var(--text-secondary, var(--muted)); font-size: .84rem; font-variant-numeric: tabular-nums; }
+  .filebar .modes { margin-left: auto; display: flex; gap: .4rem; }
+  .filebar button, .tool-btn {
+    border: 1px solid var(--border-default, var(--line)); background: var(--surface-raised, var(--card));
+    color: var(--text-primary, var(--ink)); border-radius: var(--radius-sm, 8px);
+    padding: .4rem .8rem; font-size: .84rem; font-weight: 500; cursor: pointer;
+    transition: border-color var(--dur-fast, 120ms), color var(--dur-fast, 120ms), background var(--dur-fast, 120ms);
+  }
+  .filebar button.on {
+    background: var(--accent-primary, var(--accent)); border-color: var(--accent-primary, var(--accent));
+    color: var(--accent-primary-ink, var(--bg)); font-weight: 600;
+  }
+  .filebar button:hover:not(.on), .tool-btn:hover {
+    border-color: var(--accent-primary, var(--accent)); color: var(--accent-primary, var(--accent));
+  }
+  .notice {
+    background: color-mix(in srgb, var(--warn) 14%, transparent); color: var(--warn);
+    border-radius: var(--radius-sm, 8px); padding: .55rem .85rem; font-size: .85rem; margin-bottom: 1rem;
+  }
+  .view { display: none; }
+  .view.on { display: block; }
+  /* table */
+  .tools { display: flex; gap: .55rem; flex-wrap: wrap; align-items: center; margin-bottom: .8rem; }
+  .tools input.search {
+    flex: 1; min-width: 12rem; padding: .52rem .8rem; font-size: .95rem; color: var(--text-primary, var(--ink));
+    border: 1px solid var(--border-default, var(--line)); border-radius: var(--radius-md, 10px);
+    background: var(--surface-raised, var(--card)); outline: none;
+    box-shadow: none; width: auto;
+  }
+  .tools input.search:focus {
+    border-color: var(--accent-primary, var(--accent));
+    box-shadow: 0 0 0 3px var(--accent-primary-subtle, var(--accent-soft));
+  }
+  .tools .rows { color: var(--text-secondary, var(--muted)); font-size: .84rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .tbl-scroll {
+    overflow: auto; max-height: 70vh; border: 1px solid var(--border-subtle, var(--line));
+    border-radius: var(--radius-md, 12px); background: var(--surface-raised, var(--card));
+    box-shadow: var(--shadow-xs);
+  }
+  table { border-collapse: collapse; width: 100%; font-size: .87rem; }
+  thead th {
+    position: sticky; top: 0; background: var(--surface-raised, var(--card)); text-align: left; padding: .52rem .72rem;
+    border-bottom: 2px solid var(--border-default, var(--line)); cursor: pointer; white-space: nowrap; user-select: none; z-index: 1;
+  }
+  thead th:hover { color: var(--accent-primary, var(--accent)); }
+  thead th .arrow { color: var(--accent-primary, var(--accent)); font-size: .75rem; }
+  thead th .stat { display: block; font-weight: 400; font-size: .68rem; color: var(--text-secondary, var(--muted)); margin-top: .15rem; font-variant-numeric: tabular-nums; }
+  tbody td { padding: .42rem .72rem; border-bottom: 1px solid var(--border-subtle, var(--line)); vertical-align: top; max-width: 30rem; overflow: hidden; text-overflow: ellipsis; }
+  tbody tr:hover { background: var(--accent-primary-subtle, var(--accent-soft)); }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; color: var(--t-num); }
+  .rownum { color: var(--text-secondary, var(--muted)); font-variant-numeric: tabular-nums; text-align: right; user-select: none; }
+  /* json tree */
+  .tree {
+    font: 13.5px/1.6 var(--font-mono, ui-monospace, "Cascadia Code", Menlo, Consolas, monospace);
+    background: var(--surface-raised, var(--card)); border: 1px solid var(--border-subtle, var(--line));
+    border-radius: var(--radius-md, 12px); padding: 1rem;
+    overflow: auto; max-height: 74vh; box-shadow: var(--shadow-xs);
+  }
+  .node { padding-left: 1.1rem; }
+  .tw { cursor: pointer; user-select: none; color: var(--text-secondary, var(--muted)); display: inline-block; width: 1rem; margin-left: -1rem; }
+  .tw:hover { color: var(--accent-primary, var(--accent)); }
+  .k { color: var(--t-key); }
+  .s { color: var(--t-str); } .n { color: var(--t-num); } .b { color: var(--t-bool); } .nul { color: var(--t-null); }
+  .muted-inline { color: var(--text-secondary, var(--muted)); }
+  .collapsed > .node { display: none; }
+  .collapsed > .close { display: none; }
+  .collapsed > div > .preview-inline { display: inline; }
+  .preview-inline { display: none; color: var(--text-secondary, var(--muted)); }
+  .err { color: #b5544a; }
+  footer { margin-top: 2.2rem; font-size: .84rem; text-align: center; }
+</style>
+</head>
+<body>
+<div class="tool-shell wrap">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← Suite</a>
+      <div class="app-bar-title">
+        <h1>Data Viewer</h1>
+      </div>
+      <div class="app-bar-actions">
+        <button class="theme-btn icon-btn" id="themeBtn" type="button" title="Toggle light/dark">◐ theme</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag">Drop a JSON or CSV file to explore it as a collapsible tree or a sortable, filterable table. Nothing is uploaded — parsed locally in your browser.</p>
+      <span class="badge badge-ok"><span class="badge-dot" aria-hidden="true"></span>100% offline</span>
+    </div>
+  </header>
+
+  <div class="drop" id="drop">
+    <h2>Drop a file here</h2>
+    <p>JSON or CSV (comma, tab, or semicolon separated). Up to a few MB.</p>
+    <div class="or"><button class="primary-pick" id="pick" type="button">Choose a file</button></div>
+    <div>
+      <button class="sample" type="button" data-s="json">Try sample JSON</button>
+      <button class="sample" type="button" data-s="csv">Try sample CSV</button>
+      <button class="sample" type="button" id="pasteToggle" aria-expanded="false">Paste JSON / CSV</button>
+    </div>
+    <div class="paste-drawer" id="pasteDrawer" hidden>
+      <textarea id="pasteText" placeholder="Paste raw JSON object/array or CSV/TSV rows here…" aria-label="Paste JSON or CSV text"></textarea>
+      <div class="paste-actions">
+        <button class="tool-btn" type="button" id="loadPasteBtn">Explore pasted data</button>
+      </div>
+    </div>
+    <input type="file" id="file" accept=".json,.csv,.tsv,.txt,application/json,text/csv" aria-label="Choose a JSON or CSV file" hidden>
+  </div>
+
+  <div class="filebar" id="filebar">
+    <span class="fname" id="fname"></span>
+    <span class="meta" id="fmeta"></span>
+    <div class="modes" id="modes"></div>
+    <button id="closeFile" type="button">✕ close</button>
+  </div>
+
+  <div id="notice"></div>
+
+  <div class="view" id="tableView">
+    <div class="tools">
+      <input class="search" id="search" type="search" placeholder="Filter rows (matches any column)…" aria-label="Filter rows (matches any column)">
+      <span class="rows" id="rowInfo"></span>
+      <button class="tool-btn" id="copyTsv" type="button" title="Copy filtered table as TSV">Copy TSV</button>
+      <button class="tool-btn" id="exportCsv" type="button" title="Download filtered table as CSV">Export CSV</button>
+      <button class="tool-btn" id="exportJson" type="button" title="Download filtered table as JSON">Export JSON</button>
+    </div>
+    <div class="tbl-scroll"><table id="table"><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
+  </div>
+
+  <div class="view" id="treeView">
+    <div class="tools">
+      <button class="tool-btn" id="expandAll" type="button">Expand all</button>
+      <button class="tool-btn" id="collapseAll" type="button">Collapse all</button>
+      <button class="tool-btn" id="copyJson" type="button">Copy JSON</button>
+    </div>
+    <div class="tree" id="tree"></div>
+  </div>
+
+  <footer>No network — everything happens on your machine. Files are parsed in-browser with <code>FileReader</code>.</footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+
+Suite.theme.init();
+
+const MAX_ROWS = 5000; // cap DOM rows for responsiveness; report honestly when capped
+
+/* ---- elements ---- */
+const drop = document.getElementById("drop");
+const fileInput = document.getElementById("file");
+const filebar = document.getElementById("filebar");
+const noticeEl = Suite.liveRegion(document.getElementById("notice"));
+const tableView = document.getElementById("tableView");
+const treeView = document.getElementById("treeView");
+Suite.liveRegion(document.getElementById("rowInfo"));
+Suite.liveRegion(document.getElementById("fmeta"));
+
+/* ---- state ---- */
+let dataset = null;    // { kind:'table'|'tree'|'both', columns, rows, json }
+let sortCol = null, sortDir = 1, filterText = "";
+
+function notify(msg) {
+  if (Suite.ui && Suite.ui.toast) Suite.ui.toast(msg);
+}
+
+/* ---- file intake ---- */
+document.getElementById("pick").addEventListener("click", () => fileInput.click());
+fileInput.addEventListener("change", e => { if (e.target.files[0]) readFile(e.target.files[0]); });
+drop.addEventListener("click", e => { if (e.target.id === "drop" || e.target.tagName === "H2" || e.target.tagName === "P") fileInput.click(); });
+["dragenter", "dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave", "drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", e => { const f = e.dataTransfer.files[0]; if (f) readFile(f); });
+window.addEventListener("dragover", e => e.preventDefault());
+window.addEventListener("drop", e => e.preventDefault());
+
+document.querySelectorAll(".sample[data-s]").forEach(b => b.addEventListener("click", () => loadSample(b.dataset.s)));
+document.getElementById("closeFile").addEventListener("click", reset);
+
+/* ---- paste drawer ---- */
+const pasteToggle = document.getElementById("pasteToggle");
+const pasteDrawer = document.getElementById("pasteDrawer");
+const pasteText = document.getElementById("pasteText");
+pasteToggle.addEventListener("click", () => {
+  const open = pasteDrawer.hasAttribute("hidden");
+  if (open) { pasteDrawer.removeAttribute("hidden"); pasteText.focus(); }
+  else pasteDrawer.setAttribute("hidden", "");
+  pasteToggle.setAttribute("aria-expanded", String(open));
+});
+document.getElementById("loadPasteBtn").addEventListener("click", () => {
+  const raw = pasteText.value.trim();
+  if (!raw) { showError("Paste some JSON or CSV text first."); return; }
+  const isJsonGuess = raw.startsWith("{") || raw.startsWith("[");
+  handleText(raw, isJsonGuess ? "pasted.json" : "pasted.csv", new TextEncoder().encode(raw).length);
+});
+
+function reset() {
+  dataset = null; sortCol = null; filterText = "";
+  filebar.classList.remove("on"); tableView.classList.remove("on"); treeView.classList.remove("on");
+  noticeEl.innerHTML = ""; drop.style.display = ""; fileInput.value = "";
+  document.getElementById("search").value = "";
+}
+
+function readFile(file) {
+  const reader = new FileReader();
+  reader.addEventListener("load", () => { handleText(reader.result, file.name, file.size); });
+  reader.addEventListener("error", () => showError("Could not read that file."));
+  reader.readAsText(file);
+}
+function loadSample(kind) {
+  if (kind === "json") {
+    const j = {
+      name: "Local Suite", version: 1.0, offline: true, tools: 65,
+      categories: ["weather", "earth", "space", "utilities"],
+      author: { handle: "you", location: { lat: 40.71, lon: -74.0 } },
+      builtToday: null
+    };
+    handleText(JSON.stringify(j, null, 2), "sample.json", 0);
+  } else {
+    const c = "city,state,population,founded\nNew York,NY,8336817,1624\n\"Los Angeles\",CA,3979576,1781\nChicago,IL,2693976,1833\nHouston,TX,2320268,1837\n\"Winston-Salem\",NC,249545,1913";
+    handleText(c, "sample.csv", 0);
+  }
+}
+
+function showError(msg) {
+  noticeEl.innerHTML = '<div class="notice err">' + Suite.esc(msg) + '</div>';
+}
+
+/* ---- dispatch by content ---- */
+function handleText(text, name, size) {
+  noticeEl.innerHTML = "";
+  const trimmed = text.replace(/^\uFEFF/, "").trim();
+  let isJson = /\.json$/i.test(name);
+  if (!/\.(csv|tsv|txt|json)$/i.test(name)) {
+    isJson = trimmed.startsWith("{") || trimmed.startsWith("[");
+  } else if (!/\.json$/i.test(name)) {
+    isJson = false;
+  }
+  drop.style.display = "none";
+  filebar.classList.add("on");
+  document.getElementById("fname").textContent = name;
+
+  try {
+    if (isJson) {
+      const json = JSON.parse(trimmed);
+      loadJson(json, name, size);
+    } else {
+      loadCsv(text.replace(/^\uFEFF/, ""), name, size);
+    }
+  } catch (err) {
+    // fall back: if JSON parse failed but it looks tabular, try CSV
+    if (isJson) {
+      try { loadCsv(text.replace(/^\uFEFF/, ""), name, size); return; }
+      catch (e2) { /* ignore */ }
+    }
+    showError("Couldn't parse this file: " + err.message);
+    document.getElementById("fmeta").textContent = "";
+    document.getElementById("modes").innerHTML = "";
+  }
+}
+
+/* ---- CSV parser: quoted fields, embedded commas/newlines, delimiter sniff ---- */
+function sniffDelimiter(sample) {
+  const firstLine = sample.split(/\r\n|\n|\r/)[0] || "";
+  const counts = { ",": 0, "\t": 0, ";": 0 };
+  let inQ = false;
+  for (const ch of firstLine) {
+    if (ch === '"') inQ = !inQ;
+    else if (!inQ && counts.hasOwnProperty(ch)) counts[ch]++;
+  }
+  let best = ",", bestN = -1;
+  for (const d in counts) if (counts[d] > bestN) { bestN = counts[d]; best = d; }
+  return best;
+}
+function parseCsv(text, delim) {
+  const rows = [];
+  let field = "", row = [], inQ = false, i = 0;
+  const n = text.length;
+  while (i < n) {
+    const ch = text[i];
+    if (inQ) {
+      if (ch === '"') {
+        if (text[i + 1] === '"') { field += '"'; i += 2; continue; }
+        inQ = false; i++; continue;
+      }
+      field += ch; i++; continue;
+    }
+    if (ch === '"') { inQ = true; i++; continue; }
+    if (ch === delim) { row.push(field); field = ""; i++; continue; }
+    if (ch === "\n" || ch === "\r") {
+      if (ch === "\r" && text[i + 1] === "\n") i++;
+      row.push(field); field = "";
+      rows.push(row); row = [];
+      i++; continue;
+    }
+    field += ch; i++;
+  }
+  if (field.length || row.length) { row.push(field); rows.push(row); }
+  return rows;
+}
+function loadCsv(text, name, size) {
+  const delim = sniffDelimiter(text);
+  const raw = parseCsv(text, delim).filter(r => !(r.length === 1 && r[0] === ""));
+  if (!raw.length) throw new Error("no rows found");
+  const header = raw[0].map((h, idx) => h.trim() || ("column " + (idx + 1)));
+  const rows = [];
+  for (let r = 1; r < raw.length; r++) {
+    const obj = {};
+    for (let c = 0; c < header.length; c++) obj[header[c]] = raw[r][c] !== undefined ? raw[r][c] : "";
+    rows.push(obj);
+  }
+  dataset = { kind: "table", columns: header, rows };
+  statCache = null; sortCol = null; filterText = ""; document.getElementById("search").value = "";
+  const dn = delim === "\t" ? "tab" : delim === ";" ? "semicolon" : "comma";
+  document.getElementById("fmeta").textContent =
+    rows.length.toLocaleString() + " rows · " + header.length + " cols · " + dn + "-separated" + (size ? " · " + fmtSize(size) : "");
+  setupModes(["table"]);
+  showTable();
+}
+
+/* ---- JSON loader ---- */
+function loadJson(json, name, size) {
+  const tabular = Array.isArray(json) && json.length &&
+    json.every(x => x && typeof x === "object" && !Array.isArray(x));
+  let modes = ["tree"];
+  if (tabular) {
+    const cols = [];
+    for (const obj of json.slice(0, 200)) for (const k of Object.keys(obj)) if (!cols.includes(k)) cols.push(k);
+    const rows = json.map(obj => {
+      const o = {};
+      for (const k of cols) o[k] = obj[k] !== undefined ? obj[k] : "";
+      return o;
+    });
+    dataset = { kind: "both", columns: cols, rows, json };
+    modes = ["table", "tree"];
+  } else {
+    dataset = { kind: "tree", json };
+  }
+  statCache = null; sortCol = null; filterText = ""; document.getElementById("search").value = "";
+  document.getElementById("fmeta").textContent =
+    (tabular ? json.length.toLocaleString() + " records · " : "") +
+    (Array.isArray(json) ? "array" : "object") + (size ? " · " + fmtSize(size) : "");
+  setupModes(modes);
+  if (modes[0] === "table") showTable(); else showTree();
+}
+
+function setupModes(modes) {
+  const el = document.getElementById("modes");
+  el.innerHTML = "";
+  modes.forEach(m => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = m === "table" ? "▦ Table" : "❯ Tree";
+    b.dataset.mode = m;
+    b.setAttribute("aria-pressed", "false");
+    b.addEventListener("click", () => { m === "table" ? showTable() : showTree(); });
+    el.append(b);
+  });
+}
+function paintModeButtons(active) {
+  document.querySelectorAll("#modes button").forEach(x => {
+    const on = x.dataset.mode === active;
+    x.classList.toggle("on", on);
+    x.setAttribute("aria-pressed", String(on));
+  });
+}
+
+/* ---- TABLE view ---- */
+function showTable() {
+  tableView.classList.add("on"); treeView.classList.remove("on");
+  paintModeButtons("table");
+  renderTable();
+}
+function inferNumber(v) {
+  if (typeof v === "number") return v;
+  if (typeof v === "string" && v.trim() !== "" && !isNaN(v)) return Number(v);
+  return null;
+}
+function computeStats(col) {
+  let count = 0, nums = [], seen = new Set(), min = Infinity, max = -Infinity, numeric = 0;
+  for (const row of dataset.rows) {
+    const v = row[col];
+    if (v === "" || v == null) continue;
+    count++; seen.add(typeof v === "object" ? JSON.stringify(v) : String(v));
+    const num = inferNumber(v);
+    if (num !== null) { numeric++; nums.push(num); if (num < min) min = num; if (num > max) max = num; }
+  }
+  const isNum = count > 0 && numeric / count >= 0.8;
+  return { count, unique: seen.size, isNum, min, max };
+}
+let statCache = null;
+
+function getFilteredSortedRows() {
+  if (!dataset || !dataset.rows) return [];
+  if (!statCache) { statCache = {}; for (const c of dataset.columns) statCache[c] = computeStats(c); }
+  let rows = dataset.rows;
+  if (filterText) {
+    const q = filterText.toLowerCase();
+    rows = rows.filter(r => dataset.columns.some(c => {
+      const v = r[c]; return v != null && String(typeof v === "object" ? JSON.stringify(v) : v).toLowerCase().includes(q);
+    }));
+  }
+  if (sortCol) {
+    const st = statCache[sortCol];
+    rows = rows.slice().sort((a, b) => {
+      let av = a[sortCol], bv = b[sortCol];
+      if (st.isNum) { av = inferNumber(av); bv = inferNumber(bv); av = av == null ? -Infinity : av; bv = bv == null ? -Infinity : bv; return (av - bv) * sortDir; }
+      av = av == null ? "" : String(av); bv = bv == null ? "" : String(bv);
+      return av.localeCompare(bv, undefined, { numeric: true }) * sortDir;
+    });
+  }
+  return rows;
+}
+
+function renderTable() {
+  const thead = document.getElementById("thead");
+  const tbody = document.getElementById("tbody");
+  thead.innerHTML = ""; tbody.innerHTML = "";
+  if (!statCache) { statCache = {}; for (const c of dataset.columns) statCache[c] = computeStats(c); }
+
+  // header
+  const tr = document.createElement("tr");
+  const corner = document.createElement("th"); corner.textContent = "#"; corner.style.cursor = "default"; corner.setAttribute("scope", "col"); tr.append(corner);
+  for (const col of dataset.columns) {
+    const th = document.createElement("th");
+    const st = statCache[col];
+    th.append(document.createTextNode(col));
+    if (sortCol === col) { const a = document.createElement("span"); a.className = "arrow"; a.textContent = sortDir > 0 ? " ▲" : " ▼"; th.append(a); }
+    const s = document.createElement("span"); s.className = "stat";
+    s.textContent = st.isNum
+      ? "min " + fmtNum(st.min) + " · max " + fmtNum(st.max) + " · " + st.unique + " uniq"
+      : st.count + " filled · " + st.unique + " uniq";
+    th.append(s);
+    th.setAttribute("scope", "col");
+    th.setAttribute("aria-sort", sortCol === col ? (sortDir > 0 ? "ascending" : "descending") : "none");
+    th.tabIndex = 0; // keyboard path for the click-to-sort header
+    const doSort = () => { if (sortCol === col) sortDir = -sortDir; else { sortCol = col; sortDir = 1; } renderTable(); };
+    th.addEventListener("click", doSort);
+    th.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault(); doSort();
+        // renderTable rebuilt the header — restore focus to this column
+        const idx = dataset.columns.indexOf(col);
+        const fresh = document.querySelectorAll("#thead th")[idx + 1];
+        if (fresh) fresh.focus();
+      }
+    });
+    tr.append(th);
+  }
+  thead.append(tr);
+
+  const rows = getFilteredSortedRows();
+  const total = rows.length;
+  const capped = Math.min(total, MAX_ROWS);
+  const frag = document.createDocumentFragment();
+  for (let i = 0; i < capped; i++) {
+    const r = rows[i];
+    const trr = document.createElement("tr");
+    const rn = document.createElement("td"); rn.className = "rownum"; rn.textContent = i + 1; trr.append(rn);
+    for (const col of dataset.columns) {
+      const td = document.createElement("td");
+      let v = r[col];
+      if (v && typeof v === "object") v = JSON.stringify(v);
+      const st = statCache[col];
+      if (st.isNum && inferNumber(r[col]) !== null) td.className = "num";
+      td.textContent = v === "" || v == null ? "" : String(v);
+      td.title = td.textContent;
+      trr.append(td);
+    }
+    frag.append(trr);
+  }
+  tbody.append(frag);
+
+  document.getElementById("rowInfo").textContent =
+    total.toLocaleString() + " row" + (total === 1 ? "" : "s") +
+    (filterText ? " match" : "") +
+    (capped < total ? " · showing first " + capped.toLocaleString() : "");
+}
+document.getElementById("search").addEventListener("input", e => { filterText = e.target.value.trim(); renderTable(); });
+
+/* ---- table export / copy ---- */
+function csvCell(v, delim) {
+  const s = v == null ? "" : (typeof v === "object" ? JSON.stringify(v) : String(v));
+  if (s.includes('"') || s.includes("\n") || s.includes("\r") || s.includes(delim)) {
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+  return s;
+}
+function serializeRows(delim) {
+  const rows = getFilteredSortedRows();
+  const cols = dataset.columns;
+  const lines = [cols.map(c => csvCell(c, delim)).join(delim)];
+  for (const r of rows) {
+    lines.push(cols.map(c => csvCell(r[c], delim)).join(delim));
+  }
+  return lines.join("\n");
+}
+function downloadBlob(text, mime, ext) {
+  const base = (document.getElementById("fname").textContent || "data").replace(/\.[^.]+$/, "");
+  const blob = new Blob([text], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = base + "-filtered." + ext;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+document.getElementById("exportCsv").addEventListener("click", () => {
+  if (!dataset || !dataset.rows) return;
+  downloadBlob(serializeRows(","), "text/csv;charset=utf-8", "csv");
+  notify("Exported CSV");
+});
+document.getElementById("exportJson").addEventListener("click", () => {
+  if (!dataset || !dataset.rows) return;
+  downloadBlob(JSON.stringify(getFilteredSortedRows(), null, 2), "application/json;charset=utf-8", "json");
+  notify("Exported JSON");
+});
+document.getElementById("copyTsv").addEventListener("click", async () => {
+  if (!dataset || !dataset.rows) return;
+  try {
+    await navigator.clipboard.writeText(serializeRows("\t"));
+    notify("Copied TSV to clipboard");
+  } catch { notify("Copy failed"); }
+});
+
+/* ---- TREE view (safe DOM building) ---- */
+function showTree() {
+  treeView.classList.add("on"); tableView.classList.remove("on");
+  paintModeButtons("tree");
+  const treeEl = document.getElementById("tree");
+  treeEl.innerHTML = "";
+  treeEl.append(buildNode(dataset.json, null, true));
+}
+function typeClass(v) {
+  if (v === null) return "nul";
+  if (typeof v === "string") return "s";
+  if (typeof v === "number") return "n";
+  if (typeof v === "boolean") return "b";
+  return "";
+}
+function scalarSpan(v) {
+  const span = document.createElement("span");
+  span.className = typeClass(v);
+  if (typeof v === "string") span.textContent = '"' + v + '"';
+  else if (v === null) span.textContent = "null";
+  else span.textContent = String(v);
+  return span;
+}
+function paintTw(tw, collapsed) {
+  tw.textContent = collapsed ? "▸" : "▾";
+  tw.setAttribute("aria-expanded", String(!collapsed));
+  tw.setAttribute("aria-label", collapsed ? "Expand" : "Collapse");
+}
+function buildNode(value, key, root) {
+  const wrap = document.createElement("div");
+  if (value !== null && typeof value === "object") {
+    const isArr = Array.isArray(value);
+    const entries = isArr ? value.map((v, i) => [i, v]) : Object.entries(value);
+    const line = document.createElement("div");
+    const tw = document.createElement("span"); tw.className = "tw";
+    tw.setAttribute("role", "button"); tw.tabIndex = 0;
+    paintTw(tw, false);
+    line.append(tw);
+    if (key !== null) { const k = document.createElement("span"); k.className = "k"; k.textContent = key; line.append(k, document.createTextNode(": ")); }
+    line.append(document.createTextNode(isArr ? "[" : "{"));
+    const pv = document.createElement("span"); pv.className = "preview-inline";
+    pv.textContent = " " + entries.length + (isArr ? " items" : " keys") + " " + (isArr ? "]" : "}");
+    line.append(pv);
+    wrap.append(line);
+
+    const children = document.createElement("div");
+    children.className = "node";
+    for (const [k, v] of entries) children.append(buildNode(v, k, false));
+    const close = document.createElement("div");
+    close.className = "close";
+    close.append(document.createTextNode(isArr ? "]" : "}"));
+    wrap.append(children, close);
+
+    const toggleNode = () => { paintTw(tw, wrap.classList.toggle("collapsed")); };
+    tw.addEventListener("click", toggleNode);
+    tw.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleNode(); } });
+    if (!entries.length) { tw.style.visibility = "hidden"; tw.tabIndex = -1; }
+  } else {
+    const line = document.createElement("div");
+    line.style.paddingLeft = "1rem";
+    if (key !== null) { const k = document.createElement("span"); k.className = "k"; k.textContent = key; line.append(k, document.createTextNode(": ")); }
+    line.append(scalarSpan(value));
+    wrap.append(line);
+  }
+  return wrap;
+}
+document.getElementById("expandAll").addEventListener("click", () => document.querySelectorAll("#tree .collapsed").forEach(el => {
+  el.classList.remove("collapsed");
+  const tw = el.querySelector(":scope > div > .tw"); if (tw) paintTw(tw, false);
+}));
+document.getElementById("collapseAll").addEventListener("click", () => {
+  const rootWrap = document.getElementById("tree").firstElementChild;
+  document.querySelectorAll("#tree .node").forEach(node => {
+    const wrap = node.parentElement;
+    if (wrap && wrap !== rootWrap && wrap.querySelector(":scope > div > .tw")) {
+      wrap.classList.add("collapsed");
+      const tw = wrap.querySelector(":scope > div > .tw"); if (tw) paintTw(tw, true);
+    }
+  });
+});
+document.getElementById("copyJson").addEventListener("click", async () => {
+  if (!dataset || dataset.json === undefined) return;
+  try {
+    await navigator.clipboard.writeText(JSON.stringify(dataset.json, null, 2));
+    notify("Copied formatted JSON");
+  } catch { notify("Copy failed"); }
+});
+
+/* ---- helpers ---- */
+function fmtSize(b) { return b < 1024 ? b + " B" : b < 1048576 ? (b / 1024).toFixed(1) + " KB" : (b / 1048576).toFixed(1) + " MB"; }
+function fmtNum(n) { if (!isFinite(n)) return "—"; return Math.abs(n) >= 1000 || Number.isInteger(n) ? n.toLocaleString() : n.toFixed(2); }
+</script>
+</body>
+</html>

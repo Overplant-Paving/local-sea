@@ -1,0 +1,902 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recipe Box · Local Suite 5</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  .status {
+    color: var(--text-secondary);
+    font-size: var(--text-xs);
+    min-height: 1.3rem;
+    margin: 0 0 var(--space-3);
+  }
+  .status:empty {
+    min-height: 0;
+    margin-bottom: 0;
+  }
+
+  .actions {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: var(--space-4);
+  }
+  .search-wrap {
+    flex: 1 1 200px;
+    min-width: 0;
+    margin-left: auto;
+  }
+  .search-wrap input {
+    width: 100%;
+    background: var(--bg-elevated) !important;
+  }
+
+  .btn {
+    border: 1px solid var(--border-default);
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    border-radius: var(--radius-sm);
+    padding: 0.46rem 0.9rem;
+    cursor: pointer;
+    font: inherit;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    transition: all var(--duration-fast) var(--ease-out);
+  }
+  .btn:hover {
+    border-color: var(--accent);
+    background: var(--bg-subtle);
+  }
+  .btn.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+    font-weight: 600;
+  }
+  .btn.primary:hover {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+    color: var(--on-accent);
+  }
+
+  /* list */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
+    gap: var(--space-3);
+  }
+  .rcard {
+    text-align: left;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    border-radius: var(--radius-lg);
+    padding: var(--space-4) var(--space-5);
+    cursor: pointer;
+    box-shadow: var(--shadow-xs);
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font: inherit;
+    transition: border-color var(--duration-fast) var(--ease-out),
+                box-shadow var(--duration-fast) var(--ease-out),
+                transform var(--duration-fast) var(--ease-out);
+  }
+  .rcard:hover {
+    border-color: var(--accent);
+    box-shadow: var(--shadow);
+  }
+  .rtitle {
+    font-weight: 650;
+    font-size: 1.02rem;
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+  }
+  .rmeta {
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+  }
+  .empty {
+    color: var(--text-secondary);
+    background: var(--bg-elevated);
+    border: 1px dashed var(--border-default);
+    border-radius: var(--radius-lg);
+    text-align: center;
+    padding: var(--space-6) var(--space-4);
+    margin: var(--space-4) 0;
+    font-size: var(--text-sm);
+  }
+
+  /* editor */
+  #editView .card {
+    max-width: 44rem;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: var(--space-6);
+    box-shadow: var(--shadow-xs);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+  @media (max-width: 560px) {
+    #editView .card { padding: var(--space-4); }
+  }
+  #editView h2 {
+    font-size: var(--text-lg);
+    font-weight: 650;
+    letter-spacing: -0.01em;
+  }
+  #editView label {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    margin: 0.1rem 0 0.3rem;
+  }
+  .edit-top-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 8rem;
+    gap: var(--space-3);
+    align-items: end;
+  }
+  @media (max-width: 480px) {
+    .edit-top-row { grid-template-columns: minmax(0, 1fr); }
+  }
+  .field {
+    width: 100%;
+    padding: 0.56rem 0.75rem;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+    background: var(--bg-canvas);
+    color: var(--text-primary);
+    font: inherit;
+  }
+  .field:focus {
+    border-color: var(--accent);
+    outline: none;
+  }
+  textarea.field {
+    font: 0.9rem/1.65 var(--font-mono);
+    resize: vertical;
+  }
+  .hint {
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+    margin-top: 0.3rem;
+    line-height: 1.45;
+  }
+  .formrow {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: var(--space-2);
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  /* viewer */
+  .vactions {
+    display: flex;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+    margin-bottom: var(--space-4);
+  }
+  .recipe-card {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: var(--space-6);
+    box-shadow: var(--shadow-xs);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+  @media (max-width: 560px) {
+    .recipe-card { padding: var(--space-4); }
+  }
+  .recipe-card h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+  }
+  .recipe-card h3 {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--text-muted);
+    margin-top: var(--space-2);
+    margin-bottom: var(--space-2);
+    padding-bottom: 0.35rem;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .meta {
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+  }
+  .stepper {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 0.45rem 0.75rem;
+    align-self: flex-start;
+  }
+  .stepper .slabel {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    font-weight: 600;
+    margin-right: 0.15rem;
+  }
+  .stepper button.step-btn {
+    width: 2rem;
+    height: 2rem;
+    border-radius: var(--radius-full);
+    border: 1px solid var(--border-default);
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    font-size: 1.1rem;
+    cursor: pointer;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .stepper button.step-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent-text);
+  }
+  #servVal {
+    min-width: 2rem;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: var(--text-primary);
+  }
+  .scale-pills {
+    display: inline-flex;
+    gap: 0.25rem;
+    margin-left: 0.2rem;
+    padding-left: 0.45rem;
+    border-left: 1px solid var(--border-default);
+  }
+  @media (max-width: 420px) {
+    .scale-pills {
+      margin-left: 0;
+      padding-left: 0;
+      border-left: none;
+    }
+  }
+  .scale-q {
+    border: 1px solid var(--border-default);
+    background: var(--bg-elevated);
+    color: var(--text-secondary);
+    border-radius: var(--radius-xs);
+    padding: 0.18rem 0.45rem;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    cursor: pointer;
+  }
+  .scale-q:hover {
+    border-color: var(--accent);
+    color: var(--accent-text);
+  }
+
+  .recipe-body {
+    display: grid;
+    grid-template-columns: minmax(200px, 1fr) minmax(0, 1.45fr);
+    gap: var(--space-5);
+    align-items: start;
+  }
+  @media (max-width: 680px) {
+    .recipe-body { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+  }
+
+  #vIngredients {
+    margin: 0.2rem 0 0.3rem 1.2rem;
+    padding: 0;
+  }
+  #vIngredients li {
+    margin: 0.35rem 0;
+    overflow-wrap: anywhere;
+    line-height: 1.5;
+  }
+  .qty {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    color: var(--accent-text);
+  }
+  .inote { color: var(--text-muted); }
+
+  #vSteps {
+    margin: 0.2rem 0 0.3rem 1.25rem;
+    padding: 0;
+  }
+  #vSteps li {
+    margin: 0.5rem 0;
+    overflow-wrap: anywhere;
+    line-height: 1.55;
+  }
+  #vSteps label {
+    display: flex;
+    gap: 0.55rem;
+    align-items: baseline;
+    cursor: pointer;
+  }
+  #vSteps input[type="checkbox"] {
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  #vSteps input:checked + span {
+    color: var(--text-muted);
+    text-decoration: line-through;
+  }
+  #vSource {
+    color: var(--text-muted);
+    font-size: var(--text-xs);
+    margin-top: var(--space-2);
+    padding-top: var(--space-3);
+    border-top: 1px dashed var(--border-subtle);
+  }
+
+  /* print: the open recipe becomes a single tidy card — all chrome hidden */
+  @media print {
+    body { padding: 0; background: #fff; }
+    .noprint { display: none !important; }
+    .tool-shell, .wrap { max-width: none; padding: 0; }
+    .recipe-card {
+      border: none;
+      box-shadow: none;
+      padding: 0;
+      border-radius: 0;
+      background: #fff;
+      color: #000;
+    }
+    .recipe-body {
+      grid-template-columns: 1fr 1.5fr;
+      gap: 1.5rem;
+    }
+    .recipe-card .meta, .recipe-card h3, .inote, #vSource { color: #444; }
+    .qty { color: #000; font-weight: 700; }
+    #vSteps input[type=checkbox] { display: none; }
+    #vSteps label { display: inline; }
+  }
+</style>
+</head>
+<body>
+<div class="tool-shell wrap">
+  <header class="app-bar topbar noprint">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← suite</a>
+      <div class="app-bar-title">
+        <h1>Recipe Box</h1>
+      </div>
+      <div class="app-bar-actions">
+        <button type="button" class="theme-btn icon-btn" id="themeBtn" title="Toggle light/dark theme" aria-label="Toggle light/dark theme">◐</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag">Your recipes, kept in this browser — scale servings with kitchen-fraction math and print a clean card.</p>
+      <span class="badge badge-accent">100% offline</span>
+    </div>
+  </header>
+
+  <p id="status" class="status noprint"></p>
+
+  <section id="listView">
+    <div class="actions noprint">
+      <button type="button" class="btn primary" id="newBtn">+ New recipe</button>
+      <button type="button" class="btn" id="exportBtn">Export JSON</button>
+      <button type="button" class="btn" id="importBtn">Import</button>
+      <input type="file" id="importFile" accept="application/json,.json" hidden aria-label="Import recipes JSON file">
+      <div class="search-wrap">
+        <input type="search" id="recipeSearch" placeholder="Filter recipes…" aria-label="Filter recipes" autocomplete="off">
+      </div>
+    </div>
+    <div class="grid" id="cards"></div>
+    <p class="empty" id="emptyMsg" hidden>No recipes yet — add your first with <strong>+ New recipe</strong>, or import a JSON backup.</p>
+  </section>
+
+  <section id="editView" hidden>
+    <form id="editForm" class="card">
+      <h2 id="editHead">New recipe</h2>
+      <div class="edit-top-row">
+        <div>
+          <label for="fTitle">Title</label>
+          <input class="field" id="fTitle" placeholder="Everyday Pancakes" autocomplete="off">
+        </div>
+        <div>
+          <label for="fServings">Servings</label>
+          <input class="field" id="fServings" type="number" min="1" max="999" step="1" value="4">
+        </div>
+      </div>
+      <div>
+        <label for="fIngredients">Ingredients — one per line: qty unit ingredient — note</label>
+        <textarea class="field" id="fIngredients" rows="9" placeholder="2 cups flour&#10;1 1/2 tsp baking powder&#10;3 tbsp butter — melted&#10;salt to taste" spellcheck="false"></textarea>
+        <p class="hint">Quantities like <strong>2</strong>, <strong>1.5</strong>, <strong>1 1/2</strong>, <strong>3/4</strong> (or ½, ¾) scale with the servings stepper. Lines with no leading quantity — “salt to taste” — never change.</p>
+      </div>
+      <div>
+        <label for="fSteps">Steps — one per line</label>
+        <textarea class="field" id="fSteps" rows="7" placeholder="Whisk the dry ingredients.&#10;Stir in the wet ingredients.&#10;Cook." spellcheck="true"></textarea>
+      </div>
+      <div>
+        <label for="fSource">Source or note (optional)</label>
+        <input class="field" id="fSource" placeholder="Grandma’s card · cookbook p. 112" autocomplete="off">
+      </div>
+      <div class="formrow">
+        <button class="btn primary" type="submit" id="saveBtn">Save recipe</button>
+        <button class="btn" type="button" id="cancelBtn">Cancel</button>
+      </div>
+    </form>
+  </section>
+
+  <section id="viewView" hidden>
+    <div class="vactions noprint">
+      <button type="button" class="btn" id="backBtn">← all recipes</button>
+      <button type="button" class="btn" id="editBtn">✎ Edit</button>
+      <button type="button" class="btn" id="copyRecipeBtn">Copy recipe</button>
+      <button type="button" class="btn" id="printBtn">🖨 Print card</button>
+      <button type="button" class="btn" id="deleteBtn">Delete…</button>
+    </div>
+    <article class="card recipe-card">
+      <h2 id="vTitle"></h2>
+      <p class="meta" id="vMeta"></p>
+      <div class="stepper noprint">
+        <span class="slabel" id="servLabel">Servings</span>
+        <button type="button" class="step-btn" id="servMinus" aria-label="Decrease servings">−</button>
+        <output id="servVal" aria-labelledby="servLabel">4</output>
+        <button type="button" class="step-btn" id="servPlus" aria-label="Increase servings">+</button>
+        <span class="scale-pills" id="scalePills">
+          <button type="button" class="scale-q" data-mult="0.5" title="Half recipe">×½</button>
+          <button type="button" class="scale-q" data-mult="1" title="Base servings">1×</button>
+          <button type="button" class="scale-q" data-mult="2" title="Double recipe">×2</button>
+          <button type="button" class="scale-q" data-mult="3" title="Triple recipe">×3</button>
+        </span>
+      </div>
+      <div class="recipe-body">
+        <div>
+          <h3>Ingredients</h3>
+          <ul id="vIngredients"></ul>
+        </div>
+        <div>
+          <h3 id="stepsHead">Steps</h3>
+          <ol id="vSteps"></ol>
+        </div>
+      </div>
+      <p id="vSource" hidden></p>
+    </article>
+  </section>
+
+  <footer class="noprint">No network — recipes live only in this browser's localStorage (<span class="mono">suite.recipes.v1</span>). Export JSON to back them up or move browsers.</footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+Suite.theme.init();
+
+/* ---------- storage ---------- */
+const KEY = "suite.recipes.v1";
+let recipes = [];        // {id, title, servings, ingredients:[], steps:[], source, updated}
+let editingId = null;    // recipe currently in the editor (null = new)
+let viewingId = null;    // recipe open in the viewer
+let viewServings = 0;    // stepper state (ephemeral)
+
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function byId(id) { return recipes.find(r => r.id === id); }
+
+function starterRecipe() {
+  /* classic 1:1 pancake ratio (1 1/2 c flour : 1 1/4 c milk) — demos scaling well */
+  return {
+    id: uid(),
+    title: "Everyday Pancakes",
+    servings: 4,
+    ingredients: [
+      "1 1/2 cups all-purpose flour",
+      "3 1/2 tsp baking powder",
+      "1 tbsp sugar",
+      "1/4 tsp salt",
+      "1 1/4 cups milk",
+      "1 egg",
+      "3 tbsp butter — melted",
+    ],
+    steps: [
+      "Whisk the flour, baking powder, sugar, and salt together.",
+      "Whisk the milk, egg, and melted butter in a second bowl.",
+      "Stir wet into dry until just combined — a few lumps are fine.",
+      "Cook 1/4-cup rounds on a buttered griddle over medium heat; flip when bubbles form.",
+    ],
+    source: "Starter example — edit it, or delete it from the viewer.",
+    updated: Date.now(),
+  };
+}
+
+function load() {
+  const v = Suite.store.get(KEY);
+  if (Array.isArray(v)) { recipes = v.map(normalizeRecipe).filter(Boolean); return; }
+  /* first run only: seed the example so the tool demos itself. If the user
+     deletes everything, the stored empty array stays empty. */
+  recipes = [starterRecipe()];
+  persist();
+}
+function persist() {
+  if (!Suite.store.set(KEY, recipes)) {
+    setStatus("⚠ Storage is full — this change may not persist. Export a JSON backup.");
+  }
+}
+
+/* ---------- quantity math (parser mirrors convert.html's parseNum) ---------- */
+const FRAC = { "½":.5,"⅓":1/3,"⅔":2/3,"¼":.25,"¾":.75,"⅕":.2,"⅖":.4,"⅗":.6,"⅘":.8,
+  "⅙":1/6,"⅚":5/6,"⅐":1/7,"⅛":.125,"⅜":.375,"⅝":.625,"⅞":.875,"⅑":1/9,"⅒":.1,"↉":0 };
+
+function parseQty(str) {
+  if (str == null) return NaN;
+  let s = String(str).trim().replace(/,/g, "");
+  if (!s) return NaN;
+  // unicode fraction possibly following a whole number: "1 ½" or "1½" or "½"
+  const uni = s.match(/^(\d+)?\s*([½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅐⅛⅜⅝⅞⅑⅒↉])(.*)$/);
+  if (uni) {
+    let total = FRAC[uni[2]];
+    if (uni[1]) total += parseInt(uni[1], 10);
+    return uni[3].trim() ? (isFinite(total) ? total : NaN) : total;
+  }
+  // ascii fraction "1 1/2" or "3/4"
+  const asc = s.match(/^(\d+)\s+(\d+)\/(\d+)/);
+  if (asc) return parseInt(asc[1], 10) + parseInt(asc[2], 10) / parseInt(asc[3], 10);
+  const asc2 = s.match(/^(\d+)\/(\d+)/);
+  if (asc2) return parseInt(asc2[1], 10) / parseInt(asc2[2], 10);
+  const f = parseFloat(s);
+  return isNaN(f) ? NaN : f;
+}
+
+function gcd(a, b) { return b ? gcd(b, a % b) : a; }
+/* Format a quantity as the nearest nice kitchen fraction — halves, thirds,
+   quarters, eighths: 0.75 → "3/4", 2.25 → "2 1/4", 1.125 → "1 1/8". */
+function fmtQty(n) {
+  if (!isFinite(n) || n < 0) return "?";
+  let whole = Math.floor(n + 1e-9);
+  const frac = n - whole;
+  let best = { err: Infinity, num: 0, den: 1 };
+  for (const d of [2, 3, 4, 8]) {
+    const num = Math.round(frac * d);
+    const err = Math.abs(frac - num / d);
+    if (err < best.err - 1e-9) best = { err, num, den: d };
+  }
+  let num = best.num, den = best.den;
+  if (num === den) { whole += 1; num = 0; }
+  if (!num) {
+    // rounds to a whole number; a tiny nonzero amount keeps two decimals
+    return whole === 0 && n > 0.005 ? String(Math.round(n * 100) / 100) : String(whole);
+  }
+  const g = gcd(num, den);
+  num /= g; den /= g;
+  return whole ? whole + " " + num + "/" + den : num + "/" + den;
+}
+
+/* leading quantity: mixed number, ascii/unicode fraction, or decimal — must be
+   followed by whitespace/end so "7-grain bread" style lines stay untouched */
+const QTY_RE = /^(\s*)((?:\d+\s*[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅐⅛⅜⅝⅞⅑⅒↉])|(?:\d+\s+\d+\/\d+)|(?:\d+\/\d+)|[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅐⅛⅜⅝⅞⅑⅒↉]|(?:\d+(?:\.\d+)?))(?=\s|$)/;
+
+function ingredientLi(line, factor) {
+  const li = document.createElement("li");
+  const m = line.match(QTY_RE);
+  const q = m ? parseQty(m[2]) : NaN;
+  if (!m || !isFinite(q)) {
+    li.className = "plain";       // no leading quantity — never rescaled
+    li.textContent = line;
+    return li;
+  }
+  const strong = document.createElement("strong");
+  strong.className = "qty";
+  strong.textContent = fmtQty(q * factor);
+  li.append(strong);
+  const rest = line.slice(m[0].length);
+  const parts = rest.split(" — ");
+  li.append(document.createTextNode(parts[0]));
+  if (parts.length > 1) {
+    const note = document.createElement("span");
+    note.className = "inote";
+    note.textContent = " — " + parts.slice(1).join(" — ");
+    li.append(note);
+  }
+  return li;
+}
+
+/* ---------- DOM ---------- */
+const $ = id => document.getElementById(id);
+const listView = $("listView"), editView = $("editView"), viewView = $("viewView");
+const cards = $("cards"), emptyMsg = $("emptyMsg"), recipeSearch = $("recipeSearch");
+const statusEl = Suite.liveRegion($("status"));
+const vTitle = $("vTitle"), vMeta = Suite.liveRegion($("vMeta"));
+const vIngredients = $("vIngredients"), vSteps = $("vSteps"), vSource = $("vSource");
+const servVal = $("servVal");
+const fTitle = $("fTitle"), fServings = $("fServings"), fIngredients = $("fIngredients"),
+      fSteps = $("fSteps"), fSource = $("fSource");
+
+function setStatus(msg) { statusEl.textContent = msg; }
+function show(name) {
+  listView.hidden = name !== "list";
+  editView.hidden = name !== "edit";
+  viewView.hidden = name !== "view";
+  window.scrollTo(0, 0);
+}
+
+/* ---------- list ---------- */
+function renderList() {
+  cards.textContent = "";
+  const q = (recipeSearch ? recipeSearch.value : "").trim().toLowerCase();
+  const sorted = recipes.slice().sort((a, b) => b.updated - a.updated).filter(r => {
+    if (!q) return true;
+    return r.title.toLowerCase().includes(q) ||
+      (r.source && r.source.toLowerCase().includes(q)) ||
+      r.ingredients.some(i => i.toLowerCase().includes(q));
+  });
+  for (const r of sorted) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "rcard";
+    const t = document.createElement("span");
+    t.className = "rtitle";
+    t.textContent = r.title;
+    const m = document.createElement("span");
+    m.className = "rmeta";
+    const n = r.ingredients.length;
+    m.textContent = "serves " + r.servings + " · " + n + " ingredient" + (n === 1 ? "" : "s");
+    b.append(t, m);
+    b.addEventListener("click", () => openViewer(r.id));
+    cards.append(b);
+  }
+  if (!recipes.length) {
+    emptyMsg.innerHTML = 'No recipes yet — add your first with <strong>+ New recipe</strong>, or import a JSON backup.';
+    emptyMsg.hidden = false;
+  } else if (!sorted.length) {
+    emptyMsg.textContent = "No recipes match your filter.";
+    emptyMsg.hidden = false;
+  } else {
+    emptyMsg.hidden = true;
+  }
+}
+recipeSearch.addEventListener("input", renderList);
+
+/* ---------- viewer ---------- */
+function openViewer(id) {
+  const r = byId(id);
+  if (!r) return;
+  viewingId = id;
+  viewServings = r.servings;
+  vTitle.textContent = r.title;
+  vSource.textContent = r.source ? "Source: " + r.source : "";
+  vSource.hidden = !r.source;
+  renderSteps(r);
+  renderScaled();
+  show("view");
+}
+function renderScaled() {
+  const r = byId(viewingId);
+  if (!r) return;
+  const f = viewServings / r.servings;
+  servVal.textContent = String(viewServings);
+  vMeta.textContent = "Serves " + viewServings +
+    (f !== 1 ? " · quantities scaled ×" + (Math.round(f * 100) / 100) + " from " + r.servings : "");
+  vIngredients.textContent = "";
+  for (const line of r.ingredients) vIngredients.append(ingredientLi(line, f));
+}
+/* step checkboxes are ephemeral cooking aids: built once per open, never stored */
+function renderSteps(r) {
+  vSteps.textContent = "";
+  for (const s of r.steps) {
+    const li = document.createElement("li");
+    const lab = document.createElement("label");
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    const sp = document.createElement("span");
+    sp.textContent = s;
+    lab.append(cb, sp);
+    li.append(lab);
+    vSteps.append(li);
+  }
+  $("stepsHead").hidden = !r.steps.length;
+}
+
+$("servMinus").addEventListener("click", () => {
+  if (viewServings > 1) { viewServings--; renderScaled(); }
+});
+$("servPlus").addEventListener("click", () => {
+  if (viewServings < 999) { viewServings++; renderScaled(); }
+});
+$("scalePills").addEventListener("click", e => {
+  const b = e.target.closest("button[data-mult]");
+  if (!b) return;
+  const r = byId(viewingId);
+  if (!r) return;
+  const mult = parseFloat(b.dataset.mult);
+  viewServings = Math.min(999, Math.max(1, Math.round(r.servings * mult)));
+  renderScaled();
+});
+$("backBtn").addEventListener("click", () => show("list"));
+$("printBtn").addEventListener("click", () => window.print());
+$("copyRecipeBtn").addEventListener("click", () => {
+  const r = byId(viewingId);
+  if (!r) return;
+  const ingLines = Array.from(vIngredients.querySelectorAll("li")).map(li => "- " + li.textContent);
+  const stepLines = r.steps.map((s, idx) => (idx + 1) + ". " + s);
+  const out = [
+    "# " + r.title,
+    vMeta.textContent,
+    "",
+    "## Ingredients",
+    ...ingLines,
+    ...(stepLines.length ? ["", "## Steps", ...stepLines] : []),
+    ...(r.source ? ["", "Source: " + r.source] : [])
+  ].join("\n");
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(out).catch(() => {});
+  }
+  setStatus('Copied "' + r.title + '" to clipboard.');
+  Suite.ui.toast("Copied recipe to clipboard");
+});
+$("editBtn").addEventListener("click", () => openEditor(byId(viewingId)));
+$("deleteBtn").addEventListener("click", () => {
+  const r = byId(viewingId);
+  if (!r) return;
+  if (!confirm('Delete "' + r.title + '"? This cannot be undone.')) return;
+  recipes = recipes.filter(x => x.id !== r.id);
+  viewingId = null;
+  persist();
+  renderList();
+  show("list");
+  setStatus('Deleted "' + r.title + '".');
+});
+
+/* ---------- editor ---------- */
+function openEditor(r) {
+  editingId = r ? r.id : null;
+  $("editHead").textContent = r ? "Edit recipe" : "New recipe";
+  fTitle.value = r ? r.title : "";
+  fServings.value = r ? r.servings : 4;
+  fIngredients.value = r ? r.ingredients.join("\n") : "";
+  fSteps.value = r ? r.steps.join("\n") : "";
+  fSource.value = r ? r.source : "";
+  show("edit");
+  fTitle.focus();
+}
+function uniqueTitle(title, excludeId) {
+  const taken = new Set(recipes.filter(r => r.id !== excludeId).map(r => r.title.toLowerCase()));
+  if (!taken.has(title.toLowerCase())) return title;
+  let i = 2;
+  while (taken.has((title + " (" + i + ")").toLowerCase())) i++;
+  return title + " (" + i + ")";
+}
+const toLines = v => Array.isArray(v)
+  ? v.map(x => String(x).trim()).filter(Boolean)
+  : typeof v === "string" ? v.split("\n").map(s => s.trim()).filter(Boolean) : [];
+
+$("newBtn").addEventListener("click", () => openEditor(null));
+$("cancelBtn").addEventListener("click", () => {
+  if (editingId && byId(editingId)) openViewer(editingId); else show("list");
+});
+$("editForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const title = uniqueTitle(fTitle.value.trim() || "Untitled recipe", editingId);
+  const servings = Math.min(999, Math.max(1, Math.round(Number(fServings.value)) || 1));
+  const fields = {
+    title, servings,
+    ingredients: toLines(fIngredients.value),
+    steps: toLines(fSteps.value),
+    source: fSource.value.trim(),
+    updated: Date.now(),
+  };
+  let r = editingId && byId(editingId);
+  if (r) Object.assign(r, fields);
+  else { r = Object.assign({ id: uid() }, fields); recipes.push(r); }
+  persist();
+  renderList();
+  setStatus('Saved "' + r.title + '".');
+  Suite.ui.toast('Saved "' + r.title + '"');
+  openViewer(r.id);
+});
+$("editForm").addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+    e.preventDefault();
+    $("saveBtn").click();
+  }
+});
+
+/* ---------- export / import ---------- */
+function download(name, text, type) {
+  const blob = new Blob([text], { type });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+$("exportBtn").addEventListener("click", () => {
+  download("recipes-" + new Date().toISOString().slice(0, 10) + ".json",
+    JSON.stringify({ format: "suite.recipes.v1", exported: new Date().toISOString(), recipes }, null, 2),
+    "application/json");
+  setStatus("Exported " + recipes.length + " recipe" + (recipes.length === 1 ? "" : "s") + " as JSON.");
+  Suite.ui.toast("Exported recipes as JSON");
+});
+
+function normalizeRecipe(it) {
+  if (!it || typeof it !== "object") return null;
+  const title = typeof it.title === "string" ? it.title.trim() : "";
+  const ingredients = toLines(it.ingredients);
+  if (!title && !ingredients.length) return null;
+  return {
+    id: typeof it.id === "string" && it.id ? it.id : uid(),
+    title: title || "Untitled recipe",
+    servings: Math.min(999, Math.max(1, Math.round(Number(it.servings)) || 1)),
+    ingredients,
+    steps: toLines(it.steps),
+    source: typeof it.source === "string" ? it.source.trim() : "",
+    updated: typeof it.updated === "number" ? it.updated : Date.now(),
+  };
+}
+$("importBtn").addEventListener("click", () => $("importFile").click());
+$("importFile").addEventListener("change", e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.addEventListener("load", () => {
+    try {
+      const data = JSON.parse(reader.result);
+      const list = Array.isArray(data) ? data
+        : data && Array.isArray(data.recipes) ? data.recipes
+        : data && typeof data === "object" ? [data] : [];
+      let added = 0, renamed = 0;
+      for (const it of list) {
+        const r = normalizeRecipe(it);
+        if (!r) continue;
+        r.id = uid(); // never trust imported ids for uniqueness
+        const t = uniqueTitle(r.title, null);
+        if (t !== r.title) renamed++;
+        r.title = t;
+        r.updated = Date.now();
+        recipes.push(r);
+        added++;
+      }
+      if (!added) { setStatus("No recipes found in that file."); }
+      else {
+        persist();
+        renderList();
+        show("list");
+        const msg = "Imported " + added + " recipe" + (added === 1 ? "" : "s") +
+          (renamed ? " (" + renamed + " renamed to avoid a title collision)" : "") + ".";
+        setStatus(msg);
+        Suite.ui.toast("Imported " + added + " recipe" + (added === 1 ? "" : "s"));
+      }
+    } catch (err) {
+      setStatus("Could not read that file as recipes JSON.");
+    }
+    e.target.value = "";
+  });
+  reader.readAsText(file);
+});
+
+/* ---------- init ---------- */
+load();
+renderList();
+show("list");
+</script>
+</body>
+</html>

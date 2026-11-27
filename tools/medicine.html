@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Medicine Cabinet Lookup · Local Suite 5</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  /* tool accents: recall/warning palette (3-layer, same pattern as core) */
+  :root {
+    --warn: #8c550e;
+    --bad: #b42f24;
+    --warn-soft: #f5ebd8;
+    --on-accent: #fffdf9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --warn: #ebb055;
+      --bad: #f27d72;
+      --warn-soft: #33291a;
+      --on-accent: #121519;
+    }
+  }
+  :root[data-theme="light"] {
+    --warn: #8c550e;
+    --bad: #b42f24;
+    --warn-soft: #f5ebd8;
+    --on-accent: #fffdf9;
+  }
+  :root[data-theme="dark"] {
+    --warn: #ebb055;
+    --bad: #f27d72;
+    --warn-soft: #33291a;
+    --on-accent: #121519;
+  }
+
+  form {
+    display: flex;
+    gap: 0.55rem;
+    margin: var(--space-4) 0 0.45rem;
+  }
+  input[type="search"]#q {
+    flex: 1;
+    padding: 0.68rem 1rem;
+    font-size: 1rem;
+    color: var(--text-primary);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    background: var(--bg-elevated);
+    box-shadow: var(--shadow-xs);
+    outline: none;
+  }
+  input[type="search"]#q:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-subtle);
+  }
+  button.go {
+    border: 1px solid var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
+    border-radius: var(--radius-md);
+    padding: 0 1.25rem;
+    font: inherit;
+    font-size: 0.96rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background var(--dur-fast) var(--ease);
+  }
+  button.go:hover {
+    background: var(--accent-hover);
+  }
+
+  .history-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    min-height: 1.5rem;
+    margin-top: 0.25rem;
+  }
+  .history {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    align-items: center;
+  }
+  .history button {
+    border: 1px solid var(--border-default);
+    background: var(--bg-elevated);
+    color: var(--text-secondary);
+    border-radius: var(--radius-pill);
+    padding: 0.22rem 0.72rem;
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+  }
+  .history button:hover {
+    color: var(--accent-text);
+    border-color: var(--accent);
+    background: var(--accent-subtle);
+  }
+  .clear-hist {
+    border: none;
+    background: none;
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 0.76rem;
+    cursor: pointer;
+    padding: 0.15rem 0.4rem;
+    text-decoration: underline;
+  }
+  .clear-hist:hover {
+    color: var(--bad);
+  }
+
+  .disclaimer {
+    background: var(--warn-soft);
+    color: var(--text-primary);
+    border: 1px solid color-mix(in srgb, var(--warn) 38%, var(--border-subtle));
+    border-left: 4px solid var(--warn);
+    border-radius: var(--radius-md);
+    padding: 0.75rem 1rem;
+    margin: var(--space-4) 0;
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+  .disclaimer b {
+    color: var(--warn);
+  }
+
+  .card {
+    display: block;
+    flex-direction: row;
+    gap: normal;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 1.15rem 1.25rem;
+    margin-top: var(--space-4);
+    box-shadow: var(--shadow-xs);
+  }
+  .drughead h2, h2.drughead {
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--text-primary);
+  }
+  .drughead .gen {
+    color: var(--text-secondary);
+    font-size: 0.94rem;
+    margin-top: 0.15rem;
+  }
+  .pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.6rem;
+  }
+  .pill {
+    font-size: 0.75rem;
+    font-weight: 500;
+    padding: 0.2rem 0.62rem;
+    border-radius: var(--radius-pill);
+    background: var(--chip);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-subtle);
+  }
+
+  .label-tools {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin: 0.9rem 0 0.5rem;
+    padding: 0.55rem 0.75rem;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+  }
+  .label-tools input[type="search"] {
+    flex: 1 1 180px;
+    padding: 0.36rem 0.68rem;
+    font-size: var(--text-sm);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+  }
+
+  details.sec {
+    border-top: 1px solid var(--border-subtle);
+    padding: 0.55rem 0 0.2rem;
+  }
+  details.sec:first-of-type {
+    border-top: none;
+  }
+  details.sec > summary {
+    cursor: pointer;
+    font-weight: 650;
+    font-size: 0.98rem;
+    color: var(--text-primary);
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.3rem 0;
+  }
+  details.sec > summary::-webkit-details-marker {
+    display: none;
+  }
+  details.sec > summary::before {
+    content: "▸";
+    color: var(--accent-text);
+    transition: transform 0.15s;
+  }
+  details.sec[open] > summary::before {
+    transform: rotate(90deg);
+  }
+  details.sec .content {
+    font-size: 0.92rem;
+    color: var(--text-primary);
+    padding: 0.25rem 0 0.65rem 1.15rem;
+    line-height: 1.6;
+  }
+  details.sec .content p {
+    margin: 0.38rem 0;
+    white-space: pre-wrap;
+  }
+  details.sec.danger > summary {
+    color: var(--bad);
+  }
+
+  .recalls .r {
+    border: 1px solid var(--border-subtle);
+    border-left: 4px solid var(--warn);
+    background: var(--bg-canvas);
+    border-radius: var(--radius-md);
+    padding: 0.7rem 0.9rem;
+    margin-top: 0.65rem;
+  }
+  .recalls .r.c1 { border-left-color: var(--bad); }
+  .recalls .r.c3 { border-left-color: var(--text-muted); }
+  .recalls .cls {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .recalls .c1 .cls { color: var(--bad); }
+  .recalls .c2 .cls { color: var(--warn); }
+  .recalls .c3 .cls { color: var(--text-muted); }
+  .recalls .rdesc {
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0.2rem 0;
+  }
+  .recalls .rmeta {
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+  }
+  .stamp {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--text-muted);
+    margin-top: 0.85rem;
+  }
+  .empty, .err {
+    color: var(--text-secondary);
+  }
+  .err b {
+    color: var(--bad);
+  }
+  .starter-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    justify-content: center;
+    margin-top: 0.75rem;
+  }
+  footer {
+    margin-top: 2.5rem;
+    font-size: 0.82rem;
+    padding-top: 1rem;
+  }
+  .spin {
+    color: var(--text-muted);
+  }
+</style>
+</head>
+<body>
+<div class="tool-shell wrap">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← suite</a>
+      <div class="app-bar-title">
+        <h1>Medicine Cabinet Lookup</h1>
+      </div>
+      <div class="app-bar-actions">
+        <button type="button" class="theme-btn icon-btn" id="themeBtn" title="Toggle light/dark theme" aria-label="Toggle light/dark theme">◐</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag">Type a brand or generic drug name for its FDA label in plain sections — uses, warnings,
+      interactions, dosage — plus any recent recalls.</p>
+      <span id="freshnessBadge"></span>
+    </div>
+  </header>
+
+  <form id="form">
+    <input type="search" id="q" placeholder="e.g. Tylenol, ibuprofen, Lipitor, amoxicillin…"
+      autocomplete="off" autofocus aria-label="Drug brand or generic name">
+    <button class="go" type="submit">Look up</button>
+  </form>
+  <div class="history-row">
+    <div class="history" id="history"></div>
+    <button type="button" class="clear-hist" id="clearHistBtn" hidden>Clear recent</button>
+  </div>
+
+  <div class="disclaimer">
+    <b>Not medical advice.</b> This shows official FDA drug-label text for general information only. It is
+    not a substitute for your doctor or pharmacist. In an emergency call 911; for poisoning call
+    Poison Control at 1-800-222-1222.
+  </div>
+
+  <div id="results"></div>
+
+  <footer>Data: openFDA · api.fda.gov — drug labels &amp; enforcement (recalls). Cached locally, no account.</footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+
+Suite.theme.init();
+
+/* ---------- helpers ---------- */
+async function fdaGet(url) {
+  try {
+    return (await Suite.fetchJSON(url, { fallbackToCache: false })).v;
+  } catch (e) {
+    if (e && /HTTP 404/.test(e.message || "")) return { __notfound: true };
+    throw e;
+  }
+}
+const TTL = 1440 * 60 * 1000;
+function cacheGet(key) {
+  const e = Suite.store.get("suite.cache.medicine." + key);
+  return (e && typeof e === "object" && "t" in e && "v" in e) ? e : null;
+}
+function cacheSet(key, v) { Suite.store.set("suite.cache.medicine." + key, { t: Date.now(), v }); }
+function ago(ms) {
+  const s = Math.round((Date.now() - ms) / 1000);
+  if (s < 90) return "just now";
+  const m = Math.round(s/60); if (m < 90) return m + " min ago";
+  const h = Math.round(m/60); if (h < 36) return h + " hr ago";
+  return Math.round(h/24) + " days ago";
+}
+function fmtFDADate(s) {
+  if (!s || s.length !== 8) return s || "";
+  const d = new Date(+s.slice(0,4), +s.slice(4,6)-1, +s.slice(6,8));
+  return isNaN(d) ? s : d.toLocaleDateString(undefined, { year:"numeric", month:"short", day:"numeric" });
+}
+function titleCase(s) { return s.replace(/\w\S*/g, w => w[0].toUpperCase() + w.slice(1).toLowerCase()); }
+
+/* ---------- history ---------- */
+function getHistory() { return Suite.store.get("suite.medicine.history") || []; }
+function pushHistory(term) {
+  let h = getHistory().filter(x => x.toLowerCase() !== term.toLowerCase());
+  h.unshift(term); h = h.slice(0, 10);
+  Suite.store.set("suite.medicine.history", h);
+  renderHistory();
+}
+function renderHistory() {
+  const wrap = document.getElementById("history"); wrap.textContent = "";
+  const clearBtn = document.getElementById("clearHistBtn");
+  const h = getHistory();
+  clearBtn.hidden = !h.length;
+  if (!h.length) return;
+  const lbl = document.createElement("span");
+  lbl.style.cssText = "font-size:.8rem;color:var(--muted);align-self:center";
+  lbl.textContent = "recent:";
+  wrap.append(lbl);
+  h.forEach(term => {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = term;
+    b.addEventListener("click", () => { document.getElementById("q").value = term; runSearch(term); });
+    wrap.append(b);
+  });
+}
+document.getElementById("clearHistBtn").addEventListener("click", () => {
+  Suite.store.remove("suite.medicine.history");
+  renderHistory();
+});
+
+/* ---------- label section map (order + friendly titles) ---------- */
+const SECTIONS = [
+  ["indications_and_usage", "What it's used for", false, true],
+  ["dosage_and_administration", "Dosage & how to take it", false, true],
+  ["warnings", "Warnings", true, false],
+  ["boxed_warning", "Boxed warning", true, false],
+  ["do_not_use", "Do not use if", true, false],
+  ["drug_interactions", "Drug interactions", true, false],
+  ["when_using", "When using this product", false, false],
+  ["stop_use", "Stop use and ask a doctor if", true, false],
+  ["ask_doctor", "Ask a doctor before use if", false, false],
+  ["ask_doctor_or_pharmacist", "Ask a doctor or pharmacist before use if", false, false],
+  ["pregnancy_or_breast_feeding", "If pregnant or breast-feeding", false, false],
+  ["keep_out_of_reach_of_children", "Keep out of reach of children", false, false],
+  ["active_ingredient", "Active ingredient", false, false],
+  ["purpose", "Purpose", false, false],
+  ["inactive_ingredient", "Inactive ingredients", false, false],
+  ["warnings_and_cautions", "Warnings & cautions", true, false],
+  ["contraindications", "Contraindications", true, false],
+  ["adverse_reactions", "Adverse reactions", false, false]
+];
+
+/* ---------- render ---------- */
+const resultsEl = Suite.liveRegion(document.getElementById("results"));
+
+function el(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+
+function showInitialState() {
+  resultsEl.textContent = "";
+  const box = el("div", "card state-box");
+  box.append(el("div", "state-title big", "Search any OTC or prescription drug"));
+  box.append(el("p", "state-desc", "Look up official FDA Structured Product Labeling (uses, dosage, warnings, interactions) and recent enforcement recalls."));
+  const row = el("div", "starter-chips");
+  ["ibuprofen", "acetaminophen", "amoxicillin", "loratadine", "omeprazole", "metformin"].forEach(drug => {
+    const b = el("button", "pill", drug);
+    b.type = "button";
+    b.addEventListener("click", () => {
+      document.getElementById("q").value = drug;
+      runSearch(drug);
+    });
+    row.append(b);
+  });
+  box.append(row);
+  resultsEl.append(box);
+}
+
+function renderLabel(rec, stampMs, fresh) {
+  const card = el("div", "card");
+  const of = rec.openfda || {};
+  const head = el("div", "drughead");
+  const brand = (of.brand_name && of.brand_name[0]) ? of.brand_name[0] : (of.generic_name && of.generic_name[0]) ? titleCase(of.generic_name[0]) : "Drug label";
+  head.append(el("h2", null, brand));
+  const genNames = of.generic_name ? [...new Set(of.generic_name.map(g => titleCase(g)))].join(", ") : "";
+  if (genNames) head.append(el("div", "gen", "Generic: " + genNames));
+  const pills = el("div", "pills");
+  if (of.route) [...new Set(of.route)].slice(0,3).forEach(r => pills.append(el("span","pill", titleCase(r))));
+  if (of.product_type) [...new Set(of.product_type)].slice(0,1).forEach(r => pills.append(el("span","pill", titleCase(r))));
+  if (of.manufacturer_name && of.manufacturer_name[0]) pills.append(el("span","pill", of.manufacturer_name[0]));
+  if (pills.children.length) head.append(pills);
+  card.append(head);
+
+  const detailsEls = [];
+  let sectionsShown = 0;
+  SECTIONS.forEach(([key, title, danger, openByDefault]) => {
+    const val = rec[key];
+    if (!val || !val.length) return;
+    sectionsShown++;
+    const det = el("details", "sec" + (danger ? " danger" : ""));
+    if (openByDefault && sectionsShown <= 2) det.open = true;
+    const sum = el("summary", null, title);
+    det.append(sum);
+    const content = el("div", "content");
+    (Array.isArray(val) ? val : [val]).forEach(txt => {
+      const clean = String(txt).replace(/\s+\n/g, "\n").trim();
+      content.append(el("p", null, clean));
+    });
+    det.append(content);
+    detailsEls.push(det);
+  });
+
+  if (sectionsShown > 0) {
+    const tools = el("div", "label-tools");
+    const filterIn = document.createElement("input");
+    filterIn.type = "search";
+    filterIn.placeholder = "Filter label sections (e.g. dosage, pregnancy, liver)…";
+    filterIn.setAttribute("aria-label", "Filter label sections");
+    filterIn.addEventListener("input", () => {
+      const q = filterIn.value.trim().toLowerCase();
+      detailsEls.forEach(d => {
+        const match = !q || d.textContent.toLowerCase().includes(q);
+        d.hidden = !match;
+        if (q && match) d.open = true;
+      });
+    });
+    filterIn.addEventListener("keydown", e => {
+      if (e.key === "Escape" && filterIn.value) {
+        filterIn.value = "";
+        detailsEls.forEach(d => { d.hidden = false; });
+      }
+    });
+
+    const toggleBtn = el("button", "btn btn-sm btn-ghost", "Expand all");
+    toggleBtn.type = "button";
+    toggleBtn.addEventListener("click", () => {
+      const anyClosed = detailsEls.some(d => !d.hidden && !d.open);
+      detailsEls.forEach(d => { if (!d.hidden) d.open = anyClosed; });
+      toggleBtn.textContent = anyClosed ? "Collapse all" : "Expand all";
+    });
+
+    const copyBtn = el("button", "btn btn-sm btn-ghost", "Copy summary");
+    copyBtn.type = "button";
+    copyBtn.addEventListener("click", async () => {
+      const lines = [brand + (genNames ? " (Generic: " + genNames + ")" : "")];
+      detailsEls.slice(0, 4).forEach(d => {
+        const s = d.querySelector("summary").textContent;
+        const c = d.querySelector(".content").textContent.replace(/\s+/g, " ").trim().slice(0, 260);
+        lines.push(s + ": " + c);
+      });
+      try { await navigator.clipboard.writeText(lines.join("\n")); } catch (e) {}
+      if (Suite.ui && Suite.ui.toast) Suite.ui.toast("Copied medicine label summary");
+    });
+
+    tools.append(filterIn, toggleBtn, copyBtn);
+    card.append(tools);
+    detailsEls.forEach(d => card.append(d));
+  } else {
+    card.append(el("p", "empty", "This label had no readable text sections."));
+  }
+
+  const stamp = el("div", "stamp", "FDA label" + (rec.effective_time ? " · effective " + fmtFDADate(rec.effective_time) : "") + " · data " + ago(stampMs) + (fresh ? "" : " (cached)"));
+  card.append(stamp);
+  return card;
+}
+
+function renderRecalls(recalls, term) {
+  const card = el("div", "card recalls");
+  card.append(el("h2", "drughead", "Recent recalls"));
+  if (!recalls || !recalls.length) {
+    card.append(el("p", "empty", "No recalls found for “" + term + "” in the FDA enforcement database. That's good news."));
+    return card;
+  }
+  const clsNum = c => /I{3}|3/.test(c) ? 3 : /II|2/.test(c) ? 2 : 1;
+  recalls.forEach(r => {
+    const n = clsNum(r.classification || "");
+    const row = el("div", "r c" + n);
+    row.append(el("div", "cls", (r.classification || "Recall") + (n===1?" · most serious":n===3?" · least serious":"")));
+    row.append(el("div", "rdesc", (r.product_description || "").slice(0, 240)));
+    if (r.reason_for_recall) row.append(el("div", "rmeta", "Reason: " + r.reason_for_recall.slice(0, 260)));
+    const meta = [];
+    if (r.recalling_firm) meta.push(r.recalling_firm);
+    if (r.recall_initiation_date) meta.push("initiated " + fmtFDADate(r.recall_initiation_date));
+    if (r.status) meta.push(r.status);
+    if (meta.length) row.append(el("div", "rmeta", meta.join(" · ")));
+    card.append(row);
+  });
+  return card;
+}
+
+function showError(msg) {
+  resultsEl.textContent = "";
+  const card = el("div", "card err");
+  const p = el("p"); p.innerHTML = "<b>Couldn't complete the search.</b> ";
+  p.append(document.createTextNode(msg));
+  card.append(p);
+  card.append(el("p", "stamp", "Check your connection and try again — openFDA may also be briefly rate-limited."));
+  resultsEl.append(card);
+}
+
+/* ---------- search flow ---------- */
+async function runSearch(rawTerm) {
+  const term = rawTerm.trim();
+  if (!term) return;
+  const cacheKey = term.toLowerCase();
+  const cached = cacheGet(cacheKey);
+
+  if (cached && Date.now() - cached.t < TTL) {
+    pushHistory(term);
+    renderPair(cached.v.label, cached.v.recalls, term, cached.t, false);
+    return;
+  }
+
+  resultsEl.innerHTML = '<p class="spin card">Searching openFDA…</p>';
+  const q = encodeURIComponent('"' + term.replace(/"/g, "") + '"');
+  const labelUrl = "https://api.fda.gov/drug/label.json?search="
+    + "openfda.brand_name:" + q + "+OR+openfda.generic_name:" + q + "+OR+openfda.substance_name:" + q
+    + "&limit=1";
+  const encTerm = encodeURIComponent(term.replace(/"/g,""));
+  const recallUrl = "https://api.fda.gov/drug/enforcement.json?search="
+    + 'product_description:"' + encTerm + '"+OR+openfda.brand_name:' + q + "+OR+openfda.generic_name:" + q
+    + "&sort=recall_initiation_date:desc&limit=8";
+
+  if (cached) {
+    renderPair(cached.v.label, cached.v.recalls, term, cached.t, false);
+  }
+
+  try {
+    const [labelRes, recallRes] = await Promise.all([
+      fdaGet(labelUrl).catch(e => ({ __err: e })),
+      fdaGet(recallUrl).catch(() => ({ __notfound: true }))
+    ]);
+    if (labelRes && labelRes.__err) throw labelRes.__err;
+    const label = (labelRes && labelRes.results && labelRes.results[0]) || null;
+    const recalls = (recallRes && recallRes.results) || [];
+    if (!label && !recalls.length && !cached) {
+      resultsEl.textContent = "";
+      const card = el("div", "card");
+      card.append(el("h2", "drughead", "No match"));
+      card.append(el("p", "empty", "No FDA label or recall found for “" + term + "”. Try the other name (brand vs. generic), or check spelling."));
+      resultsEl.append(card);
+      return;
+    }
+    cacheSet(cacheKey, { label, recalls });
+    pushHistory(term);
+    renderPair(label, recalls, term, Date.now(), true);
+  } catch (e) {
+    if (!cached) showError(e && e.message ? e.message : "Network error.");
+  }
+}
+
+function renderPair(label, recalls, term, stampMs, fresh) {
+  resultsEl.textContent = "";
+  const fb = document.getElementById("freshnessBadge");
+  if (fb && Suite.ui && Suite.ui.freshness) {
+    Suite.ui.freshness(fb, { t: stampMs, fromCache: !fresh });
+  }
+  if (label) resultsEl.append(renderLabel(label, stampMs, fresh));
+  else {
+    const c = el("div", "card");
+    c.append(el("h2","drughead","No label found"));
+    c.append(el("p","empty","No FDA drug label matched “" + term + "”, but recall results (if any) are below."));
+    resultsEl.append(c);
+  }
+  resultsEl.append(renderRecalls(recalls, term));
+}
+
+document.getElementById("form").addEventListener("submit", e => {
+  e.preventDefault();
+  runSearch(document.getElementById("q").value);
+});
+
+renderHistory();
+showInitialState();
+</script>
+</body>
+</html>

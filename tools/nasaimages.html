@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NASA Image Library · Local Suite</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  .searchbar {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg);
+    padding: var(--space-3) var(--space-4); box-shadow: var(--shadow-xs);
+  }
+  .yearrow { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; margin-top: .65rem; }
+  .yearrow label { font-size: var(--text-xs); color: var(--muted); font-weight: 500; }
+  #yearStart, #yearEnd {
+    width: 6.2rem; padding: .42rem .6rem; font-size: var(--text-sm); color: var(--ink);
+    border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--bg);
+    font-variant-numeric: tabular-nums;
+  }
+  .yearrow input:focus { border-color: var(--accent); outline: none; }
+  .era-group { display: inline-flex; gap: .3rem; flex-wrap: wrap; align-items: center; margin-left: .25rem; }
+  .era-btn {
+    border: 1px solid var(--line); background: var(--chip); color: var(--ink);
+    border-radius: var(--radius-pill); padding: .22rem .6rem; font-size: var(--text-xs); cursor: pointer;
+  }
+  .era-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .form-actions { display: flex; gap: .45rem; margin-left: auto; align-items: center; }
+  button.go {
+    border: 1px solid var(--accent); background: var(--accent); color: var(--bg);
+    border-radius: var(--radius-md); padding: .46rem 1.1rem; cursor: pointer; font-size: var(--text-sm); font-weight: 500;
+  }
+  button.go:hover { filter: brightness(1.06); }
+  button.ghost-btn {
+    border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+    border-radius: var(--radius-md); padding: .46rem .8rem; cursor: pointer; font-size: var(--text-xs); font-weight: 500;
+  }
+  button.ghost-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .statusrow { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; margin-top: .4rem; min-height: 2rem; }
+  #status { font-size: var(--text-sm); color: var(--muted); flex: 1 1 12rem; font-variant-numeric: tabular-nums; }
+  #status .stale {
+    display: inline-block; background: var(--chip); border: 1px solid var(--line);
+    border-radius: var(--radius-pill); padding: .1rem .6rem; margin-left: .35rem; font-size: var(--text-xs);
+  }
+  .pager { display: flex; gap: .45rem; }
+  .pager button {
+    border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    border-radius: var(--radius-md); padding: .42rem .9rem; cursor: pointer; font-size: var(--text-sm); font-weight: 500;
+  }
+  .pager button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+  .pager button:disabled { opacity: .45; cursor: default; }
+
+  .starter {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-xs); padding: 1.2rem 1.3rem 1.3rem; margin-top: .4rem;
+  }
+  .starter h2 { font-size: var(--text-lg); margin-bottom: .25rem; }
+  .starter p { color: var(--muted); font-size: var(--text-sm); }
+  .chiprow { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .85rem; }
+  .chipbtn {
+    border: 1px solid var(--line); background: var(--chip); color: var(--ink);
+    border-radius: var(--radius-pill); padding: .42rem 1rem; cursor: pointer; font-size: var(--text-sm); font-weight: 500;
+  }
+  .chipbtn:hover { border-color: var(--accent); color: var(--accent); }
+  .starter-foot {
+    margin-top: .95rem; padding-top: .75rem; border-top: 1px solid var(--line-soft);
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .5rem;
+    font-size: var(--text-xs); color: var(--muted);
+  }
+
+  .grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    gap: .85rem; margin-top: .5rem;
+  }
+  .tile {
+    border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--card); box-shadow: var(--shadow-xs);
+    padding: 0; overflow: hidden; cursor: pointer; text-align: left; color: var(--ink); font: inherit;
+    display: flex; flex-direction: column; transition: border-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+  }
+  .tile:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .tile .ph {
+    display: flex; align-items: center; justify-content: center; height: 140px;
+    background: var(--chip); color: var(--muted); font-size: var(--text-xs); overflow: hidden;
+  }
+  .tile .ph img { width: 100%; height: 140px; object-fit: cover; display: block; }
+  .tile .cap { display: flex; flex-direction: column; flex: 1; padding: .55rem .65rem .65rem; font-size: var(--text-xs); line-height: 1.35; }
+  .tile .cap b { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: var(--text-sm); }
+  .tile .cap .meta { display: flex; align-items: center; gap: .4rem; color: var(--muted); margin-top: auto; padding-top: .35rem; font-variant-numeric: tabular-nums; }
+
+  .msgcard {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-xs); padding: 1.2rem 1.3rem; margin-top: .6rem;
+  }
+  .msgcard h2 { font-size: var(--text-md); margin-bottom: .3rem; }
+  .msgcard p { color: var(--muted); font-size: var(--text-sm); }
+  .msgcard.err { border-left: 4px solid var(--accent); }
+
+  /* detail overlay */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(10, 12, 14, .65); display: none;
+    align-items: flex-start; justify-content: center; padding: 1.4rem .9rem; z-index: 40; overflow: auto;
+  }
+  .overlay.show { display: flex; }
+  .panel {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md); max-width: 740px; width: 100%; overflow: hidden; position: relative;
+  }
+  .panel .close {
+    position: absolute; top: .6rem; right: .6rem; z-index: 2; border: 1px solid var(--line);
+    background: var(--card); color: var(--ink); border-radius: var(--radius-pill); width: 2.1rem; height: 2.1rem;
+    cursor: pointer; font-size: 1rem; line-height: 1;
+  }
+  .panel .close:hover { border-color: var(--accent); color: var(--accent); }
+  .panel .frame { background: var(--chip); display: flex; align-items: center; justify-content: center; min-height: 220px; }
+  .panel .frame img { width: 100%; max-height: 58vh; object-fit: contain; display: block; }
+  .panel .frame .note { color: var(--muted); padding: 3rem 1rem; text-align: center; font-size: var(--text-sm); }
+  .panel .body { padding: 1.1rem 1.3rem 1.3rem; }
+  .panel .body h2 { font-size: 1.22rem; line-height: 1.3; padding-right: 2rem; }
+  .panel .dmeta {
+    display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; color: var(--muted);
+    font-size: var(--text-sm); margin-top: .35rem; font-variant-numeric: tabular-nums;
+  }
+  .panel .desc { font-size: var(--text-sm); margin-top: .7rem; max-height: 11rem; overflow: auto; line-height: 1.5; }
+  .panel .credit { color: var(--muted); font-size: var(--text-xs); margin-top: .7rem; }
+  .panel .dio { color: var(--muted); font-size: var(--text-xs); margin-top: .25rem; }
+  .panel .dactions {
+    display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; margin-top: .8rem;
+    padding-top: .7rem; border-top: 1px solid var(--line-soft);
+  }
+  .panel .dlink { font-size: var(--text-xs); font-weight: 500; }
+  .panel .dnav { display: flex; gap: .35rem; margin-left: auto; }
+  .panel .dnote { font-size: var(--text-xs); color: var(--muted); margin-top: .6rem; }
+  .panel .dnote .stale { background: var(--chip); border: 1px solid var(--line); border-radius: var(--radius-pill); padding: .1rem .6rem; }
+
+  @media (max-width: 480px) {
+    .grid { grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); }
+    .form-actions { margin-left: 0; width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap tool-shell tool-shell--wide">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← suite</a>
+      <div class="app-bar-title">
+        <h1>NASA Image Library</h1>
+      </div>
+      <div class="app-bar-actions">
+        <button class="theme-btn" id="themeBtn" title="Toggle light/dark">◐ theme</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag">Search 140,000+ NASA photographs — missions, planets, launches, people — straight
+        from the NASA Image and Video Library, no key needed.</p>
+    </div>
+  </header>
+
+  <form class="searchbar" id="searchForm">
+    <input class="search" id="q" type="search" autocomplete="off"
+      placeholder="Search NASA’s images — “Apollo 11”, “Europa”, “wind tunnel”…"
+      aria-label="Search NASA images">
+    <div class="yearrow">
+      <label for="yearStart">From year</label>
+      <input id="yearStart" type="number" inputmode="numeric" min="1900" max="2100" step="1" placeholder="1958">
+      <label for="yearEnd">to</label>
+      <input id="yearEnd" type="number" inputmode="numeric" min="1900" max="2100" step="1" placeholder="2026" aria-label="To year">
+      <div class="era-group" aria-label="Era presets">
+        <button type="button" class="era-btn" data-ys="1961" data-ye="1975">Apollo Era</button>
+        <button type="button" class="era-btn" data-ys="1981" data-ye="2011">Shuttle</button>
+        <button type="button" class="era-btn" data-ys="2020" data-ye="">2020s</button>
+      </div>
+      <div class="form-actions">
+        <button class="ghost-btn" id="clearSearchBtn" type="button">Reset</button>
+        <button class="go" type="submit">Search</button>
+      </div>
+    </div>
+  </form>
+
+  <div class="statusrow">
+    <p id="status"></p>
+    <div class="pager">
+      <button id="prevBtn" type="button" disabled aria-label="Previous page">‹ Prev</button>
+      <button id="nextBtn" type="button" disabled aria-label="Next page">Next ›</button>
+    </div>
+  </div>
+
+  <section class="starter" id="starter">
+    <h2>Start with a search</h2>
+    <p>Everything in NASA’s public image library is searchable — mission names, targets,
+      centers, instruments. Try one of these:</p>
+    <div class="chiprow">
+      <button class="chipbtn" type="button" data-q="Apollo 11">Apollo 11</button>
+      <button class="chipbtn" type="button" data-q="Hubble deep field">Hubble deep field</button>
+      <button class="chipbtn" type="button" data-q="Artemis">Artemis</button>
+    </div>
+    <div class="starter-foot">
+      <span>Tip: Filter by year range or era above to narrow results across 65+ years of spaceflight.</span>
+      <a href="apod.html">Astronomy Picture of the Day →</a>
+    </div>
+  </section>
+
+  <div id="results">
+    <div class="grid" id="grid"></div>
+    <div class="msgcard" id="msg" hidden></div>
+  </div>
+
+  <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <div class="panel">
+      <button class="close" id="closeBtn" type="button" aria-label="Close details">✕</button>
+      <div class="frame" id="detailFrame"><div class="note">Loading image…</div></div>
+      <div class="body">
+        <h2 id="detailTitle"></h2>
+        <div class="dmeta" id="detailMeta"></div>
+        <div class="desc" id="detailDesc"></div>
+        <p class="credit" id="detailCredit"></p>
+        <p class="dio mono" id="detailId"></p>
+        <div class="dactions">
+          <a class="dlink" id="detailLink" target="_blank" rel="noopener"></a>
+          <button type="button" class="ghost-btn" id="copyCitationBtn">Copy citation</button>
+          <div class="dnav">
+            <button type="button" class="ghost-btn" id="detailPrevBtn" aria-label="Previous image in page">‹ Prev</button>
+            <button type="button" class="ghost-btn" id="detailNextBtn" aria-label="Next image in page">Next ›</button>
+          </div>
+        </div>
+        <p class="dnote" id="detailNote"></p>
+      </div>
+    </div>
+  </div>
+
+  <footer>Data: NASA Image and Video Library (images-api.nasa.gov), keyless; images served from
+    images-assets.nasa.gov. NASA imagery is generally not copyrighted, but photos may include
+    identifiable people or partner material — check NASA’s image use guidelines before reuse.
+    Searches are cached on this machine for 24 hours.</footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+
+Suite.theme.init();
+
+const esc = Suite.esc;
+const TTL = 1440 * 60 * 1000;      // manifest cacheTtlMin: 1440 (24 h)
+const PAGE_SIZE = 24;
+const MAX_PAGE = Math.floor(10000 / PAGE_SIZE);
+const ASSET_HOST = "images-assets.nasa.gov";
+
+function thumbURL(u){
+  if (typeof u !== "string") return null;
+  try {
+    const x = new URL(u);
+    return (x.protocol === "https:" && x.hostname === ASSET_HOST) ? x.href : null;
+  } catch (e) { return null; }
+}
+function assetVariantURL(u){
+  if (typeof u !== "string") return null;
+  try {
+    const x = new URL(u);
+    if (x.hostname !== ASSET_HOST) return null;
+    if (x.protocol !== "https:" && x.protocol !== "http:") return null;
+    x.protocol = "https:";
+    return x.href;
+  } catch (e) { return null; }
+}
+
+function fmtWhen(t){
+  return new Date(t).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+}
+function slugify(s){
+  return String(s || "").toLowerCase().normalize("NFKD")
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "blank";
+}
+function yearOf(iso){ return /^\d{4}/.test(String(iso)) ? String(iso).slice(0, 4) : ""; }
+
+function toRecord(item){
+  const d = (item && Array.isArray(item.data) && item.data[0]) || {};
+  const links = (item && Array.isArray(item.links)) ? item.links : [];
+  return {
+    id: typeof d.nasa_id === "string" ? d.nasa_id : "",
+    title: typeof d.title === "string" && d.title ? d.title : "Untitled",
+    date: typeof d.date_created === "string" ? d.date_created : "",
+    center: typeof d.center === "string" ? d.center : "",
+    desc: typeof d.description === "string" ? d.description : "",
+    credit: (typeof d.photographer === "string" && d.photographer.trim()) ? d.photographer.trim()
+      : (typeof d.secondary_creator === "string" && d.secondary_creator.trim()) ? d.secondary_creator.trim()
+      : "NASA",
+    thumb: thumbURL(links.length ? links[0].href : null)
+  };
+}
+
+/* ---- elements ---- */
+const form = document.getElementById("searchForm");
+const qEl = document.getElementById("q");
+const ysEl = document.getElementById("yearStart");
+const yeEl = document.getElementById("yearEnd");
+const statusEl = Suite.liveRegion(document.getElementById("status"));
+const prevBtn = document.getElementById("prevBtn");
+const nextBtn = document.getElementById("nextBtn");
+const starter = document.getElementById("starter");
+const grid = document.getElementById("grid");
+const msg = document.getElementById("msg");
+
+const state = { q: "", ys: "", ye: "", page: 1, total: 0, records: [], stale: 0, loading: false };
+let searchGeneration = 0;
+
+function totalPages(){ return Math.min(Math.max(1, Math.ceil(state.total / PAGE_SIZE)), MAX_PAGE); }
+
+function paintPager(){
+  prevBtn.disabled = state.loading || !state.records.length || state.page <= 1;
+  nextBtn.disabled = state.loading || !state.records.length || state.page >= totalPages();
+}
+
+function setStatus(html){ statusEl.innerHTML = html; }
+
+function showMsg(kind, title, body){
+  grid.innerHTML = "";
+  msg.hidden = false;
+  msg.className = "msgcard" + (kind === "err" ? " err" : "");
+  msg.innerHTML = "<h2>" + esc(title) + "</h2><p>" + body + "</p>";
+}
+
+function yearsLabel(){
+  if (state.ys && state.ye) return state.ys + "–" + state.ye;
+  if (state.ys) return "from " + state.ys;
+  if (state.ye) return "up to " + state.ye;
+  return "";
+}
+
+/* ---- search ---- */
+async function runSearch(){
+  const generation = ++searchGeneration;
+  const request = { q: state.q, ys: state.ys, ye: state.ye, page: state.page };
+  const slug = slugify(request.q) +
+    (request.ys || request.ye ? "." + (request.ys || "x") + "-" + (request.ye || "x") : "");
+  const url = "https://images-api.nasa.gov/search?q=" + encodeURIComponent(request.q) +
+    "&media_type=image&page_size=" + PAGE_SIZE +
+    (request.ys ? "&year_start=" + request.ys : "") +
+    (request.ye ? "&year_end=" + request.ye : "") +
+    "&page=" + request.page;
+  starter.hidden = true;
+  msg.hidden = true;
+  grid.innerHTML = "";
+  state.loading = true;
+  paintPager();
+  setStatus("Searching NASA’s image library…");
+  try {
+    const r = await Suite.fetchJSON(url, { cacheKey: "nasaimages.q." + slug + "." + request.page, ttl: TTL });
+    if (generation !== searchGeneration) return;
+    const c = r.v && r.v.collection;
+    const items = (c && Array.isArray(c.items)) ? c.items : [];
+    state.total = (c && c.metadata && isFinite(c.metadata.total_hits)) ? +c.metadata.total_hits : items.length;
+    state.records = items.map(toRecord).filter(rec => rec.id);
+    state.stale = r.stale ? r.t : 0;
+    state.loading = false;
+    if (!state.records.length){
+      setStatus("0 results");
+      showMsg("empty", "No images found for “" + request.q + "”" + (yearsLabel() ? " (" + yearsLabel() + ")" : ""),
+        esc("Try broader terms — a mission name (“Voyager”), a target (“Jupiter”), a center (“JPL”) — or widen the year range."));
+    } else {
+      renderGrid();
+      setStatus("page " + state.page + " of " + totalPages() + " · " + state.total.toLocaleString() + " results" +
+        (yearsLabel() ? " · " + esc(yearsLabel()) : "") +
+        (state.stale ? ' <span class="stale">Offline — cached from ' + esc(fmtWhen(state.stale)) + "</span>" : ""));
+    }
+  } catch (e) {
+    if (generation !== searchGeneration) return;
+    state.loading = false;
+    state.records = [];
+    setStatus("");
+    const is429 = /HTTP 429/.test(String(e && e.message));
+    showMsg("err",
+      is429 ? "NASA’s image API is rate-limiting requests" : "Couldn’t reach NASA’s image library",
+      esc(is429
+        ? "Too many requests right now (HTTP 429). Wait a minute, then search again."
+        : "The search failed and nothing is cached for it yet — check your connection and try again.") +
+      " <span class=\"mono\">" + esc("Tried at " + fmtWhen(Date.now())) + "</span>");
+  }
+  if (generation === searchGeneration) paintPager();
+}
+
+function renderGrid(){
+  msg.hidden = true;
+  grid.innerHTML = "";
+  state.records.forEach((rec, idx) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "tile";
+    b.setAttribute("aria-label", "Open details: " + rec.title);
+    b.innerHTML =
+      '<span class="ph"></span>' +
+      '<span class="cap"><b>' + esc(rec.title) + "</b>" +
+      '<span class="meta">' + esc(yearOf(rec.date)) +
+        (rec.center ? ' <span class="chip">' + esc(rec.center) + "</span>" : "") +
+      "</span></span>";
+    const ph = b.querySelector(".ph");
+    if (rec.thumb){
+      const img = document.createElement("img");
+      img.alt = rec.title;
+      img.loading = "lazy";
+      img.addEventListener("error", () => { img.remove(); ph.textContent = "Preview unavailable"; });
+      ph.appendChild(img);
+      img.src = rec.thumb;
+    } else {
+      ph.textContent = "No preview";
+    }
+    b.addEventListener("click", () => openDetail(rec, b, idx));
+    grid.appendChild(b);
+  });
+}
+
+/* ---- form / chips / pagination ---- */
+function readYear(el){
+  const v = String(el.value).trim();
+  return /^\d{4}$/.test(v) ? v : "";
+}
+function submitSearch(q){
+  const query = String(q).trim();
+  if (!query){ qEl.focus(); return; }
+  state.q = query;
+  let ys = readYear(ysEl), ye = readYear(yeEl);
+  if (ys && ye && +ys > +ye){ const t = ys; ys = ye; ye = t; ysEl.value = ys; yeEl.value = ye; }
+  state.ys = ys; state.ye = ye;
+  state.page = 1;
+  runSearch();
+}
+form.addEventListener("submit", e => { e.preventDefault(); submitSearch(qEl.value); });
+document.querySelectorAll(".chipbtn").forEach(btn => {
+  btn.addEventListener("click", () => { qEl.value = btn.dataset.q; submitSearch(btn.dataset.q); });
+});
+document.querySelectorAll(".era-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    ysEl.value = btn.dataset.ys || "";
+    yeEl.value = btn.dataset.ye || "";
+    if (qEl.value.trim()) submitSearch(qEl.value);
+  });
+});
+document.getElementById("clearSearchBtn").addEventListener("click", () => {
+  searchGeneration++;
+  qEl.value = "";
+  ysEl.value = "";
+  yeEl.value = "";
+  state.q = ""; state.ys = ""; state.ye = ""; state.page = 1; state.total = 0; state.records = []; state.loading = false;
+  grid.innerHTML = "";
+  msg.hidden = true;
+  starter.hidden = false;
+  setStatus("");
+  paintPager();
+  qEl.focus();
+});
+prevBtn.addEventListener("click", () => {
+  if (state.page > 1){ state.page--; runSearch(); window.scrollTo({ top: 0 }); }
+});
+nextBtn.addEventListener("click", () => {
+  if (state.page < totalPages()){ state.page++; runSearch(); window.scrollTo({ top: 0 }); }
+});
+
+/* ---- detail overlay ---- */
+const overlay = document.getElementById("overlay");
+const closeBtn = document.getElementById("closeBtn");
+const dFrame = document.getElementById("detailFrame");
+const dTitle = document.getElementById("detailTitle");
+const dMeta = document.getElementById("detailMeta");
+const dDesc = document.getElementById("detailDesc");
+const dCredit = document.getElementById("detailCredit");
+const dId = document.getElementById("detailId");
+const dLink = document.getElementById("detailLink");
+const dNote = Suite.liveRegion(document.getElementById("detailNote"));
+const detailPrevBtn = document.getElementById("detailPrevBtn");
+const detailNextBtn = document.getElementById("detailNextBtn");
+let lastFocus = null;
+let detailId = null;
+let detailIndex = -1;
+let currentRec = null;
+
+function pickVariant(items){
+  const safe = (Array.isArray(items) ? items : [])
+    .map(x => assetVariantURL(x && x.href)).filter(Boolean);
+  return safe.find(h => /~medium\.(jpe?g|png)$/i.test(h)) ||
+         safe.find(h => /~orig\.(jpe?g|png|gif)$/i.test(h)) ||
+         safe.find(h => /~large\.(jpe?g|png)$/i.test(h)) || null;
+}
+
+function setDetailImage(src, alt){
+  if (!src){ dFrame.innerHTML = '<div class="note">No displayable image in this record.</div>'; return; }
+  dFrame.innerHTML = '<div class="note">Loading image…</div>';
+  const img = document.createElement("img");
+  img.alt = alt;
+  img.addEventListener("load", () => { dFrame.innerHTML = ""; dFrame.appendChild(img); });
+  img.addEventListener("error", () => { dFrame.innerHTML = '<div class="note">The image failed to load from images-assets.nasa.gov.</div>'; });
+  img.src = src;
+}
+
+function openDetail(rec, opener, idx){
+  if (opener) lastFocus = opener;
+  else if (!overlay.classList.contains("show")) lastFocus = document.activeElement;
+  detailId = rec.id;
+  currentRec = rec;
+  detailIndex = typeof idx === "number" ? idx : state.records.indexOf(rec);
+  overlay.classList.add("show");
+  document.body.style.overflow = "hidden";
+  dTitle.textContent = rec.title;
+  dMeta.innerHTML = esc(rec.date ? rec.date.slice(0, 10) : "") +
+    (rec.center ? ' <span class="chip">' + esc(rec.center) + "</span>" : "");
+  dDesc.textContent = rec.desc || "No description in this record.";
+  dCredit.textContent = "Credit: " + rec.credit;
+  dId.textContent = rec.id;
+  dLink.href = "https://images.nasa.gov/details/" + encodeURIComponent(rec.id);
+  dLink.textContent = "View on images.nasa.gov ↗";
+  dNote.textContent = "";
+  dFrame.innerHTML = '<div class="note">Loading image…</div>';
+  detailPrevBtn.disabled = detailIndex <= 0;
+  detailNextBtn.disabled = detailIndex < 0 || detailIndex >= state.records.length - 1;
+  closeBtn.focus();
+  loadAsset(rec);
+}
+
+function stepDetail(delta){
+  const nextIdx = detailIndex + delta;
+  if (nextIdx < 0 || nextIdx >= state.records.length) return;
+  const tiles = grid.querySelectorAll(".tile");
+  if (tiles[nextIdx]) lastFocus = tiles[nextIdx];
+  openDetail(state.records[nextIdx], null, nextIdx);
+}
+detailPrevBtn.addEventListener("click", () => stepDetail(-1));
+detailNextBtn.addEventListener("click", () => stepDetail(1));
+
+document.getElementById("copyCitationBtn").addEventListener("click", async () => {
+  if (!currentRec) return;
+  const datePart = currentRec.date ? currentRec.date.slice(0, 10) : "n.d.";
+  const text = `${currentRec.title} (${datePart}) — Credit: ${currentRec.credit}${currentRec.center ? ` / ${currentRec.center}` : ""} · NASA ID: ${currentRec.id} · https://images.nasa.gov/details/${encodeURIComponent(currentRec.id)}`;
+  const ok = await Suite.ui.copy(text);
+  Suite.ui.toast(ok ? "Copied image citation" : "Copy failed", { kind: ok ? "ok" : "err" });
+});
+
+async function loadAsset(rec){
+  try {
+    const r = await Suite.fetchJSON("https://images-api.nasa.gov/asset/" + encodeURIComponent(rec.id),
+      { cacheKey: "nasaimages.asset." + rec.id, ttl: TTL });
+    if (detailId !== rec.id) return;
+    const items = r.v && r.v.collection && r.v.collection.items;
+    const src = pickVariant(items) || rec.thumb;
+    if (r.stale) dNote.innerHTML = '<span class="stale">Offline — image list cached from ' + esc(fmtWhen(r.t)) + "</span>";
+    setDetailImage(src, rec.title);
+  } catch (e) {
+    if (detailId !== rec.id) return;
+    if (rec.thumb){
+      dNote.textContent = "Couldn’t fetch the full-size image list — showing the search preview instead.";
+      setDetailImage(rec.thumb, rec.title);
+    } else {
+      dFrame.innerHTML = '<div class="note">Couldn’t load this image (the asset list request failed).</div>';
+    }
+  }
+}
+
+function closeDetail(){
+  overlay.classList.remove("show");
+  document.body.style.overflow = "";
+  detailId = null;
+  if (lastFocus && document.contains(lastFocus)) lastFocus.focus();
+  lastFocus = null;
+}
+closeBtn.addEventListener("click", closeDetail);
+overlay.addEventListener("click", e => { if (e.target === overlay) closeDetail(); });
+document.addEventListener("keydown", e => {
+  if (!overlay.classList.contains("show")) return;
+  if (e.key === "Escape"){ e.preventDefault(); closeDetail(); }
+  else if (e.key === "ArrowLeft" && detailIndex > 0){ e.preventDefault(); stepDetail(-1); }
+  else if (e.key === "ArrowRight" && detailIndex < state.records.length - 1){ e.preventDefault(); stepDetail(1); }
+});
+overlay.addEventListener("keydown", e => {
+  if (e.key !== "Tab") return;
+  const f = Array.from(overlay.querySelectorAll("button:not(:disabled), a[href]"));
+  if (!f.length) return;
+  const first = f[0], last = f[f.length - 1];
+  if (e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+});
+</script>
+</body>
+</html>

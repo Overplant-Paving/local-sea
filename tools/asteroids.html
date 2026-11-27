@@ -1,0 +1,864 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Near-Earth Asteroid Watch · Local Suite 5</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  /* 3-layer tool tokens: WCAG AA verified close-approach & PHA accents */
+  :root {
+    --near: #a04518;
+    --near-soft: color-mix(in srgb, #a04518 14%, transparent);
+    --near-border: color-mix(in srgb, #a04518 38%, var(--border));
+    --on-accent: #fffdf9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --near: #e8895c;
+      --near-soft: color-mix(in srgb, #e8895c 18%, transparent);
+      --near-border: color-mix(in srgb, #e8895c 42%, var(--border));
+      --on-accent: #121519;
+    }
+  }
+  :root[data-theme="light"] {
+    --near: #a04518;
+    --near-soft: color-mix(in srgb, #a04518 14%, transparent);
+    --near-border: color-mix(in srgb, #a04518 38%, var(--border));
+    --on-accent: #fffdf9;
+  }
+  :root[data-theme="dark"] {
+    --near: #e8895c;
+    --near-soft: color-mix(in srgb, #e8895c 18%, transparent);
+    --near-border: color-mix(in srgb, #e8895c 42%, var(--border));
+    --on-accent: #121519;
+  }
+
+  .keycard {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-xs);
+    padding: var(--space-3) var(--space-4);
+    margin-top: var(--space-3);
+    font-size: var(--text-sm);
+  }
+  .keycard summary {
+    cursor: pointer;
+    color: var(--accent-text);
+    font-weight: 600;
+    font-size: var(--text-sm);
+  }
+  .keycard .row {
+    display: flex;
+    gap: var(--space-2);
+    margin-top: var(--space-3);
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .keycard input {
+    flex: 1 1 14rem;
+    min-width: 12rem;
+    width: auto !important;
+    font-family: var(--font-mono);
+  }
+  .keycard button {
+    border: 1px solid var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
+    border-radius: var(--radius-sm);
+    padding: 0.5rem 0.9rem;
+    cursor: pointer;
+    font: inherit;
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+  .keycard .note {
+    color: var(--text-secondary);
+    font-size: var(--text-xs);
+    margin-top: var(--space-2);
+    line-height: 1.5;
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    align-items: flex-end;
+    margin: var(--space-4) 0 var(--space-3);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: var(--space-3) var(--space-4);
+    box-shadow: var(--shadow-xs);
+  }
+  .ctrl-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 9.5rem;
+  }
+  .ctrl-field.grow {
+    flex: 1 1 12rem;
+  }
+  .ctrl-field label {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+  }
+  .controls select, .controls input[type="search"] {
+    padding: 0.46rem 0.68rem !important;
+    font-size: var(--text-sm) !important;
+  }
+  .controls button {
+    border: 1px solid var(--border-default);
+    background: var(--bg-subtle);
+    color: var(--text-primary);
+    border-radius: var(--radius-sm);
+    padding: 0.48rem 0.85rem;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    height: 2.25rem;
+  }
+  .controls button:hover {
+    border-color: var(--accent);
+    color: var(--accent-text);
+  }
+
+  .summary-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+  }
+  .sum-card {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 0.75rem 0.95rem;
+    box-shadow: var(--shadow-xs);
+  }
+  .sum-card .s-val {
+    font-size: var(--text-xl);
+    font-weight: 700;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.15;
+  }
+  .sum-card .s-val.warn-ink {
+    color: var(--near);
+  }
+  .sum-card .s-lbl {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    font-weight: 600;
+    margin-top: 0.2rem;
+  }
+
+  .hero {
+    margin: var(--space-4) 0;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-left: 4px solid var(--near);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+    padding: var(--space-5);
+  }
+  .hero .label {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--near);
+    font-weight: 600;
+  }
+  .hero .name {
+    font-size: clamp(1.35rem, 2.5vw, 1.75rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin: 0.25rem 0 0.1rem;
+    color: var(--text-primary);
+  }
+  .hero .when {
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+    font-family: var(--font-mono);
+  }
+  .hero .big {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+    gap: var(--space-3) var(--space-5);
+    margin-top: var(--space-4);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--border-subtle);
+  }
+  .hero .big .num {
+    font-size: clamp(1.45rem, 2.5vw, 1.85rem);
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+  }
+  .hero .big .num small {
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+  .hero .big .lbl {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    font-weight: 600;
+    margin-top: 0.2rem;
+  }
+
+  .barwrap {
+    margin-top: var(--space-4);
+  }
+  .bartrack {
+    position: relative;
+    height: 36px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    overflow: visible;
+  }
+  .earth, .moon, .rock {
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 1.1rem;
+  }
+  .earth {
+    left: 6px;
+    transform: translate(0, -50%);
+  }
+  .moonline {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-left: 1.5px dashed var(--text-muted);
+    opacity: 0.65;
+  }
+  .moonlabel {
+    position: absolute;
+    top: 100%;
+    font-size: 0.7rem;
+    font-family: var(--font-mono);
+    color: var(--text-secondary);
+    transform: translateX(-8px);
+    margin-top: 3px;
+    white-space: nowrap;
+  }
+  .barcap {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.72rem;
+    font-family: var(--font-mono);
+    color: var(--text-muted);
+    margin-top: 1.35rem;
+  }
+
+  .section-bar {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-2);
+    flex-wrap: wrap;
+    margin: var(--space-5) 0 var(--space-2);
+  }
+  h2 {
+    font-size: var(--text-lg);
+    font-weight: 650;
+    margin: 0;
+  }
+
+  .tablescroll {
+    overflow-x: auto;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    background: var(--bg-elevated);
+    box-shadow: var(--shadow-xs);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  th, td {
+    text-align: left;
+    padding: 0.65rem 0.85rem;
+    border-bottom: 1px solid var(--border-subtle);
+    font-size: var(--text-sm);
+    white-space: nowrap;
+  }
+  th {
+    color: var(--text-muted);
+    font-weight: 600;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    background: var(--bg-subtle);
+  }
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+  tbody tr:hover td {
+    background: color-mix(in srgb, var(--bg-subtle) 65%, transparent);
+  }
+  td.num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    font-family: var(--font-mono);
+  }
+  tr.close td {
+    background: var(--near-soft);
+  }
+  tr.close:hover td {
+    background: color-mix(in srgb, var(--near) 22%, transparent);
+  }
+  .obj {
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+  .pha {
+    display: inline-block;
+    margin-left: 0.45rem;
+    font-size: 0.68rem;
+    font-weight: 600;
+    padding: 0.08rem 0.45rem;
+    border-radius: var(--radius-full);
+    background: var(--near-soft);
+    color: var(--near);
+    border: 1px solid var(--near-border);
+    vertical-align: middle;
+  }
+
+  .msg {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-xs);
+    padding: 2.5rem 1.5rem;
+    text-align: center;
+    color: var(--text-secondary);
+  }
+  .msg.err {
+    border-color: var(--danger-border);
+    border-left: 4px solid var(--danger);
+  }
+  .stamp {
+    color: var(--text-muted);
+    font-size: var(--text-xs);
+    font-family: var(--font-mono);
+    margin-top: var(--space-3);
+  }
+  .foot-note {
+    color: var(--text-secondary);
+    font-size: var(--text-xs);
+    margin-top: var(--space-3);
+    max-width: 72ch;
+    line-height: 1.55;
+  }
+  .skeleton {
+    animation: pulse 1.4s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:.55} 50%{opacity:1} }
+
+  @media (max-width: 560px) {
+    .ctrl-field {
+      min-width: calc(50% - 0.5rem);
+      flex: 1 1 calc(50% - 0.5rem);
+    }
+    .hero {
+      padding: var(--space-4);
+    }
+  }
+</style>
+</head>
+<body>
+<div class="tool-shell tool-shell--wide wrap">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← suite</a>
+      <div class="app-bar-title">
+        <span class="dot" id="statusDot" aria-hidden="true"></span>
+        <h1>Near-Earth Asteroid Watch</h1>
+      </div>
+      <div class="app-bar-actions">
+        <button type="button" class="btn btn-sm" id="copyCsvBtn" title="Copy visible approach table as CSV">Copy CSV</button>
+        <button type="button" class="theme-btn icon-btn" id="themeBtn" title="Toggle light/dark">◐</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag sub">Close approaches over the next week — how big, how fast, and how close in <strong>lunar distances</strong> (one LD = the Earth–Moon gap). Perspective with breakfast.</p>
+      <span id="freshness"></span>
+    </div>
+  </header>
+
+  <details class="keycard" id="keycard">
+    <summary id="keySummary">Using the shared NASA demo key (30 requests/hour). Add your own free key →</summary>
+    <div class="row">
+      <input type="text" id="keyInput" placeholder="Paste your NASA API key" aria-label="NASA API key" autocomplete="off" spellcheck="false">
+      <button type="button" id="keySave">Save key</button>
+      <button type="button" id="keyClear" style="background:var(--card);color:var(--ink);border-color:var(--line)">Use demo</button>
+    </div>
+    <p class="note">Free instant key at <a href="https://api.nasa.gov/" target="_blank" rel="noopener">api.nasa.gov</a> (or manage all keys in <a href="settings.html#keysCard">Suite Settings</a>) — raises the limit to 1,000/hour. Stored only in this browser (<code>suite.key.nasa</code>). NeoWs caps one request at 7 days, so the 14- and 30-day windows page it (2 and 4 requests per refresh).</p>
+  </details>
+
+  <div class="controls">
+    <div class="ctrl-field">
+      <label for="window">Window</label>
+      <select id="window">
+        <option value="7">next 7 days</option>
+        <option value="3">next 3 days</option>
+        <option value="14">next 14 days</option>
+        <option value="30">next 30 days</option>
+      </select>
+    </div>
+    <div class="ctrl-field">
+      <label for="sortBy">Sort by</label>
+      <select id="sortBy">
+        <option value="dist">Closest distance (LD)</option>
+        <option value="date">Chronological (UTC)</option>
+        <option value="size">Largest est. size</option>
+        <option value="speed">Fastest speed (km/s)</option>
+      </select>
+    </div>
+    <div class="ctrl-field">
+      <label for="filterMode">Show</label>
+      <select id="filterMode">
+        <option value="all">All approaches</option>
+        <option value="close">Closer than Moon (&lt; 1 LD)</option>
+        <option value="pha">Potentially hazardous (PHA)</option>
+      </select>
+    </div>
+    <div class="ctrl-field grow">
+      <label for="searchObj">Filter object</label>
+      <input type="search" id="searchObj" placeholder="e.g. 2026, Apophis…" autocomplete="off">
+    </div>
+    <button type="button" id="refreshBtn">↻ refresh</button>
+  </div>
+
+  <div id="view"></div>
+  <p class="stamp" id="stamp"></p>
+  <p class="foot-note">Diameter is <em>estimated</em> from absolute magnitude (H) assuming a typical albedo — real sizes vary with reflectivity, so we show a range. Distances and speeds are computed at the moment of closest approach. "Closer than the Moon" (&lt; 1 LD) rows are highlighted.</p>
+
+  <footer>Data: NASA Near-Earth Object Web Service — NeoWs (api.nasa.gov)</footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+
+Suite.theme.init();
+
+/* ---- constants ---- */
+const AU_KM = 149597870.7;
+const LD_KM = 384400;
+const AU_LD = AU_KM / LD_KM;          // ~389.17 lunar distances per AU
+const TTL = 1440 * 60 * 1000;          // manifest cacheTtlMin: 1440 — daily close-approach data
+let rlBackoff = 1;                     // doubles (max 8×) after a 429/403 throttle — flags: ["rl"]
+function getKey() { return Suite.key("nasa").value; }
+function usingDemo() { return Suite.key("nasa").isDemo; }
+const view = Suite.liveRegion(document.getElementById("view"));
+const stampEl = Suite.liveRegion(document.getElementById("stamp"));
+const statusDot = document.getElementById("statusDot");
+const freshnessEl = document.getElementById("freshness");
+
+let currentRows = [];
+let currentCachedAt = 0;
+let currentLive = false;
+
+function dstr(d) {
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function ago(t) {
+  const s = Math.round((Date.now() - t) / 1000);
+  if (s < 90) return "just now";
+  if (s < 5400) return Math.round(s / 60) + " min ago";
+  if (s < 172800) return Math.round(s / 3600) + " hr ago";
+  return Math.round(s / 86400) + " days ago";
+}
+
+/* diameter (km) from absolute magnitude H and geometric albedo p */
+function diamKm(H, p) { return (1329 / Math.sqrt(p)) * Math.pow(10, -0.2 * H); }
+function fmtSize(H) {
+  if (H == null || isNaN(H)) return "—";
+  const lo = diamKm(H, 0.25), hi = diamKm(H, 0.05);      // bright→small, dark→large
+  const f = v => v >= 1 ? v.toFixed(1) + " km" : Math.round(v * 1000) + " m";
+  return f(lo) + "–" + f(hi);
+}
+function fmtLD(au) {
+  const ld = au * AU_LD;
+  if (ld < 10) return ld.toFixed(2);
+  return ld.toFixed(1);
+}
+function parseCd(cd) {
+  if (!cd) return null;
+  const m = String(cd).match(/(\d{4})-(\w{3})-(\d{2})\s+(\d{2}):(\d{2})/);
+  if (!m) {
+    const t = Date.parse(cd);
+    return isNaN(t) ? null : new Date(t);
+  }
+  const mo = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"].indexOf(m[2]);
+  return new Date(Date.UTC(+m[1], mo, +m[3], +m[4], +m[5]));
+}
+function fmtWhen(cd) {
+  const d = parseCd(cd);
+  if (!d) return cd;
+  const rel = (d - Date.now()) / 86400000;
+  const relStr = rel < 0 ? Math.abs(Math.round(rel * 24)) < 24 ? "" : "" :
+    (rel < 1 ? " · in " + Math.round(rel * 24) + " h" : " · in " + Math.round(rel) + " d");
+  return d.toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC" }) + " UTC" + relStr;
+}
+
+/* ---- render ---- */
+function renderRows(rows, cachedAt, live) {
+  currentRows = rows.slice();
+  currentCachedAt = cachedAt;
+  currentLive = live;
+  paintView();
+}
+
+function getFilteredSortedRows() {
+  const sortBy = document.getElementById("sortBy").value;
+  const filterMode = document.getElementById("filterMode").value;
+  const q = document.getElementById("searchObj").value.trim().toLowerCase();
+
+  let list = currentRows.filter(r => {
+    if (filterMode === "close" && (r.dist * AU_LD) >= 1) return false;
+    if (filterMode === "pha" && !r.pha) return false;
+    if (q && !String(r.name || "").toLowerCase().includes(q) && !String(r.des || "").toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  list.sort((a, b) => {
+    if (sortBy === "date") {
+      const da = parseCd(a.cd), db = parseCd(b.cd);
+      return (da ? da.getTime() : 0) - (db ? db.getTime() : 0);
+    }
+    if (sortBy === "size") {
+      // Smaller H means larger asteroid
+      const ha = (a.h != null && !isNaN(a.h)) ? a.h : 999;
+      const hb = (b.h != null && !isNaN(b.h)) ? b.h : 999;
+      return ha - hb;
+    }
+    if (sortBy === "speed") {
+      return (b.v || 0) - (a.v || 0);
+    }
+    return a.dist - b.dist;
+  });
+  return list;
+}
+
+function paintView() {
+  const rows = currentRows;
+  view.innerHTML = "";
+  if (!rows.length) {
+    const m = document.createElement("div");
+    m.className = "msg";
+    m.textContent = "No close approaches within the default distance for this window. The sky is quiet — reassuring, honestly.";
+    view.append(m);
+    return;
+  }
+
+  // Always show the closest overall approach in the hero card
+  const top = rows[0];
+  const closeCount = rows.filter(r => r.dist * AU_LD < 1).length;
+  const phaCount = rows.filter(r => r.pha).length;
+  const fastest = rows.reduce((m, r) => Math.max(m, r.v || 0), 0);
+
+  const summary = document.createElement("div");
+  summary.className = "summary-strip";
+  const mkSum = (val, lbl, warn) => {
+    const c = document.createElement("div"); c.className = "sum-card";
+    const v = document.createElement("div"); v.className = "s-val" + (warn ? " warn-ink" : ""); v.textContent = val;
+    const l = document.createElement("div"); l.className = "s-lbl"; l.textContent = lbl;
+    c.append(v, l); return c;
+  };
+  summary.append(
+    mkSum(String(rows.length), "Total approaches", false),
+    mkSum(String(closeCount), "Closer than Moon (<1 LD)", closeCount > 0),
+    mkSum(String(phaCount), "Potentially hazardous", phaCount > 0),
+    mkSum(fastest.toFixed(1) + " km/s", "Fastest relative speed", false)
+  );
+  view.append(summary);
+
+  const hero = document.createElement("div");
+  hero.className = "hero";
+  const ld = top.dist * AU_LD;
+  hero.innerHTML =
+    '<div class="label">Closest approach' + (top.pha ? ' · potentially hazardous' : '') + '</div>' +
+    '<div class="name"></div>' +
+    '<div class="when"></div>' +
+    '<div class="big">' +
+      '<div><div class="num" id="hLD"></div><div class="lbl">lunar distances</div></div>' +
+      '<div><div class="num" id="hKM"></div><div class="lbl">kilometres</div></div>' +
+      '<div><div class="num" id="hV"></div><div class="lbl">relative speed</div></div>' +
+      '<div><div class="num" id="hSize"></div><div class="lbl">est. diameter</div></div>' +
+    '</div>' +
+    '<div class="barwrap" aria-hidden="true"><div class="bartrack" id="bar"></div><div class="barcap"><span>🌍 Earth</span><span id="barmax"></span></div></div>';
+  view.append(hero);
+  hero.querySelector(".name").textContent = top.name;
+  hero.querySelector(".when").textContent = fmtWhen(top.cd);
+  document.getElementById("hLD").innerHTML = ld.toFixed(2) + " <small>LD</small>";
+  document.getElementById("hKM").innerHTML = Math.round(top.dist * AU_KM).toLocaleString() + " <small>km</small>";
+  document.getElementById("hV").innerHTML = top.v.toFixed(1) + " <small>km/s</small>";
+  document.getElementById("hSize").textContent = fmtSize(top.h);
+
+  // perspective bar: 0..max LD across the closest approach
+  const maxLD = Math.max(ld * 1.4, 1.2, Math.min(20, rows.reduce((a, r) => Math.max(a, r.dist * AU_LD), 0)));
+  document.getElementById("barmax").textContent = maxLD.toFixed(0) + " LD";
+  const bar = document.getElementById("bar");
+  if (maxLD > 1) {
+    const ml = document.createElement("div"); ml.className = "moonline"; ml.style.left = (100 / maxLD) + "%";
+    const mlab = document.createElement("div"); mlab.className = "moonlabel"; mlab.style.left = (100 / maxLD) + "%"; mlab.textContent = "🌕 Moon (1 LD)";
+    bar.append(ml, mlab);
+  }
+  const e = document.createElement("div"); e.className = "earth"; e.textContent = "🌍"; bar.append(e);
+  rows.slice(0, 8).forEach(r => {
+    const rl = r.dist * AU_LD;
+    const dot = document.createElement("div"); dot.className = "rock"; dot.textContent = "•";
+    dot.style.left = Math.min(99, (rl / maxLD) * 100) + "%"; dot.style.color = "var(--near)";
+    dot.title = r.name + " · " + rl.toFixed(2) + " LD";
+    bar.append(dot);
+  });
+
+  const shown = getFilteredSortedRows();
+  const secBar = document.createElement("div");
+  secBar.className = "section-bar";
+  const h2 = document.createElement("h2");
+  const sortLabel = document.getElementById("sortBy").value === "dist" ? "closest first" :
+    document.getElementById("sortBy").value === "date" ? "chronological" :
+    document.getElementById("sortBy").value === "size" ? "largest first" : "fastest first";
+  h2.textContent = (shown.length === rows.length ? "All " + rows.length : "Showing " + shown.length + " of " + rows.length) +
+    " approaches, " + sortLabel;
+  secBar.append(h2);
+  view.append(secBar);
+
+  if (!shown.length) {
+    const emptyFilter = document.createElement("div");
+    emptyFilter.className = "msg";
+    emptyFilter.textContent = "No approaches in this window match your active filter.";
+    view.append(emptyFilter);
+    return;
+  }
+
+  const scroll = document.createElement("div");
+  scroll.className = "tablescroll";
+  const t = document.createElement("table");
+  t.innerHTML = "<thead><tr><th>Object</th><th>Closest approach</th>" +
+    "<th style='text-align:right'>Distance (LD)</th><th style='text-align:right'>km</th>" +
+    "<th style='text-align:right'>Speed (km/s)</th><th style='text-align:right'>Est. size</th></tr></thead>";
+  const tb = document.createElement("tbody");
+  shown.forEach(r => {
+    const tr = document.createElement("tr");
+    if (r.dist * AU_LD < 1) tr.className = "close";
+    const nameCell = document.createElement("td");
+    const strong = document.createElement("span"); strong.className = "obj"; strong.textContent = r.name;
+    nameCell.append(strong);
+    if (r.pha) { const b = document.createElement("span"); b.className = "pha"; b.textContent = "PHA"; nameCell.append(b); }
+    const when = document.createElement("td"); when.textContent = fmtWhen(r.cd);
+    const ldc = document.createElement("td"); ldc.className = "num"; ldc.textContent = fmtLD(r.dist);
+    const kmc = document.createElement("td"); kmc.className = "num"; kmc.textContent = Math.round(r.dist * AU_KM).toLocaleString();
+    const vc = document.createElement("td"); vc.className = "num"; vc.textContent = r.v.toFixed(1);
+    const sc = document.createElement("td"); sc.className = "num"; sc.textContent = fmtSize(r.h);
+    tr.append(nameCell, when, ldc, kmc, vc, sc);
+    tb.append(tr);
+  });
+  t.append(tb); scroll.append(t); view.append(scroll);
+}
+
+/* ---- load ---- */
+function normalize(json) {
+  if (Array.isArray(json)) return json.slice().sort((a, b) => a.dist - b.dist);
+  const rows = [];
+  if (json.near_earth_objects) {
+    Object.keys(json.near_earth_objects).forEach(date => {
+      json.near_earth_objects[date].forEach(neo => {
+        (neo.close_approach_data || []).forEach(ca => {
+          rows.push({
+            des: neo.neo_reference_id || neo.id,
+            name: (neo.name || "").trim(),
+            cd: ca.close_approach_date_full || ca.close_approach_date,
+            dist: parseFloat(ca.miss_distance && ca.miss_distance.astronomical),
+            v: parseFloat(ca.relative_velocity && ca.relative_velocity.kilometers_per_second),
+            h: neo.absolute_magnitude_h != null ? parseFloat(neo.absolute_magnitude_h) : null,
+            pha: !!neo.is_potentially_hazardous_asteroid,
+          });
+        });
+      });
+    });
+  } else {
+    const idx = {};
+    json.fields.forEach((f, i) => idx[f] = i);
+    (json.data || []).forEach(d => rows.push({
+      des: d[idx.des],
+      name: (d[idx.fullname] || d[idx.des] || "").trim(),
+      cd: d[idx.cd],
+      dist: parseFloat(d[idx.dist]),
+      v: parseFloat(d[idx.v_rel]),
+      h: d[idx.h] != null && d[idx.h] !== "" ? parseFloat(d[idx.h]) : null,
+      pha: false,
+    }));
+  }
+  rows.sort((a, b) => a.dist - b.dist);
+  return rows;
+}
+
+function chunkRanges(days) {
+  const out = [];
+  let a = 0;
+  while (a <= days) { const b = Math.min(a + 7, days); out.push([a, b]); a = b + 1; }
+  return out;
+}
+function mergeFeeds(pages) {
+  if (pages.length === 1) return pages[0];
+  const neo = {};
+  let count = 0;
+  pages.forEach(p => {
+    Object.keys(p.near_earth_objects || {}).forEach(d => {
+      neo[d] = (neo[d] || []).concat(p.near_earth_objects[d]);
+      count += p.near_earth_objects[d].length;
+    });
+  });
+  return { element_count: count, near_earth_objects: neo };
+}
+function cacheGet(key) {
+  const e = Suite.store.get("suite.cache.asteroids." + key);
+  return (e && typeof e === "object" && "t" in e && "v" in e) ? e : null;
+}
+
+async function load(force) {
+  const days = +document.getElementById("window").value;
+  const key = "d" + days;
+  stampEl.textContent = "";
+
+  const cached = cacheGet(key);
+  const ttl = force ? 0 : TTL * rlBackoff;
+  if (cached && ttl > 0 && Date.now() - cached.t < ttl) {
+    renderRows(normalize(cached.v), cached.t, false);
+    statusDot.className = "dot ok";
+    Suite.ui.freshness(freshnessEl, { t: cached.t, fromCache: true });
+    stampEl.textContent = "Cached · updated " + ago(cached.t) + ".";
+    return;
+  }
+
+  const sk = document.createElement("div"); sk.className = "msg skeleton"; sk.textContent = "Scanning the neighbourhood…";
+  view.innerHTML = ""; view.append(sk);
+
+  const now = new Date();
+  try {
+    const pages = [];
+    for (const r of chunkRanges(days)) {
+      const url = "https://api.nasa.gov/neo/rest/v1/feed" +
+        "?start_date=" + dstr(new Date(now.getTime() + r[0] * 86400000)) +
+        "&end_date=" + dstr(new Date(now.getTime() + r[1] * 86400000)) +
+        "&api_key=" + encodeURIComponent(getKey());
+      pages.push((await Suite.fetchJSON(url, { ttl: 0, fallbackToCache: false })).v);
+    }
+    const merged = mergeFeeds(pages);
+    const t = Date.now();
+    Suite.store.set("suite.cache.asteroids." + key, { t, v: merged });
+    const rows = normalize(merged);
+    renderRows(rows, t, true);
+    statusDot.className = "dot ok";
+    Suite.ui.freshness(freshnessEl, { t, fromCache: false });
+    stampEl.textContent = "Loaded just now · " + rows.length + " approaches in the next " + days + " days.";
+  } catch (err) {
+    const m = /HTTP (\d+)/.exec(err && err.message || "");
+    const status = m ? +m[1] : 0;
+    const throttled = status === 429 || status === 403;
+    if (throttled) rlBackoff = Math.min(rlBackoff * 2, 8);
+    if (cached) {
+      renderRows(normalize(cached.v), cached.t, false);
+      statusDot.className = "dot stale";
+      Suite.ui.freshness(freshnessEl, { t: cached.t, stale: true });
+      stampEl.textContent = (throttled ? "Source is rate-limiting" : "Live fetch failed") +
+        " — showing cached data from " + ago(cached.t) + ".";
+      return;
+    }
+    statusDot.className = "dot err";
+    Suite.ui.freshness(freshnessEl, { error: true, label: "Unavailable" });
+    view.innerHTML = "";
+    const box = document.createElement("div"); box.className = "msg err";
+    box.innerHTML = "<p style='color:var(--ink);font-weight:600;margin-bottom:.4rem'>Couldn't reach the NASA NeoWs service</p>";
+    const p = document.createElement("p");
+    p.textContent = throttled
+      ? "Rate limit reached on the shared demo key. Wait a bit, or add your own free key above."
+      : (err.message || "Check your connection and try refresh.");
+    box.append(p); view.append(box);
+    stampEl.textContent = "";
+  }
+}
+
+/* ---- key card ---- */
+function refreshKeyUI() {
+  const sum = document.getElementById("keySummary");
+  sum.textContent = usingDemo()
+    ? "Using the shared NASA demo key (30 requests/hour). Add your own free key →"
+    : "Using your saved NASA key (1,000/hour). ✓ Change or remove →";
+  document.getElementById("keyInput").value = usingDemo() ? "" : getKey();
+}
+function saveKey() {
+  const v = document.getElementById("keyInput").value.trim();
+  if (v) { Suite.store.set("suite.key.nasa", v); rlBackoff = 1; refreshKeyUI(); load(true); }
+}
+document.getElementById("keySave").addEventListener("click", saveKey);
+document.getElementById("keyInput").addEventListener("keydown", e => {
+  if (e.key === "Enter") { e.preventDefault(); saveKey(); }
+});
+document.getElementById("keyClear").addEventListener("click", () => {
+  Suite.store.remove("suite.key.nasa"); refreshKeyUI(); load(true);
+});
+refreshKeyUI();
+
+document.getElementById("refreshBtn").addEventListener("click", () => load(true));
+document.getElementById("window").addEventListener("change", () => {
+  document.getElementById("filterMode").value = "all";
+  document.getElementById("searchObj").value = "";
+  load(false);
+});
+document.getElementById("sortBy").addEventListener("change", paintView);
+document.getElementById("filterMode").addEventListener("change", paintView);
+document.getElementById("searchObj").addEventListener("input", paintView);
+
+document.getElementById("copyCsvBtn").addEventListener("click", async () => {
+  const shown = getFilteredSortedRows();
+  if (!shown.length) {
+    Suite.ui.toast("No approach rows to copy", { kind: "warn" });
+    return;
+  }
+  const lines = ["Object,PHA,Closest Approach (UTC),Distance (LD),Distance (km),Speed (km/s),Est. Size"];
+  shown.forEach(r => {
+    const q = s => `"${String(s || "").replace(/"/g, '""')}"`;
+    lines.push([
+      q(r.name),
+      r.pha ? "YES" : "NO",
+      q(fmtWhen(r.cd)),
+      fmtLD(r.dist),
+      Math.round(r.dist * AU_KM),
+      r.v.toFixed(1),
+      q(fmtSize(r.h))
+    ].join(","));
+  });
+  try {
+    await navigator.clipboard.writeText(lines.join("\n"));
+    Suite.ui.toast(`Copied ${shown.length} asteroid approaches as CSV`);
+  } catch (e) {
+    Suite.ui.toast("Copy failed", { kind: "err" });
+  }
+});
+
+load(false);
+</script>
+</body>
+</html>

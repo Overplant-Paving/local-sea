@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Market Snapshot · Local Suite 5</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  /* tool accents: gain/loss colors (3-layer, same pattern as core) */
+  :root { --pos:#3a7d44; --neg:#b23b3b; }
+  @media (prefers-color-scheme: dark) {
+    :root { --pos:#7dc487; --neg:#e0736b; }
+  }
+  :root[data-theme="light"] { --pos:#3a7d44; --neg:#b23b3b; }
+  :root[data-theme="dark"] { --pos:#7dc487; --neg:#e0736b; }
+
+  .card { display:block; flex-direction:row; gap:normal; padding:1.15rem 1.25rem; margin-top:1.1rem; border-radius:var(--radius-lg); box-shadow:var(--shadow-xs); }
+  .card h2 { font-size:.82rem; font-weight:650; text-transform:uppercase; letter-spacing:.07em; color:var(--muted); margin-bottom:.25rem; display:flex; align-items:baseline; gap:.5rem; flex-wrap:wrap; }
+  .card h2 small { font-weight:400; color:var(--muted); font-size:.8rem; text-transform:none; letter-spacing:0; }
+  .updated { font-size:.78rem; color:var(--muted); margin-bottom:.75rem; font-variant-numeric:tabular-nums; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(155px,1fr)); gap:.7rem; }
+  .tile { border:1px solid var(--line); border-radius:var(--radius-md); padding:.8rem .95rem; position:relative; background:var(--surface-muted); }
+  .tile .sym { font-weight:650; font-size:.95rem; display:flex; align-items:center; gap:.35rem; }
+  .tile .nm { font-size:.72rem; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-top:.1rem; }
+  .tile .px { font-size:1.4rem; font-weight:700; margin-top:.3rem; font-variant-numeric:tabular-nums; letter-spacing:-.02em; }
+  .tile .chg { font-size:.84rem; font-weight:600; font-variant-numeric:tabular-nums; margin-top:.1rem; }
+  .tile .rng { font-size:.72rem; color:var(--muted); font-variant-numeric:tabular-nums; margin-top:.2rem; }
+  .up { color:var(--pos); } .down { color:var(--neg); }
+  .tile .rm { position:absolute; top:.4rem; right:.5rem; border:none; background:none; color:var(--muted); cursor:pointer; font-size:1rem; line-height:1; padding:.15rem .3rem; border-radius:5px; }
+  .tile .rm:hover { color:var(--neg); background:var(--chip); }
+
+  .addrow { display:flex; gap:.6rem; margin-top:.95rem; flex-wrap:wrap; }
+  .addrow input { flex:1; min-width:160px; background:var(--bg); border:1px solid var(--line); color:var(--ink);
+    border-radius:var(--radius-sm); padding:.55rem .7rem; font:inherit; font-size:.9rem; text-transform:uppercase; }
+  .addrow input:focus { outline:none; border-color:var(--accent); box-shadow:var(--focus-ring); }
+  .quick-chips { display:flex; gap:.35rem; flex-wrap:wrap; align-items:center; margin-top:.6rem; }
+  .quick-chips span { font-size:.75rem; color:var(--muted); margin-right:.2rem; }
+  .q-chip { border:1px solid var(--line); background:var(--surface-muted); color:var(--ink-soft); border-radius:var(--radius-pill); padding:.2rem .55rem; font:inherit; font-size:.76rem; font-weight:550; cursor:pointer; }
+  .q-chip:hover { border-color:var(--accent); color:var(--accent); }
+
+  .btn { border:1px solid var(--accent); border-radius:var(--radius-sm); padding:.55rem 1.05rem; cursor:pointer; font:inherit; font-weight:600; font-size:.88rem; background:var(--accent); color:var(--bg); display:inline-flex; align-items:center; gap:.35rem; }
+  .btn.ghost { background:var(--card); border:1px solid var(--line); color:var(--ink); }
+  .btn.ghost:hover { border-color:var(--accent); color:var(--accent); }
+  .btn:hover { filter:brightness(1.04); }
+  .btn-sm { border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:var(--radius-sm); padding:.32rem .7rem; font:inherit; font-size:.8rem; font-weight:550; cursor:pointer; display:inline-flex; align-items:center; gap:.3rem; }
+  .btn-sm:hover { border-color:var(--accent); color:var(--accent); }
+
+  .keycard { border:1px dashed var(--accent); background:color-mix(in srgb, var(--accent-soft) 35%, var(--card)); }
+  .keycard h2 { font-size:1.05rem; text-transform:none; letter-spacing:-.01em; color:var(--ink); }
+  .keycard p { font-size:.9rem; color:var(--ink-soft); margin-bottom:.8rem; line-height:1.5; }
+  .keyrow { display:flex; gap:.6rem; flex-wrap:wrap; }
+  .keyrow input { flex:1; min-width:200px; background:var(--bg); border:1px solid var(--line); color:var(--ink); border-radius:var(--radius-sm); padding:.55rem .7rem; font:inherit; font-size:.9rem; }
+  .keyrow input:focus { outline:none; border-color:var(--accent); box-shadow:var(--focus-ring); }
+  .msg { font-size:.85rem; margin-top:.6rem; }
+  .msg.err { color:var(--neg); }
+  .caveat { font-size:.82rem; color:var(--muted); background:var(--surface-muted); border:1px solid var(--line-subtle); border-radius:var(--radius-md); padding:.75rem .95rem; margin-top:.9rem; line-height:1.45; }
+  .empty { color:var(--muted); font-size:.9rem; }
+  .keylink { font-size:.8rem; text-transform:none; letter-spacing:0; font-weight:500; }
+</style>
+</head>
+<body>
+<div class="tool-shell wrap">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← suite</a>
+      <div class="app-bar-title">
+        <h1>Market Snapshot</h1>
+      </div>
+      <div class="app-bar-actions">
+        <button type="button" class="theme-btn icon-btn" id="themeBtn" title="Toggle light/dark theme" aria-label="Toggle light/dark theme">◐</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag">A once-a-day glance at crypto and a few tickers you follow — not a trading terminal.
+        Crypto is live and keyless; stocks use a free Finnhub key.</p>
+      <div style="display:flex;gap:.45rem;flex-wrap:wrap;margin-top:.45rem">
+        <button type="button" class="btn-sm" id="refreshBtn" title="Refresh quotes">↻ Refresh quotes</button>
+        <button type="button" class="btn-sm" id="copySnapshotBtn" title="Copy market snapshot">Copy snapshot</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="card">
+    <h2>Crypto <small>· live, in USD</small></h2>
+    <div class="updated" id="cryptoUpdated"></div>
+    <div class="grid" id="crypto"><div class="empty">Loading…</div></div>
+  </div>
+
+  <div class="card keycard" id="keycard" style="display:none">
+    <h2>Add a free Finnhub key</h2>
+    <p>Truly free, no-key stock quotes don't exist — data vendors charge for this. Finnhub's free tier gives
+      60 calls/minute. Get a key at
+      <a href="https://finnhub.io/register" target="_blank" rel="noopener">finnhub.io/register</a>
+      and paste it here (or manage it in <a href="settings.html#keysCard">Settings</a>). Stored only on this machine.</p>
+    <div class="keyrow">
+      <input id="keyInput" placeholder="your Finnhub API key" autocomplete="off" aria-label="Finnhub API key">
+      <button type="button" class="btn" id="saveKey">Save key</button>
+    </div>
+    <div class="msg" id="keyMsg"></div>
+  </div>
+
+  <div class="card" id="stockCard" style="display:none">
+    <h2>Stocks &amp; ETFs <small>· your watchlist</small>
+      <span class="spacer" style="flex:1"></span>
+      <a href="#" class="keylink" id="changeKey">change key</a>
+    </h2>
+    <div class="updated" id="stockUpdated"></div>
+    <div class="grid" id="stocks"></div>
+    <div class="addrow">
+      <input id="tickerInput" placeholder="add a ticker — e.g. AAPL, SPY, QQQ" maxlength="12" aria-label="Ticker symbol to add">
+      <button type="button" class="btn" id="addBtn">Add</button>
+      <button type="button" class="btn ghost" id="resetTickersBtn" title="Restore default watchlist">Reset defaults</button>
+    </div>
+    <div class="quick-chips">
+      <span>Quick add:</span>
+      <button type="button" class="q-chip" data-sym="SPY">+ SPY</button>
+      <button type="button" class="q-chip" data-sym="QQQ">+ QQQ</button>
+      <button type="button" class="q-chip" data-sym="DIA">+ DIA</button>
+      <button type="button" class="q-chip" data-sym="IWM">+ IWM</button>
+      <button type="button" class="q-chip" data-sym="VTI">+ VTI</button>
+      <button type="button" class="q-chip" data-sym="GLD">+ GLD</button>
+      <button type="button" class="q-chip" data-sym="TLT">+ TLT</button>
+    </div>
+    <div class="msg" id="stockMsg"></div>
+    <div class="caveat">Finnhub's free tier quotes U.S. stocks and ETFs (try <b>SPY</b> or <b>QQQ</b> as index proxies);
+      broad indices and many international symbols aren't covered. Prices are for a daily glance and may lag —
+      don't trade on them.</div>
+  </div>
+
+  <footer class="tool-footer">Data: CoinGecko (crypto, keyless) · Finnhub (stocks, free key). A daily glance, not investment advice.</footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+
+Suite.theme.init();
+const esc = Suite.esc;
+
+function money(v){ if(v>=1000) return "$"+v.toLocaleString(undefined,{maximumFractionDigits:0});
+  if(v>=1) return "$"+v.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+  return "$"+v.toLocaleString(undefined,{maximumFractionDigits:6}); }
+function pct(v){ return (v>=0?"+":"")+v.toFixed(2)+"%"; }
+function ago(t){ const s=Math.round((Date.now()-t)/1000); if(s<60) return "just now"; if(s<3600) return Math.round(s/60)+" min ago"; return Math.round(s/3600)+" h ago"; }
+
+/* ---------- cache + rate-limit policy ---------- */
+const TTL = 1440 * 60000;
+const THROTTLE_KEY = "suite.cache.markets.throttle";
+function isThrottled(){ const e = Suite.store.get(THROTTLE_KEY); return !!(e && typeof e.t === "number" && Date.now() - e.t < TTL * 2); }
+function effTtl(){ return isThrottled() ? TTL * 2 : TTL; }
+function noteThrottle(){ Suite.store.set(THROTTLE_KEY, { t: Date.now(), v: true }); }
+function isThrottleErr(e){ return /HTTP (429|403)/.test(String(e && e.message || e)); }
+
+/* a11y: async result containers announce their updates */
+const cryptoEl = Suite.liveRegion(document.getElementById("crypto"));
+const cryptoUpdated = Suite.liveRegion(document.getElementById("cryptoUpdated"));
+const stocksEl = Suite.liveRegion(document.getElementById("stocks"));
+const stockUpdated = Suite.liveRegion(document.getElementById("stockUpdated"));
+const stockMsg = Suite.liveRegion(document.getElementById("stockMsg"));
+const keyMsg = Suite.liveRegion(document.getElementById("keyMsg"));
+
+/* ---------- crypto (CoinGecko, keyless) ---------- */
+const COINS=[
+  {id:"bitcoin",sym:"BTC",name:"Bitcoin",icon:"₿"},
+  {id:"ethereum",sym:"ETH",name:"Ethereum",icon:"Ξ"},
+  {id:"solana",sym:"SOL",name:"Solana",icon:"◎"},
+  {id:"ripple",sym:"XRP",name:"XRP",icon:"✕"},
+  {id:"cardano",sym:"ADA",name:"Cardano",icon:"₳"},
+  {id:"dogecoin",sym:"DOGE",name:"Dogecoin",icon:"Ð"}
+];
+async function loadCrypto(forceRefresh){
+  const ids=COINS.map(c=>c.id).join(",");
+  let r=null;
+  try{
+    r=await Suite.fetchJSON(
+      `https://api.coingecko.com/api/v3/simple/price?ids=${ids}&vs_currencies=usd&include_24hr_change=true`,
+      { cacheKey:"markets.crypto", ttl:forceRefresh?0:effTtl(), fallbackToCache:false });
+  }catch(e){
+    const throttle=isThrottleErr(e);
+    if(throttle) noteThrottle();
+    const cached=Suite.store.get("suite.cache.markets.crypto");
+    if(cached && cached.v){ renderCrypto(cached.v, cached.t, throttle?"throttle":"offline"); }
+    else cryptoEl.innerHTML=`<div class="empty">Couldn't reach CoinGecko (${esc(e.message||e)}). Try again shortly.</div>`;
+    return;
+  }
+  renderCrypto(r.v, r.t, "");
+}
+function renderCrypto(data,t,state){
+  cryptoUpdated.textContent=
+    state==="throttle" ? "CoinGecko is rate-limiting — showing cached data · "+ago(t) :
+    state==="offline"  ? "Offline — cached "+ago(t) :
+    "Updated "+ago(t);
+  const cryptoHtml=COINS.map(c=>{
+    const d=data[c.id]; if(!d) return `<div class="tile"><div class="sym">${esc(c.sym)}</div><div class="nm">${esc(c.name)}</div><div class="px">—</div></div>`;
+    const ch=d.usd_24h_change;
+    return `<div class="tile"><div class="sym">${esc(c.icon)} ${esc(c.sym)}</div><div class="nm">${esc(c.name)}</div>
+      <div class="px">${esc(money(d.usd))}</div>
+      <div class="chg ${esc(ch>=0?"up":"down")}">${ch!=null?esc(pct(ch)+" · 24h"):""}</div></div>`;
+  }).join("");
+  cryptoEl.innerHTML=cryptoHtml;
+}
+
+/* ---------- stocks (Finnhub, free key — suite.key.finnhub via Suite.key) ---------- */
+function getKey(){ return Suite.key("finnhub").value || ""; }
+function tickers(){ const v=Suite.store.get("suite.markets.tickers"); return Array.isArray(v)?v:["AAPL","MSFT","SPY","QQQ"]; }
+function saveTickers(t){ Suite.store.set("suite.markets.tickers",t); }
+function showKeyCard(s){ document.getElementById("keycard").style.display=s?"block":"none"; }
+function showStocks(s){ document.getElementById("stockCard").style.display=s?"block":"none"; }
+
+function saveKey(){
+  const k=document.getElementById("keyInput").value.trim();
+  if(!k){ keyMsg.className="msg err"; keyMsg.textContent="Paste your key first."; return; }
+  Suite.store.set("suite.key.finnhub",k); keyMsg.textContent=""; showKeyCard(false); showStocks(true); loadStocks(false);
+}
+document.getElementById("saveKey").addEventListener("click",saveKey);
+document.getElementById("keyInput").addEventListener("keydown",e=>{ if(e.key==="Enter") saveKey(); });
+document.getElementById("changeKey").addEventListener("click",e=>{ e.preventDefault(); showStocks(false); showKeyCard(true); document.getElementById("keyInput").value=getKey(); });
+
+async function quote(sym, forceRefresh){
+  return Suite.fetchJSON(
+    `https://finnhub.io/api/v1/quote?symbol=${encodeURIComponent(sym)}&token=${encodeURIComponent(getKey())}`,
+    { cacheKey:"markets.stock."+sym, ttl:forceRefresh?0:TTL });
+}
+function wireRemoves(root){ root.querySelectorAll(".rm").forEach(b=>b.addEventListener("click",()=>removeTicker(b.dataset.sym))); }
+async function loadStocks(forceRefresh){
+  const el=stocksEl; const list=tickers();
+  stockUpdated.textContent="";
+  if(!list.length){ el.innerHTML=`<div class="empty">No tickers yet — add one below.</div>`; return; }
+  const initHtml=list.map(s=>`<div class="tile" id="tile_${esc(s)}"><button type="button" class="rm" data-sym="${esc(s)}" title="Remove" aria-label="Remove ${esc(s)}">×</button>
+    <div class="sym">${esc(s)}</div><div class="nm">loading…</div><div class="px" style="color:var(--muted);font-size:1rem;font-weight:400">…</div></div>`).join("");
+  el.innerHTML=initHtml;
+  wireRemoves(el);
+  let newest=0, keyBad=false, anyStale=false;
+  for(const s of list){
+    const tile=document.getElementById("tile_"+s); if(!tile) continue;
+    try{
+      const r=await quote(s, forceRefresh); const q=r.v, t=r.t; newest=Math.max(newest,t);
+      if(r.stale) anyStale=true;
+      if(q && q.c!=null && q.c!==0){
+        const chg=q.dp; const abs=q.d;
+        const rngTxt=(q.l!=null && q.h!=null && q.l>0 && q.h>0)?`Day ${money(q.l)} – ${money(q.h)}`:"";
+        const tileHtml=`<button type="button" class="rm" data-sym="${esc(s)}" title="Remove" aria-label="Remove ${esc(s)}">×</button>
+          <div class="sym">${esc(s)}</div><div class="nm">prev close ${esc(q.pc!=null?money(q.pc):"—")}</div>
+          <div class="px">${esc(money(q.c))}</div>
+          <div class="chg ${esc(chg>=0?"up":"down")}">${chg!=null?esc(pct(chg)):""}${abs!=null?esc(" · "+(abs>=0?"+":"−")+"$"+Math.abs(abs).toFixed(2)):""}</div>
+          ${rngTxt?`<div class="rng">${esc(rngTxt)}</div>`:""}`;
+        tile.innerHTML=tileHtml;
+      } else {
+        tile.innerHTML=`<button type="button" class="rm" data-sym="${esc(s)}" title="Remove" aria-label="Remove ${esc(s)}">×</button>
+          <div class="sym">${esc(s)}</div><div class="nm">no quote</div><div class="px" style="font-size:1rem;color:var(--muted)">—</div>
+          <div class="chg" style="color:var(--muted);font-weight:400">not on free tier</div>`;
+      }
+      wireRemoves(tile);
+    }catch(e){
+      if(/api key|invalid|403|401|429|limit/i.test(e.message||"")) keyBad=true;
+      tile.innerHTML=`<button type="button" class="rm" data-sym="${esc(s)}" title="Remove" aria-label="Remove ${esc(s)}">×</button>
+        <div class="sym">${esc(s)}</div><div class="nm">error</div><div class="px" style="font-size:1rem;color:var(--muted)">—</div>`;
+      wireRemoves(tile);
+    }
+  }
+  if(newest) stockUpdated.textContent=(anyStale?"Offline — cached ":"Updated ")+ago(newest);
+  if(keyBad){ stockMsg.className="msg err"; stockMsg.textContent="Finnhub rejected the key or you hit the rate limit. Try again in a minute or change the key."; }
+  else stockMsg.textContent="";
+}
+function addTickerSymbol(raw){
+  const s=(raw||"").trim().toUpperCase();
+  if(!s) return;
+  const list=tickers();
+  if(list.includes(s)) return;
+  list.push(s); saveTickers(list); loadStocks(false);
+}
+function addTicker(){
+  const inp=document.getElementById("tickerInput");
+  const s=inp.value.trim().toUpperCase();
+  inp.value="";
+  addTickerSymbol(s);
+}
+function removeTicker(s){ saveTickers(tickers().filter(x=>x!==s)); loadStocks(false); }
+document.getElementById("addBtn").addEventListener("click",addTicker);
+document.getElementById("tickerInput").addEventListener("keydown",e=>{ if(e.key==="Enter") addTicker(); });
+document.querySelectorAll(".q-chip").forEach(btn=>{
+  btn.addEventListener("click",()=>addTickerSymbol(btn.dataset.sym));
+});
+document.getElementById("resetTickersBtn").addEventListener("click",()=>{
+  saveTickers(["AAPL","MSFT","SPY","QQQ"]);
+  loadStocks(false);
+  Suite.ui.toast("Restored default watchlist");
+});
+document.getElementById("refreshBtn").addEventListener("click",()=>{
+  loadCrypto(true);
+  if(getKey()) loadStocks(true);
+  Suite.ui.toast("Refreshing market quotes…");
+});
+document.getElementById("copySnapshotBtn").addEventListener("click",async()=>{
+  const lines=[];
+  document.querySelectorAll("#crypto .tile, #stocks .tile").forEach(t=>{
+    const sym=(t.querySelector(".sym")||{}).textContent||"";
+    const px=(t.querySelector(".px")||{}).textContent||"";
+    const chg=(t.querySelector(".chg")||{}).textContent||"";
+    if(sym && px && px!=="…") lines.push(`${sym.trim()}: ${px.trim()} ${chg.trim()?"("+chg.trim()+")":""}`);
+  });
+  if(!lines.length) return;
+  try{
+    await navigator.clipboard.writeText(lines.join("\n"));
+    Suite.ui.toast("Market snapshot copied");
+  }catch(_){
+    Suite.ui.toast("Could not copy snapshot");
+  }
+});
+
+/* ---------- boot ---------- */
+loadCrypto(false);
+if(getKey()){ showStocks(true); loadStocks(false); } else { showKeyCard(true); }
+</script>
+</body>
+</html>

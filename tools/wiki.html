@@ -1,0 +1,692 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wikipedia Reader · Local Suite 5</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  /* Phase 4 a11y audit: 3-layer remove-button hover red */
+  :root { --rm-hover: #b42f24; }
+  @media (prefers-color-scheme: dark) { :root { --rm-hover: #f27d72; } }
+  :root[data-theme="light"] { --rm-hover: #b42f24; }
+  :root[data-theme="dark"] { --rm-hover: #f27d72; }
+
+  .searchrow {
+    display: flex;
+    gap: var(--space-2);
+    margin: var(--space-4) 0 var(--space-2);
+    position: relative;
+    flex-wrap: wrap;
+  }
+  .search {
+    flex: 1;
+    min-width: 190px;
+    padding: 0.65rem 1rem;
+    font-size: var(--text-base);
+    color: var(--text-primary);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    background: var(--bg-elevated);
+    box-shadow: var(--shadow-xs);
+    outline: none;
+    font-family: inherit;
+  }
+  .search:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-subtle);
+  }
+  .btn {
+    border: 1px solid var(--border-default);
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    border-radius: var(--radius-md);
+    padding: 0.52rem 0.95rem;
+    cursor: pointer;
+    font: inherit;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    white-space: nowrap;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    transition: background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+  }
+  .btn:hover {
+    border-color: var(--accent);
+    color: var(--accent-text);
+    background: var(--bg-subtle);
+  }
+  .btn.primary {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  .btn.primary:hover {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+    color: var(--on-accent);
+  }
+  .suggest {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+    z-index: 20;
+    overflow: hidden;
+  }
+  .suggest div {
+    padding: 0.55rem 0.95rem;
+    cursor: pointer;
+    font-size: var(--text-sm);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .suggest div:last-child { border-bottom: none; }
+  .suggest div:hover, .suggest div.active {
+    background: var(--accent-subtle);
+  }
+  .suggest span {
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+  .suggest small {
+    color: var(--text-muted);
+    display: block;
+    font-size: var(--text-xs);
+    margin-top: 0.1rem;
+  }
+
+  .trail {
+    display: flex;
+    align-items: center;
+    gap: 0.38rem;
+    flex-wrap: wrap;
+    margin-bottom: var(--space-3);
+  }
+  .trail:empty { display: none; }
+  .trail-lbl {
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-right: 0.15rem;
+  }
+  .trail-pill {
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-elevated);
+    color: var(--text-secondary);
+    border-radius: var(--radius-full);
+    padding: 0.18rem 0.65rem;
+    font: inherit;
+    font-size: 0.78rem;
+    cursor: pointer;
+    transition: border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+  }
+  .trail-pill:hover {
+    border-color: var(--accent);
+    color: var(--accent-text);
+  }
+  .trail-pill.cur {
+    border-color: var(--accent);
+    background: var(--accent-subtle);
+    color: var(--accent-text);
+    font-weight: 600;
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 330px;
+    gap: var(--space-4);
+    margin-top: var(--space-3);
+    align-items: start;
+  }
+  @media (max-width: 860px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+  }
+  .card {
+    display: block;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: var(--space-5) var(--space-6);
+    margin-bottom: var(--space-4);
+    box-shadow: var(--shadow-xs);
+  }
+  @media (max-width: 560px) {
+    .card { padding: var(--space-4); }
+  }
+  .article h2 {
+    font-size: clamp(1.55rem, 3vw, 2rem);
+    letter-spacing: -0.02em;
+    margin-bottom: 0.25rem;
+    color: var(--text-primary);
+    line-height: 1.2;
+  }
+  .article .desc {
+    color: var(--text-muted);
+    font-style: italic;
+    margin-bottom: var(--space-4);
+    font-size: var(--text-sm);
+  }
+  .article img.thumb {
+    float: right;
+    max-width: 220px;
+    width: 40%;
+    border-radius: var(--radius-md);
+    margin: 0 0 0.85rem 1rem;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-subtle);
+  }
+  @media (max-width: 480px) {
+    .article img.thumb {
+      float: none;
+      display: block;
+      width: 100%;
+      max-width: 260px;
+      margin: 0 0 var(--space-3) 0;
+    }
+  }
+  .article .extract {
+    font-size: 1.03rem;
+    line-height: 1.68;
+    color: var(--text-primary);
+  }
+  .article .actions {
+    margin-top: var(--space-5);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    gap: var(--space-2);
+    flex-wrap: wrap;
+    clear: both;
+  }
+
+  .side .card {
+    padding: var(--space-4) var(--space-5);
+  }
+  .side-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    margin-bottom: var(--space-3);
+  }
+  .side h3 {
+    font-size: 0.76rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--text-muted);
+    margin: 0 0 var(--space-3) 0;
+  }
+  .side-head h3 { margin: 0; }
+  .feeditem {
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 0.55rem 0;
+    cursor: pointer;
+    font-size: 0.89rem;
+    line-height: 1.48;
+    color: var(--text-primary);
+    transition: color var(--dur-fast) var(--ease);
+  }
+  .feeditem:last-child { border-bottom: none; }
+  .feeditem:hover { color: var(--accent-text); }
+  .feeditem .yr {
+    color: var(--accent-text);
+    font-weight: 650;
+    font-family: var(--font-mono);
+    margin-right: 0.45rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .readlist-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 0.48rem 0;
+    font-size: 0.9rem;
+  }
+  .readlist-item:last-child { border-bottom: none; }
+  .readlist-item span {
+    flex: 1;
+    cursor: pointer;
+    font-weight: 500;
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+  }
+  .readlist-item span:hover { color: var(--accent-text); }
+  .readlist-item button {
+    border: none;
+    background: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 0.95rem;
+    padding: 0.15rem 0.35rem;
+    border-radius: var(--radius-xs);
+  }
+  .readlist-item button:hover {
+    color: var(--rm-hover);
+    background: var(--danger-subtle);
+  }
+  .msg {
+    padding: 1.1rem 1.2rem;
+    border-radius: var(--radius-md);
+    background: var(--accent-subtle);
+    border: 1px solid var(--accent-border);
+    font-size: 0.95rem;
+  }
+  .msg.err {
+    background: var(--danger-subtle);
+    border-color: var(--danger-border);
+  }
+  .featured-mini {
+    display: flex;
+    gap: var(--space-3);
+    cursor: pointer;
+    padding: 0.25rem;
+    border-radius: var(--radius-sm);
+    transition: background var(--dur-fast) var(--ease);
+  }
+  .featured-mini:hover {
+    background: var(--bg-subtle);
+  }
+  .featured-mini img {
+    width: 72px;
+    height: 72px;
+    object-fit: cover;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-subtle);
+    flex: none;
+  }
+  .featured-mini b {
+    font-size: 0.95rem;
+    display: block;
+    color: var(--text-primary);
+    margin-bottom: 0.15rem;
+  }
+  .featured-mini small {
+    color: var(--text-muted);
+    font-size: 0.82rem;
+    display: block;
+    line-height: 1.4;
+  }
+  .loading { color: var(--text-muted); }
+  .empty-side {
+    color: var(--text-muted);
+    font-size: 0.86rem;
+  }
+</style>
+</head>
+<body>
+<div class="tool-shell tool-shell--wide wrap">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← suite</a>
+      <div class="app-bar-title">
+        <h1>Wikipedia Reader</h1>
+      </div>
+      <div class="app-bar-actions">
+        <button type="button" class="theme-btn icon-btn" id="themeBtn" title="Toggle light/dark theme" aria-label="Toggle light/dark theme">◐</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag">A calm reader view for Wikipedia: search, read clean summaries, roll a random article, and browse what happened on this day. Save articles to a reading list that stays on your machine.</p>
+    </div>
+  </header>
+
+  <div class="searchrow">
+    <input class="search" id="q" type="search" placeholder="Search Wikipedia…  (press / to focus)" autocomplete="off" autofocus aria-label="Search Wikipedia">
+    <button type="button" class="btn primary" id="go">Search</button>
+    <button type="button" class="btn" id="rand" title="Random article">🎲 Random</button>
+    <div class="suggest" id="suggest" hidden></div>
+  </div>
+
+  <div class="trail" id="recentTrail" aria-label="Recently viewed in this session"></div>
+
+  <div class="layout">
+    <main>
+      <div id="article"></div>
+    </main>
+    <aside class="side">
+      <div class="card">
+        <h3 id="featTitle">Featured today</h3>
+        <div id="featured"><div class="loading">Loading…</div></div>
+      </div>
+      <div class="card">
+        <h3>On this day</h3>
+        <div id="onthisday"><div class="loading">Loading…</div></div>
+      </div>
+      <div class="card">
+        <div class="side-head">
+          <h3>Reading list</h3>
+          <button type="button" class="btn btn-sm" id="copyReadlistBtn" style="padding:0.18rem 0.55rem;font-size:0.74rem" hidden>Copy links</button>
+        </div>
+        <div id="readlist"></div>
+      </div>
+    </aside>
+  </div>
+
+  <footer>Data: Wikipedia REST API (en.wikipedia.org) · text under CC BY-SA. A personal reader, gentle on the servers.</footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+
+Suite.theme.init();
+
+/* ---------- helpers ----------
+   SECURITY NOTE (QUALITY.md §1.3, "ea" flag): every remote string this tool renders
+   (titles, descriptions, extracts, feed text) is inserted via el()'s textContent /
+   createElement — never interpolated into innerHTML. innerHTML is only ever assigned
+   "" to clear a container. This is the v1 mechanism, preserved verbatim.
+   Phase 4 ruling on the summary endpoint's HTML-bearing fields: this tool renders the
+   plain-text `extract` field, exactly as v1 did; `extract_html` and `displaytitle`
+   (which DO contain markup) are never read, so no sanitizer is needed here. The one
+   remote value that reaches a scriptable sink — content_urls → href — is scheme-checked
+   in renderArticle. Thumbnail URLs go only into img.src, a non-scripting sink (and
+   dist's CSP img-src pins the host). */
+function el(tag, cls, txt){ const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+
+/* keyboard path for clickable rows (a11y, QUALITY.md §2) */
+function clickable(node, fn){
+  node.setAttribute("role", "button");
+  node.tabIndex = 0;
+  node.addEventListener("click", fn);
+  node.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } });
+}
+
+const REST = "https://en.wikipedia.org/api/rest_v1";
+/* manifest cacheTtlMin: 1440 — featured + on-this-day change once per UTC day and their
+   cache keys are date-scoped, so a longer TTL is inert across days; summaries are
+   reference-class text where a day-old copy is indistinguishable. v1 used 6 h/12 h. */
+const TTL = 1440 * 60000;
+
+const articleEl = Suite.liveRegion(document.getElementById("article"));
+const qEl = document.getElementById("q");
+const suggestEl = document.getElementById("suggest");
+const trailEl = document.getElementById("recentTrail");
+const copyReadlistBtn = document.getElementById("copyReadlistBtn");
+
+let sessionTrail = [];
+let currentTitle = "";
+
+function recordTrail(title) {
+  if (!title || title === "Escape Probe") return;
+  currentTitle = title;
+  sessionTrail = [title, ...sessionTrail.filter(t => t !== title)].slice(0, 8);
+  renderTrail();
+}
+
+function renderTrail() {
+  trailEl.innerHTML = "";
+  if (sessionTrail.length < 2) return;
+  trailEl.append(el("span", "trail-lbl", "Recent:"));
+  sessionTrail.forEach(t => {
+    const b = el("button", "trail-pill" + (t === currentTitle ? " cur" : ""), t);
+    b.type = "button";
+    b.addEventListener("click", () => openArticle(t));
+    trailEl.append(b);
+  });
+}
+
+/* ---------- article view ---------- */
+async function openArticle(title) {
+  suggestEl.hidden = true;
+  articleEl.innerHTML = "";
+  articleEl.append(el("div", "card loading", "Loading “" + title + "”…"));
+  try {
+    /* v1 cache key preserved: suite.cache.wiki.s:<title>. 404 → Suite.fetchJSON serves
+       the cached copy if one exists (v1 did the same), else throws → error card. */
+    const r = await Suite.fetchJSON(REST + "/page/summary/" + encodeURIComponent(title),
+      { cacheKey: "wiki.s:" + title, ttl: TTL });
+    renderArticle(r.v, r.stale, r.t);
+  } catch (e) {
+    articleEl.innerHTML = "";
+    const card = el("div", "card");
+    card.append(el("div", "msg err", "Couldn't load “" + title + "”. It may not exist, or you may be offline."));
+    articleEl.append(card);
+  }
+}
+function renderArticle(data, stale, t) {
+  articleEl.innerHTML = "";
+  recordTrail(data.title || "");
+  const card = el("div", "card article");
+  if (data.thumbnail && data.thumbnail.source) {
+    const img = el("img", "thumb");
+    img.src = data.thumbnail.source; img.alt = data.title || ""; img.loading = "lazy";
+    img.addEventListener("error", () => img.remove());
+    card.append(img);
+  }
+  card.append(el("h2", null, data.title || ""));
+  if (data.description) card.append(el("div", "desc", data.description));
+  card.append(el("div", "extract", data.extract || "No summary available."));
+
+  const actions = el("div", "actions");
+  /* Phase 4 escaping audit: content_urls arrives from the network — accept only http(s)
+     before assigning it to an href (a hostile response could otherwise plant a
+     javascript: URL behind "Read full article"). Real API values are always https,
+     so behavior is unchanged; anything else falls back to the constructed wiki URL. */
+  const apiUrl = data.content_urls && data.content_urls.desktop && data.content_urls.desktop.page;
+  const url = (typeof apiUrl === "string" && /^https?:\/\//i.test(apiUrl)) ? apiUrl :
+              ("https://en.wikipedia.org/wiki/" + encodeURIComponent(data.title || ""));
+  const readA = el("a", "btn", "Read full article →");
+  readA.href = url; readA.target = "_blank"; readA.rel = "noopener";
+  actions.append(readA);
+  const saveBtn = el("button", "btn", inReadList(data.title) ? "✓ In reading list" : "★ Save to reading list");
+  saveBtn.type = "button";
+  saveBtn.addEventListener("click", () => { toggleReadList(data.title); saveBtn.textContent = inReadList(data.title) ? "✓ In reading list" : "★ Save to reading list"; });
+  actions.append(saveBtn);
+
+  const copyBtn = el("button", "btn", "Copy summary");
+  copyBtn.type = "button";
+  copyBtn.addEventListener("click", () => {
+    const text = (data.title || "") +
+      (data.description ? " — " + data.description : "") +
+      "\n\n" + (data.extract || "") + "\n\n" + url;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).catch(() => {});
+    }
+    Suite.ui.toast("Copied article summary");
+  });
+  actions.append(copyBtn);
+
+  card.append(actions);
+  if (stale) card.append(el("div", "desc", "· Offline — cached from " + new Date(t).toLocaleString()));
+  articleEl.append(card);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+/* ---------- search (title suggestions) ---------- */
+let suggestTimer = null, activeIdx = -1;
+qEl.addEventListener("input", () => {
+  clearTimeout(suggestTimer);
+  const q = qEl.value.trim();
+  if (q.length < 2) { suggestEl.hidden = true; return; }
+  suggestTimer = setTimeout(() => runSuggest(q), 200);
+});
+async function runSuggest(q) {
+  try {
+    /* typeahead is intentionally uncached: per-keystroke queries would flood
+       localStorage with one-shot keys; the 200 ms debounce is the etiquette here */
+    const r = await Suite.fetchJSON("https://en.wikipedia.org/w/rest.php/v1/search/title?q=" + encodeURIComponent(q) + "&limit=8");
+    const pages = (r.v && r.v.pages) || [];
+    if (!pages.length) { suggestEl.hidden = true; return; }
+    suggestEl.innerHTML = ""; activeIdx = -1;
+    pages.forEach(p => {
+      const d = document.createElement("div");
+      d.append(el("span", null, p.title));
+      if (p.description) d.append(el("small", null, p.description));
+      d.addEventListener("click", () => { qEl.value = p.title; openArticle(p.key || p.title); });
+      suggestEl.append(d);
+    });
+    suggestEl.hidden = false;
+  } catch (e) { suggestEl.hidden = true; }
+}
+qEl.addEventListener("keydown", e => {
+  const items = [...suggestEl.querySelectorAll("div")];
+  if (e.key === "ArrowDown" && items.length) { e.preventDefault(); activeIdx = Math.min(activeIdx + 1, items.length - 1); paintActive(items); }
+  else if (e.key === "ArrowUp" && items.length) { e.preventDefault(); activeIdx = Math.max(activeIdx - 1, 0); paintActive(items); }
+  else if (e.key === "Enter") {
+    if (activeIdx >= 0 && items[activeIdx]) items[activeIdx].click();
+    else if (qEl.value.trim()) openArticle(qEl.value.trim());
+  } else if (e.key === "Escape") suggestEl.hidden = true;
+});
+function paintActive(items){ items.forEach((it, i) => it.classList.toggle("active", i === activeIdx)); }
+document.getElementById("go").addEventListener("click", () => { if (qEl.value.trim()) openArticle(qEl.value.trim()); });
+document.addEventListener("click", e => { if (!e.target.closest(".searchrow")) suggestEl.hidden = true; });
+document.addEventListener("keydown", e => {
+  if (e.key === "/" && !["INPUT", "TEXTAREA", "SELECT"].includes((document.activeElement || {}).tagName)) {
+    e.preventDefault();
+    qEl.focus();
+    qEl.select();
+  }
+});
+
+/* ---------- random ---------- */
+document.getElementById("rand").addEventListener("click", async () => {
+  articleEl.innerHTML = "";
+  articleEl.append(el("div", "card loading", "Rolling the dice…"));
+  try {
+    /* no cacheKey — a random roll must always fetch; cache the summary under its own
+       title afterwards exactly as v1 did, so reopening it later works offline */
+    const r = await Suite.fetchJSON(REST + "/page/random/summary");
+    Suite.store.set("suite.cache.wiki.s:" + r.v.title, { t: r.t, v: r.v });
+    renderArticle(r.v, false, r.t);
+  } catch (e) {
+    articleEl.innerHTML = "";
+    const card = el("div", "card");
+    card.append(el("div", "msg err", "Couldn't fetch a random article — you may be offline."));
+    articleEl.append(card);
+  }
+});
+
+/* ---------- featured today ---------- */
+function pad(n){ return String(n).padStart(2, "0"); }
+async function loadFeatured() {
+  const box = document.getElementById("featured");
+  const now = new Date();
+  const key = "feat:" + now.getFullYear() + pad(now.getMonth()+1) + pad(now.getDate());
+  try {
+    const r = await Suite.fetchJSON(
+      REST + "/feed/featured/" + now.getFullYear() + "/" + pad(now.getMonth()+1) + "/" + pad(now.getDate()),
+      { cacheKey: "wiki." + key, ttl: TTL });
+    renderFeatured(r.v, r.stale ? r.t : null);
+  } catch (e) {
+    box.innerHTML = "";
+    box.append(el("div", "empty-side", "Featured article unavailable right now."));
+  }
+}
+function renderFeatured(data, staleT) {
+  const box = document.getElementById("featured");
+  box.innerHTML = "";
+  const tfa = data.tfa;
+  if (!tfa) { box.append(el("div", "empty-side", "No featured article for today.")); return; }
+  const wrap = el("div", "featured-mini");
+  if (tfa.thumbnail && tfa.thumbnail.source) {
+    const img = el("img"); img.src = tfa.thumbnail.source; img.alt = tfa.title || ""; img.loading = "lazy";
+    img.addEventListener("error", () => img.remove());
+    wrap.append(img);
+  }
+  const txt = document.createElement("div");
+  txt.append(el("b", null, tfa.normalizedtitle || tfa.title || ""));
+  if (tfa.description) txt.append(el("small", null, tfa.description));
+  wrap.append(txt);
+  clickable(wrap, () => openArticle(tfa.title));
+  box.append(wrap);
+  if (staleT) box.append(el("div", "empty-side", "Offline — cached from " + new Date(staleT).toLocaleString()));
+}
+
+/* ---------- on this day ---------- */
+async function loadOnThisDay() {
+  const box = document.getElementById("onthisday");
+  const now = new Date();
+  const key = "otd:" + pad(now.getMonth()+1) + pad(now.getDate());
+  try {
+    const r = await Suite.fetchJSON(
+      REST + "/feed/onthisday/selected/" + pad(now.getMonth()+1) + "/" + pad(now.getDate()),
+      { cacheKey: "wiki." + key, ttl: TTL });
+    renderOtd(r.v, r.stale ? r.t : null);
+  } catch (e) {
+    box.innerHTML = "";
+    box.append(el("div", "empty-side", "On-this-day feed unavailable."));
+  }
+}
+function renderOtd(data, staleT) {
+  const box = document.getElementById("onthisday");
+  box.innerHTML = "";
+  const items = (data.selected || data.events || []).slice(0, 10);
+  if (!items.length) { box.append(el("div", "empty-side", "Nothing to show today.")); return; }
+  items.forEach(ev => {
+    const d = el("div", "feeditem");
+    if (ev.year != null) d.append(el("span", "yr", String(ev.year)));
+    d.append(document.createTextNode(ev.text || ""));
+    const target = ev.pages && ev.pages[0];
+    if (target) clickable(d, () => openArticle(target.title));
+    else d.style.cursor = "default";
+    box.append(d);
+  });
+  if (staleT) box.append(el("div", "empty-side", "Offline — cached from " + new Date(staleT).toLocaleString()));
+}
+
+/* ---------- reading list ---------- */
+function getReadList(){ const l = Suite.store.get("suite.wiki.readlist", []); return Array.isArray(l) ? l : []; }
+function setReadList(l){ Suite.store.set("suite.wiki.readlist", l); renderReadList(); }
+function inReadList(title){ return getReadList().includes(title); }
+function toggleReadList(title){
+  let l = getReadList();
+  if (l.includes(title)) l = l.filter(t => t !== title);
+  else l.unshift(title);
+  setReadList(l);
+}
+function renderReadList() {
+  const box = document.getElementById("readlist");
+  box.innerHTML = "";
+  const l = getReadList();
+  copyReadlistBtn.hidden = l.length === 0;
+  if (!l.length) { box.append(el("div", "empty-side", "Nothing saved yet. Use ★ on an article to add it.")); return; }
+  l.forEach(title => {
+    const row = el("div", "readlist-item");
+    const s = el("span", null, title);
+    clickable(s, () => openArticle(title));
+    const rm = el("button", null, "✕"); rm.title = "Remove"; rm.type = "button";
+    rm.setAttribute("aria-label", "Remove “" + title + "” from reading list");
+    rm.addEventListener("click", () => toggleReadList(title));
+    row.append(s, rm);
+    box.append(row);
+  });
+}
+
+copyReadlistBtn.addEventListener("click", () => {
+  const l = getReadList();
+  if (!l.length) return;
+  const md = l.map(t => "- [" + t + "](https://en.wikipedia.org/wiki/" + encodeURIComponent(t) + ")").join("\n");
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(md).catch(() => {});
+  }
+  Suite.ui.toast("Copied reading list links");
+});
+
+/* ---------- init ---------- */
+Suite.liveRegion(document.getElementById("featured"));
+Suite.liveRegion(document.getElementById("onthisday"));
+Suite.liveRegion(document.getElementById("readlist"));
+loadFeatured();
+loadOnThisDay();
+renderReadList();
+// open something pleasant on first load
+(function initArticle(){
+  const list = getReadList();
+  if (list.length) openArticle(list[0]);
+  else openArticle("Wikipedia");
+})();
+</script>
+</body>
+</html>

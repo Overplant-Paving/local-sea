@@ -1,0 +1,1059 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Color Studio · Local Suite 5</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  /* Pass/fail palette (3-layer, WCAG AA >= 4.5:1 on soft badge surface in both themes) */
+  :root { --good: #2d7438; --bad: #b42f24; }
+  @media (prefers-color-scheme: dark) {
+    :root { --good: #7cd488; --bad: #f27d72; }
+  }
+  :root[data-theme="light"] { --good: #2d7438; --bad: #b42f24; }
+  :root[data-theme="dark"] { --good: #7cd488; --bad: #f27d72; }
+
+  .tabs {
+    display: flex;
+    gap: var(--space-2);
+    margin: var(--space-4) 0;
+    flex-wrap: wrap;
+  }
+  .tab {
+    border: 1px solid var(--border-default);
+    background: var(--bg-elevated);
+    color: var(--text-secondary);
+    border-radius: var(--radius-full);
+    padding: 0.4rem 0.95rem;
+    cursor: pointer;
+    font: inherit;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    transition: all var(--duration-fast) var(--ease-out);
+  }
+  .tab:hover {
+    border-color: var(--accent);
+    color: var(--text-primary);
+    background: var(--bg-subtle);
+  }
+  .tab.on {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+    font-weight: 600;
+  }
+
+  .card {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: var(--space-5);
+    box-shadow: var(--shadow-xs);
+    margin-top: var(--space-4);
+    display: block;
+    flex-direction: row;
+    gap: normal;
+  }
+  @media (max-width: 560px) {
+    .card { padding: var(--space-4); }
+  }
+
+  .picker-row {
+    display: flex;
+    gap: var(--space-4);
+    align-items: stretch;
+    flex-wrap: wrap;
+  }
+  .picker-swatch-col {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    align-items: center;
+  }
+  input[type=color] {
+    width: 104px;
+    height: 104px;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    background: var(--bg-elevated);
+    cursor: pointer;
+    padding: 4px;
+    flex-shrink: 0;
+  }
+  .hex-quick {
+    width: 104px !important;
+    text-align: center;
+    font-family: var(--font-mono) !important;
+    font-size: var(--text-xs) !important;
+    padding: 0.32rem 0.4rem !important;
+  }
+  .formats {
+    display: flex;
+    flex-direction: column;
+    gap: 0.42rem;
+    flex: 1;
+    min-width: 220px;
+  }
+  .fmt {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    cursor: pointer;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 0.45rem 0.7rem;
+    background: var(--bg-subtle);
+    font: var(--text-sm)/1.3 var(--font-mono);
+    transition: border-color var(--duration-fast) var(--ease-out),
+                background var(--duration-fast) var(--ease-out);
+  }
+  .fmt:hover {
+    border-color: var(--accent);
+    background: var(--bg-elevated);
+  }
+  .fmt .k {
+    color: var(--text-muted);
+    min-width: 3.8rem;
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .fmt .v {
+    color: var(--text-primary);
+    user-select: all;
+    flex: 1;
+    font-variant-numeric: tabular-nums;
+    word-break: break-all;
+  }
+  .fmt .copy-hint {
+    font-family: var(--font-sans);
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    flex-shrink: 0;
+  }
+
+  .picker-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    align-items: center;
+    margin-top: var(--space-4);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .sliders {
+    margin-top: var(--space-4);
+    display: grid;
+    gap: 0.65rem;
+  }
+  .sl {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+  .sl label {
+    min-width: 5.5rem;
+    font-size: var(--text-xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+  }
+  .sl input[type=range] {
+    flex: 1;
+    min-width: 0;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  .sl output {
+    min-width: 3.2rem;
+    text-align: right;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: var(--text-sm);
+    color: var(--text-primary);
+  }
+
+  .pal {
+    margin-top: var(--space-5);
+  }
+  .pal:first-child {
+    margin-top: 0;
+  }
+  .pal h4 {
+    font-size: var(--text-xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    margin-bottom: var(--space-2);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-2);
+    flex-wrap: wrap;
+  }
+  .pal-actions {
+    display: inline-flex;
+    gap: 0.35rem;
+    align-items: center;
+  }
+  .swatches {
+    display: flex;
+    gap: 0.55rem;
+    flex-wrap: wrap;
+  }
+  .sw {
+    width: 88px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-subtle);
+    overflow: hidden;
+    cursor: pointer;
+    box-shadow: var(--shadow-xs);
+    background: var(--bg-elevated);
+    transition: transform var(--duration-fast) var(--ease-out),
+                border-color var(--duration-fast) var(--ease-out);
+  }
+  .sw:hover {
+    border-color: var(--accent);
+    transform: translateY(-1px);
+  }
+  /* Swatch color block — override core pill .chip styling */
+  .sw .chip {
+    display: block;
+    height: 58px;
+    font-size: inherit;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    color: inherit;
+    white-space: normal;
+  }
+  .sw .lab {
+    font: 0.74rem/1.35 var(--font-mono);
+    text-align: center;
+    padding: 0.28rem 0;
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    border-top: 1px solid var(--border-subtle);
+  }
+  .savebtn, .copybtn {
+    border: 1px solid var(--border-default);
+    background: var(--bg-elevated);
+    color: var(--accent-text);
+    border-radius: var(--radius-sm);
+    padding: 0.24rem 0.62rem;
+    cursor: pointer;
+    font: inherit;
+    font-size: var(--text-xs);
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: 0;
+    transition: all var(--duration-fast) var(--ease-out);
+  }
+  .savebtn:hover, .copybtn:hover {
+    border-color: var(--accent);
+    background: var(--accent-subtle);
+  }
+
+  /* Contrast Checker */
+  .cc-controls {
+    display: flex;
+    gap: var(--space-4);
+    flex-wrap: wrap;
+    align-items: flex-end;
+  }
+  .cc-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+  .cc-field label {
+    font-size: var(--text-xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+  }
+  .cc-field .pair {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .cc-field input[type=color] {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-sm);
+    padding: 3px;
+  }
+  .cc-field input[type=text] {
+    width: 8.5rem !important;
+    font: 0.92rem var(--font-mono) !important;
+  }
+  .preview {
+    margin-top: var(--space-4);
+    border-radius: var(--radius-md);
+    padding: 1.5rem 1.25rem;
+    border: 1px solid var(--border-default);
+  }
+  .preview .big {
+    font-size: 1.85rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .preview .small {
+    font-size: 0.95rem;
+    margin-top: 0.35rem;
+    line-height: 1.5;
+  }
+  .cc-summary {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3);
+    flex-wrap: wrap;
+    margin-top: var(--space-4);
+  }
+  .ratio {
+    font-size: 2.35rem;
+    font-weight: 700;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    color: var(--text-primary);
+    line-height: 1.1;
+  }
+  .lum-note {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .badges {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-top: var(--space-3);
+  }
+  .badge.pass, .badge.fail {
+    border-radius: var(--radius-full);
+    padding: 0.32rem 0.82rem;
+    font-size: 0.82rem;
+    border: 1px solid transparent;
+  }
+  .badge b {
+    font-weight: 700;
+  }
+  .badge.pass {
+    background: color-mix(in srgb, var(--good) 16%, transparent);
+    color: var(--good);
+    border-color: color-mix(in srgb, var(--good) 32%, transparent);
+  }
+  .badge.fail {
+    background: color-mix(in srgb, var(--bad) 14%, transparent);
+    color: var(--bad);
+    border-color: color-mix(in srgb, var(--bad) 30%, transparent);
+  }
+
+  /* Photo palette extractor */
+  .drop {
+    display: block;
+    border: 2px dashed var(--border-default);
+    border-radius: var(--radius-md);
+    padding: 2rem 1rem;
+    text-align: center;
+    color: var(--text-secondary);
+    background: var(--bg-subtle);
+    cursor: pointer;
+    transition: border-color var(--duration-fast) var(--ease-out),
+                background var(--duration-fast) var(--ease-out);
+  }
+  .drop:hover, .drop.over {
+    border-color: var(--accent);
+    background: var(--accent-subtle);
+  }
+  .drop input {
+    display: none;
+  }
+  .drop b {
+    color: var(--text-primary);
+  }
+  #photoCanvas {
+    max-width: 100%;
+    border-radius: var(--radius-md);
+    margin-top: var(--space-4);
+    display: none;
+    border: 1px solid var(--border-subtle);
+  }
+
+  /* Saved palettes */
+  .saved-item {
+    margin-top: var(--space-4);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--border-subtle);
+  }
+  .saved-item:first-child {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: none;
+  }
+  .saved-item .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-2);
+    margin-bottom: 0.45rem;
+    flex-wrap: wrap;
+  }
+  .saved-item .nm {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+  .del {
+    border: 1px solid var(--danger-border);
+    background: transparent;
+    color: var(--bad);
+    border-radius: var(--radius-sm);
+    padding: 0.22rem 0.55rem;
+    cursor: pointer;
+    font: inherit;
+    font-size: var(--text-xs);
+    font-weight: 500;
+  }
+  .del:hover {
+    background: var(--danger-subtle);
+  }
+  .empty {
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+    padding: var(--space-2) 0;
+  }
+  .hidden {
+    display: none !important;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 1.25rem;
+    right: 1.25rem;
+    z-index: 80;
+    background: var(--ink);
+    color: var(--bg);
+    padding: 0.55rem 0.95rem;
+    border-radius: var(--radius-md);
+    font-size: 0.86rem;
+    font-weight: 500;
+    box-shadow: var(--shadow-lg);
+    opacity: 0;
+    transition: opacity 0.18s var(--ease-out);
+    pointer-events: none;
+  }
+  .toast.show {
+    opacity: 1;
+  }
+</style>
+</head>
+<body>
+<div class="tool-shell wrap">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← suite</a>
+      <div class="app-bar-title">
+        <h1>Color Studio</h1>
+      </div>
+      <div class="app-bar-actions">
+        <button type="button" class="theme-btn icon-btn" id="themeBtn" title="Toggle light/dark theme" aria-label="Toggle light/dark theme">◐</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag">Pick, convert, build palettes, check WCAG contrast, and pull colors from a photo — all offline. Click any color to copy it.</p>
+      <span class="badge badge-accent">100% offline</span>
+    </div>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="Color Studio sections">
+    <button type="button" class="tab on" data-tab="picker" aria-pressed="true">Picker &amp; Palettes</button>
+    <button type="button" class="tab" data-tab="contrast" aria-pressed="false">Contrast</button>
+    <button type="button" class="tab" data-tab="photo" aria-pressed="false">From a Photo</button>
+    <button type="button" class="tab" data-tab="saved" aria-pressed="false">Saved</button>
+  </div>
+
+  <!-- PICKER -->
+  <section id="tab-picker">
+    <div class="card">
+      <div class="picker-row">
+        <div class="picker-swatch-col">
+          <input type="color" id="colorInput" value="#2f6f6a" aria-label="Pick a color">
+          <input type="text" class="hex-quick" id="hexInput" value="#2f6f6a" aria-label="Hex color code" spellcheck="false" autocomplete="off">
+        </div>
+        <div class="formats" id="formats"></div>
+      </div>
+      <div class="sliders">
+        <div class="sl"><label for="slH">Hue</label><input type="range" id="slH" min="0" max="360" step="1"><output id="outH"></output></div>
+        <div class="sl"><label for="slS">Saturation</label><input type="range" id="slS" min="0" max="100" step="1"><output id="outS"></output></div>
+        <div class="sl"><label for="slL">Lightness</label><input type="range" id="slL" min="0" max="100" step="1"><output id="outL"></output></div>
+      </div>
+      <div class="picker-toolbar">
+        <button type="button" class="btn btn-sm ghost" id="randomColorBtn">Random color</button>
+        <button type="button" class="btn btn-sm ghost" id="sendFgBtn">Use as Contrast text</button>
+        <button type="button" class="btn btn-sm ghost" id="sendBgBtn">Use as Contrast background</button>
+      </div>
+    </div>
+
+    <div class="card" id="palettes"></div>
+  </section>
+
+  <!-- CONTRAST -->
+  <section id="tab-contrast" class="hidden">
+    <div class="card">
+      <div class="cc-controls">
+        <div class="cc-field">
+          <label for="fgHex">Text color</label>
+          <div class="pair">
+            <input type="color" id="fgColor" value="#23282e" aria-label="Text color picker">
+            <input type="text" id="fgHex" value="#23282e" aria-label="Text color hex value" spellcheck="false" autocomplete="off">
+          </div>
+        </div>
+        <button type="button" class="btn btn-sm ghost" id="swapContrastBtn" title="Swap foreground and background colors">⇄ Swap FG / BG</button>
+        <div class="cc-field">
+          <label for="bgHex">Background color</label>
+          <div class="pair">
+            <input type="color" id="bgColor" value="#f5f3ee" aria-label="Background color picker">
+            <input type="text" id="bgHex" value="#f5f3ee" aria-label="Background color hex value" spellcheck="false" autocomplete="off">
+          </div>
+        </div>
+        <button type="button" class="btn btn-sm ghost hidden" id="suggestAaBtn" title="Adjust text lightness to meet WCAG AA (4.5:1)">Fix to AA (4.5:1)</button>
+      </div>
+      <div class="preview" id="ccPreview">
+        <div class="big">Big quick fox</div>
+        <div class="small">The small print jumps over the lazy dog, again and again.</div>
+      </div>
+      <div class="cc-summary">
+        <div class="ratio" id="ccRatio">—</div>
+        <div class="lum-note" id="lumReadout"></div>
+      </div>
+      <div class="badges" id="ccBadges"></div>
+    </div>
+  </section>
+
+  <!-- PHOTO -->
+  <section id="tab-photo" class="hidden">
+    <div class="card">
+      <label class="drop" id="drop" role="button" tabindex="0" aria-label="Choose an image file, or drop one here">
+        <input type="file" id="fileInput" accept="image/*">
+        <div><b>Drop an image here</b> or click to choose one.</div>
+        <div style="font-size:var(--text-xs);margin-top:0.35rem;color:var(--text-muted)">It never leaves your machine — all processing is local.</div>
+      </label>
+      <canvas id="photoCanvas"></canvas>
+      <div id="photoPal" class="pal hidden">
+        <h4>
+          <span>Dominant colors</span>
+          <span class="pal-actions">
+            <button type="button" class="copybtn" id="copyPhotoCss">Copy CSS</button>
+            <button type="button" class="savebtn" id="savePhotoPal">Save palette</button>
+          </span>
+        </h4>
+        <div class="swatches" id="photoSwatches"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SAVED -->
+  <section id="tab-saved" class="hidden">
+    <div class="card" id="savedWrap"></div>
+  </section>
+
+  <footer>No network — everything happens on your machine. Contrast ratios use the WCAG 2.1 relative-luminance formula.</footer>
+</div>
+
+<div class="toast" id="toast">Copied</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+
+Suite.theme.init();
+
+/* a11y helper: make a clickable div reachable and operable by keyboard */
+function clickable(el, fn, label) {
+  el.tabIndex = 0;
+  el.setAttribute("role", "button");
+  if (label) el.setAttribute("aria-label", label);
+  el.addEventListener("click", fn);
+  el.addEventListener("keydown", e => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); }
+  });
+}
+
+/* ===== tabs ===== */
+const tabButtons = [...document.querySelectorAll(".tab")];
+function activateTab(tabId) {
+  tabButtons.forEach(x => {
+    const on = x.dataset.tab === tabId;
+    x.classList.toggle("on", on);
+    x.setAttribute("aria-pressed", String(on));
+  });
+  ["picker", "contrast", "photo", "saved"].forEach(id =>
+    document.getElementById("tab-" + id).classList.toggle("hidden", id !== tabId));
+  if (tabId === "saved") renderSaved();
+}
+tabButtons.forEach((t, idx) => {
+  t.addEventListener("click", () => activateTab(t.dataset.tab));
+  t.addEventListener("keydown", e => {
+    let next = -1;
+    if (e.key === "ArrowRight") next = (idx + 1) % tabButtons.length;
+    else if (e.key === "ArrowLeft") next = (idx - 1 + tabButtons.length) % tabButtons.length;
+    else if (e.key === "Home") next = 0;
+    else if (e.key === "End") next = tabButtons.length - 1;
+    if (next >= 0) {
+      e.preventDefault();
+      tabButtons[next].focus();
+      activateTab(tabButtons[next].dataset.tab);
+    }
+  });
+});
+
+/* ===== toast + copy ===== */
+const toastEl = Suite.liveRegion(document.getElementById("toast"));
+let toastTimer;
+function toast(msg) {
+  toastEl.textContent = msg; toastEl.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1600);
+}
+async function copy(str, customToast) {
+  const msg = customToast || ("Copied " + str);
+  try { await navigator.clipboard.writeText(str); toast(msg); }
+  catch {
+    const ta = document.createElement("textarea");
+    ta.value = str; document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); toast(msg); } catch { toast("Copy failed"); }
+    ta.remove();
+  }
+}
+function hexesToCssVars(name, hexes) {
+  const prefix = String(name || "color").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "color";
+  return hexes.map((h, i) => `--${prefix}-${i + 1}: ${h};`).join("\n");
+}
+
+/* ===== color math ===== */
+function validHex(s) { return /^#?[0-9a-fA-F]{3}([0-9a-fA-F]{3})?$/.test(String(s || "").trim()); }
+function hexToRgb(hex) {
+  hex = String(hex || "").replace("#", "").trim();
+  if (hex.length === 3) hex = hex.split("").map(c => c + c).join("");
+  const n = parseInt(hex, 16);
+  return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+}
+function rgbToHex(r, g, b) {
+  return "#" + [r, g, b].map(x => Math.round(Math.max(0, Math.min(255, x))).toString(16).padStart(2, "0")).join("");
+}
+function expandHex(hex) {
+  const rgb = hexToRgb(hex);
+  return rgbToHex(rgb.r, rgb.g, rgb.b);
+}
+function rgbToHsl(r, g, b) {
+  r /= 255; g /= 255; b /= 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b);
+  let h, s, l = (max + min) / 2;
+  if (max === min) { h = s = 0; }
+  else {
+    const d = max - min;
+    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    switch (max) {
+      case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+      case g: h = (b - r) / d + 2; break;
+      default: h = (r - g) / d + 4;
+    }
+    h /= 6;
+  }
+  return { h: h * 360, s: s * 100, l: l * 100 };
+}
+function hslToRgb(h, s, l) {
+  h /= 360; s /= 100; l /= 100;
+  let r, g, b;
+  if (s === 0) { r = g = b = l; }
+  else {
+    const hue2rgb = (p, q, t) => {
+      if (t < 0) t += 1; if (t > 1) t -= 1;
+      if (t < 1 / 6) return p + (q - p) * 6 * t;
+      if (t < 1 / 2) return q;
+      if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+      return p;
+    };
+    const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+    const p = 2 * l - q;
+    r = hue2rgb(p, q, h + 1 / 3); g = hue2rgb(p, q, h); b = hue2rgb(p, q, h - 1 / 3);
+  }
+  return { r: r * 255, g: g * 255, b: b * 255 };
+}
+function rgbToOklch(r, g, b) {
+  const lin = c => { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+  const R = lin(r), G = lin(g), B = lin(b);
+  const l = 0.4122214708 * R + 0.5363325363 * G + 0.0514459929 * B;
+  const m = 0.2119034982 * R + 0.6806995451 * G + 0.1073969566 * B;
+  const s = 0.0883024619 * R + 0.2817188376 * G + 0.6299787005 * B;
+  const l_ = Math.cbrt(l), m_ = Math.cbrt(m), s_ = Math.cbrt(s);
+  const L = 0.2104542553 * l_ + 0.7936177850 * m_ - 0.0040720468 * s_;
+  const a = 1.9779984951 * l_ - 2.4285922050 * m_ + 0.4505937099 * s_;
+  const bb = 0.0259040371 * l_ + 0.7827717662 * m_ - 0.8086757660 * s_;
+  const C = Math.sqrt(a * a + bb * bb);
+  let H = Math.atan2(bb, a) * 180 / Math.PI; if (H < 0) H += 360;
+  return { L, C, h: H };
+}
+
+/* ===== picker state ===== */
+let base = hexToRgb("#2f6f6a"); // {r,g,b}
+const colorInput = document.getElementById("colorInput");
+const hexInput = document.getElementById("hexInput");
+const formatsEl = document.getElementById("formats");
+const slH = document.getElementById("slH"), slS = document.getElementById("slS"), slL = document.getElementById("slL");
+const outH = document.getElementById("outH"), outS = document.getElementById("outS"), outL = document.getElementById("outL");
+
+function fmtRow(key, val) {
+  const row = document.createElement("div");
+  row.className = "fmt";
+  row.title = "Click to copy";
+  const k = document.createElement("span"); k.className = "k"; k.textContent = key;
+  const v = document.createElement("span"); v.className = "v"; v.textContent = val;
+  row.append(k, v);
+  clickable(row, () => copy(val), "Copy " + key + " value " + val);
+  return row;
+}
+function renderFormats() {
+  const { r, g, b } = base;
+  const hex = rgbToHex(r, g, b);
+  const hsl = rgbToHsl(r, g, b);
+  const ok = rgbToOklch(r, g, b);
+  formatsEl.textContent = "";
+  formatsEl.append(
+    fmtRow("HEX", hex),
+    fmtRow("RGB", `rgb(${Math.round(r)}, ${Math.round(g)}, ${Math.round(b)})`),
+    fmtRow("HSL", `hsl(${Math.round(hsl.h)}, ${Math.round(hsl.s)}%, ${Math.round(hsl.l)}%)`),
+    fmtRow("OKLCH", `oklch(${(ok.L).toFixed(3)} ${(ok.C).toFixed(3)} ${ok.h.toFixed(1)})`),
+  );
+}
+function syncFromBase(updateSliders = true, updateHexField = true) {
+  const hex = rgbToHex(base.r, base.g, base.b);
+  colorInput.value = hex;
+  if (updateHexField) hexInput.value = hex;
+  const hsl = rgbToHsl(base.r, base.g, base.b);
+  if (updateSliders) {
+    slH.value = Math.round(hsl.h); slS.value = Math.round(hsl.s); slL.value = Math.round(hsl.l);
+  }
+  outH.textContent = Math.round(hsl.h) + "°";
+  outS.textContent = Math.round(hsl.s) + "%";
+  outL.textContent = Math.round(hsl.l) + "%";
+  renderFormats();
+  renderPalettes();
+}
+colorInput.addEventListener("input", () => { base = hexToRgb(colorInput.value); syncFromBase(true, true); });
+hexInput.addEventListener("input", () => {
+  if (validHex(hexInput.value)) {
+    base = hexToRgb(hexInput.value);
+    syncFromBase(true, false);
+  }
+});
+hexInput.addEventListener("change", () => {
+  hexInput.value = rgbToHex(base.r, base.g, base.b);
+});
+function fromSliders() {
+  base = hslToRgb(+slH.value, +slS.value, +slL.value);
+  syncFromBase(false, true);
+}
+[slH, slS, slL].forEach(s => s.addEventListener("input", fromSliders));
+
+document.getElementById("randomColorBtn").addEventListener("click", () => {
+  const arr = new Uint8Array(3);
+  crypto.getRandomValues(arr);
+  base = { r: arr[0], g: arr[1], b: arr[2] };
+  syncFromBase(true, true);
+});
+document.getElementById("sendFgBtn").addEventListener("click", () => {
+  const hex = rgbToHex(base.r, base.g, base.b);
+  fgColor.value = hex; fgHex.value = hex;
+  updateContrast();
+  activateTab("contrast");
+  toast("Set Contrast text to " + hex);
+});
+document.getElementById("sendBgBtn").addEventListener("click", () => {
+  const hex = rgbToHex(base.r, base.g, base.b);
+  bgColor.value = hex; bgHex.value = hex;
+  updateContrast();
+  activateTab("contrast");
+  toast("Set Contrast background to " + hex);
+});
+
+/* ===== palettes ===== */
+function swatch(rgb) {
+  const hex = rgbToHex(rgb.r, rgb.g, rgb.b);
+  const el = document.createElement("div");
+  el.className = "sw"; el.title = "Click to copy " + hex;
+  const chip = document.createElement("div"); chip.className = "chip"; chip.style.background = hex;
+  const lab = document.createElement("div"); lab.className = "lab"; lab.textContent = hex;
+  el.append(chip, lab);
+  clickable(el, () => copy(hex), "Copy " + hex);
+  return el;
+}
+function withHue(baseHsl, dh) {
+  return hslToRgb((baseHsl.h + dh + 360) % 360, baseHsl.s, baseHsl.l);
+}
+function paletteSet() {
+  const hsl = rgbToHsl(base.r, base.g, base.b);
+  const shades = [];
+  for (let i = 0; i < 5; i++) shades.push(hslToRgb(hsl.h, hsl.s, 15 + i * 17.5));
+  return {
+    "Complementary": [base, withHue(hsl, 180)],
+    "Analogous": [withHue(hsl, -30), base, withHue(hsl, 30)],
+    "Triadic": [base, withHue(hsl, 120), withHue(hsl, 240)],
+    "Split-Complementary": [base, withHue(hsl, 150), withHue(hsl, 210)],
+    "Shades": shades,
+  };
+}
+function renderPalettes() {
+  const wrap = document.getElementById("palettes");
+  wrap.textContent = "";
+  const sets = paletteSet();
+  for (const [name, colors] of Object.entries(sets)) {
+    const hexes = colors.map(c => rgbToHex(c.r, c.g, c.b));
+    const pal = document.createElement("div"); pal.className = "pal";
+    const h = document.createElement("h4");
+    const sp = document.createElement("span"); sp.textContent = name;
+    const acts = document.createElement("span"); acts.className = "pal-actions";
+    const cpBtn = document.createElement("button"); cpBtn.type = "button"; cpBtn.className = "copybtn"; cpBtn.textContent = "Copy CSS";
+    cpBtn.setAttribute("aria-label", "Copy " + name + " palette as CSS variables");
+    cpBtn.addEventListener("click", () => copy(hexesToCssVars(name, hexes), "Copied " + name + " CSS"));
+    const save = document.createElement("button"); save.type = "button"; save.className = "savebtn"; save.textContent = "Save";
+    save.setAttribute("aria-label", "Save " + name + " palette");
+    save.addEventListener("click", () => savePalette(name, hexes));
+    acts.append(cpBtn, save);
+    h.append(sp, acts);
+    const sws = document.createElement("div"); sws.className = "swatches";
+    colors.forEach(c => sws.append(swatch(c)));
+    pal.append(h, sws);
+    wrap.append(pal);
+  }
+}
+
+/* ===== saved palettes (localStorage) ===== */
+const SKEY = "suite.color.palettes";
+function loadSaved() { const v = Suite.store.get(SKEY); return Array.isArray(v) ? v : []; }
+function saveSaved(a) { Suite.store.set(SKEY, a); }
+function savePalette(name, hexes) {
+  const all = loadSaved();
+  all.unshift({ name, colors: hexes, t: Date.now() });
+  saveSaved(all);
+  toast("Saved “" + name + "”");
+}
+function renderSaved() {
+  const wrap = document.getElementById("savedWrap");
+  wrap.textContent = "";
+  const all = loadSaved();
+  if (!all.length) {
+    const p = document.createElement("p"); p.className = "empty";
+    p.textContent = "No saved palettes yet. Save one from the Picker or a Photo.";
+    wrap.append(p); return;
+  }
+  all.forEach((pal, idx) => {
+    const item = document.createElement("div"); item.className = "saved-item";
+    const row = document.createElement("div"); row.className = "row";
+    const nm = document.createElement("span"); nm.className = "nm";
+    nm.textContent = pal.name + " · " + new Date(pal.t).toLocaleDateString();
+    const acts = document.createElement("span"); acts.className = "pal-actions";
+    const cpBtn = document.createElement("button"); cpBtn.type = "button"; cpBtn.className = "copybtn"; cpBtn.textContent = "Copy CSS";
+    cpBtn.setAttribute("aria-label", "Copy saved palette " + pal.name + " as CSS");
+    cpBtn.addEventListener("click", () => copy(hexesToCssVars(pal.name, pal.colors), "Copied " + pal.name + " CSS"));
+    const del = document.createElement("button"); del.type = "button"; del.className = "del"; del.textContent = "Delete";
+    del.setAttribute("aria-label", "Delete saved palette " + pal.name);
+    del.addEventListener("click", () => { const a = loadSaved(); a.splice(idx, 1); saveSaved(a); renderSaved(); });
+    acts.append(cpBtn, del);
+    row.append(nm, acts);
+    const sws = document.createElement("div"); sws.className = "swatches";
+    pal.colors.forEach(hex => sws.append(swatch(hexToRgb(hex))));
+    item.append(row, sws);
+    wrap.append(item);
+  });
+}
+
+/* ===== contrast checker ===== */
+function relLum(r, g, b) {
+  const f = c => { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+  return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+}
+function contrastRatio(c1, c2) {
+  const l1 = relLum(c1.r, c1.g, c1.b), l2 = relLum(c2.r, c2.g, c2.b);
+  const hi = Math.max(l1, l2), lo = Math.min(l1, l2);
+  return (hi + 0.05) / (lo + 0.05);
+}
+const fgColor = document.getElementById("fgColor"), bgColor = document.getElementById("bgColor");
+const fgHex = document.getElementById("fgHex"), bgHex = document.getElementById("bgHex");
+const ccRatioEl = Suite.liveRegion(document.getElementById("ccRatio"));
+const lumReadout = document.getElementById("lumReadout");
+const suggestAaBtn = document.getElementById("suggestAaBtn");
+
+function findNearestAaHex(fg, bg) {
+  const hsl = rgbToHsl(fg.r, fg.g, fg.b);
+  let bestHex = null, bestDist = Infinity;
+  for (let l = 0; l <= 100; l++) {
+    const cand = hslToRgb(hsl.h, hsl.s, l);
+    if (contrastRatio(cand, bg) >= 4.5) {
+      const dist = Math.abs(l - hsl.l);
+      if (dist < bestDist) {
+        bestDist = dist;
+        bestHex = rgbToHex(cand.r, cand.g, cand.b);
+      }
+    }
+  }
+  return bestHex;
+}
+
+function updateContrast() {
+  const fg = hexToRgb(fgColor.value), bg = hexToRgb(bgColor.value);
+  const prev = document.getElementById("ccPreview");
+  prev.style.background = rgbToHex(bg.r, bg.g, bg.b);
+  prev.style.color = rgbToHex(fg.r, fg.g, fg.b);
+  const ratio = contrastRatio(fg, bg);
+  ccRatioEl.textContent = ratio.toFixed(2) + " : 1";
+  const fgL = relLum(fg.r, fg.g, fg.b), bgL = relLum(bg.r, bg.g, bg.b);
+  lumReadout.textContent = `Luminance: text ${fgL.toFixed(3)} · bg ${bgL.toFixed(3)}`;
+  suggestAaBtn.classList.toggle("hidden", ratio >= 4.5);
+  const badges = document.getElementById("ccBadges");
+  badges.textContent = "";
+  const tests = [
+    ["AA · normal text", ratio >= 4.5],
+    ["AA · large text", ratio >= 3],
+    ["AAA · normal text", ratio >= 7],
+    ["AAA · large text", ratio >= 4.5],
+  ];
+  for (const [label, pass] of tests) {
+    const b = document.createElement("span");
+    b.className = "badge " + (pass ? "pass" : "fail");
+    const strong = document.createElement("b"); strong.textContent = pass ? "PASS " : "FAIL ";
+    b.append(strong, document.createTextNode(label));
+    badges.append(b);
+  }
+}
+fgColor.addEventListener("input", () => { fgHex.value = fgColor.value; updateContrast(); });
+bgColor.addEventListener("input", () => { bgHex.value = bgColor.value; updateContrast(); });
+fgHex.addEventListener("input", () => {
+  if (validHex(fgHex.value)) { fgColor.value = expandHex(fgHex.value); updateContrast(); }
+});
+bgHex.addEventListener("input", () => {
+  if (validHex(bgHex.value)) { bgColor.value = expandHex(bgHex.value); updateContrast(); }
+});
+document.getElementById("swapContrastBtn").addEventListener("click", () => {
+  const f = fgColor.value, b = bgColor.value;
+  fgColor.value = b; fgHex.value = b;
+  bgColor.value = f; bgHex.value = f;
+  updateContrast();
+});
+suggestAaBtn.addEventListener("click", () => {
+  const fg = hexToRgb(fgColor.value), bg = hexToRgb(bgColor.value);
+  const fixed = findNearestAaHex(fg, bg);
+  if (fixed) {
+    fgColor.value = fixed; fgHex.value = fixed;
+    updateContrast();
+    toast("Adjusted text to " + fixed);
+  }
+});
+
+/* ===== colors from a photo (median cut) ===== */
+function channelRange(bucket) {
+  let best = { ch: 0, range: -1 };
+  for (let ch = 0; ch < 3; ch++) {
+    let mn = 255, mx = 0;
+    for (const px of bucket) { if (px[ch] < mn) mn = px[ch]; if (px[ch] > mx) mx = px[ch]; }
+    if (mx - mn > best.range) best = { ch, range: mx - mn };
+  }
+  return best;
+}
+function avgColor(bucket) {
+  let r = 0, g = 0, b = 0;
+  for (const px of bucket) { r += px[0]; g += px[1]; b += px[2]; }
+  const n = bucket.length;
+  return { r: r / n, g: g / n, b: b / n };
+}
+function medianCut(pixels, count) {
+  let buckets = [pixels];
+  while (buckets.length < count) {
+    let best = -1, bestRange = -1, bestCh = 0;
+    buckets.forEach((bk, idx) => {
+      if (bk.length < 2) return;
+      const cr = channelRange(bk);
+      if (cr.range > bestRange) { bestRange = cr.range; best = idx; bestCh = cr.ch; }
+    });
+    if (best < 0) break;
+    const bk = buckets[best];
+    bk.sort((a, b) => a[bestCh] - b[bestCh]);
+    const mid = bk.length >> 1;
+    buckets.splice(best, 1, bk.slice(0, mid), bk.slice(mid));
+  }
+  return buckets.filter(b => b.length).map(avgColor);
+}
+const canvas = document.getElementById("photoCanvas");
+const drop = document.getElementById("drop");
+const fileInput = document.getElementById("fileInput");
+const photoSwatchesEl = Suite.liveRegion(document.getElementById("photoSwatches"));
+function handleImage(file) {
+  if (!file || !file.type.startsWith("image/")) { toast("That’s not an image"); return; }
+  /* Decode with createImageBitmap rather than an <img> holding an object URL: the
+     generated CSP is img-src 'self' data:, which refuses blob: URLs, so an <img>
+     could never load a dropped file (verified from file:// and when hosted). A
+     bitmap is not an image-source fetch, and it leaves the canvas untainted, so the
+     getImageData sampling below still works. */
+  createImageBitmap(file).then(bmp => {
+    const maxW = 160;
+    const scale = Math.min(1, maxW / bmp.width);
+    const w = Math.max(1, Math.round(bmp.width * scale));
+    const h = Math.max(1, Math.round(bmp.height * scale));
+    canvas.width = w; canvas.height = h;
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(bmp, 0, 0, w, h);
+    bmp.close();
+    canvas.style.display = "block";
+    const data = ctx.getImageData(0, 0, w, h).data;
+    const pixels = [];
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i + 3] < 125) continue; // skip transparent
+      pixels.push([data[i], data[i + 1], data[i + 2]]);
+    }
+    if (!pixels.length) { toast("No opaque pixels found"); return; }
+    const colors = medianCut(pixels, 6);
+    colors.sort((a, b) => relLum(a.r, a.g, a.b) - relLum(b.r, b.g, b.b));
+    const pal = document.getElementById("photoPal");
+    photoSwatchesEl.textContent = "";
+    colors.forEach(c => photoSwatchesEl.append(swatch(c)));
+    pal.classList.remove("hidden");
+    pal.dataset.hexes = JSON.stringify(colors.map(c => rgbToHex(c.r, c.g, c.b)));
+  }).catch(() => toast("Could not read that image"));
+}
+fileInput.addEventListener("change", () => handleImage(fileInput.files[0]));
+drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("over"); });
+drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+drop.addEventListener("drop", e => {
+  e.preventDefault(); drop.classList.remove("over");
+  if (e.dataTransfer.files.length) handleImage(e.dataTransfer.files[0]);
+});
+drop.addEventListener("keydown", e => {
+  if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInput.click(); }
+});
+document.getElementById("savePhotoPal").addEventListener("click", () => {
+  const hexes = JSON.parse(document.getElementById("photoPal").dataset.hexes || "[]");
+  if (hexes.length) savePalette("From photo", hexes);
+});
+document.getElementById("copyPhotoCss").addEventListener("click", () => {
+  const hexes = JSON.parse(document.getElementById("photoPal").dataset.hexes || "[]");
+  if (hexes.length) copy(hexesToCssVars("photo", hexes), "Copied photo CSS");
+});
+
+/* ===== init ===== */
+syncFromBase(true, true);
+updateContrast();
+</script>
+</body>
+</html>

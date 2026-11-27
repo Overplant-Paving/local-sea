@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wildfire Watchboard · Local Suite</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  /* tool accents: fire / containment (3-layer, same pattern as core).
+     Phase 4 a11y: light --fire nudged #c94f2b -> #c74e2b (the bold acreage figure sat
+     at 4.46:1, a hair under WCAG AA 4.5); --stale / --errsoft are theme-split status
+     colors (single hexes failed AA in one theme). */
+  :root{ --fire:#c74e2b; --fire-soft:#f3e2d8; --contain:#3a7d44; --stale:#986424; --errsoft:#b65b37; }
+  @media (prefers-color-scheme:dark){
+    :root{ --fire:#e07a54; --fire-soft:#2e2019; --contain:#7dc487; --stale:#c07f2d; --errsoft:#c6704e; }
+  }
+  :root[data-theme="light"]{ --fire:#c74e2b; --fire-soft:#f3e2d8; --contain:#3a7d44; --stale:#986424; --errsoft:#b65b37; }
+  :root[data-theme="dark"]{ --fire:#e07a54; --fire-soft:#2e2019; --contain:#7dc487; --stale:#c07f2d; --errsoft:#c6704e; }
+
+  .toolbar-card{background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:var(--radius-lg);
+    padding:.9rem 1.05rem;box-shadow:var(--shadow-xs);margin-bottom:.9rem;display:flex;flex-direction:column;gap:.75rem}
+  .locbar{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;font-size:.88rem;color:var(--text-secondary)}
+  .locbar b{color:var(--text-primary);font-weight:600}
+  .linkbtn{background:none;border:none;color:var(--accent);cursor:pointer;font-size:.84rem;padding:0;text-decoration:underline}
+
+  .controls{display:flex;gap:.9rem;flex-wrap:wrap;align-items:flex-end;padding-top:.55rem;border-top:1px solid var(--border-subtle)}
+  .ctl{display:flex;flex-direction:column;gap:.28rem}
+  .ctl label{font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text-secondary);font-weight:600}
+  .ctl .val{color:var(--accent);font-weight:650;font-variant-numeric:tabular-nums}
+  select{padding:.38rem .6rem;border:1px solid var(--border-subtle);border-radius:var(--radius-md);background:var(--surface-2);color:var(--text-primary);font-size:.84rem}
+  input[type=range]{width:170px;accent-color:var(--accent)}
+  .ctl-search{flex:1;min-width:170px}
+  .ctl-search input[type=search]{width:100%;padding:.38rem .65rem;border:1px solid var(--border-subtle);
+    border-radius:var(--radius-md);background:var(--surface-2);color:var(--text-primary);font-size:.84rem}
+  .preset-row{display:flex;gap:.35rem;flex-wrap:wrap;align-items:center}
+  .chip-btn{background:var(--surface-2);border:1px solid var(--border-subtle);color:var(--text-secondary);
+    border-radius:var(--radius-pill);padding:.18rem .55rem;font-size:.73rem;font-weight:500;cursor:pointer;font-variant-numeric:tabular-nums}
+  .chip-btn:hover,.chip-btn.active{border-color:var(--accent);color:var(--text-primary);background:var(--surface-3)}
+
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem;margin:0 0 .9rem}
+  @media(max-width:600px){.stats{grid-template-columns:1fr}}
+  .stat{background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:var(--radius-md);
+    padding:.7rem .85rem;box-shadow:var(--shadow-xs)}
+  .stat b{font-size:1.45rem;display:block;line-height:1.15;color:var(--fire);font-variant-numeric:tabular-nums;font-weight:700}
+  .stat span{font-size:.72rem;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+
+  .list{display:flex;flex-direction:column;gap:.65rem}
+  .fire{background:var(--bg-elevated);border:1px solid var(--border-subtle);border-left:4px solid var(--fire);
+    border-radius:var(--radius-lg);padding:.85rem 1.05rem;box-shadow:var(--shadow-xs);
+    display:grid;grid-template-columns:1fr auto;gap:.6rem 1rem;align-items:start;
+    transition:border-color var(--dur-fast),box-shadow var(--dur-fast)}
+  .fire:hover{border-color:var(--border-strong);border-left-color:var(--fire);box-shadow:var(--shadow-sm)}
+  .fire.contained{border-left-color:var(--contain)}
+  .fire h3{font-size:1rem;font-weight:650;color:var(--text-primary)}
+  .fire .sub{font-size:.78rem;color:var(--text-secondary);margin-top:.15rem;font-variant-numeric:tabular-nums}
+  .fire .desc{font-size:.8rem;color:var(--text-secondary);margin-top:.3rem;line-height:1.4}
+  .fire .facts{display:flex;gap:1.4rem;margin-top:.55rem;flex-wrap:wrap}
+  .fact b{font-size:1.15rem;display:block;line-height:1.1;font-variant-numeric:tabular-nums;font-weight:700}
+  .fact span{font-size:.66rem;text-transform:uppercase;letter-spacing:.05em;color:var(--text-secondary);font-weight:600}
+  .fact .acres{color:var(--fire)}
+  .contain-wrap{margin-top:.5rem;max-width:340px}
+  .contain-bar{height:7px;border-radius:5px;background:var(--surface-2);border:1px solid var(--border-subtle);overflow:hidden}
+  .contain-bar>div{height:100%;background:var(--contain);border-radius:5px}
+  .contain-lbl{font-size:.71rem;color:var(--text-secondary);margin-top:.2rem;font-variant-numeric:tabular-nums}
+  .fire .dist{text-align:right;white-space:nowrap;background:var(--surface-2);border:1px solid var(--border-subtle);
+    border-radius:var(--radius-md);padding:.4rem .65rem}
+  .fire .dist b{font-size:1.3rem;color:var(--text-primary);display:block;line-height:1.1;font-variant-numeric:tabular-nums;font-weight:700}
+  .fire .dist span{font-size:.66rem;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+  .badge-rx{display:inline-block;font-size:.62rem;font-weight:700;color:var(--text-secondary);border:1px solid var(--border-subtle);
+    background:var(--surface-2);border-radius:6px;padding:.05rem .38rem;margin-left:.45rem;vertical-align:1px;letter-spacing:.03em;text-transform:uppercase}
+  .msg{padding:2.4rem 1rem;text-align:center;color:var(--text-secondary);
+    background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:var(--radius-lg);box-shadow:var(--shadow-xs)}
+  .msg .big{font-size:1.12rem;font-weight:650;color:var(--text-primary);margin-bottom:.38rem}
+  .msg.calm .big{color:var(--contain)}
+  .stamp{font-size:.76rem;color:var(--text-secondary);margin-left:auto;font-variant-numeric:tabular-nums}
+  .stamp.err{color:var(--stale);font-weight:500}
+  footer{margin-top:2.4rem;font-size:.8rem;padding-top:1rem;color:var(--text-secondary);border-top:1px solid var(--border-subtle)}
+  .setup{max-width:460px;margin:2rem auto;background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:var(--radius-lg);padding:1.25rem;box-shadow:var(--shadow-sm)}
+  .setup h2{font-size:1.18rem;margin-bottom:.3rem;font-weight:650}
+  .setup p{color:var(--text-secondary);font-size:.88rem;margin-bottom:1rem;line-height:1.45}
+  .setup .row{display:flex;gap:.5rem;margin-bottom:.7rem}
+  .setup input{flex:1}
+  input[type=text]{padding:.5rem .65rem;border:1px solid var(--border-subtle);border-radius:var(--radius-md);background:var(--surface-2);color:var(--text-primary);font-size:.92rem}
+  .btn{border:none;border-radius:var(--radius-md);padding:.52rem .9rem;cursor:pointer;font-size:.88rem;font-weight:600}
+  .btn.primary{background:var(--accent);color:var(--on-accent)}
+  .btn.ghost{background:var(--surface-2);border:1px solid var(--border-subtle);color:var(--text-primary)}
+  .err-inline{color:var(--errsoft);font-size:.82rem;min-height:1.1rem}
+  @media (max-width:640px){
+    .app-bar-top{flex-wrap:wrap;row-gap:.45rem}
+    .app-bar-title{flex:1 1 calc(100% - 90px)}
+    .app-bar-actions{margin-left:auto}
+  }
+</style>
+</head>
+<body>
+<div class="tool-shell tool-shell--wide wrap">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← suite</a>
+      <div class="app-bar-title">
+        <span class="dot" aria-hidden="true"></span>
+        <h1>Wildfire Watchboard</h1>
+      </div>
+      <div class="app-bar-actions">
+        <button class="btn btn-sm" id="refreshBtn" type="button" title="Refresh active incidents (R)">↻ Refresh</button>
+        <button class="btn btn-sm" id="copyBtn" type="button" title="Copy wildfire summary">⎘ Copy summary</button>
+        <button class="theme-btn icon-btn" id="themeBtn" type="button" title="Toggle light/dark">◐</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag">Active wildfire incidents near you: size, containment, and distance.</p>
+    </div>
+  </header>
+
+  <div id="app"></div>
+
+  <footer>
+    Data: NIFC / WFIGS Interagency Incident Locations (current) · ArcGIS feature service.
+    Refreshes about every 30 minutes; cached locally between visits. Shortcuts: <kbd>/</kbd> search · <kbd>R</kbd> refresh.
+  </footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+
+Suite.theme.init();
+Suite.location.watch();
+
+/* ---------- shared suite helpers ---------- */
+const esc=Suite.esc;
+function getLoc(){ return Suite.location.get(); }
+function setLoc(l){ Suite.location.set(l); }
+function haversineKm(lat1,lon1,lat2,lon2){
+  const R=6371,r=Math.PI/180;
+  const dLa=(lat2-lat1)*r, dLo=(lon2-lon1)*r;
+  const s=Math.sin(dLa/2)**2+Math.cos(lat1*r)*Math.cos(lat2*r)*Math.sin(dLo/2)**2;
+  return 2*R*Math.asin(Math.sqrt(s));
+}
+
+/* ---------- WFIGS endpoint ---------- */
+const WFIGS="https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/WFIGS_Incident_Locations_Current/FeatureServer/0/query";
+const FIELDS="IncidentName,IncidentShortDescription,IncidentTypeCategory,IncidentSize,PercentContained,FireDiscoveryDateTime,POOState,IrwinID";
+const TTL=30*60*1000;
+
+const state={ radius: parseFloat(Suite.store.get("suite.wildfire.radius","250")),
+  sort: Suite.store.get("suite.wildfire.sort")||"dist",
+  search: "",
+  typeFilter: "all",
+  fires:null, stamp:null, error:null };
+let refreshTimer=null;
+const appEl=document.getElementById("app");
+
+/* ---------- first-run location ---------- */
+function parseCoordPair(s){
+  const m=String(s||"").trim().match(/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/);
+  if(!m) return null;
+  const lat=parseFloat(m[1]), lon=parseFloat(m[2]);
+  if(!isFinite(lat)||!isFinite(lon)||lat<-90||lat>90||lon<-180||lon>180) return null;
+  return {lat:+lat.toFixed(4), lon:+lon.toFixed(4), label:`${lat.toFixed(3)}, ${lon.toFixed(3)}`};
+}
+
+function renderSetup(){
+  clearInterval(refreshTimer);
+  const setupHtml=`
+    <div class="setup">
+      <h2>Set your location</h2>
+      <p>The board ranks active fires by distance from you. Enter a 5-digit US ZIP or coordinates (lat, lon), or use your device location.
+         This is saved for the whole suite.</p>
+      <div class="row">
+        <input type="text" id="zip" placeholder="US ZIP (95403) or lat, lon" maxlength="32" aria-label="US ZIP code or coordinates">
+        <button class="btn primary" id="zipBtn">Set</button>
+      </div>
+      <div class="row"><button class="btn ghost" id="geoBtn" style="flex:1">Use my location</button></div>
+      <div class="err-inline" id="setupErr"></div>
+    </div>`;
+  appEl.innerHTML=setupHtml;
+  const zip=document.getElementById("zip");
+  const err=Suite.liveRegion(document.getElementById("setupErr"));
+  document.getElementById("zipBtn").addEventListener("click", async()=>{
+    const z=zip.value.trim(); err.textContent="";
+    const coord=parseCoordPair(z);
+    if(coord){ setLoc(coord); boot(); return; }
+    if(!/^\d{5}$/.test(z)){ err.textContent="Enter a 5-digit ZIP or lat, lon pair."; return; }
+    try{
+      const d=(await Suite.fetchJSON(`https://api.zippopotam.us/us/${z}`)).v;
+      const p=d.places[0];
+      setLoc({lat:parseFloat(p.latitude),lon:parseFloat(p.longitude),label:`${p["place name"]}, ${p["state abbreviation"]}`});
+      boot();
+    }catch(e){ err.textContent="Couldn't find that ZIP. Try another."; }
+  });
+  zip.addEventListener("keydown",e=>{ if(e.key==="Enter") document.getElementById("zipBtn").click(); });
+  document.getElementById("geoBtn").addEventListener("click", ()=>{
+    if(!navigator.geolocation){ err.textContent="Geolocation isn't available here."; return; }
+    err.textContent="Locating…";
+    navigator.geolocation.getCurrentPosition(
+      pos=>{ setLoc({lat:+pos.coords.latitude.toFixed(4),lon:+pos.coords.longitude.toFixed(4),label:"My location"}); boot(); },
+      e=>{ err.textContent="Location denied. Try a ZIP instead (may need http://)."; });
+  });
+}
+
+/* ---------- shell ---------- */
+function renderShell(){
+  const loc=getLoc();
+  const shellHtml=`
+    <div class="toolbar-card">
+      <div class="locbar">
+        <span>Near <b id="locLabel"></b></span>
+        <button class="linkbtn" id="changeLoc">change</button>
+        <div id="stamp" class="stamp"></div>
+      </div>
+      <div class="controls">
+        <div class="ctl">
+          <label for="rad">Within · <span class="val" id="radVal"></span></label>
+          <input type="range" id="rad" min="50" max="800" step="25" value="${esc(String(state.radius))}">
+          <div class="preset-row" aria-label="Radius presets">
+            <button type="button" class="chip-btn" data-rad="100">100 km</button>
+            <button type="button" class="chip-btn" data-rad="250">250 km</button>
+            <button type="button" class="chip-btn" data-rad="500">500 km</button>
+            <button type="button" class="chip-btn" data-rad="800">800 km</button>
+          </div>
+        </div>
+        <div class="ctl">
+          <label for="sortSel">Sort by</label>
+          <select id="sortSel">
+            <option value="dist"${state.sort==="dist"?" selected":""}>Nearest first</option>
+            <option value="size"${state.sort==="size"?" selected":""}>Largest first</option>
+            <option value="new"${state.sort==="new"?" selected":""}>Newest first</option>
+          </select>
+        </div>
+        <div class="ctl">
+          <label for="typeFilter">Incident filter</label>
+          <select id="typeFilter">
+            <option value="all">All incidents</option>
+            <option value="wf">Wildfires only (no Rx)</option>
+            <option value="uncontained">Uncontained (&lt;100%)</option>
+            <option value="large">100+ acres</option>
+          </select>
+        </div>
+        <div class="ctl ctl-search">
+          <label for="fireSearch">Search name / state</label>
+          <input type="search" id="fireSearch" placeholder="e.g. Park, CA…" aria-label="Search fire name or state">
+        </div>
+      </div>
+    </div>
+    <div class="stats" id="stats"></div>
+    <div class="list" id="list"></div>`;
+  appEl.innerHTML=shellHtml;
+  document.getElementById("locLabel").textContent=loc.label;
+  document.getElementById("changeLoc").addEventListener("click", renderSetup);
+  document.getElementById("radVal").textContent=state.radius+" km";
+  Suite.liveRegion(document.getElementById("stats"));
+  Suite.liveRegion(document.getElementById("stamp"));
+  const rad=document.getElementById("rad");
+  const syncRadChips=()=>{
+    appEl.querySelectorAll(".chip-btn[data-rad]").forEach(b=>{
+      b.classList.toggle("active", parseFloat(b.dataset.rad)===state.radius);
+    });
+  };
+  syncRadChips();
+  rad.addEventListener("input", ()=>{
+    state.radius=parseFloat(rad.value);
+    Suite.store.set("suite.wildfire.radius",state.radius);
+    document.getElementById("radVal").textContent=state.radius+" km";
+    syncRadChips();
+    renderData();
+  });
+  appEl.querySelectorAll(".chip-btn[data-rad]").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      rad.value=btn.dataset.rad;
+      rad.dispatchEvent(new Event("input",{bubbles:true}));
+    });
+  });
+  const sortSel=document.getElementById("sortSel");
+  sortSel.addEventListener("change", ()=>{ state.sort=sortSel.value; Suite.store.set("suite.wildfire.sort",state.sort); renderData(); });
+  const tf=document.getElementById("typeFilter");
+  tf.value=state.typeFilter;
+  tf.addEventListener("change", ()=>{ state.typeFilter=tf.value; renderData(); });
+  const fs=document.getElementById("fireSearch");
+  fs.value=state.search;
+  fs.addEventListener("input", ()=>{ state.search=fs.value.trim().toLowerCase(); renderData(); });
+}
+
+/* ---------- load ---------- */
+function mapFires(v,loc){
+  if(Array.isArray(v)){
+    return v.map(f=>({ ...f, dist:(isFinite(f.lat)&&isFinite(f.lon))?haversineKm(loc.lat,loc.lon,f.lat,f.lon):null }));
+  }
+  return (v&&v.features||[]).map(f=>{
+    const p=f.properties||{}, g=f.geometry&&f.geometry.coordinates||[];
+    const lon=g[0], lat=g[1];
+    return {
+      name:p.IncidentName, type:p.IncidentTypeCategory, size:p.IncidentSize,
+      contained:p.PercentContained, discovered:p.FireDiscoveryDateTime,
+      state:p.POOState, desc:p.IncidentShortDescription, irwin:p.IrwinID,
+      lat,lon, dist:(isFinite(lat)&&isFinite(lon))?haversineKm(loc.lat,loc.lon,lat,lon):null
+    };
+  });
+}
+function fireCacheKey(loc){
+  return "wildfire." + loc.lat.toFixed(3) + "_" + loc.lon.toFixed(3);
+}
+
+async function load(force=false){
+  const loc=getLoc(); if(!loc) return;
+  const cacheKey=fireCacheKey(loc);
+  const cached=Suite.store.get("suite.cache."+cacheKey);
+  if(cached && typeof cached==="object" && "v" in cached){
+    state.fires=mapFires(cached.v,loc); state.stamp=cached.t; state.error=null; renderData();
+  }
+  try{
+    const dLat=8, dLon=8/Math.max(0.3,Math.cos(loc.lat*Math.PI/180));
+    const geom=`${(loc.lon-dLon).toFixed(3)},${(loc.lat-dLat).toFixed(3)},${(loc.lon+dLon).toFixed(3)},${(loc.lat+dLat).toFixed(3)}`;
+    const url=`${WFIGS}?where=1%3D1&outFields=${encodeURIComponent(FIELDS)}&geometry=${encodeURIComponent(geom)}`+
+      `&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outSR=4326&f=geojson&resultRecordCount=1000`;
+    const r=await Suite.fetchJSON(url,{cacheKey, ttl:force?0:TTL});
+    state.fires=mapFires(r.v,loc); state.stamp=r.t;
+    state.error=r.stale ? "offline — showing cached data" : null;
+    renderData();
+  }catch(e){
+    state.error=e.message||String(e);
+    if(!state.fires) renderData(); else renderStamp();
+  }
+}
+
+/* ---------- render ---------- */
+function renderStamp(){
+  const el=document.getElementById("stamp"); if(!el) return;
+  let s=state.stamp?`Data from ${new Date(state.stamp).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}`:"";
+  if(state.error){ el.className="stamp err"; el.textContent=(s?s+" · ":"")+"connection issue: "+state.error; }
+  else{ el.className="stamp"; el.textContent=s; }
+}
+function isRx(f){ return /\bRX\b|prescribed/i.test((f.name||"")+" "+(f.type||"")); }
+function fmtDate(ms){ if(!ms) return "unknown"; const d=new Date(ms); return d.toLocaleDateString([], {month:"short",day:"numeric",year:"numeric"}); }
+
+function filteredFires(){
+  if(!state.fires) return [];
+  let fires=state.fires.filter(f=>f.dist!=null && f.dist<=state.radius);
+  if(state.typeFilter==="wf") fires=fires.filter(f=>!isRx(f));
+  else if(state.typeFilter==="uncontained") fires=fires.filter(f=>!(f.contained!=null && f.contained>=100));
+  else if(state.typeFilter==="large") fires=fires.filter(f=>(f.size||0)>=100);
+  if(state.search){
+    fires=fires.filter(f=>{
+      const hay=`${f.name||""} ${f.state||""} ${f.desc||""}`.toLowerCase();
+      return hay.includes(state.search);
+    });
+  }
+  if(state.sort==="dist") fires.sort((a,b)=>a.dist-b.dist);
+  else if(state.sort==="size") fires.sort((a,b)=>(b.size||0)-(a.size||0));
+  else fires.sort((a,b)=>(b.discovered||0)-(a.discovered||0));
+  return fires;
+}
+
+function renderData(){
+  const listEl=document.getElementById("list"); if(!listEl) return;
+  renderStamp();
+  if(!state.fires){
+    const errHtml=`<div class="msg"><div class="big">Couldn't reach WFIGS</div>
+      No cached fire data yet. Check your connection; the board retries automatically.</div>`;
+    listEl.innerHTML=errHtml;
+    document.getElementById("stats").innerHTML=""; return;
+  }
+  const fires=filteredFires();
+  const totalAcres=fires.reduce((s,f)=>s+(f.size||0),0);
+  const nearest=fires.length?fires.reduce((m,f)=>f.dist<m?f.dist:m,Infinity):null;
+  const statsHtml=`
+    <div class="stat"><b>${fires.length}</b><span>within ${state.radius} km</span></div>
+    <div class="stat"><b>${totalAcres>=1000?Math.round(totalAcres).toLocaleString():Math.round(totalAcres)}</b><span>total acres</span></div>
+    <div class="stat"><b>${nearest!=null&&isFinite(nearest)?Math.round(nearest)+" km":"—"}</b><span>nearest</span></div>`;
+  document.getElementById("stats").innerHTML=statsHtml;
+
+  if(!fires.length){
+    const calmHtml=`<div class="msg calm"><div class="big">No active fires within ${state.radius} km</div>
+      Nothing on the WFIGS incident feed matches your filters right now. Widen the radius to scan farther out.</div>`;
+    listEl.innerHTML=calmHtml;
+    return;
+  }
+  const cardsHtml=fires.map(fireCard).join("");
+  listEl.innerHTML=cardsHtml;
+}
+
+function fireCard(f){
+  const acres=f.size!=null?(f.size>=10?Math.round(f.size).toLocaleString():f.size.toFixed(1)):"—";
+  const pct=(f.contained!=null&&isFinite(f.contained))?Math.max(0,Math.min(100,f.contained)):null;
+  const name=esc(f.name||"Unnamed incident")+(isRx(f)?`<span class="badge-rx">Rx burn</span>`:"");
+  const sub=[f.state?esc(f.state.replace(/^US-/,"")):"", f.type?esc(f.type):"", "discovered "+fmtDate(f.discovered)].filter(Boolean).join(" · ");
+  const desc=f.desc?`<div class="desc">${esc(f.desc)}</div>`:"";
+  const contain = pct!=null
+    ? `<div class="contain-wrap"><div class="contain-bar"><div style="width:${pct}%"></div></div>
+        <div class="contain-lbl">${pct}% contained</div></div>`
+    : `<div class="contain-wrap"><div class="contain-lbl">Containment not reported</div></div>`;
+  return `<div class="fire${pct===100?" contained":""}">
+    <div>
+      <h3>${name}</h3>
+      <div class="sub">${sub}</div>
+      ${desc}
+      <div class="facts">
+        <div class="fact"><b class="acres">${esc(String(acres))}</b><span>acres</span></div>
+        <div class="fact"><b>${pct!=null?esc(pct+"%"):"—"}</b><span>contained</span></div>
+      </div>
+      ${contain}
+    </div>
+    <div class="dist"><b>${Math.round(f.dist)}</b><span>km away</span></div>
+  </div>`;
+}
+
+function boot(){
+  if(!getLoc()){ renderSetup(); return; }
+  renderShell();
+  load();
+  clearInterval(refreshTimer);
+  refreshTimer=setInterval(()=>load(false), 15*60*1000);
+}
+
+document.getElementById("refreshBtn").addEventListener("click", ()=>{ if(getLoc()) load(true); });
+document.getElementById("copyBtn").addEventListener("click", async()=>{
+  const loc=getLoc();
+  const fires=filteredFires();
+  const totalAcres=fires.reduce((s,f)=>s+(f.size||0),0);
+  const lines=[
+    `Wildfire Watchboard Summary — ${loc?loc.label:"Unset location"} (within ${state.radius} km)`,
+    `Active incidents: ${fires.length} · Total acres: ${Math.round(totalAcres).toLocaleString()}`
+  ];
+  for(const f of fires.slice(0,10)){
+    const acres=f.size!=null?`${Math.round(f.size).toLocaleString()} ac`:"size unkn";
+    const pct=f.contained!=null?`${f.contained}% contained`:"containment unkn";
+    lines.push(`  • ${f.name||"Unnamed"} (${(f.state||"").replace(/^US-/,"")}) — ${acres}, ${pct}, ${Math.round(f.dist)} km away`);
+  }
+  const btn=document.getElementById("copyBtn");
+  try{
+    await navigator.clipboard.writeText(lines.join("\n"));
+    btn.textContent="✓ Copied";
+    setTimeout(()=>{ btn.textContent="⎘ Copy summary"; }, 1800);
+  }catch(_){
+    btn.textContent="Copy unavailable";
+    setTimeout(()=>{ btn.textContent="⎘ Copy summary"; }, 1800);
+  }
+});
+
+document.addEventListener("keydown", e=>{
+  if(e.target && (e.target.tagName==="INPUT" || e.target.tagName==="SELECT" || e.target.tagName==="TEXTAREA")) return;
+  if(e.key==="/"){
+    const s=document.getElementById("fireSearch");
+    if(s){ e.preventDefault(); s.focus(); }
+  } else if(e.key==="r" || e.key==="R"){
+    if(getLoc()){ e.preventDefault(); load(true); }
+  }
+});
+
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden && getLoc()) load(); });
+boot();
+
+Suite.location.autoBoot();
+</script>
+</body>
+</html>

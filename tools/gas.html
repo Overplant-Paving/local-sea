@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gas Price Tracker · Local Suite 5</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  /* tool accents: chart grid + price up/down colors (3-layer, same pattern as core).
+     Note: for prices, up = bad (--pos is red), down = good (--neg is green) — v1 semantics. */
+  :root { --grid:#e9e5db; --pos:#b23b3b; --neg:#3a7d44; }
+  @media (prefers-color-scheme: dark) {
+    :root { --grid:#262a31; --pos:#e0736b; --neg:#7dc487; }
+  }
+  :root[data-theme="light"] { --grid:#e9e5db; --pos:#b23b3b; --neg:#3a7d44; }
+  :root[data-theme="dark"] { --grid:#262a31; --pos:#e0736b; --neg:#7dc487; }
+
+  .card { display:block; flex-direction:row; gap:normal; padding:1.15rem 1.25rem; margin-top:1.1rem; border-radius:var(--radius-lg); box-shadow:var(--shadow-xs); }
+  .card h2 { font-size:.82rem; font-weight:650; text-transform:uppercase; letter-spacing:.07em; color:var(--muted); margin-bottom:.65rem; }
+  .keycard { border:1px dashed var(--accent); background:color-mix(in srgb, var(--accent-soft) 35%, var(--card)); }
+  .keycard h2 { font-size:1.05rem; text-transform:none; letter-spacing:-.01em; color:var(--ink); }
+  .keycard p { font-size:.9rem; color:var(--ink-soft); margin-bottom:.8rem; line-height:1.5; }
+  .keyrow { display:flex; gap:.6rem; flex-wrap:wrap; }
+  .keyrow input { flex:1; min-width:200px; background:var(--bg); border:1px solid var(--line); color:var(--ink);
+    border-radius:var(--radius-sm); padding:.55rem .7rem; font:inherit; font-size:.9rem; }
+  .keyrow input:focus { outline:none; border-color:var(--accent); box-shadow:var(--focus-ring); }
+  /* Phase 4 a11y audit: var(--bg) passes both palettes (5.26:1 light / 7.60:1 dark). */
+  .btn { border:1px solid var(--accent); border-radius:var(--radius-sm); padding:.55rem 1rem; cursor:pointer; font:inherit; font-weight:600; font-size:.88rem; background:var(--accent); color:var(--bg); display:inline-flex; align-items:center; gap:.35rem; }
+  .btn.ghost { background:var(--card); border:1px solid var(--line); color:var(--ink); }
+  .btn.ghost:hover { border-color:var(--accent); color:var(--accent); }
+  .btn:hover { filter:brightness(1.04); }
+
+  .controls { display:flex; gap:.7rem; flex-wrap:wrap; align-items:end; padding-bottom:1rem; border-bottom:1px solid var(--line-subtle); margin-bottom:.85rem; }
+  .controls .fld { flex:1; min-width:150px; }
+  .controls label { font-size:.72rem; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; display:block; margin-bottom:.3rem; }
+  .controls select { width:100%; background:var(--bg); border:1px solid var(--line); color:var(--ink); border-radius:var(--radius-sm); padding:.55rem .7rem; font:inherit; font-size:.94rem; }
+  .controls select:focus { outline:none; border-color:var(--accent); box-shadow:var(--focus-ring); }
+
+  .hero { display:flex; justify-content:space-between; gap:1.2rem; flex-wrap:wrap; align-items:baseline; margin:.2rem 0 .6rem; }
+  .hero-main { display:flex; gap:1.25rem; flex-wrap:wrap; align-items:baseline; }
+  .hero .price { font-size:2.85rem; font-weight:700; line-height:1; color:var(--accent); font-variant-numeric:tabular-nums; letter-spacing:-.03em; }
+  .hero .price small { font-size:1rem; color:var(--muted); font-weight:400; letter-spacing:0; }
+  .hero .meta { color:var(--muted); font-size:.88rem; line-height:1.45; }
+  .chg { font-weight:600; font-variant-numeric:tabular-nums; }
+  .chg.up { color:var(--pos); } .chg.down { color:var(--neg); }
+
+  .chartbox { width:100%; overflow-x:auto; margin-top:.75rem; }
+  svg.chart { width:100%; height:auto; display:block; min-width:460px; }
+
+  .compare { display:grid; grid-template-columns:repeat(auto-fit,minmax(135px,1fr)); gap:.7rem; margin-top:.6rem; }
+  .cmp { border:1px solid var(--line); border-radius:var(--radius-md); padding:.7rem .85rem; background:var(--surface-muted); }
+  #compare .cmp { background:var(--card); cursor:pointer; transition:border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out); }
+  #compare .cmp:hover { border-color:var(--accent); }
+  #compare .cmp.active { border-color:var(--accent); box-shadow:0 0 0 2px var(--accent-soft); background:color-mix(in srgb, var(--accent-soft) 35%, var(--card)); }
+  .cmp .k { font-size:.75rem; font-weight:600; color:var(--muted); }
+  .cmp .v { font-size:1.3rem; font-weight:650; margin-top:.15rem; font-variant-numeric:tabular-nums; }
+
+  .tank-strip { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:.6rem; margin-top:.75rem; padding-top:.75rem; border-top:1px solid var(--line-subtle); }
+  .tank-stat { font-size:.8rem; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .tank-stat b { color:var(--ink); font-weight:650; display:block; font-size:.95rem; margin-top:.1rem; }
+
+  .msg { font-size:.85rem; margin-top:.6rem; }
+  .msg.err { color:var(--pos); }
+  .empty { color:var(--muted); font-size:.92rem; }
+</style>
+</head>
+<body>
+<div class="tool-shell wrap">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← suite</a>
+      <div class="app-bar-title">
+        <h1>Gas Price Tracker</h1>
+      </div>
+      <div class="app-bar-actions">
+        <button type="button" class="theme-btn icon-btn" id="themeBtn" title="Toggle light/dark theme" aria-label="Toggle light/dark theme">◐</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag">National and regional average retail fuel prices with a one-year trend, from the
+        U.S. Energy Information Administration's weekly survey.</p>
+    </div>
+  </header>
+
+  <div class="card keycard" id="keycard" style="display:none">
+    <h2>Add a free EIA key</h2>
+    <p>The EIA API needs a free key (instant, no cost). Register at
+      <a href="https://www.eia.gov/opendata/register.php" target="_blank" rel="noopener">eia.gov/opendata/register.php</a>,
+      then paste the key here (or manage it in <a href="settings.html#keysCard">Settings</a>). It's stored only on this machine.</p>
+    <div class="keyrow">
+      <input id="keyInput" placeholder="your EIA API key" autocomplete="off" aria-label="EIA API key">
+      <button type="button" class="btn" id="saveKey">Save key</button>
+    </div>
+    <div class="msg" id="keyMsg"></div>
+  </div>
+
+  <div class="card" id="mainCard" style="display:none">
+    <div class="controls">
+      <div class="fld"><label for="product">Fuel</label>
+        <select id="product">
+          <option value="EPMR">Regular gasoline</option>
+          <option value="EPMM">Midgrade gasoline</option>
+          <option value="EPMP">Premium gasoline</option>
+          <option value="EPD2D">Diesel (No. 2)</option>
+        </select></div>
+      <div class="fld"><label for="area">Region</label>
+        <select id="area">
+          <option value="NUS">United States</option>
+          <option value="R10">PADD 1 — East Coast</option>
+          <option value="R20">PADD 2 — Midwest</option>
+          <option value="R30">PADD 3 — Gulf Coast</option>
+          <option value="R40">PADD 4 — Rocky Mountain</option>
+          <option value="R50">PADD 5 — West Coast</option>
+        </select></div>
+      <button type="button" class="btn ghost" id="refreshBtn">Refresh</button>
+      <button type="button" class="btn ghost" id="changeKeyBtn">Change key</button>
+    </div>
+    <div id="dataArea">
+      <div class="hero"><div class="price" id="price">—</div></div>
+    </div>
+  </div>
+
+  <div class="card" id="natlCard" style="display:none">
+    <h2>All regions <small style="font-weight:400;color:var(--muted);font-size:.82rem;text-transform:none;letter-spacing:0" id="natlSub"></small></h2>
+    <div class="compare" id="compare"></div>
+    <div class="msg" id="natlMsg"></div>
+  </div>
+
+  <footer class="tool-footer" id="footer">Data: U.S. Energy Information Administration · Weekly Retail Gasoline and Diesel Prices · api.eia.gov</footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+
+Suite.theme.init();
+const esc = Suite.esc;
+
+const AREAS={NUS:"United States",R10:"East Coast (PADD 1)",R20:"Midwest (PADD 2)",R30:"Gulf Coast (PADD 3)",R40:"Rocky Mountain (PADD 4)",R50:"West Coast (PADD 5)"};
+const ALLAREAS=["NUS","R10","R20","R30","R40","R50"];
+
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim();}
+function fmtStamp(t){
+  const d=new Date(t), sameDay=new Date().toDateString()===d.toDateString();
+  return d.toLocaleTimeString([], {hour:"numeric", minute:"2-digit"}) + (sameDay ? "" : " " + d.toLocaleDateString([], {month:"short", day:"numeric"}));
+}
+let last=null;
+
+/* aria-live: async result containers announce their updates (QUALITY.md §2) */
+const dataArea=Suite.liveRegion(document.getElementById("dataArea"));
+const compareEl=Suite.liveRegion(document.getElementById("compare"));
+const keyMsgEl=Suite.liveRegion(document.getElementById("keyMsg"));
+const natlMsgEl=Suite.liveRegion(document.getElementById("natlMsg"));
+
+/* key: suite.key.eia via Suite.key (API-AND-RELAY.md §3). */
+function getKey(){ return Suite.key("eia").value || ""; }
+function showKeyCard(show){ document.getElementById("keycard").style.display=show?"block":"none"; }
+function showMain(show){ document.getElementById("mainCard").style.display=show?"block":"none"; document.getElementById("natlCard").style.display=show?"block":"none"; }
+
+function saveKey(){
+  const k=document.getElementById("keyInput").value.trim();
+  if(!k){ keyMsgEl.className="msg err"; keyMsgEl.textContent="Paste your key first."; return; }
+  Suite.store.set("suite.key.eia",k); keyMsgEl.className="msg"; keyMsgEl.textContent="";
+  showKeyCard(false); showMain(true); loadAll();
+}
+document.getElementById("saveKey").addEventListener("click",saveKey);
+document.getElementById("keyInput").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); saveKey(); } });
+document.getElementById("changeKeyBtn").addEventListener("click",()=>{
+  document.getElementById("keyInput").value=getKey();
+  showMain(false); showKeyCard(true);
+});
+
+function eiaUrl(area,product,length){
+  const key=encodeURIComponent(getKey());
+  return `https://api.eia.gov/v2/petroleum/pri/gnd/data/?api_key=${key}`
+    +`&frequency=weekly&data[0]=value`
+    +`&facets[duoarea][]=${area}&facets[product][]=${product}`
+    +`&sort[0][column]=period&sort[0][direction]=desc&length=${length}`;
+}
+
+/* ---------- series fetch: Suite.fetchJSON with the v1 cache keys ---------- */
+const TTL = 1440 * 60000;
+
+function normRows(v){
+  if(Array.isArray(v)) return v;
+  return (((v||{}).response||{}).data||[])
+    .map(d=>({period:d.period, value:parseFloat(d.value), units:d.units, name:d["product-name"]}))
+    .filter(d=>!isNaN(d.value)).sort((a,b)=>a.period<b.period?-1:1);
+}
+function cacheGet(ck){
+  const e=Suite.store.get("suite.cache."+ck);
+  return (e&&typeof e==="object"&&"t" in e&&"v" in e)?e:null;
+}
+const isKeyErr=m=>/api_key|invalid|register|403|unauthor/i.test(m);
+
+async function fetchSeries(area,product,length){
+  const ck=`gas.${area}.${product}`;
+  const cached=cacheGet(ck);
+  if(cached){
+    const rows=normRows(cached.v);
+    if(Date.now()-cached.t<TTL && rows.length>=length*0.5) return {rows, t:cached.t, stale:false, cached:true};
+  }
+  let r;
+  try{
+    r=await Suite.fetchJSON(eiaUrl(area,product,length),{cacheKey:ck, ttl:0, fallbackToCache:false});
+  }catch(e){
+    if(cached && !isKeyErr(e.message||String(e))){
+      return {rows:normRows(cached.v), t:cached.t, stale:true, cached:true};
+    }
+    throw e;
+  }
+  if(r.v && r.v.error) throw new Error(r.v.error);
+  const rows=normRows(r.v);
+  if(rows.length) Suite.store.set("suite.cache."+ck,{t:r.t, v:rows});
+  return {rows, t:r.t, stale:false, cached:false};
+}
+
+async function loadMain(){
+  const product=document.getElementById("product").value;
+  const area=document.getElementById("area").value;
+  compareEl.querySelectorAll(".cmp").forEach(el=>el.classList.toggle("active", el.dataset.area===area));
+  dataArea.innerHTML=`<div class="hero"><div class="price" style="color:var(--muted);font-size:1.4rem;font-weight:400">Loading…</div></div>`;
+  try{
+    const {rows,stale,t}=await fetchSeries(area,product,60);
+    if(!rows.length){ dataArea.innerHTML=`<div class="empty">No data returned for this region/fuel combination.</div>`; return; }
+    last={rows,area,product,stale,t};
+    draw(last);
+  }catch(e){
+    handleErr(e,dataArea);
+  }
+}
+
+function handleErr(e,el){
+  const m=(e.message||String(e));
+  if(isKeyErr(m)){
+    el.innerHTML=`<div class="empty">That key was rejected by EIA. <a href="#" id="rekey">Enter a different key</a>.</div>`;
+    const rk=document.getElementById("rekey");
+    if(rk) rk.addEventListener("click",ev=>{ev.preventDefault(); showMain(false); showKeyCard(true);});
+  } else {
+    el.innerHTML=`<div class="empty">Couldn't reach EIA (${esc(m)}). It caches weekly — try Refresh in a bit.</div>`;
+  }
+}
+
+function draw(d){
+  const rows=d.rows, latest=rows[rows.length-1], prev=rows[rows.length-2];
+  const chg=prev?latest.value-prev.value:null;
+  const yearAgo=rows.length>=52?rows[rows.length-52]:rows[0];
+  const yChg=yearAgo?latest.value-yearAgo.value:null;
+  const r52=rows.slice(-52).map(r=>r.value);
+  const lo52=Math.min(...r52), hi52=Math.max(...r52);
+  const fmtP=v=>"$"+v.toFixed(3);
+  const fmtDate=s=>{const [y,m,dd]=s.split("-");return new Date(y,m-1,dd).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});};
+  const chgHtml=chg!=null?` · <span class="chg ${chg>=0?"up":"down"}">${chg>=0?"▲":"▼"} ${esc(Math.abs(chg).toFixed(3))} vs prior week</span>`:"";
+  const staleHtml=d.stale?`<div class="msg">Offline — cached from ${esc(fmtStamp(d.t))}.</div>`:"";
+  const yChgClass=yChg!=null?(yChg>=0?"up":"down"):"";
+  const yChgStyle=yChg!=null?"color:"+(yChg>=0?"var(--pos)":"var(--neg)"):"";
+  const yChgTxt=yChg!=null?(yChg>=0?"+":"−")+"$"+Math.abs(yChg).toFixed(3):"—";
+  const areaHtml=`
+    <div class="hero">
+      <div class="hero-main">
+        <div class="price">${esc(fmtP(latest.value))} <small>/ gal</small></div>
+        <div class="meta">
+          <div>${esc(AREAS[d.area]||d.area)} · ${esc(latest.name||"")}</div>
+          <div>Week of ${esc(fmtDate(latest.period))}${chgHtml}</div>
+        </div>
+      </div>
+      <button type="button" class="btn ghost" id="copyGasBtn" style="padding:.35rem .7rem;font-size:.8rem">Copy summary</button>
+    </div>
+    ${staleHtml}
+    <div class="compare">
+      <div class="cmp"><div class="k">1 week ago</div><div class="v">${esc(prev?fmtP(prev.value):"—")}</div></div>
+      <div class="cmp"><div class="k">~1 year ago</div><div class="v">${esc(yearAgo?fmtP(yearAgo.value):"—")}</div></div>
+      <div class="cmp"><div class="k">1-year change</div><div class="v ${esc(yChgClass)}" style="${esc(yChgStyle)}">${esc(yChgTxt)}</div></div>
+    </div>
+    <div class="chartbox"><svg class="chart" id="chart" viewBox="0 0 720 240" preserveAspectRatio="xMidYMid meet" role="img" aria-label="52-week price trend chart"></svg></div>
+    <div class="tank-strip">
+      <div class="tank-stat">52-week range<b>${esc(fmtP(lo52))} – ${esc(fmtP(hi52))}</b></div>
+      <div class="tank-stat">12-gal compact fill-up<b>$${esc((latest.value*12).toFixed(2))}</b></div>
+      <div class="tank-stat">15-gal sedan/SUV fill-up<b>$${esc((latest.value*15).toFixed(2))}</b></div>
+      <div class="tank-stat">20-gal truck fill-up<b>$${esc((latest.value*20).toFixed(2))}</b></div>
+    </div>`;
+  dataArea.innerHTML=areaHtml;
+  drawChart(rows.slice(-52));
+  const copyBtn=document.getElementById("copyGasBtn");
+  if(copyBtn){
+    copyBtn.addEventListener("click",async()=>{
+      const txt=`${AREAS[d.area]||d.area} (${latest.name||d.product}): ${fmtP(latest.value)}/gal (Week of ${latest.period}) | 52-wk range: ${fmtP(lo52)}–${fmtP(hi52)}`;
+      try{ await navigator.clipboard.writeText(txt); Suite.ui.toast("Fuel price summary copied"); }
+      catch(_){ Suite.ui.toast("Could not copy summary"); }
+    });
+  }
+}
+
+function drawChart(rows){
+  const svg=document.getElementById("chart"); if(!svg) return;
+  const W=720,H=240,padL=48,padR=16,padT=16,padB=34;
+  const vals=rows.map(r=>r.value); let lo=Math.min(...vals),hi=Math.max(...vals);
+  const pad=(hi-lo)*0.15||0.1; lo-=pad; hi+=pad; if(lo<0)lo=0;
+  const n=rows.length;
+  const x=i=>padL+(n<=1?0:i/(n-1))*(W-padL-padR);
+  const y=v=>padT+(1-(v-lo)/(hi-lo))*(H-padT-padB);
+  const grid=css("--grid"),muted=css("--muted"),accent=css("--accent");
+  let g="";
+  for(let k=0;k<=4;k++){const v=lo+(hi-lo)*k/4;const yy=y(v).toFixed(1);
+    g+=`<line x1="${padL}" y1="${yy}" x2="${W-padR}" y2="${yy}" stroke="${grid}" stroke-width="1"/>`;
+    g+=`<text x="${padL-6}" y="${(+yy+3).toFixed(1)}" text-anchor="end" font-size="10" fill="${muted}">$${v.toFixed(2)}</text>`;}
+  const fmtD=s=>{const [y2,m,d]=s.split("-");return new Date(y2,m-1,d).toLocaleDateString("en-US",{month:"short"});};
+  for(let i=0;i<n;i+=Math.max(1,Math.floor(n/6))){g+=`<text x="${x(i).toFixed(1)}" y="${H-padB+16}" text-anchor="middle" font-size="10" fill="${muted}">${esc(fmtD(rows[i].period))}</text>`;}
+  const line=rows.map((r,i)=>(i?"L":"M")+x(i).toFixed(1)+" "+y(r.value).toFixed(1)).join(" ");
+  const area=`M${x(0).toFixed(1)} ${y(rows[0].value).toFixed(1)} `+rows.map((r,i)=>"L"+x(i).toFixed(1)+" "+y(r.value).toFixed(1)).join(" ")+` L${x(n-1).toFixed(1)} ${y(lo).toFixed(1)} L${x(0).toFixed(1)} ${y(lo).toFixed(1)} Z`;
+  g+=`<path d="${area}" fill="${accent}" opacity="0.10"/>`;
+  g+=`<path d="${line}" fill="none" stroke="${accent}" stroke-width="2.2"/>`;
+  g+=`<circle cx="${x(n-1).toFixed(1)}" cy="${y(rows[n-1].value).toFixed(1)}" r="3.2" fill="${accent}"/>`;
+  svg.innerHTML=g;
+}
+
+async function loadAllRegions(){
+  const product=document.getElementById("product").value;
+  const curArea=document.getElementById("area").value;
+  document.getElementById("natlSub").textContent="· "+document.getElementById("product").selectedOptions[0].textContent+", latest week · click a region to view trend";
+  const cmpHtml=ALLAREAS.map(a=>`<div class="cmp ${esc(a===curArea?"active":"")}" data-area="${esc(a)}"><div class="k">${esc(AREAS[a])}</div><div class="v" id="cmp_${esc(a)}" style="color:var(--muted);font-size:1rem;font-weight:400">…</div></div>`).join("");
+  compareEl.innerHTML=cmpHtml;
+  compareEl.querySelectorAll(".cmp").forEach(card=>{
+    card.addEventListener("click",()=>{
+      const a=card.dataset.area;
+      if(a && document.getElementById("area").value!==a){
+        document.getElementById("area").value=a;
+        loadMain();
+      }
+    });
+  });
+  let staleT=null;
+  for(const a of ALLAREAS){
+    try{
+      const {rows,stale,t}=await fetchSeries(a,product,4);
+      const cell=document.getElementById("cmp_"+a);
+      if(cell) cell.textContent = rows.length? "$"+rows[rows.length-1].value.toFixed(3) : "—";
+      if(cell) cell.style.color="", cell.style.fontWeight="600", cell.style.fontSize="1.3rem";
+      if(stale) staleT = staleT==null ? t : Math.min(staleT,t);
+    }catch(e){ const cell=document.getElementById("cmp_"+a); if(cell){cell.textContent="—";} }
+  }
+  natlMsgEl.textContent = staleT!=null ? `Offline — cached from ${fmtStamp(staleT)}.` : "";
+}
+
+function loadAll(){ loadMain(); loadAllRegions(); }
+
+document.getElementById("product").addEventListener("change",loadAll);
+document.getElementById("area").addEventListener("change",loadMain);
+document.getElementById("refreshBtn").addEventListener("click",()=>{
+  ALLAREAS.forEach(a=>Suite.store.remove(`suite.cache.gas.${a}.${document.getElementById("product").value}`));
+  loadAll();
+});
+
+document.getElementById("themeBtn").addEventListener("click",()=>{ if(last)draw(last); });
+
+/* ---------- boot ---------- */
+if(getKey()){ showMain(true); loadAll(); }
+else { showKeyCard(true); }
+</script>
+</body>
+</html>

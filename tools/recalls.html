@@ -1,0 +1,726 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recall Radar · Local Suite 5</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  /* tool accents: recall class + hazard palette (3-layer, same pattern as core) */
+  :root {
+    --c1: #b42f24;
+    --c2: #9a6018;
+    --c3: #586069;
+    --danger: #b42f24;
+    --on-accent: #fffdf9;
+    --cc-ink: #4a515a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --c1: #f07468;
+      --c2: #d89e52;
+      --c3: #9ba3ae;
+      --danger: #f07468;
+      --on-accent: #121519;
+      --cc-ink: #b0b7c2;
+    }
+  }
+  :root[data-theme="light"] {
+    --c1: #b42f24;
+    --c2: #9a6018;
+    --c3: #586069;
+    --danger: #b42f24;
+    --on-accent: #fffdf9;
+    --cc-ink: #4a515a;
+  }
+  :root[data-theme="dark"] {
+    --c1: #f07468;
+    --c2: #d89e52;
+    --c3: #9ba3ae;
+    --danger: #f07468;
+    --on-accent: #121519;
+    --cc-ink: #b0b7c2;
+  }
+
+  .tool-shell.wrap {
+    max-width: 1020px;
+  }
+
+  .locrow {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: var(--space-3) var(--space-4);
+    box-shadow: var(--shadow-xs);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    align-items: center;
+    margin: var(--space-4) 0;
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+  }
+  .locrow label {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  #stateSel {
+    width: auto;
+    min-width: 185px;
+    background: var(--bg-canvas);
+  }
+  #locNote {
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+  }
+  .locrow-actions {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    flex-wrap: wrap;
+  }
+  #recallFilter {
+    width: auto;
+    min-width: 190px;
+    padding: 0.4rem 0.7rem;
+    font-size: var(--text-sm);
+    background: var(--bg-canvas);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+  }
+  @media (max-width: 640px) {
+    #stateSel {
+      flex: 1 1 100%;
+    }
+    .locrow-actions {
+      margin-left: 0;
+      width: 100%;
+    }
+    #recallFilter {
+      flex: 1 1 160px;
+    }
+  }
+
+  .panel {
+    margin-top: var(--space-5);
+    padding: var(--space-5);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-xs);
+  }
+  .panel > h2 {
+    font-size: var(--text-lg);
+    font-weight: 700;
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-2);
+    flex-wrap: wrap;
+    letter-spacing: -0.015em;
+  }
+  .panel > h2 .n {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+    font-weight: 500;
+    background: var(--bg-subtle);
+    padding: 0.14rem 0.55rem;
+    border-radius: var(--radius-full);
+  }
+  .panel > h2 .n:empty {
+    display: none;
+  }
+  .panel .sub {
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+    margin-top: 0.25rem;
+  }
+  @media (max-width: 560px) {
+    .panel {
+      padding: var(--space-4);
+    }
+  }
+
+  .list {
+    margin-top: var(--space-4);
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: var(--space-3);
+  }
+  @media (max-width: 640px) {
+    .list {
+      grid-template-columns: 1fr;
+    }
+  }
+  .rec {
+    background: var(--bg-canvas);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: var(--space-3) var(--space-4);
+  }
+  .rec .top {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    align-items: center;
+  }
+  .badge {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--on-accent);
+    border-radius: var(--radius-xs);
+    padding: 0.12rem 0.48rem;
+  }
+  .badge.c1 { background: var(--c1); }
+  .badge.c2 { background: var(--c2); }
+  .badge.c3 { background: var(--c3); }
+  .badge.park { background: var(--danger); }
+  .rec .date {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+    margin-left: auto;
+  }
+  .rec h3 {
+    font-size: var(--text-base);
+    font-weight: 650;
+    line-height: 1.4;
+    margin-top: 0.4rem;
+    color: var(--text-primary);
+  }
+  .rec h3 a {
+    color: var(--text-primary);
+    text-decoration: none;
+  }
+  .rec h3 a:hover {
+    color: var(--accent-text);
+    text-decoration: underline;
+  }
+  .rec .firm {
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--accent-text);
+    margin-top: 0.25rem;
+  }
+  .rec .reason {
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+    margin-top: 0.4rem;
+    line-height: 1.5;
+  }
+
+  .cars {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    margin-top: var(--space-4);
+  }
+  .carblock {
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    background: var(--bg-elevated);
+    overflow: hidden;
+  }
+  .carhead {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    flex-wrap: wrap;
+    padding: 0.7rem 1rem;
+    background: var(--accent-subtle);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .carhead .cn {
+    font-weight: 650;
+    font-size: var(--text-base);
+    color: var(--text-primary);
+  }
+  .carhead .cc {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--cc-ink);
+  }
+  .carhead button {
+    margin-left: auto;
+  }
+  .carbody {
+    padding: var(--space-3) var(--space-4);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .addcar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: var(--space-3);
+    align-items: center;
+  }
+  #carMake, #carModel {
+    width: 150px;
+    flex: 1 1 130px;
+    max-width: 210px;
+    background: var(--bg-canvas);
+  }
+  #carYear {
+    width: 105px;
+    flex: 0 1 105px;
+    background: var(--bg-canvas);
+  }
+  @media (max-width: 560px) {
+    #carMake, #carModel, #carYear {
+      max-width: none;
+      flex: 1 1 100%;
+    }
+  }
+  .form-hint {
+    font-size: var(--text-xs);
+    color: var(--danger);
+    margin-top: 0.35rem;
+  }
+  .form-hint:empty {
+    display: none;
+  }
+
+  button.primary {
+    border: 1px solid var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
+    border-radius: var(--radius-sm);
+    padding: 0.5rem 0.95rem;
+    cursor: pointer;
+    font: inherit;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    transition: background var(--dur-fast) var(--ease);
+  }
+  button.primary:hover {
+    background: var(--accent-hover);
+  }
+  button.x {
+    border: 1px solid var(--border-default);
+    background: var(--bg-elevated);
+    color: var(--text-secondary);
+    border-radius: var(--radius-xs);
+    padding: 0.2rem 0.58rem;
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    font-weight: 500;
+  }
+  button.x:hover {
+    color: var(--danger);
+    border-color: var(--danger);
+    background: var(--danger-subtle);
+  }
+
+  .card-msg {
+    background: var(--bg-canvas);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: var(--space-4);
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+  }
+</style>
+</head>
+<body>
+<div class="tool-shell tool-shell--wide wrap">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← suite</a>
+      <div class="app-bar-title">
+        <span class="dot ok" aria-hidden="true"></span>
+        <h1>Recall Radar</h1>
+      </div>
+      <div class="app-bar-actions">
+        <button type="button" class="theme-btn icon-btn" id="themeBtn" title="Toggle light/dark theme" aria-label="Toggle light/dark theme">◐</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag">The recalls that actually reach your household — food from the FDA (filtered to your state),
+        vehicles from NHTSA (enter your cars once), and consumer products from the CPSC.</p>
+    </div>
+  </header>
+
+  <div class="locrow">
+    <label for="stateSel">Your state</label>
+    <select id="stateSel"></select>
+    <span id="locNote"></span>
+    <div class="locrow-actions">
+      <input type="search" id="recallFilter" placeholder="Filter recalls on page…" aria-label="Filter visible recalls by keyword" autocomplete="off">
+      <button type="button" class="btn btn-sm btn-ghost" id="copyRecallsBtn" title="Copy summary of active recalls">Copy summary</button>
+    </div>
+  </div>
+
+  <section class="panel" id="foodPanel">
+    <h2>🥫 Food recalls <span class="n" id="foodN"></span></h2>
+    <div class="sub" id="foodSub">FDA enforcement reports listing your state or nationwide distribution.</div>
+    <div class="list" id="foodList"></div>
+  </section>
+
+  <section class="panel" id="vehPanel">
+    <h2>🚗 Vehicle recalls <span class="n" id="vehN"></span></h2>
+    <div class="sub">Add each vehicle once (make, model, year). Kept in this browser only.</div>
+    <div class="addcar">
+      <input type="text" id="carMake" placeholder="Make (e.g. Honda)" autocomplete="off" aria-label="Vehicle make">
+      <input type="text" id="carModel" placeholder="Model (e.g. Accord)" autocomplete="off" aria-label="Vehicle model">
+      <input type="number" id="carYear" placeholder="Year" min="1960" max="2027" aria-label="Vehicle model year">
+      <button type="button" class="primary" id="addCar">Add vehicle</button>
+    </div>
+    <div class="form-hint" id="carFormHint" aria-live="polite"></div>
+    <div class="cars" id="carList"></div>
+  </section>
+
+  <section class="panel" id="prodPanel">
+    <h2>📦 Product recalls <span class="n" id="prodN"></span></h2>
+    <div class="sub">Recent CPSC consumer-product recalls (national — the CPSC feed isn't state-specific).</div>
+    <div class="list" id="prodList"></div>
+  </section>
+
+  <footer>Data: openFDA (api.fda.gov) · NHTSA (api.nhtsa.gov) · CPSC (saferproducts.gov). Official U.S. recall sources.</footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+Suite.theme.init();
+Suite.location.watch();
+
+/* ---- helpers ---- */
+/* v1 cache envelopes preserved verbatim: {t, v} at suite.cache.recalls.<key>, where v is
+   the tool's *transformed* value (results array / trimmed CPSC array), not the raw response.
+   Suite.fetchJSON's built-in cache would store the raw JSON body, changing the envelope
+   contents a v1 file reads — so caching stays tool-local (same pattern as zip.html) and
+   Suite.fetchJSON is used purely as the fetch helper. */
+function cacheGet(key){ const r = Suite.store.get("suite.cache.recalls." + key); return (r && typeof r === "object" && "t" in r && "v" in r) ? r : null; }
+function cacheSet(key, v){ Suite.store.set("suite.cache.recalls." + key, { t: Date.now(), v: v }); }
+async function getJSON(url, timeout){
+  const r = await Suite.fetchJSON(url, { timeout: timeout || 12000, tries: 1 });
+  return r.v;
+}
+function fmtYMD(s){ // "20260615" -> localized
+  if (!s || s.length < 8) return s || "";
+  const d = new Date(+s.slice(0,4), +s.slice(4,6)-1, +s.slice(6,8));
+  return isNaN(d) ? s : d.toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"});
+}
+function fmtISO(s){ if (!s) return ""; const d = new Date(s); return isNaN(d) ? s : d.toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}); }
+function fmtDMY(s){ // NHTSA "28/05/2020"
+  if (!s) return ""; const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(s);
+  if (!m) return s; const d = new Date(+m[3], +m[2]-1, +m[1]); return isNaN(d) ? s : d.toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"});
+}
+function classBadge(cls){ // "Class I" -> c1
+  const m = /Class\s*(I{1,3})/i.exec(cls || ""); const r = m ? m[1].length : 0;
+  return { text: cls || "Recall", cls: r === 1 ? "c1" : r === 2 ? "c2" : "c3" };
+}
+function httpUrl(u){ // Phase 4 escaping audit: href is an attribute sink — only http(s)
+  if (typeof u !== "string") return null; // URLs from the API may become links; anything
+  const s = u.trim(); // else (javascript:, data:, …) renders as plain text instead.
+  return /^https?:\/\//i.test(s) ? s : null;
+}
+
+const STATES = [["AL","Alabama"],["AK","Alaska"],["AZ","Arizona"],["AR","Arkansas"],["CA","California"],
+["CO","Colorado"],["CT","Connecticut"],["DE","Delaware"],["DC","District of Columbia"],["FL","Florida"],
+["GA","Georgia"],["HI","Hawaii"],["ID","Idaho"],["IL","Illinois"],["IN","Indiana"],["IA","Iowa"],
+["KS","Kansas"],["KY","Kentucky"],["LA","Louisiana"],["ME","Maine"],["MD","Maryland"],["MA","Massachusetts"],
+["MI","Michigan"],["MN","Minnesota"],["MS","Mississippi"],["MO","Missouri"],["MT","Montana"],["NE","Nebraska"],
+["NV","Nevada"],["NH","New Hampshire"],["NJ","New Jersey"],["NM","New Mexico"],["NY","New York"],
+["NC","North Carolina"],["ND","North Dakota"],["OH","Ohio"],["OK","Oklahoma"],["OR","Oregon"],
+["PA","Pennsylvania"],["RI","Rhode Island"],["SC","South Carolina"],["SD","South Dakota"],["TN","Tennessee"],
+["TX","Texas"],["UT","Utah"],["VT","Vermont"],["VA","Virginia"],["WA","Washington"],["WV","West Virginia"],
+["WI","Wisconsin"],["WY","Wyoming"]];
+function stName(code){ const f = STATES.filter(function(s){ return s[0] === code; })[0]; return f ? f[1] : ""; }
+
+/* derive default state from suite.location label like "San Jose, CA" */
+function stateFromLocation(){
+  const loc = Suite.location.get();
+  if (loc && loc.label){ const m = /,\s*([A-Z]{2})\b/.exec(loc.label); if (m && stName(m[1])) return m[1]; }
+  return "";
+}
+
+const savedState = Suite.store.get("suite.state");
+const derivedState = !savedState ? stateFromLocation() : "";
+let curState = savedState || derivedState || "";
+
+/* ---- state picker ---- */
+const stateSel = document.getElementById("stateSel");
+const locNote = document.getElementById("locNote");
+const recallFilter = document.getElementById("recallFilter");
+const copyRecallsBtn = document.getElementById("copyRecallsBtn");
+
+function updateLocNote(fromLoc){
+  if (!locNote) return;
+  if (fromLoc && curState) locNote.textContent = "Derived from shared location";
+  else locNote.textContent = "";
+}
+
+(function initState(){
+  stateSel.textContent = "";
+  const ph = document.createElement("option"); ph.value = ""; ph.textContent = "— choose —"; stateSel.append(ph);
+  STATES.forEach(function(s){ const o = document.createElement("option"); o.value = s[0]; o.textContent = s[1]; stateSel.append(o); });
+  stateSel.value = curState;
+  updateLocNote(!!derivedState);
+  stateSel.addEventListener("change", function(){
+    curState = stateSel.value;
+    updateLocNote(false);
+    if (curState) Suite.store.set("suite.state", curState);
+    loadFood();
+  });
+})();
+
+function applyKeywordFilter(){
+  const q = (recallFilter.value || "").trim().toLowerCase();
+  document.querySelectorAll(".rec").forEach(function(card){
+    if (!q){
+      card.hidden = false;
+      return;
+    }
+    card.hidden = !card.textContent.toLowerCase().includes(q);
+  });
+}
+recallFilter.addEventListener("input", applyKeywordFilter);
+recallFilter.addEventListener("keydown", function(e){
+  if (e.key === "Escape" && recallFilter.value){
+    e.preventDefault();
+    recallFilter.value = "";
+    applyKeywordFilter();
+  }
+});
+
+copyRecallsBtn.addEventListener("click", function(){
+  const visible = Array.from(document.querySelectorAll(".rec")).filter(function(el){ return !el.hidden; });
+  if (!visible.length){
+    Suite.ui.toast("No recalls currently shown to copy", { kind: "warn" });
+    return;
+  }
+  const lines = visible.slice(0, 30).map(function(el, i){
+    const title = (el.querySelector("h3") || { textContent: "" }).textContent.trim();
+    const badge = (el.querySelector(".badge") || { textContent: "" }).textContent.trim();
+    const firm = (el.querySelector(".firm") || { textContent: "" }).textContent.trim();
+    return (i + 1) + ". [" + (badge || "Recall") + "] " + title + (firm ? " — " + firm : "");
+  });
+  const txt = "Recall Radar Summary (" + (curState || "National") + "):\n" + lines.join("\n");
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){
+      Suite.ui.toast("Copied " + lines.length + " recall(s) to clipboard");
+    }).catch(function(){});
+  }
+});
+
+/* ================= FOOD ================= */
+const foodList = Suite.liveRegion(document.getElementById("foodList"));
+const foodN = document.getElementById("foodN");
+function msg(container, text){ container.textContent = ""; const c = document.createElement("div"); c.className = "card-msg"; c.textContent = text; container.append(c); }
+
+async function loadFood(){
+  foodN.textContent = "";
+  if (!curState){ msg(foodList, "Choose your state above to see food recalls affecting it."); return; }
+  const name = stName(curState);
+  const cacheKey = "food." + curState;
+  const cached = cacheGet(cacheKey);
+  if (cached && Date.now() - cached.t < 6 * 3600 * 1000){ renderFood(cached.v, cached.t); return; }
+  msg(foodList, "Loading FDA food recalls for " + name + "…");
+  const search = encodeURIComponent('distribution_pattern:("' + name + '" "nationwide")');
+  const url = "https://api.fda.gov/food/enforcement.json?search=" + search + "&sort=recall_initiation_date:desc&limit=30";
+  try {
+    const data = await getJSON(url);
+    const results = (data && data.results) || [];
+    cacheSet(cacheKey, results);
+    renderFood(results, Date.now());
+  } catch(e){
+    if (cached){ renderFood(cached.v, cached.t); return; }
+    if (/HTTP 404/.test(e && e.message || "")){ foodN.textContent = "0"; msg(foodList, "No food recalls on record listing " + name + " or nationwide distribution. Reassuring."); return; }
+    msg(foodList, "Couldn't reach openFDA" + (e && e.message ? " (" + e.message + ")" : "") + ". Try again later.");
+  }
+}
+function renderFood(results, stampMs){
+  foodN.textContent = results.length + (Date.now() - stampMs > 60000 ? " · data from " + fmtISO(new Date(stampMs).toISOString()) : "");
+  foodList.textContent = "";
+  if (!results.length){ msg(foodList, "No matching food recalls. Reassuring."); return; }
+  results.forEach(function(r){
+    const el = document.createElement("article"); el.className = "rec";
+    const top = document.createElement("div"); top.className = "top";
+    const b = classBadge(r.classification); const badge = document.createElement("span"); badge.className = "badge " + b.cls; badge.textContent = b.text;
+    top.append(badge);
+    if (r.status){ const st = document.createElement("span"); st.className = "date"; st.textContent = (r.recall_initiation_date ? fmtYMD(r.recall_initiation_date) + " · " : "") + r.status; top.append(st); }
+    const h = document.createElement("h3"); h.textContent = r.product_description ? (r.product_description.length > 160 ? r.product_description.slice(0,160) + "…" : r.product_description) : "(product not described)";
+    const firm = document.createElement("div"); firm.className = "firm"; firm.textContent = r.recalling_firm || "";
+    el.append(top, h, firm);
+    if (r.reason_for_recall){ const rs = document.createElement("div"); rs.className = "reason"; rs.textContent = "Reason: " + r.reason_for_recall; el.append(rs); }
+    foodList.append(el);
+  });
+  applyKeywordFilter();
+}
+
+/* ================= VEHICLES ================= */
+const carList = Suite.liveRegion(document.getElementById("carList"));
+const vehN = document.getElementById("vehN");
+const carFormHint = document.getElementById("carFormHint");
+function getCars(){ const c = Suite.store.get("suite.cars", []); return Array.isArray(c) ? c : []; }
+function setCars(c){ Suite.store.set("suite.cars", c); }
+
+function addCar(){
+  const make = document.getElementById("carMake").value.trim();
+  const model = document.getElementById("carModel").value.trim();
+  const year = document.getElementById("carYear").value.trim();
+  if (!make || !model || !year){
+    if (make || model || year){
+      carFormHint.textContent = "Please enter make, model, and year.";
+    }
+    return;
+  }
+  carFormHint.textContent = "";
+  const cars = getCars();
+  const key = (make + "|" + model + "|" + year).toLowerCase();
+  if (!cars.some(function(c){ return (c.make + "|" + c.model + "|" + c.year).toLowerCase() === key; })){
+    cars.push({ make: make, model: model, year: year });
+    setCars(cars);
+  }
+  document.getElementById("carMake").value = ""; document.getElementById("carModel").value = ""; document.getElementById("carYear").value = "";
+  renderCars();
+}
+document.getElementById("addCar").addEventListener("click", addCar);
+/* a11y: Enter in any add-vehicle field submits (text-entry + button pair) */
+["carMake","carModel","carYear"].forEach(function(id){
+  document.getElementById(id).addEventListener("keydown", function(e){
+    if (e.key === "Enter"){ e.preventDefault(); addCar(); }
+  });
+});
+
+function renderCars(){
+  const cars = getCars();
+  vehN.textContent = cars.length ? cars.length + (cars.length === 1 ? " vehicle" : " vehicles") : "";
+  carList.textContent = "";
+  if (!cars.length){ msg(carList, "No vehicles yet. Add one above and its open recalls will appear here."); return; }
+  cars.forEach(function(car, idx){
+    const block = document.createElement("div"); block.className = "carblock";
+    const head = document.createElement("div"); head.className = "carhead";
+    const cn = document.createElement("span"); cn.className = "cn"; cn.textContent = car.year + " " + car.make + " " + car.model;
+    const cc = document.createElement("span"); cc.className = "cc"; cc.id = "carcount-" + idx;
+    const rm = document.createElement("button"); rm.type = "button"; rm.className = "x"; rm.textContent = "remove";
+    rm.setAttribute("aria-label", "Remove " + car.year + " " + car.make + " " + car.model);
+    rm.addEventListener("click", function(){ const c = getCars(); c.splice(idx, 1); setCars(c); renderCars(); });
+    head.append(cn, cc, rm);
+    const body = document.createElement("div"); body.className = "carbody"; body.id = "carbody-" + idx;
+    body.textContent = "Loading recalls…";
+    block.append(head, body); carList.append(block);
+    loadCarRecalls(car, body, cc);
+  });
+}
+
+async function loadCarRecalls(car, body, countEl){
+  const cacheKey = "veh." + (car.make + "|" + car.model + "|" + car.year).toLowerCase();
+  const cached = cacheGet(cacheKey);
+  function draw(results, staleT){
+    /* staleT set = network failed, rendering the cached copy — say when it's from
+       (good-citizen stale rule, API-AND-RELAY.md §2; v1 fell back silently here) */
+    const staleNote = staleT ? " · data from " + fmtISO(new Date(staleT).toISOString()) : "";
+    body.textContent = "";
+    if (!results.length){ const p = document.createElement("div"); p.className = "card-msg"; p.textContent = "No open recalls for this vehicle. Good news."; body.append(p); countEl.textContent = "no recalls" + staleNote; return; }
+    countEl.textContent = results.length + (results.length === 1 ? " recall" : " recalls") + staleNote;
+    results.forEach(function(r){
+      const el = document.createElement("article"); el.className = "rec";
+      const top = document.createElement("div"); top.className = "top";
+      if (r.parkOutSide || r.parkIt){ const pb = document.createElement("span"); pb.className = "badge park"; pb.textContent = r.parkOutSide ? "Park outside" : "Do not drive"; top.append(pb); }
+      if (r.Component){ const cb = document.createElement("span"); cb.className = "badge c2"; cb.textContent = r.Component.length > 40 ? r.Component.slice(0,40) + "…" : r.Component; top.append(cb); }
+      const dt = document.createElement("span"); dt.className = "date"; dt.textContent = (r.NHTSACampaignNumber || "") + (r.ReportReceivedDate ? " · " + fmtDMY(r.ReportReceivedDate) : ""); top.append(dt);
+      el.append(top);
+      if (r.Summary){ const h = document.createElement("h3"); h.textContent = r.Summary; el.append(h); }
+      if (r.Consequence){ const rs = document.createElement("div"); rs.className = "reason"; rs.textContent = "Risk: " + r.Consequence; el.append(rs); }
+      if (r.Remedy){ const rm = document.createElement("div"); rm.className = "reason"; rm.textContent = "Remedy: " + r.Remedy; el.append(rm); }
+      body.append(el);
+    });
+    applyKeywordFilter();
+  }
+  if (cached && Date.now() - cached.t < 24 * 3600 * 1000){ draw(cached.v); return; }
+  const url = "https://api.nhtsa.gov/recalls/recallsByVehicle?make=" + encodeURIComponent(car.make) +
+    "&model=" + encodeURIComponent(car.model) + "&modelYear=" + encodeURIComponent(car.year);
+  try {
+    const data = await getJSON(url);
+    const results = (data && data.results) || [];
+    cacheSet(cacheKey, results);
+    draw(results);
+  } catch(e){
+    body.textContent = "";
+    if (cached){ draw(cached.v, cached.t); return; }
+    const p = document.createElement("div"); p.className = "card-msg";
+    p.textContent = "Couldn't reach NHTSA for this vehicle" + (e && e.message ? " (" + e.message + ")" : "") + ".";
+    body.append(p); countEl.textContent = "";
+  }
+}
+
+/* ================= PRODUCTS (CPSC) ================= */
+const prodList = Suite.liveRegion(document.getElementById("prodList"));
+const prodN = document.getElementById("prodN");
+function isoDaysAgo(n){ const d = new Date(Date.now() - n * 24 * 3600 * 1000); return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); }
+
+async function loadProducts(){
+  const cached = cacheGet("cpsc");
+  if (cached && Date.now() - cached.t < 12 * 3600 * 1000){ renderProducts(cached.v, cached.t); return; }
+  msg(prodList, "Loading recent CPSC product recalls…");
+  const url = "https://www.saferproducts.gov/RestWebServices/Recall?format=json&RecallDateStart=" + isoDaysAgo(90);
+  try {
+    const data = await getJSON(url, 15000);
+    const arr = Array.isArray(data) ? data : [];
+    arr.sort(function(a,b){ return new Date(b.RecallDate || 0) - new Date(a.RecallDate || 0); });
+    const trimmed = arr.slice(0, 40);
+    cacheSet("cpsc", trimmed);
+    renderProducts(trimmed, Date.now());
+  } catch(e){
+    if (cached){ renderProducts(cached.v, cached.t, true); return; }
+    prodN.textContent = "";
+    prodList.textContent = "";
+    const c = document.createElement("div"); c.className = "card-msg";
+    c.textContent = "Couldn't reach the CPSC recall service right now. ";
+    const a = document.createElement("a"); a.href = "https://www.cpsc.gov/Recalls"; a.target = "_blank"; a.rel = "noopener"; a.textContent = "See recalls at cpsc.gov →";
+    c.append(a); prodList.append(c);
+  }
+}
+function renderProducts(arr, stampMs, stale){
+  /* stale = network failed, showing the cached copy — stamp it (v1 fell back silently) */
+  prodN.textContent = arr.length + " recent" + (stale ? " · data from " + fmtISO(new Date(stampMs).toISOString()) : "");
+  prodList.textContent = "";
+  if (!arr.length){ msg(prodList, "No CPSC product recalls in the last 90 days."); return; }
+  arr.forEach(function(r){
+    const el = document.createElement("article"); el.className = "rec";
+    const top = document.createElement("div"); top.className = "top";
+    const hazards = (r.Hazards || []).map(function(h){ return h.Name; }).filter(Boolean);
+    if (hazards.length){ const hb = document.createElement("span"); hb.className = "badge c2"; hb.textContent = hazards[0].length > 40 ? hazards[0].slice(0,40) + "…" : hazards[0]; top.append(hb); }
+    const dt = document.createElement("span"); dt.className = "date"; dt.textContent = fmtISO(r.RecallDate); top.append(dt);
+    const h = document.createElement("h3");
+    const safeUrl = httpUrl(r.URL);
+    if (safeUrl){ const a = document.createElement("a"); a.href = safeUrl; a.target = "_blank"; a.rel = "noopener"; a.textContent = r.Title || "(untitled recall)"; h.append(a); }
+    else { h.textContent = r.Title || "(untitled recall)"; }
+    el.append(top, h);
+    const prods = (r.Products || []).map(function(p){ return p.Name; }).filter(Boolean);
+    if (prods.length){ const pf = document.createElement("div"); pf.className = "firm"; pf.textContent = prods.join(" · "); el.append(pf); }
+    if (r.Description){ const rs = document.createElement("div"); rs.className = "reason"; rs.textContent = r.Description.replace(/<[^>]*>/g, "").slice(0, 220); el.append(rs); }
+    prodList.append(el);
+  });
+  applyKeywordFilter();
+}
+
+/* ---- init ---- */
+loadFood();
+renderCars();
+loadProducts();
+
+/* First run: no location saved anywhere yet — ask the browser once and reload into
+   the normal view. Inert when a location exists, when the user turned detection off
+   in Settings, or when a previous request was refused (core: Suite.location). */
+Suite.location.autoBoot();
+</script>
+</body>
+</html>

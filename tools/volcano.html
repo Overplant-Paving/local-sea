@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Volcano Status Board · Local Suite</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  /* tool accents: the aviation color-code scale (3-layer, same pattern as core).
+     Phase 4 a11y: --on-* are per-code badge text inks — plain white failed WCAG AA
+     on yellow/orange/gray in light theme and on every (pastel) code color in dark. */
+  :root {
+    --green: #3a7d44; --yellow: #c99a1e; --orange: #d97b2b; --red: #c0392b; --gray: #8a8f98;
+    --on-green: #fff; --on-yellow: #15181c; --on-orange: #15181c; --on-red: #fff; --on-gray: #15181c;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --green: #7dc487; --yellow: #e0be55; --orange: #e6994f; --red: #e06a58; --gray: #9aa0a8;
+      --on-green: #15181c; --on-yellow: #15181c; --on-orange: #15181c; --on-red: #15181c; --on-gray: #15181c;
+    }
+  }
+  :root[data-theme="light"] {
+    --green: #3a7d44; --yellow: #c99a1e; --orange: #d97b2b; --red: #c0392b; --gray: #8a8f98;
+    --on-green: #fff; --on-yellow: #15181c; --on-orange: #15181c; --on-red: #fff; --on-gray: #15181c;
+  }
+  :root[data-theme="dark"] {
+    --green: #7dc487; --yellow: #e0be55; --orange: #e6994f; --red: #e06a58; --gray: #9aa0a8;
+    --on-green: #15181c; --on-yellow: #15181c; --on-orange: #15181c; --on-red: #15181c; --on-gray: #15181c;
+  }
+  .toolbar-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap;
+    margin-top: .85rem; padding: .7rem .95rem; background: var(--bg-elevated); border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg); box-shadow: var(--shadow-xs);
+  }
+  .locbar { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; font-size: .85rem; color: var(--text-secondary); }
+  .locchip {
+    border: 1px solid var(--border-subtle); background: var(--surface-2); color: var(--text-primary);
+    border-radius: var(--radius-pill); padding: .3rem .75rem; cursor: pointer; font-size: .82rem; font-weight: 550;
+    transition: border-color var(--dur-fast), background var(--dur-fast);
+  }
+  .locchip:hover { border-color: var(--border-strong); background: var(--surface-3); }
+  .filter-controls { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+  .filter-controls input[type=search] {
+    border: 1px solid var(--border-subtle); background: var(--surface-2); color: var(--text-primary);
+    border-radius: var(--radius-md); padding: .35rem .65rem; font-size: .83rem; min-width: 175px;
+  }
+  .filter-controls select {
+    border: 1px solid var(--border-subtle); background: var(--surface-2); color: var(--text-primary);
+    border-radius: var(--radius-md); padding: .35rem .55rem; font-size: .82rem;
+  }
+
+  .locform {
+    margin-top: .6rem; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg);
+    padding: .8rem .95rem; box-shadow: var(--shadow-sm); display: none; gap: .55rem; flex-wrap: wrap; align-items: center;
+  }
+  .locform.open { display: flex; }
+  .locform input {
+    border: 1px solid var(--border-subtle); background: var(--surface-2); color: var(--text-primary);
+    border-radius: var(--radius-md); padding: .48rem .65rem; font-size: .9rem; width: 12rem;
+  }
+  .btn {
+    border: 1px solid var(--border-subtle); background: var(--surface-2); color: var(--text-primary);
+    border-radius: var(--radius-md); padding: .48rem .85rem; cursor: pointer; font-size: .86rem; font-weight: 550;
+  }
+  .btn:hover { border-color: var(--border-strong); background: var(--surface-3); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+
+  .summary { margin: 1rem 0 .4rem; display: grid; grid-template-columns: repeat(4, 1fr); gap: .7rem; }
+  @media (max-width: 720px) { .summary { grid-template-columns: repeat(2, 1fr); } }
+  .stat {
+    background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-md);
+    padding: .7rem .85rem; box-shadow: var(--shadow-xs);
+  }
+  .stat b { font-size: 1.5rem; display: block; line-height: 1.15; font-variant-numeric: tabular-nums; font-weight: 700; color: var(--text-primary); }
+  .stat span { font-size: .72rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
+
+  .allquiet {
+    background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-xs); padding: 2.4rem 1.5rem; text-align: center; margin-top: 1.2rem;
+  }
+  .allquiet .big { font-size: 1.3rem; font-weight: 650; color: var(--green); margin-bottom: .4rem; }
+  .allquiet p { color: var(--text-secondary); max-width: 34rem; margin: 0 auto; }
+
+  .group-h { margin: 1.35rem 0 .35rem; font-size: .76rem; font-weight: 650; text-transform: uppercase; letter-spacing: .08em; color: var(--text-secondary); }
+  .list { display: flex; flex-direction: column; gap: .65rem; margin-top: .5rem; }
+  .vcard {
+    background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-left: 5px solid var(--gray);
+    border-radius: var(--radius-lg); box-shadow: var(--shadow-xs); padding: .95rem 1.1rem;
+    display: grid; grid-template-columns: 1fr auto; gap: .35rem .8rem; align-items: start;
+    transition: border-color var(--dur-fast), box-shadow var(--dur-fast);
+  }
+  .vcard:hover { border-color: var(--border-strong); box-shadow: var(--shadow-sm); }
+  .vcard.c-green { border-left-color: var(--green); }
+  .vcard.c-yellow { border-left-color: var(--yellow); }
+  .vcard.c-orange { border-left-color: var(--orange); }
+  .vcard.c-red { border-left-color: var(--red); }
+  .vname { font-size: 1.08rem; font-weight: 650; color: var(--text-primary); }
+  .vobs { font-size: .83rem; color: var(--text-secondary); }
+  .badges { display: flex; gap: .4rem; flex-wrap: wrap; justify-content: flex-end; grid-row: span 2; }
+  .badge {
+    font-size: .72rem; font-weight: 650; padding: .2rem .6rem; border-radius: var(--radius-pill);
+    text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; border: 1px solid transparent;
+  }
+  .b-green { background: var(--green); color: var(--on-green); }
+  .b-yellow { background: var(--yellow); color: var(--on-yellow); }
+  .b-orange { background: var(--orange); color: var(--on-orange); }
+  .b-red { background: var(--red); color: var(--on-red); }
+  .b-gray { background: var(--gray); color: var(--on-gray); }
+  .badge.alert { background: var(--surface-2); color: var(--text-primary); border-color: var(--border-subtle); }
+  .vmeta { grid-column: 1 / -1; display: flex; gap: .95rem; flex-wrap: wrap; align-items: center;
+    font-size: .8rem; color: var(--text-secondary); margin-top: .25rem; font-variant-numeric: tabular-nums; }
+  .card-msg {
+    background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-xs); padding: 2rem 1.5rem; text-align: center; color: var(--text-secondary); margin-top: 1.2rem;
+  }
+  .card-msg .big { font-size: 1.15rem; font-weight: 650; color: var(--text-primary); margin-bottom: .45rem; }
+  .stamp { font-size: .78rem; color: var(--text-secondary); margin-top: .75rem; font-variant-numeric: tabular-nums; }
+  .skel { background: var(--surface-2); border-radius: var(--radius-lg); height: 92px; margin-top: .7rem; animation: pulse 1.4s infinite; }
+  @keyframes pulse { 50% { opacity: .55; } }
+  @media (prefers-reduced-motion: reduce) { .skel { animation: none; } }
+  footer { font-size: .8rem; margin-top: 2.2rem; padding-top: 1rem; color: var(--text-secondary); border-top: 1px solid var(--border-subtle); }
+  .legend {
+    display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 1.1rem; font-size: .79rem; color: var(--text-secondary);
+    padding: .6rem .85rem; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-md);
+  }
+  .legend span { display: inline-flex; align-items: center; gap: .35rem; }
+  .swatch { width: .8rem; height: .8rem; border-radius: 3px; display: inline-block; }
+  @media (max-width: 640px) {
+    .app-bar-top { flex-wrap: wrap; row-gap: .45rem; }
+    .app-bar-title { flex: 1 1 calc(100% - 90px); }
+    .app-bar-actions { margin-left: auto; }
+  }
+</style>
+</head>
+<body>
+<div class="tool-shell tool-shell--wide wrap">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← suite</a>
+      <div class="app-bar-title">
+        <span class="dot" aria-hidden="true"></span>
+        <h1>Volcano Status Board</h1>
+      </div>
+      <div class="app-bar-actions">
+        <button class="btn btn-sm" id="refreshBtn" type="button" title="Refresh volcano status (R)">↻ Refresh</button>
+        <button class="btn btn-sm" id="copyBtn" type="button" title="Copy volcano status summary">⎘ Copy summary</button>
+        <button class="theme-btn icon-btn" id="themeBtn" type="button" title="Toggle light/dark">◐</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag">U.S. volcanoes currently above normal background levels, with aviation color codes
+        and alert levels from the USGS Volcano Hazards Program. Quietly reassuring, most days.</p>
+    </div>
+  </header>
+  <div class="toolbar-bar">
+    <div class="locbar" id="locbar"></div>
+    <div class="filter-controls">
+      <input type="search" id="vSearch" placeholder="Search volcano or observatory…" aria-label="Search volcanoes or observatory">
+      <select id="colorFilter" aria-label="Filter by aviation color code">
+        <option value="all">All elevated colors</option>
+        <option value="red-orange">Watch / Warning (Orange+Red)</option>
+        <option value="yellow">Advisory (Yellow)</option>
+      </select>
+    </div>
+  </div>
+  <div class="locform" id="locform">
+    <input id="zipInput" placeholder="US ZIP or lat, lon" maxlength="32" aria-label="US ZIP code or coordinates">
+    <button class="btn primary" id="zipBtn">Look up ZIP</button>
+    <button class="btn" id="geoBtn">Use my location</button>
+    <span id="locErr" style="color:var(--red);font-size:.82rem"></span>
+  </div>
+
+  <div class="summary" id="summary"></div>
+  <main id="main"><div class="skel"></div><div class="skel"></div></main>
+
+  <div class="legend">
+    <span><i class="swatch" style="background:var(--green)"></i> Green · normal</span>
+    <span><i class="swatch" style="background:var(--yellow)"></i> Yellow · advisory</span>
+    <span><i class="swatch" style="background:var(--orange)"></i> Orange · watch</span>
+    <span><i class="swatch" style="background:var(--red)"></i> Red · warning</span>
+  </div>
+
+  <footer>
+    Data: USGS Volcano Hazards Program · volcanoes.usgs.gov (HANS). Aviation color codes describe
+    hazard to aircraft; most elevated volcanoes are under routine monitoring, not erupting dangerously.
+    Shortcuts: <kbd>/</kbd> search · <kbd>R</kbd> refresh.
+  </footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+
+Suite.theme.init();
+Suite.location.watch();
+
+const $ = (s, r = document) => r.querySelector(s);
+
+/* ---------- shared suite helpers ---------- */
+function getLoc() { return Suite.location.get(); }
+function setLoc(l) { Suite.location.set(l); }
+function haversineMi(la1, lo1, la2, lo2) {
+  const R = 3958.8, r = Math.PI / 180;
+  const dLa = (la2 - la1) * r, dLo = (lo2 - lo1) * r;
+  const s = Math.sin(dLa / 2) ** 2 + Math.cos(la1 * r) * Math.cos(la2 * r) * Math.sin(dLo / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(s));
+}
+function timeAgo(ms) {
+  const s = (Date.now() - ms) / 1000;
+  if (s < 90) return "moments ago";
+  const m = s / 60; if (m < 60) return Math.round(m) + " min ago";
+  const h = m / 60; if (h < 48) return Math.round(h) + " h ago";
+  return Math.round(h / 24) + " days ago";
+}
+function fmtWhen(iso) {
+  const d = new Date(iso.replace(" ", "T") + "Z");
+  if (isNaN(d)) return iso;
+  return d.toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+}
+function parseCoordPair(s) {
+  const m = String(s || "").trim().match(/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/);
+  if (!m) return null;
+  const lat = parseFloat(m[1]), lon = parseFloat(m[2]);
+  if (!isFinite(lat) || !isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) return null;
+  return { lat: +lat.toFixed(4), lon: +lon.toFixed(4), label: `${lat.toFixed(3)}, ${lon.toFixed(3)}` };
+}
+
+/* ---------- location bar (optional here) ---------- */
+const locform = $("#locform");
+const locErr = Suite.liveRegion($("#locErr"));
+let locChip = null;
+let searchQuery = "";
+let colorFilter = "all";
+let lastDrawn = { list: [], stampMs: 0, stale: false };
+
+function openForm(open) {
+  locform.classList.toggle("open", open);
+  if (locChip) locChip.setAttribute("aria-expanded", String(open));
+}
+function renderLocBar() {
+  const bar = $("#locbar");
+  bar.textContent = "";
+  const loc = getLoc();
+  const chip = document.createElement("button");
+  chip.className = "locchip";
+  chip.textContent = loc ? "📍 " + loc.label : "📍 Set location for distances";
+  chip.setAttribute("aria-expanded", String(locform.classList.contains("open")));
+  chip.addEventListener("click", () => openForm(!locform.classList.contains("open")));
+  locChip = chip;
+  bar.append(chip);
+  if (loc) {
+    const note = document.createElement("span");
+    note.textContent = "distances measured from here";
+    bar.append(note);
+  }
+}
+$("#zipBtn").addEventListener("click", async () => {
+  const zip = $("#zipInput").value.trim();
+  locErr.textContent = "";
+  const coord = parseCoordPair(zip);
+  if (coord) {
+    setLoc(coord);
+    openForm(false);
+    renderLocBar(); render();
+    return;
+  }
+  if (!/^\d{5}$/.test(zip)) { locErr.textContent = "Enter a 5-digit ZIP or lat, lon."; return; }
+  try {
+    const d = (await Suite.fetchJSON("https://api.zippopotam.us/us/" + zip)).v;
+    const p = d.places[0];
+    setLoc({ lat: +p.latitude, lon: +p.longitude, label: p["place name"] + ", " + p["state abbreviation"] });
+    openForm(false);
+    renderLocBar(); render();
+  } catch (e) { locErr.textContent = "ZIP not found."; }
+});
+$("#zipInput").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("#zipBtn").click(); } });
+$("#geoBtn").addEventListener("click", () => {
+  locErr.textContent = "";
+  if (!navigator.geolocation) { locErr.textContent = "Geolocation unavailable."; return; }
+  $("#geoBtn").textContent = "Locating…";
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      setLoc({ lat: +pos.coords.latitude.toFixed(4), lon: +pos.coords.longitude.toFixed(4), label: "My location" });
+      $("#geoBtn").textContent = "Use my location";
+      openForm(false);
+      renderLocBar(); render();
+    },
+    err => { $("#geoBtn").textContent = "Use my location"; locErr.textContent = "Couldn't get location (may need http://)."; }
+  );
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape" && locform.classList.contains("open")) openForm(false); });
+
+$("#vSearch").addEventListener("input", e => {
+  searchQuery = e.target.value.trim().toLowerCase();
+  if (lastDrawn.stampMs) draw(lastDrawn.list, lastDrawn.stampMs, lastDrawn.stale);
+});
+$("#colorFilter").addEventListener("change", e => {
+  colorFilter = e.target.value;
+  if (lastDrawn.stampMs) draw(lastDrawn.list, lastDrawn.stampMs, lastDrawn.stale);
+});
+
+/* ---------- volcano data ---------- */
+const COLOR_RANK = { RED: 4, ORANGE: 3, YELLOW: 2, GREEN: 1 };
+const ALERT_RANK = { WARNING: 4, WATCH: 3, ADVISORY: 2, NORMAL: 1 };
+function colorClass(c) {
+  c = (c || "").toUpperCase();
+  return ["GREEN", "YELLOW", "ORANGE", "RED"].includes(c) ? c.toLowerCase() : "gray";
+}
+
+const TTL = 60 * 60 * 1000;
+
+function enrich(list, vscList) {
+  const coords = {};
+  if (Array.isArray(vscList)) {
+    for (const v of vscList) coords[String(v.vnum)] = { lat: v.lat, lon: v.long, threat: v.nvewsThreat };
+  }
+  for (const v of list) {
+    const c = coords[String(v.vnum)];
+    if (c) { v._lat = c.lat; v._lon = c.lon; v._threat = c.threat; }
+  }
+  return list;
+}
+
+async function loadElevated(force = false) {
+  const [elevated, vsc] = await Promise.allSettled([
+    Suite.fetchJSON("https://volcanoes.usgs.gov/hans-public/api/volcano/getElevatedVolcanoes",
+      { cacheKey: "volcano.elevated", ttl: force ? 0 : TTL }),
+    Suite.fetchJSON("https://volcanoes.usgs.gov/vsc/api/volcanoApi/elevated",
+      { cacheKey: "volcano.vsc", ttl: force ? 0 : TTL })
+  ]);
+  if (elevated.status !== "fulfilled") throw elevated.reason || new Error("no data");
+  const r = elevated.value;
+  const list = Array.isArray(r.v) ? r.v : [];
+  enrich(list, vsc.status === "fulfilled" ? vsc.value.v : null);
+  return { list, t: r.t, stale: r.stale };
+}
+
+function render(force = false) {
+  const main = $("#main");
+  const cached = Suite.store.get("suite.cache.volcano.elevated");
+  const cachedVsc = Suite.store.get("suite.cache.volcano.vsc");
+  const haveCache = !!(cached && typeof cached === "object" && "v" in cached);
+  if (haveCache) {
+    draw(enrich(Array.isArray(cached.v) ? cached.v : [], cachedVsc && cachedVsc.v), cached.t, false);
+  } else {
+    main.innerHTML = '<div class="skel"></div><div class="skel"></div>';
+  }
+
+  loadElevated(force)
+    .then(({ list, t, stale }) => draw(list, t, stale))
+    .catch(err => {
+      if (haveCache) return;
+      main.textContent = "";
+      $("#summary").textContent = "";
+      const c = document.createElement("div");
+      c.className = "card-msg";
+      const b = document.createElement("div"); b.className = "big"; b.textContent = "Couldn't reach the volcano service";
+      const p = document.createElement("div"); p.textContent = "Check your connection and try again in a moment.";
+      c.append(b, p); main.append(c);
+    });
+}
+
+function filterList(list) {
+  let out = list.slice();
+  if (colorFilter === "red-orange") {
+    out = out.filter(v => {
+      const c = (v.color_code || "").toUpperCase();
+      return c === "RED" || c === "ORANGE";
+    });
+  } else if (colorFilter === "yellow") {
+    out = out.filter(v => (v.color_code || "").toUpperCase() === "YELLOW");
+  }
+  if (searchQuery) {
+    out = out.filter(v => {
+      const hay = `${v.volcano_name || ""} ${v.obs_fullname || ""} ${v.obs_abbr || ""} ${v._threat || ""}`.toLowerCase();
+      return hay.includes(searchQuery);
+    });
+  }
+  return out;
+}
+
+function draw(rawList, stampMs, stale) {
+  lastDrawn = { list: rawList, stampMs, stale };
+  const main = $("#main");
+  const sum = $("#summary");
+  main.textContent = ""; sum.textContent = "";
+  const loc = getLoc();
+
+  let list = rawList.slice().sort((a, b) => {
+    const c = (COLOR_RANK[(b.color_code || "").toUpperCase()] || 0) - (COLOR_RANK[(a.color_code || "").toUpperCase()] || 0);
+    if (c) return c;
+    return (ALERT_RANK[(b.alert_level || "").toUpperCase()] || 0) - (ALERT_RANK[(a.alert_level || "").toUpperCase()] || 0);
+  });
+
+  const highest = list.reduce((m, v) => Math.max(m, COLOR_RANK[(v.color_code || "").toUpperCase()] || 0), 0);
+  const highLabel = ["—", "Green", "Yellow", "Orange", "Red"][highest] || "—";
+  const obsCount = new Set(list.map(v => v.obs_abbr || v.obs_fullname).filter(Boolean)).size;
+
+  let nearestMi = null;
+  if (loc) {
+    for (const v of list) {
+      if (isFinite(v._lat) && isFinite(v._lon)) {
+        const d = haversineMi(loc.lat, loc.lon, v._lat, v._lon);
+        if (nearestMi == null || d < nearestMi) nearestMi = d;
+      }
+    }
+  }
+
+  const mk = (n, l) => {
+    const d = document.createElement("div"); d.className = "stat";
+    const b = document.createElement("b"); b.textContent = n;
+    const s = document.createElement("span"); s.textContent = l;
+    d.append(b, s); return d;
+  };
+  sum.append(
+    mk(String(list.length), "at elevated alert"),
+    mk(highLabel, "highest color"),
+    mk(String(obsCount), "active observatories"),
+    mk(nearestMi != null ? Math.round(nearestMi).toLocaleString() + " mi" : "—", "nearest elevated")
+  );
+
+  const filtered = filterList(list);
+
+  if (!list.length) {
+    const q = document.createElement("div");
+    q.className = "allquiet";
+    const b = document.createElement("div"); b.className = "big"; b.textContent = "All quiet";
+    const p = document.createElement("p");
+    p.textContent = "No U.S. volcanoes are above normal background levels right now. The USGS is still watching every one of them.";
+    q.append(b, p);
+    main.append(q);
+  } else if (!filtered.length) {
+    const c = document.createElement("div");
+    c.className = "card-msg";
+    const b = document.createElement("div"); b.className = "big"; b.textContent = "No volcanoes match your filter";
+    const p = document.createElement("div"); p.textContent = "Clear the search input or reset the color filter to see all elevated volcanoes.";
+    c.append(b, p);
+    main.append(c);
+  } else {
+    const order = ["red", "orange", "yellow", "green", "gray"];
+    const groups = {};
+    for (const v of filtered) (groups[colorClass(v.color_code)] ||= []).push(v);
+    const groupTitle = { red: "Red — warning", orange: "Orange — watch", yellow: "Yellow — advisory", green: "Green — normal watch", gray: "Unassigned" };
+    for (const key of order) {
+      if (!groups[key]) continue;
+      const h = document.createElement("div"); h.className = "group-h";
+      h.textContent = groupTitle[key] + " · " + groups[key].length;
+      const wrap = document.createElement("div"); wrap.className = "list";
+      for (const v of groups[key]) wrap.append(vcard(v, loc));
+      main.append(h, wrap);
+    }
+  }
+
+  const stamp = document.createElement("div");
+  stamp.className = "stamp";
+  const when = timeAgo(stampMs) + " · " + new Date(stampMs).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  stamp.textContent = stale ? "Offline — cached data from " + when : "Data from " + when;
+  main.append(stamp);
+}
+
+function vcard(v, loc) {
+  const cc = colorClass(v.color_code);
+  const el = document.createElement("article");
+  el.className = "vcard c-" + cc;
+
+  const name = document.createElement("div");
+  name.className = "vname"; name.textContent = v.volcano_name || "Unnamed volcano";
+
+  const obs = document.createElement("div");
+  obs.className = "vobs"; obs.textContent = v.obs_fullname || v.obs_abbr || "USGS";
+
+  const badges = document.createElement("div");
+  badges.className = "badges";
+  const colorB = document.createElement("span");
+  colorB.className = "badge color b-" + cc;
+  colorB.textContent = (v.color_code || "—");
+  const alertB = document.createElement("span");
+  alertB.className = "badge alert";
+  alertB.textContent = v.alert_level || "—";
+  badges.append(colorB, alertB);
+
+  const meta = document.createElement("div");
+  meta.className = "vmeta";
+  if (v.sent_utc) {
+    const t = document.createElement("span");
+    t.textContent = "Notice " + fmtWhen(v.sent_utc);
+    meta.append(t);
+  }
+  if (v._threat) {
+    const th = document.createElement("span");
+    th.textContent = v._threat;
+    meta.append(th);
+  }
+  if (loc && isFinite(v._lat) && isFinite(v._lon)) {
+    const dist = haversineMi(loc.lat, loc.lon, v._lat, v._lon);
+    const dspan = document.createElement("span");
+    dspan.textContent = Math.round(dist).toLocaleString() + " mi away";
+    meta.append(dspan);
+  }
+  if (v.notice_url) {
+    const a = document.createElement("a");
+    a.href = v.notice_url; a.target = "_blank"; a.rel = "noopener";
+    a.textContent = "Activity notice →";
+    meta.append(a);
+  }
+
+  el.append(name, badges, obs, meta);
+  return el;
+}
+
+$("#refreshBtn").addEventListener("click", () => render(true));
+$("#copyBtn").addEventListener("click", async () => {
+  const loc = getLoc();
+  const list = lastDrawn.list || [];
+  const lines = [
+    `Volcano Status Board Summary${loc ? " — distances from " + loc.label : ""}`,
+    `Elevated U.S. volcanoes: ${list.length}`
+  ];
+  for (const v of list) {
+    const d = (loc && isFinite(v._lat) && isFinite(v._lon))
+      ? ` · ${Math.round(haversineMi(loc.lat, loc.lon, v._lat, v._lon)).toLocaleString()} mi away` : "";
+    lines.push(`  • ${v.volcano_name} [${v.color_code || "—"} / ${v.alert_level || "—"}] — ${v.obs_abbr || v.obs_fullname || "USGS"}${d}`);
+  }
+  const btn = $("#copyBtn");
+  try {
+    await navigator.clipboard.writeText(lines.join("\n"));
+    btn.textContent = "✓ Copied";
+    setTimeout(() => { btn.textContent = "⎘ Copy summary"; }, 1800);
+  } catch (_) {
+    btn.textContent = "Copy unavailable";
+    setTimeout(() => { btn.textContent = "⎘ Copy summary"; }, 1800);
+  }
+});
+
+document.addEventListener("keydown", e => {
+  if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "SELECT" || e.target.tagName === "TEXTAREA")) return;
+  if (e.key === "/") {
+    const s = $("#vSearch");
+    if (s) { e.preventDefault(); s.focus(); }
+  } else if (e.key === "r" || e.key === "R") {
+    e.preventDefault();
+    render(true);
+  }
+});
+
+/* ---------- boot ---------- */
+Suite.liveRegion($("#summary"));
+Suite.liveRegion($("#main"));
+renderLocBar();
+render();
+document.addEventListener("visibilitychange", () => { if (!document.hidden) render(); });
+setInterval(() => { if (!document.hidden) render(); }, 10 * 60 * 1000);
+
+Suite.location.autoBoot();
+</script>
+</body>
+</html>

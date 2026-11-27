@@ -1,0 +1,635 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nearby Finder · Local Suite 5</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  .wrap.tool-shell { max-width: 1020px; }
+  .locbar {
+    font-size: 0.85rem;
+    color: var(--muted);
+    display: flex;
+    gap: 0.6rem;
+    align-items: center;
+    flex-wrap: wrap;
+    padding: 0.35rem 0.7rem;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    width: 100%;
+  }
+  .locbar:empty { display: none; }
+  .locbar b { color: var(--ink); }
+  .link {
+    background: none; border: none; color: var(--accent); cursor: pointer;
+    font-size: 0.84rem; font-weight: 550; padding: 0; text-decoration: underline;
+  }
+  .card {
+    display: block;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.15rem 1.25rem;
+    margin-top: 1rem;
+    box-shadow: var(--shadow-sm);
+  }
+  .card[hidden] { display: none; }
+  .card h2 {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    font-weight: 650;
+    margin: 0 0 0.8rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .cats { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+  .cat {
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: var(--radius-pill);
+    padding: 0.4rem 0.85rem;
+    cursor: pointer;
+    font-size: 0.875rem;
+    font-weight: 550;
+    display: inline-flex;
+    gap: 0.4rem;
+    align-items: center;
+  }
+  .cat:hover { border-color: var(--accent); background: var(--accent-soft); }
+  .cat.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+  .controls { display: flex; gap: 0.8rem; align-items: flex-end; flex-wrap: wrap; margin-top: 0.95rem; }
+  label { font-size: 0.8125rem; color: var(--ink-2); font-weight: 500; display: block; margin-bottom: 0.25rem; }
+  select, input {
+    padding: 0.5rem 0.7rem;
+    font-size: 0.95rem;
+    color: var(--ink);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    outline: none;
+  }
+  select:focus, input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--focus-ring);
+  }
+  .btn {
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: var(--radius-md);
+    padding: 0.52rem 0.9rem;
+    cursor: pointer;
+    font-size: 0.875rem;
+    font-weight: 550;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  .btn.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 600; }
+  .btn.primary:hover { background: var(--accent-hover); color: var(--on-accent); }
+  .btn-sm { padding: 0.28rem 0.62rem; font-size: 0.78rem; }
+  .hint { font-size: 0.82rem; color: var(--muted); }
+  .err { color: var(--bad); }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem; }
+  @media (max-width: 760px) { .split { grid-template-columns: 1fr; } }
+
+  /* vanilla map */
+  .map-wrap {
+    position: relative; width: 100%; height: 360px; border-radius: var(--radius-md);
+    overflow: hidden; border: 1px solid var(--border); background: #dfe3e7;
+  }
+  .map-tiles { position: absolute; inset: 0; }
+  .map-tiles img { position: absolute; width: 256px; height: 256px; user-select: none; -webkit-user-drag: none; }
+  .dot {
+    position: absolute; width: 12px; height: 12px; border-radius: 50%;
+    transform: translate(-50%, -50%); border: 2px solid #fff;
+    box-shadow: 0 1px 3px rgba(0,0,0,.5); cursor: pointer;
+  }
+  .dot.result { background: var(--accent); }
+  .dot.here {
+    width: 16px; height: 16px; background: #d9534f; z-index: 3;
+    box-shadow: 0 0 0 4px rgba(217,83,79,.3), 0 1px 3px rgba(0,0,0,.5); cursor: default;
+  }
+  .dot.sel { background: var(--warn); z-index: 4; width: 15px; height: 15px; }
+  .map-attr {
+    position: absolute; right: 0; bottom: 0; background: rgba(255,255,255,.85);
+    color: #333; font-size: 10px; padding: 2px 6px; border-top-left-radius: 5px;
+  }
+  .map-attr a { color: #333; }
+  .map-msg {
+    position: absolute; inset: 0; display: grid; place-items: center;
+    text-align: center; color: var(--muted); font-size: 0.9rem; padding: 1rem;
+  }
+
+  .filter-bar { margin-bottom: 0.55rem; }
+  .filter-bar input { width: 100%; padding: 0.42rem 0.68rem; font-size: 0.85rem; }
+  .list { display: flex; flex-direction: column; gap: 0.48rem; max-height: 325px; overflow-y: auto; }
+  .item {
+    border: 1px solid var(--border); border-radius: var(--radius-md);
+    padding: 0.6rem 0.78rem; background: var(--bg-subtle); cursor: pointer;
+    display: flex; gap: 0.7rem; align-items: baseline; justify-content: space-between;
+  }
+  .item:hover { border-color: var(--accent); }
+  .item.sel { border-color: var(--warn); background: var(--warn-soft); }
+  .item .nm { font-weight: 650; font-size: 0.93rem; color: var(--ink); }
+  .item .det { color: var(--muted); font-size: 0.8rem; margin-top: 0.1rem; }
+  .item .dist { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .item .dist b { color: var(--accent); display: block; font-family: var(--font-mono); font-size: 0.88rem; }
+  .item .dist span { color: var(--muted); font-size: 0.76rem; }
+  .stamp { font-size: 0.78rem; color: var(--muted); font-weight: 500; text-transform: none; letter-spacing: 0; }
+  .sel-bar {
+    margin-top: 0.65rem; padding: 0.55rem 0.75rem; border: 1px solid var(--border);
+    border-radius: var(--radius-md); background: var(--bg-subtle);
+    display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap;
+    font-size: 0.82rem;
+  }
+  .sel-bar[hidden] { display: none; }
+  .sel-bar code { font-family: var(--font-mono); color: var(--accent); }
+
+  .firstrun { text-align: center; padding: 1.5rem 1rem; }
+  .firstrun .row { display: flex; gap: 0.6rem; justify-content: center; flex-wrap: wrap; margin-top: 0.8rem; }
+  footer { margin-top: 2.25rem; font-size: 0.8125rem; padding-top: 1rem; }
+  code { font-family: var(--font-mono); font-size: 0.82rem; background: var(--chip); padding: 0.08rem 0.35rem; border-radius: 5px; }
+</style>
+</head>
+<body>
+<div class="tool-shell tool-shell--wide wrap">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← suite</a>
+      <div class="app-bar-title">
+        <h1>Nearby Finder</h1>
+      </div>
+      <div class="app-bar-actions">
+        <button type="button" class="theme-btn icon-btn" id="themeBtn" title="Toggle light/dark theme" aria-label="Toggle light/dark theme">◐</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag">The nearest pharmacy, EV charger, playground and more — straight from OpenStreetMap,
+        with distances, walking times, and a little map centred on you.</p>
+      <div class="locbar" id="locbar"></div>
+    </div>
+  </header>
+
+  <div id="firstrunCard" class="card" hidden>
+    <div class="firstrun">
+      <div style="font-size:1.05rem;font-weight:600;margin-bottom:.2rem">Where are you?</div>
+      <div class="hint">Everything here searches around one saved spot. It stays on your machine and every suite tool reuses it.</div>
+      <div class="row">
+        <input id="zipInput" inputmode="numeric" placeholder="US ZIP e.g. 94110" aria-label="US ZIP code" style="width:170px">
+        <button type="button" class="btn" id="zipBtn">Use ZIP</button>
+        <button type="button" class="btn primary" id="geoBtn">Use my location</button>
+      </div>
+      <div class="hint err" id="frMsg" style="margin-top:.6rem"></div>
+      <div class="hint" style="margin-top:.5rem">"Use my location" may need the page served over <code>http://localhost</code> rather than opened from disk.</div>
+    </div>
+  </div>
+
+  <div id="mainUI" hidden>
+    <section class="card">
+      <h2>What are you looking for?</h2>
+      <div class="cats" id="cats"></div>
+      <div class="controls">
+        <div>
+          <label for="radius">Search radius</label>
+          <select id="radius">
+            <option value="800">0.5 mi (800 m)</option>
+            <option value="1600" selected>1 mi (1.6 km)</option>
+            <option value="3200">2 mi (3.2 km)</option>
+            <option value="8000">5 mi (8 km)</option>
+          </select>
+        </div>
+        <button type="button" class="btn primary" id="searchBtn">Search</button>
+        <span class="hint" id="searchMsg"></span>
+      </div>
+    </section>
+
+    <div class="split">
+      <section class="card" style="margin-top:0">
+        <h2>Map <span class="stamp">© OpenStreetMap</span></h2>
+        <div class="map-wrap" id="mapWrap">
+          <div class="map-tiles" id="mapTiles"></div>
+          <div class="map-msg" id="mapMsg">Run a search to place results on the map.</div>
+          <div class="map-attr">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors</div>
+        </div>
+      </section>
+
+      <section class="card" style="margin-top:0">
+        <h2>Results <span class="stamp" id="resStamp"></span></h2>
+        <div class="filter-bar"><input id="filterInput" type="search" placeholder="Filter results by name or street…" aria-label="Filter results"></div>
+        <div class="list" id="list"><div class="hint">No search yet.</div></div>
+        <div class="sel-bar" id="selBar" hidden></div>
+      </section>
+    </div>
+  </div>
+
+  <footer>
+    Data: <strong>Overpass API</strong> (OpenStreetMap) · map tiles from
+    <strong>tile.openstreetmap.org</strong>. Results cached 60&nbsp;minutes per category to respect
+    Overpass fair-use; falls back to the kumi.systems mirror if the main endpoint is busy.
+  </footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+
+Suite.theme.init();
+Suite.location.watch();
+
+const $ = s => document.querySelector(s);
+const esc = Suite.esc;
+
+/* async result containers announce updates (QUALITY.md §2) */
+Suite.liveRegion($("#list"));
+Suite.liveRegion($("#resStamp"));
+Suite.liveRegion($("#searchMsg"));
+Suite.liveRegion($("#frMsg"));
+
+/* ---------- categories → Overpass selectors ---------- */
+const CATS = {
+  pharmacy:   { label: "Pharmacy",    icon: "💊", sel: ["nwr[amenity=pharmacy]"] },
+  hospital:   { label: "Hospital",    icon: "🏥", sel: ["nwr[amenity=hospital]"] },
+  ev:         { label: "EV charger",  icon: "🔌", sel: ["nwr[amenity=charging_station]"] },
+  playground: { label: "Playground",  icon: "🛝", sel: ["nwr[leisure=playground]"] },
+  library:    { label: "Library",     icon: "📚", sel: ["nwr[amenity=library]"] },
+  grocery:    { label: "Grocery",     icon: "🛒", sel: ["nwr[shop=supermarket]", "nwr[shop=grocery]"] },
+  gas:        { label: "Gas station", icon: "⛽", sel: ["nwr[amenity=fuel]"] },
+  coffee:     { label: "Coffee",      icon: "☕", sel: ["nwr[amenity=cafe]", "nwr[shop=coffee]"] },
+  park:       { label: "Park",        icon: "🌳", sel: ["nwr[leisure=park]"] },
+};
+let activeCat = "pharmacy";
+
+/* ---------- location (shared suite.location key) ---------- */
+function loadLoc() { return Suite.location.get(); }
+function saveLoc(l) { Suite.location.set(l); }
+
+function renderLocBar() {
+  const l = loadLoc();
+  const bar = $("#locbar");
+  bar.textContent = "";
+  if (l && l.lat != null) {
+    const span = document.createElement("span");
+    span.innerHTML = `Near <b></b>`;
+    span.querySelector("b").textContent = l.label || `${l.lat.toFixed(4)}, ${l.lon.toFixed(4)}`;
+    const btn = document.createElement("button");
+    btn.className = "link"; btn.textContent = "change";
+    btn.addEventListener("click", showFirstRun);
+    bar.append(span, btn);
+  }
+}
+
+function showFirstRun() {
+  $("#firstrunCard").hidden = false;
+  $("#mainUI").hidden = true;
+  $("#zipInput").focus();
+}
+function showMain() {
+  $("#firstrunCard").hidden = true;
+  $("#mainUI").hidden = false;
+  renderLocBar();
+}
+
+async function useZip() {
+  const zip = $("#zipInput").value.trim();
+  const msg = $("#frMsg");
+  if (!/^\d{5}$/.test(zip)) { msg.textContent = "Enter a 5-digit US ZIP."; return; }
+  msg.textContent = "";
+  try {
+    const r = await Suite.fetchJSON("https://api.zippopotam.us/us/" + zip, { timeout: 12000 });
+    const p = r.v.places[0];
+    saveLoc({ lat: +parseFloat(p.latitude), lon: +parseFloat(p.longitude), label: `${p["place name"]}, ${p["state abbreviation"]} ${zip}` });
+    showMain();
+  } catch(e) {
+    const why = (e && e.message === "HTTP 404") ? "ZIP not found" : (e && e.message) || e;
+    msg.textContent = "Couldn't look up that ZIP (" + why + ").";
+  }
+}
+$("#zipBtn").addEventListener("click", useZip);
+$("#zipInput").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); useZip(); } });
+
+$("#geoBtn").addEventListener("click", () => {
+  const msg = $("#frMsg");
+  if (!navigator.geolocation) { msg.textContent = "Geolocation isn't available in this browser."; return; }
+  msg.textContent = "";
+  $("#geoBtn").textContent = "Locating…";
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      saveLoc({ lat: +pos.coords.latitude.toFixed(5), lon: +pos.coords.longitude.toFixed(5), label: "my location" });
+      $("#geoBtn").textContent = "Use my location";
+      showMain();
+    },
+    err => { $("#geoBtn").textContent = "Use my location"; msg.textContent = "Couldn't get location: " + err.message; },
+    { enableHighAccuracy: true, timeout: 10000 }
+  );
+});
+
+/* ---------- category pills ---------- */
+function renderCats() {
+  const wrap = $("#cats");
+  wrap.textContent = "";
+  for (const [key, c] of Object.entries(CATS)) {
+    const b = document.createElement("button");
+    b.className = "cat" + (key === activeCat ? " on" : "");
+    b.setAttribute("aria-pressed", String(key === activeCat));
+    const icon = document.createElement("span"); icon.textContent = c.icon;
+    const lbl = document.createElement("span"); lbl.textContent = c.label;
+    b.append(icon, lbl);
+    b.addEventListener("click", () => { activeCat = key; renderCats(); doSearch(); });
+    wrap.append(b);
+  }
+}
+
+/* ---------- geometry ---------- */
+function haversineM(a, b) {
+  const R = 6371000, rad = Math.PI/180;
+  const dLat = (b.lat-a.lat)*rad, dLon = (b.lon-a.lon)*rad;
+  const s = Math.sin(dLat/2)**2 + Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin(dLon/2)**2;
+  return R * 2 * Math.atan2(Math.sqrt(s), Math.sqrt(1-s));
+}
+function walkMins(m) { return Math.max(1, Math.round(m / 84)); } // ~5 km/h
+function fmtDist(m) { return m < 1000 ? Math.round(m) + " m" : (m/1000).toFixed(m < 10000 ? 2 : 1) + " km"; }
+function fmtTime(t) { return new Date(t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); }
+
+/* ---------- Overpass via Suite.fetchJSON ---------- */
+function buildQuery(cat, loc, radius) {
+  const body = CATS[cat].sel.map(s => `${s}(around:${radius},${loc.lat},${loc.lon});`).join("\n  ");
+  return `[out:json][timeout:25];\n(\n  ${body}\n);\nout center tags 120;`;
+}
+
+const OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
+const TTL = 60 * 60 * 1000; // manifest cacheTtlMin: 60 — Overpass public instances are fair-use
+/* rate-limit backoff (flags: rl): after a 429/504/403 the effective TTL doubles,
+   so cached results are accepted twice as long before the next request. */
+let ttlBoost = 1;
+
+/* Primary endpoint first, kumi.systems mirror on failure (v1 behavior, kept).
+   Overpass supports GET ?data= — used because Suite.fetchJSON is GET-only.
+   fallbackToCache stays off per attempt so a primary failure reaches the mirror;
+   the stale-cache fallback happens here, after both endpoints failed. */
+async function overpassFetch(query, cacheKey) {
+  const ttl = TTL * ttlBoost;
+  let lastErr = null, throttled = false;
+  for (const ep of OVERPASS) {
+    try {
+      return await Suite.fetchJSON(ep + "?data=" + encodeURIComponent(query), {
+        cacheKey, ttl, timeout: 30000, fallbackToCache: false
+      });
+    } catch (e) {
+      lastErr = e;
+      if (/^HTTP (429|504|403)$/.test((e && e.message) || "")) throttled = true;
+    }
+  }
+  if (throttled) ttlBoost = 2;
+  const env = Suite.store.get("suite.cache." + cacheKey);
+  if (env && typeof env === "object" && env.v != null && env.t != null) {
+    return { v: env.v, t: env.t, stale: true, fromCache: true, throttled };
+  }
+  const err = lastErr || new Error("Overpass unreachable");
+  err.throttled = throttled;
+  throw err;
+}
+
+/* v1 cached the processed results array; Suite.fetchJSON caches the raw Overpass
+   response. Accept both so a v1 user's existing cache keeps rendering. */
+function toResults(v, loc, cat) {
+  if (Array.isArray(v)) return v; // v1-era cache envelope
+  return (v.elements || []).map(el => {
+    const lat = el.lat != null ? el.lat : (el.center && el.center.lat);
+    const lon = el.lon != null ? el.lon : (el.center && el.center.lon);
+    if (lat == null || lon == null) return null;
+    const t = el.tags || {};
+    const dist = haversineM(loc, { lat, lon });
+    return {
+      id: el.type + "/" + el.id,
+      name: t.name || t.brand || t.operator || ("(" + CATS[cat].label + ")"),
+      lat, lon, dist,
+      addr: [t["addr:housenumber"], t["addr:street"]].filter(Boolean).join(" "),
+      extra: t.opening_hours || t.brand || ""
+    };
+  }).filter(Boolean).sort((a, b) => a.dist - b.dist);
+}
+
+let lastResults = [], lastMeta = null, selectedId = null;
+
+$("#searchBtn").addEventListener("click", doSearch);
+$("#radius").addEventListener("change", doSearch);
+
+async function doSearch() {
+  const loc = loadLoc();
+  if (!loc) { showFirstRun(); return; }
+  const radius = +$("#radius").value;
+  const msg = $("#searchMsg");
+  const cat = activeCat;
+  const cacheKey = `nearby.${cat}.${loc.lat.toFixed(4)}_${loc.lon.toFixed(4)}_${radius}`;
+
+  /* v1 behavior: render any cached copy immediately; skip the request while fresh */
+  const env = Suite.store.get("suite.cache." + cacheKey);
+  const cachedResults = (env && typeof env === "object" && env.v != null && env.t != null)
+    ? toResults(env.v, loc, cat) : null;
+  if (cachedResults) {
+    showResults(cachedResults, loc, radius, env.t, true);
+    if (Date.now() - env.t < TTL * ttlBoost) { msg.textContent = ""; return; }
+  }
+
+  msg.textContent = "Searching OpenStreetMap…";
+  try {
+    const r = await overpassFetch(buildQuery(cat, loc, radius), cacheKey);
+    showResults(toResults(r.v, loc, cat), loc, radius, r.t, r.fromCache);
+    if (r.stale) {
+      msg.innerHTML = r.throttled
+        ? `<span class="err">Overpass is rate-limiting — showing cached data from ${esc(fmtTime(r.t))}.</span>`
+        : `<span class="err">Offline — cached from ${esc(fmtTime(r.t))}.</span>`;
+    } else {
+      msg.textContent = "";
+    }
+  } catch(e) {
+    const note = e.throttled ? "Overpass is rate-limiting — " : "";
+    msg.innerHTML = `<span class="err">${esc(note)}Search failed (${esc(e.message)}).</span>`;
+    if (!cachedResults) $("#list").innerHTML = `<div class="hint err">Couldn't reach Overpass. It may be rate-limited — wait a moment and retry.</div>`;
+  }
+}
+
+function showResults(results, loc, radius, t, fromCache) {
+  lastResults = results; lastMeta = { loc, radius }; selectedId = null;
+  const stamp = $("#resStamp");
+  const age = Date.now() - t;
+  stamp.textContent = `${results.length} found` + (fromCache && age > 60000 ? ` · cached ${fmtTime(t)}` : "");
+  renderList();
+  drawMap();
+}
+
+$("#filterInput").addEventListener("input", renderList);
+$("#filterInput").addEventListener("keydown", e => {
+  if (e.key === "Escape" && $("#filterInput").value) {
+    e.preventDefault();
+    $("#filterInput").value = "";
+    renderList();
+  }
+});
+
+function renderSelBar() {
+  const bar = $("#selBar");
+  const r = lastResults.find(x => x.id === selectedId);
+  bar.textContent = "";
+  if (!r) { bar.hidden = true; return; }
+  bar.hidden = false;
+  const info = document.createElement("div");
+  const b = document.createElement("b"); b.textContent = r.name + " · ";
+  const code = document.createElement("code"); code.textContent = `${r.lat.toFixed(5)}, ${r.lon.toFixed(5)}`;
+  info.append(b, code);
+  const acts = document.createElement("div");
+  acts.style.display = "flex"; acts.style.gap = "0.4rem"; acts.style.alignItems = "center";
+  const copyBtn = document.createElement("button");
+  copyBtn.type = "button"; copyBtn.className = "btn btn-sm"; copyBtn.textContent = "Copy coords";
+  copyBtn.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(`${r.lat.toFixed(5)}, ${r.lon.toFixed(5)}`);
+      if (Suite.ui && Suite.ui.toast) Suite.ui.toast("Coordinates copied");
+    } catch (e) { /* clipboard unavailable */ }
+  });
+  const osmLink = document.createElement("a");
+  osmLink.className = "btn btn-sm";
+  osmLink.style.textDecoration = "none";
+  osmLink.href = `https://www.openstreetmap.org/${r.id}`;
+  osmLink.target = "_blank"; osmLink.rel = "noopener";
+  osmLink.textContent = "OSM ↗";
+  acts.append(copyBtn, osmLink);
+  bar.append(info, acts);
+}
+
+function renderList() {
+  const list = $("#list");
+  list.textContent = "";
+  renderSelBar();
+  if (!lastResults.length) { list.innerHTML = `<div class="hint">Nothing found in this radius — try a larger one.</div>`; return; }
+  const q = ($("#filterInput").value || "").trim().toLowerCase();
+  const visible = q ? lastResults.filter(r =>
+    [r.name, r.addr, r.extra].some(s => (s || "").toLowerCase().includes(q))
+  ) : lastResults;
+  if (!visible.length) { list.innerHTML = `<div class="hint">No results match your filter.</div>`; return; }
+  visible.forEach(r => {
+    const el = document.createElement("div");
+    el.className = "item" + (r.id === selectedId ? " sel" : "");
+    el.dataset.id = r.id;
+    el.setAttribute("role", "button");
+    el.tabIndex = 0;
+    const info = document.createElement("div");
+    const nm = document.createElement("div"); nm.className = "nm"; nm.textContent = r.name;
+    const det = document.createElement("div"); det.className = "det"; det.textContent = [r.addr, r.extra].filter(Boolean).join(" · ");
+    info.append(nm, det);
+    const dist = document.createElement("div");
+    dist.className = "dist";
+    dist.innerHTML = `<b></b><span></span>`;
+    dist.querySelector("b").textContent = fmtDist(r.dist);
+    dist.querySelector("span").textContent = `~${walkMins(r.dist)} min walk`;
+    el.append(info, dist);
+    const select = () => { selectedId = r.id; renderList(); drawMap(); };
+    el.addEventListener("click", select);
+    el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(); } });
+    list.append(el);
+  });
+}
+
+/* ---------- vanilla slippy map (OSM tiles + Web Mercator dots) ----------
+   Dots are aria-hidden: every dot's action (select a result) is available
+   from the keyboard-focusable results list. */
+const TILE = 256;
+function lonToX(lon, z) { return (lon + 180) / 360 * Math.pow(2, z); }
+function latToY(lat, z) {
+  const r = lat * Math.PI / 180;
+  return (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * Math.pow(2, z);
+}
+function fitZoom(lat, radiusM, halfPx) {
+  // metres per pixel at equator = 156543.03 * cos(lat) / 2^z ; we want radius ≈ halfPx * mpp
+  for (let z = 18; z >= 3; z--) {
+    const mpp = 156543.03392 * Math.cos(lat * Math.PI / 180) / Math.pow(2, z);
+    if (radiusM / mpp <= halfPx) return z;
+  }
+  return 12;
+}
+
+function drawMap() {
+  const wrap = $("#mapWrap"), tilesEl = $("#mapTiles");
+  const loc = lastMeta && lastMeta.loc;
+  if (!loc) return;
+  $("#mapMsg").style.display = "none";
+  tilesEl.textContent = "";
+  // clear old dots (keep tiles container + attribution + msg)
+  wrap.querySelectorAll(".dot").forEach(d => d.remove());
+
+  const W = wrap.clientWidth, H = wrap.clientHeight;
+  const cx = W / 2, cy = H / 2;
+  const half = Math.min(W, H) / 2 - 20;
+  const z = fitZoom(loc.lat, (lastMeta.radius || 1600), half);
+  const scale = Math.pow(2, z);
+
+  const uX = lonToX(loc.lon, z), uY = latToY(loc.lat, z);       // fractional tile coords of user
+  const uPxX = uX * TILE, uPxY = uY * TILE;                     // world pixel coords
+  // world→screen: screenX = worldPx - uPxX + cx
+  const off = (wpx, c, u) => wpx - u + c;
+
+  const ctX = Math.floor(uX), ctY = Math.floor(uY);
+  for (let i = -2; i <= 2; i++) {
+    for (let j = -2; j <= 2; j++) {
+      const tx = ctX + i, ty = ctY + j;
+      if (ty < 0 || ty >= scale) continue;
+      const wx = ((tx % scale) + scale) % scale;
+      const left = off(tx * TILE, cx, uPxX);
+      const top = off(ty * TILE, cy, uPxY);
+      if (left > W || top > H || left < -TILE || top < -TILE) continue;
+      const img = document.createElement("img");
+      img.src = `https://tile.openstreetmap.org/${z}/${wx}/${ty}.png`;
+      img.loading = "eager"; img.alt = "";
+      img.style.left = left + "px"; img.style.top = top + "px";
+      tilesEl.append(img);
+    }
+  }
+
+  // user dot
+  const here = document.createElement("div");
+  here.className = "dot here"; here.title = "You";
+  here.setAttribute("aria-hidden", "true");
+  here.style.left = cx + "px"; here.style.top = cy + "px";
+  wrap.append(here);
+
+  // result dots
+  lastResults.forEach(r => {
+    const rx = lonToX(r.lon, z) * TILE, ry = latToY(r.lat, z) * TILE;
+    const left = off(rx, cx, uPxX), top = off(ry, cy, uPxY);
+    if (left < -6 || left > W + 6 || top < -6 || top > H + 6) return;
+    const d = document.createElement("div");
+    d.className = "dot result" + (r.id === selectedId ? " sel" : "");
+    d.dataset.id = r.id;
+    d.setAttribute("aria-hidden", "true");
+    d.style.left = left + "px"; d.style.top = top + "px";
+    d.title = `${r.name} · ${fmtDist(r.dist)}`;
+    d.addEventListener("click", () => {
+      selectedId = r.id; renderList(); drawMap();
+      const item = document.querySelector(`.item[data-id="${CSS.escape(r.id)}"]`);
+      if (item) item.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+    wrap.append(d);
+  });
+}
+
+let resizeT = null;
+window.addEventListener("resize", () => { clearTimeout(resizeT); resizeT = setTimeout(() => { if (lastMeta) drawMap(); }, 200); });
+
+/* ---------- boot ---------- */
+renderCats();
+if (loadLoc()) { showMain(); doSearch(); }
+else showFirstRun();
+
+/* First run: no location saved anywhere yet — ask the browser once and reload into
+   the normal view. Inert when a location exists, when the user turned detection off
+   in Settings, or when a previous request was refused (core: Suite.location). */
+Suite.location.autoBoot();
+</script>
+</body>
+</html>

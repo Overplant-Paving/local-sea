@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Treasury &amp; National Debt · Local Suite 5</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  /* tool accents (3-layer, WCAG AA verified against --card in both palettes) */
+  :root { --warn: #9a621c; --up: #b33920; --down: #246830; }
+  @media (prefers-color-scheme: dark) {
+    :root { --warn: #e0a85e; --up: #f0826b; --down: #7fd48b; }
+  }
+  :root[data-theme="light"] { --warn: #9a621c; --up: #b33920; --down: #246830; }
+  :root[data-theme="dark"] { --warn: #e0a85e; --up: #f0826b; --down: #7fd48b; }
+
+  .topbar .spacer { flex: 1; }
+  .hero-header {
+    display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+    gap: .85rem; margin: .85rem 0 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line);
+  }
+  header h1 {
+    font-size: clamp(1.45rem, 2.5vw, 1.95rem); font-weight: 640;
+    letter-spacing: -.025em; line-height: 1.15;
+  }
+  header .tag { color: var(--muted); margin-top: .3rem; max-width: 64ch; font-size: .92rem; }
+  .header-actions { display: flex; gap: .45rem; flex-wrap: wrap; align-items: center; }
+
+  .hero {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg);
+    padding: 1.35rem 1.4rem; box-shadow: var(--shadow); margin: 0 0 1.5rem;
+  }
+  .hero .lbl {
+    font-family: var(--font-mono); font-size: .72rem; font-weight: 600;
+    color: var(--muted); text-transform: uppercase; letter-spacing: .07em;
+  }
+  .hero .debt {
+    font-family: var(--font-mono); font-size: clamp(1.65rem, 5.2vw, 3.1rem); font-weight: 700;
+    letter-spacing: -.025em; line-height: 1.08; margin: .35rem 0; color: var(--accent);
+    font-variant-numeric: tabular-nums; word-break: break-word;
+  }
+  .hero .asof { font-family: var(--font-mono); color: var(--muted); font-size: .82rem; }
+  .hero .spark {
+    margin-top: .95rem; padding: .5rem .6rem .25rem;
+    background: var(--surface-inset); border: 1px solid var(--line-subtle); border-radius: var(--radius-md);
+  }
+  .hero .sparkmeta {
+    display: flex; gap: 1.2rem; flex-wrap: wrap; margin-top: .55rem;
+    font-family: var(--font-mono); font-size: .8rem; color: var(--muted);
+  }
+  .hero .sparkmeta b { color: var(--ink); }
+  .chg.up { color: var(--up); font-weight: 600; }
+  .chg.down { color: var(--down); font-weight: 600; }
+
+  .percitizen {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: .85rem; margin-top: 1.05rem; padding-top: 1rem; border-top: 1px solid var(--line);
+  }
+  .pc {
+    background: var(--surface-inset); border: 1px solid var(--line-subtle);
+    border-radius: var(--radius-md); padding: .65rem .85rem;
+  }
+  .pc .v {
+    font-family: var(--font-mono); font-size: 1.35rem; font-weight: 700;
+    color: var(--ink); font-variant-numeric: tabular-nums;
+  }
+  .pc .k {
+    font-family: var(--font-mono); font-size: .7rem; color: var(--muted);
+    text-transform: uppercase; letter-spacing: .06em; margin-top: .15rem;
+  }
+  .assume { color: var(--muted); font-size: .78rem; margin-top: .85rem; line-height: 1.45; }
+
+  section { margin-top: 1.85rem; }
+  .sec-head {
+    display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+    gap: .6rem; margin-bottom: .25rem;
+  }
+  section h2 { font-size: 1.12rem; font-weight: 640; letter-spacing: -.01em; }
+  section .note { color: var(--muted); font-size: .86rem; margin-bottom: .75rem; max-width: 68ch; }
+
+  .filter-bar {
+    display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-bottom: .75rem;
+  }
+  #auctionFilter {
+    width: auto;
+    font: inherit; font-size: .84rem; color: var(--ink); background: var(--card);
+    border: 1px solid var(--line); border-radius: var(--radius-md); padding: .35rem .65rem;
+    min-width: 180px; flex: 1; max-width: 280px;
+  }
+  .type-pills { display: flex; flex-wrap: wrap; gap: .3rem; }
+  .type-pill {
+    font-family: var(--font-mono); font-size: .74rem; padding: .24rem .6rem;
+    border-radius: var(--radius-pill); border: 1px solid var(--line);
+    background: var(--card); color: var(--muted); cursor: pointer;
+  }
+  .type-pill:hover { color: var(--ink); border-color: var(--border-strong); }
+  .type-pill[aria-pressed="true"] {
+    background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 600;
+  }
+
+  .table-scroll {
+    overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius-lg);
+    box-shadow: var(--shadow); background: var(--card);
+  }
+  table { border-collapse: collapse; width: 100%; background: var(--card); font-size: .88rem; }
+  th, td { text-align: left; padding: .58rem .85rem; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th {
+    font-family: var(--font-mono); font-size: .68rem; text-transform: uppercase;
+    letter-spacing: .06em; color: var(--muted); font-weight: 600; background: var(--bg-elevated);
+  }
+  td.num, th.num { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  tbody tr:hover td { background: var(--accent-soft); }
+  tr:last-child td { border-bottom: none; }
+  .rate { font-weight: 600; color: var(--ink); }
+
+  .stamp { font-family: var(--font-mono); font-size: .74rem; color: var(--muted); margin-top: .55rem; }
+  .errcard {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg);
+    padding: 1.15rem 1.25rem; box-shadow: var(--shadow); color: var(--muted);
+  }
+  .errcard b { color: var(--ink); }
+  .skel {
+    background: linear-gradient(90deg, var(--chip) 0%, var(--accent-soft) 50%, var(--chip) 100%);
+    background-size: 200% 100%; animation: sh 1.3s infinite; border-radius: 8px;
+  }
+  @keyframes sh { to { background-position: -200% 0; } }
+  @media (prefers-reduced-motion: reduce) { .skel { animation: none; } }
+
+  footer {
+    margin-top: 2.25rem; padding-top: 1rem; border-top: 1px solid var(--line);
+    font-size: .8rem; color: var(--muted);
+  }
+</style>
+</head>
+<body>
+<div class="tool-shell tool-shell--wide wrap">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← suite</a>
+      <div class="app-bar-title">
+        <span class="dot ok" id="statusDot" title="Ready" aria-hidden="true"></span>
+        <h1>Treasury &amp; National Debt</h1>
+      </div>
+      <div class="app-bar-actions">
+        <button class="theme-btn" id="themeBtn" type="button" title="Toggle light/dark">◐ theme</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag">The federal government's balance sheet at a glance: total public debt to the penny,
+        average interest rates on Treasury securities, and recent auction results — straight from Treasury's
+        keyless FiscalData API.</p>
+      <div class="header-actions">
+        <button type="button" class="btn btn--sm" id="copySnapshotBtn">Copy snapshot</button>
+        <button type="button" class="btn btn--sm" id="refreshBtn" title="Refresh data from FiscalData">↻ Refresh</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="hero" id="hero">
+    <div class="lbl">Total public debt outstanding — to the penny</div>
+    <div class="debt skel" style="height:3rem;width:80%">&nbsp;</div>
+  </div>
+
+  <section>
+    <div class="sec-head">
+      <h2>Average interest rate by security type</h2>
+      <button type="button" class="btn btn--sm btn--ghost" id="copyRatesBtn">Copy rates</button>
+    </div>
+    <p class="note">The weighted-average interest rate Treasury pays on each category of outstanding debt,
+      for the latest month reported.</p>
+    <div id="ratesBox">
+      <div class="table-scroll"><table><tbody><tr><td class="skel" style="height:8rem">&nbsp;</td></tr></tbody></table></div>
+    </div>
+    <div class="stamp" id="ratesStamp"></div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <h2>Recent auction results</h2>
+      <button type="button" class="btn btn--sm btn--ghost" id="copyAuctionsBtn">Copy auctions</button>
+    </div>
+    <p class="note">High yields (bills report a coupon-equivalent investment rate; notes and bonds report
+      a high yield) and demand, by the most recent auctions that have posted results.</p>
+    <div class="filter-bar" aria-label="Filter recent auctions">
+      <div class="type-pills" id="aucTypePills" role="group" aria-label="Security type filter">
+        <button type="button" class="type-pill" data-type="ALL" aria-pressed="true">All</button>
+        <button type="button" class="type-pill" data-type="Bill" aria-pressed="false">Bills</button>
+        <button type="button" class="type-pill" data-type="Note" aria-pressed="false">Notes</button>
+        <button type="button" class="type-pill" data-type="Bond" aria-pressed="false">Bonds</button>
+        <button type="button" class="type-pill" data-type="TIPS" aria-pressed="false">TIPS</button>
+        <button type="button" class="type-pill" data-type="FRN" aria-pressed="false">FRNs</button>
+      </div>
+      <input type="search" id="auctionFilter" placeholder="Filter by term or date (e.g. 10-Year, 4-Week)…" aria-label="Filter auctions by term or date">
+    </div>
+    <div id="auctionsBox">
+      <div class="table-scroll"><table><tbody><tr><td class="skel" style="height:8rem">&nbsp;</td></tr></tbody></table></div>
+    </div>
+    <div class="stamp" id="auctionsStamp"></div>
+  </section>
+
+  <footer>Data: U.S. Department of the Treasury · Bureau of the Fiscal Service (FiscalData) ·
+    api.fiscaldata.treasury.gov. Cached locally and refreshed about once a day.</footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+
+Suite.theme.init();
+
+/* ---------- constants ---------- */
+const BASE = "https://api.fiscaldata.treasury.gov/services/api/fiscal_service";
+const US_POP = 340_000_000;        // ~2025 Census estimate — labeled as an assumption below
+const US_HOUSEHOLDS = 132_000_000; // ~Census households, labeled assumption
+const DAY_MS = 86400000;
+const TTL = DAY_MS;                // manifest cacheTtlMin: 1440 — refresh at most about once a day
+
+const esc = Suite.esc;
+
+/* async result containers announce updates (QUALITY.md §2) */
+const heroEl = Suite.liveRegion(document.getElementById("hero"));
+const ratesBoxEl = Suite.liveRegion(document.getElementById("ratesBox"));
+const auctionsBoxEl = Suite.liveRegion(document.getElementById("auctionsBox"));
+const statusDot = document.getElementById("statusDot");
+
+let lastDebt = null;
+let lastRates = null;
+let lastAuctions = null;
+let activeAucType = "ALL";
+let activeAucQuery = "";
+
+function setStatus(state, label) {
+  if (!statusDot) return;
+  statusDot.className = "dot " + (state === "busy" ? "info" : state || "ok");
+  statusDot.title = label || "Ready";
+}
+
+/* ---------- cache-shape normalizers ----------
+   v1 cached PROCESSED values under suite.cache.treasury.* ({t, v} envelope);
+   Suite.fetchJSON caches the RAW response under the same keys. To keep the stored
+   values byte-compatible with v1 (a v1 user's cache keeps working, and v1 can still
+   read a v2-written cache), each loader normalizes either shape and writes the
+   processed v1 shape back over fetchJSON's raw cache write. */
+const normLatest = v => (v && v.data) ? v.data[0] : v;
+const normSeries = v => Array.isArray(v) ? v
+  : ((v && v.data) || []).map(d => ({ d: d.record_date, v: parseFloat(d.tot_pub_debt_out_amt) })).filter(p => isFinite(p.v));
+function normRates(v) {
+  if (Array.isArray(v)) return v;
+  const rows = (v && v.data) || [];
+  if (!rows.length) return [];
+  const latestDate = rows[0].record_date;
+  return rows.filter(r => r.record_date === latestDate);
+}
+function normAuctions(v) {
+  if (Array.isArray(v)) return v;
+  return ((v && v.data) || [])
+    .map(r => ({
+      type: r.security_type, term: r.security_term, auction: r.auction_date,
+      yield: parseFloat(r.high_yield), inv: parseFloat(r.high_investment_rate),
+      disc: parseFloat(r.high_discnt_rate), btc: parseFloat(r.bid_to_cover_ratio),
+      offer: parseFloat(r.offering_amt)
+    }))
+    .filter(r => Number.isFinite(r.yield) || Number.isFinite(r.inv))
+    .slice(0, 15);
+}
+function cacheGet(key) {
+  const e = Suite.store.get("suite.cache.treasury." + key);
+  return (e && typeof e === "object" && "t" in e && "v" in e) ? e : null;
+}
+function cachePutProcessed(key, r, v) {
+  if (!r.fromCache) Suite.store.set("suite.cache.treasury." + key, { t: r.t, v });
+}
+
+function stampText(t, stale) {
+  const d = new Date(t);
+  const age = Date.now() - t;
+  const rel = age < 60000 ? "just now" : age < 3600000 ? Math.round(age / 60000) + " min ago"
+    : age < DAY_MS ? Math.round(age / 3600000) + " hr ago" : Math.round(age / DAY_MS) + " day(s) ago";
+  return (stale ? "Offline — showing cached data · " : "") +
+    `Data from ${d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })} (${rel})`;
+}
+
+/* ---------- formatting ---------- */
+const fmtUSD = n => "$" + Math.round(n).toLocaleString("en-US");
+function fmtAbbrev(n) {
+  const a = Math.abs(n);
+  if (a >= 1e12) return "$" + (n / 1e12).toFixed(2) + " trillion";
+  if (a >= 1e9) return "$" + (n / 1e9).toFixed(2) + " billion";
+  if (a >= 1e6) return "$" + (n / 1e6).toFixed(2) + " million";
+  return fmtUSD(n);
+}
+const fmtDate = s => { const d = new Date(s + "T00:00:00"); return d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }); };
+
+/* ---------- sparkline (inline SVG) ---------- */
+function sparkline(points, w = 620, h = 60) {
+  if (!points.length) return "";
+  const vals = points.map(p => p.v);
+  const min = Math.min(...vals), max = Math.max(...vals), range = (max - min) || 1;
+  const n = points.length;
+  const x = i => (i / (n - 1)) * (w - 4) + 2;
+  const y = v => h - 4 - ((v - min) / range) * (h - 8);
+  const line = points.map((p, i) => `${i === 0 ? "M" : "L"}${x(i).toFixed(1)},${y(p.v).toFixed(1)}`).join(" ");
+  const area = line + ` L${x(n - 1).toFixed(1)},${h} L${x(0).toFixed(1)},${h} Z`;
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" preserveAspectRatio="none" role="img" aria-label="One-year trend">
+    <path d="${area}" fill="var(--accent-soft)" stroke="none"/>
+    <path d="${line}" fill="none" stroke="var(--accent)" stroke-width="2" vector-effect="non-scaling-stroke"/>
+  </svg>`;
+}
+
+/* ---------- 1. debt to the penny + 1-year sparkline ---------- */
+async function loadDebt(force = false) {
+  const cachedLatest = cacheGet("latest");
+  const cachedSeries = cacheGet("series");
+  // instant paint from the cache envelope while the (possible) network fetch runs — v1 behavior
+  if (cachedLatest) renderDebt(normLatest(cachedLatest.v), cachedSeries ? normSeries(cachedSeries.v) : null, cachedLatest.t, false);
+
+  try {
+    setStatus("busy", "Loading Treasury data…");
+    const oneYearAgo = new Date(Date.now() - 366 * DAY_MS).toISOString().slice(0, 10);
+    const ttl = force ? 0 : TTL;
+    const [rL, rS] = await Promise.all([
+      Suite.fetchJSON(`${BASE}/v2/accounting/od/debt_to_penny?sort=-record_date&fields=record_date,tot_pub_debt_out_amt&page[size]=1`,
+        { cacheKey: "treasury.latest", ttl }),
+      Suite.fetchJSON(`${BASE}/v2/accounting/od/debt_to_penny?filter=record_date:gte:${oneYearAgo}&sort=record_date&fields=record_date,tot_pub_debt_out_amt&page[size]=500`,
+        { cacheKey: "treasury.series", ttl })
+    ]);
+    const L = normLatest(rL.v);
+    const S = normSeries(rS.v);
+    if (L) {
+      cachePutProcessed("latest", rL, L);
+      cachePutProcessed("series", rS, S);
+      renderDebt(L, S, rL.t, rL.stale || rS.stale);
+      setStatus(rL.stale || rS.stale ? "warn" : "ok", rL.stale ? "Offline — cached data" : "Up to date");
+    }
+  } catch (e) {
+    setStatus("err", "Connection error");
+    if (!cachedLatest) {
+      heroEl.innerHTML = `<div class="lbl">Total public debt outstanding</div>
+        <div class="errcard" style="margin-top:.6rem"><b>Couldn't reach Treasury FiscalData.</b><br>
+        ${esc(e.message || String(e))}. Check your connection — the number will appear once it's reachable.</div>`;
+    }
+  }
+}
+
+function renderDebt(L, series, t, stale) {
+  const total = parseFloat(L.tot_pub_debt_out_amt);
+  const perPerson = total / US_POP;
+  const perHousehold = total / US_HOUSEHOLDS;
+  lastDebt = { L, series, t, stale, total, perPerson, perHousehold };
+
+  let sparkHtml = "";
+  if (series && series.length > 1) {
+    const first = series[0], last = series[series.length - 1];
+    const chg = last.v - first.v;
+    const pct = (chg / first.v) * 100;
+    const dir = chg >= 0 ? "up" : "down";
+    sparkHtml = `<div class="spark">${sparkline(series)}</div>
+      <div class="sparkmeta">
+        <span>${esc(fmtDate(first.d))}: <b>${fmtAbbrev(first.v)}</b></span>
+        <span>${esc(fmtDate(last.d))}: <b>${fmtAbbrev(last.v)}</b></span>
+        <span class="chg ${dir}">${chg >= 0 ? "▲" : "▼"} ${fmtAbbrev(Math.abs(chg))} (${pct >= 0 ? "+" : ""}${pct.toFixed(1)}%) over 1 year</span>
+      </div>`;
+  }
+
+  heroEl.innerHTML = `
+    <div class="lbl">Total public debt outstanding — to the penny</div>
+    <div class="debt">${fmtUSD(total)}</div>
+    <div class="asof">as of ${esc(fmtDate(L.record_date))} · ${esc(fmtAbbrev(total))}</div>
+    ${sparkHtml}
+    <div class="percitizen">
+      <div class="pc"><div class="v">${fmtUSD(perPerson)}</div><div class="k">per person</div></div>
+      <div class="pc"><div class="v">${fmtUSD(perHousehold)}</div><div class="k">per household</div></div>
+    </div>
+    <div class="assume">Per-person and per-household figures divide the total debt by an assumed U.S.
+      population of ${US_POP.toLocaleString("en-US")} and ${US_HOUSEHOLDS.toLocaleString("en-US")} households
+      (approximate 2025 Census estimates). They are illustrative, not official Treasury statistics.</div>
+    <div class="stamp">${esc(stampText(t, stale))}</div>`;
+}
+
+/* ---------- 2. average interest rates ---------- */
+async function loadRates(force = false) {
+  const cached = cacheGet("rates");
+  if (cached) renderRates(normRates(cached.v), cached.t, false);
+  try {
+    const r = await Suite.fetchJSON(`${BASE}/v2/accounting/od/avg_interest_rates?sort=-record_date&fields=record_date,security_type_desc,security_desc,avg_interest_rate_amt&page[size]=60`,
+      { cacheKey: "treasury.rates", ttl: force ? 0 : TTL });
+    const latest = normRates(r.v);
+    if (!latest.length) throw new Error("no rows");
+    cachePutProcessed("rates", r, latest);
+    renderRates(latest, r.t, r.stale);
+  } catch (e) {
+    if (!cached) ratesBoxEl.innerHTML = errCard("Average interest rates unavailable.", e);
+  }
+}
+function renderRates(rows, t, stale) {
+  // Prefer marketable detail; also keep any grand totals
+  const order = ["Treasury Bills", "Treasury Notes", "Treasury Bonds", "Treasury Inflation-Protected Securities (TIPS)", "Treasury Floating Rate Notes (FRN)"];
+  const marketable = rows.filter(r => r.security_type_desc === "Marketable" && !/Total/i.test(r.security_desc));
+  marketable.sort((a, b) => (order.indexOf(a.security_desc) + 100 * (order.indexOf(a.security_desc) < 0)) - (order.indexOf(b.security_desc) + 100 * (order.indexOf(b.security_desc) < 0)));
+  const totals = rows.filter(r => /Total (Marketable|Non-marketable|Interest-bearing)/i.test(r.security_desc));
+  const list = [...marketable, ...totals];
+  const asof = rows[0] ? fmtDate(rows[0].record_date) : "";
+  lastRates = { list, asof, t, stale };
+  ratesBoxEl.innerHTML = `<div class="table-scroll"><table>
+    <thead><tr><th>Security</th><th>Type</th><th class="num">Avg. interest rate</th></tr></thead>
+    <tbody>${list.map(r => `<tr>
+      <td>${esc(r.security_desc)}</td>
+      <td style="color:var(--muted)">${esc(r.security_type_desc)}</td>
+      <td class="num rate">${esc(parseFloat(r.avg_interest_rate_amt).toFixed(3))}%</td>
+    </tr>`).join("")}</tbody></table></div>`;
+  document.getElementById("ratesStamp").textContent = `Latest month: ${asof} · ${stampText(t, stale)}`;
+}
+
+/* ---------- 3. recent auctions ---------- */
+async function loadAuctions(force = false) {
+  const cached = cacheGet("auctions");
+  if (cached) renderAuctions(normAuctions(cached.v), cached.t, false);
+  try {
+    const r = await Suite.fetchJSON(`${BASE}/v1/accounting/od/auctions_query?sort=-auction_date&fields=security_type,security_term,auction_date,issue_date,high_yield,high_investment_rate,high_discnt_rate,bid_to_cover_ratio,offering_amt&page[size]=120`,
+      { cacheKey: "treasury.auctions", ttl: force ? 0 : TTL });
+    const rows = normAuctions(r.v);
+    if (!rows.length) throw new Error("no settled auctions");
+    cachePutProcessed("auctions", r, rows);
+    renderAuctions(rows, r.t, r.stale);
+  } catch (e) {
+    if (!cached) auctionsBoxEl.innerHTML = errCard("Auction results unavailable.", e);
+  }
+}
+function renderAuctions(allRows, t, stale) {
+  lastAuctions = { rows: allRows, t, stale };
+  const q = activeAucQuery.trim().toLowerCase();
+  const rows = allRows.filter(r => {
+    if (activeAucType !== "ALL" && !(r.type || "").toLowerCase().includes(activeAucType.toLowerCase())) return false;
+    if (!q) return true;
+    const hay = `${r.type || ""} ${r.term || ""} ${r.auction || ""} ${fmtDate(r.auction)}`.toLowerCase();
+    return hay.includes(q);
+  });
+
+  if (!rows.length) {
+    auctionsBoxEl.innerHTML = `<div class="errcard"><b>No matching auctions in recent results.</b><br>
+      Try clearing the security type or search filter to view all ${esc(allRows.length)} recent auctions.</div>`;
+    document.getElementById("auctionsStamp").textContent = stampText(t, stale);
+    return;
+  }
+
+  auctionsBoxEl.innerHTML = `<div class="table-scroll"><table>
+    <thead><tr><th>Auction</th><th>Security</th><th>Term</th><th class="num">High rate</th><th class="num">Bid-to-cover</th><th class="num">Offering</th></tr></thead>
+    <tbody>${rows.map(r => {
+      /* Number.isFinite (not global isFinite): cached rows JSON-round-trip NaN to null,
+         and isFinite(null) === true crashed v1's cached render (null.toFixed) — the
+         v1 warm-cache/offline auctions section never rendered. Fixed tool-locally. */
+      const rate = Number.isFinite(r.yield) ? r.yield : r.inv;
+      const rateLbl = Number.isFinite(r.yield) ? "yield" : "inv. rate";
+      return `<tr>
+        <td>${esc(fmtDate(r.auction))}</td>
+        <td>${esc(r.type)}</td>
+        <td>${esc(r.term)}</td>
+        <td class="num rate">${rate.toFixed(3)}% <span style="color:var(--muted);font-weight:400;font-size:.82em">${rateLbl}</span></td>
+        <td class="num">${Number.isFinite(r.btc) ? r.btc.toFixed(2) + "×" : "—"}</td>
+        <td class="num">${Number.isFinite(r.offer) ? fmtAbbrev(r.offer) : "—"}</td>
+      </tr>`;
+    }).join("")}</tbody></table></div>`;
+  document.getElementById("auctionsStamp").textContent = stampText(t, stale);
+}
+
+function errCard(title, e) {
+  return `<div class="errcard"><b>${esc(title)}</b><br>${esc((e && (e.message || String(e))) || "")}.
+    If this keeps happening, Treasury's service may be briefly down — it will refill from cache when it recovers.</div>`;
+}
+
+/* ---------- interactive controls ---------- */
+document.getElementById("refreshBtn").addEventListener("click", async () => {
+  Suite.ui.toast("Refreshing Treasury data…");
+  await Promise.all([loadDebt(true), loadRates(true), loadAuctions(true)]);
+});
+
+document.getElementById("copySnapshotBtn").addEventListener("click", () => {
+  if (!lastDebt) { Suite.ui.toast("Debt data hasn't finished loading yet.", "error"); return; }
+  const lines = [
+    `U.S. Public Debt Snapshot (as of ${fmtDate(lastDebt.L.record_date)})`,
+    `Total Public Debt: ${fmtUSD(lastDebt.total)} (${fmtAbbrev(lastDebt.total)})`,
+    `Per Person (~340M): ${fmtUSD(lastDebt.perPerson)}`,
+    `Per Household (~132M): ${fmtUSD(lastDebt.perHousehold)}`
+  ];
+  if (lastRates && lastRates.list.length) {
+    lines.push("", `Average Interest Rates (${lastRates.asof}):`);
+    lastRates.list.forEach(r => lines.push(`- ${r.security_desc}: ${parseFloat(r.avg_interest_rate_amt).toFixed(3)}%`));
+  }
+  Suite.ui.copy(lines.join("\n"), "Treasury snapshot copied");
+});
+
+document.getElementById("copyRatesBtn").addEventListener("click", () => {
+  if (!lastRates || !lastRates.list.length) { Suite.ui.toast("Rates table not ready yet.", "error"); return; }
+  const lines = [`Security\tType\tAvg. Interest Rate (${lastRates.asof})`];
+  lastRates.list.forEach(r => lines.push(`${r.security_desc}\t${r.security_type_desc}\t${parseFloat(r.avg_interest_rate_amt).toFixed(3)}%`));
+  Suite.ui.copy(lines.join("\n"), "Interest rates copied");
+});
+
+document.getElementById("copyAuctionsBtn").addEventListener("click", () => {
+  if (!lastAuctions || !lastAuctions.rows.length) { Suite.ui.toast("Auctions table not ready yet.", "error"); return; }
+  const lines = ["Auction Date\tSecurity\tTerm\tHigh Rate\tBid-to-Cover\tOffering"];
+  lastAuctions.rows.forEach(r => {
+    const rate = Number.isFinite(r.yield) ? r.yield.toFixed(3) + "% yield" : r.inv.toFixed(3) + "% inv. rate";
+    const btc = Number.isFinite(r.btc) ? r.btc.toFixed(2) + "x" : "—";
+    const off = Number.isFinite(r.offer) ? fmtAbbrev(r.offer) : "—";
+    lines.push(`${fmtDate(r.auction)}\t${r.type}\t${r.term}\t${rate}\t${btc}\t${off}`);
+  });
+  Suite.ui.copy(lines.join("\n"), "Auction results copied");
+});
+
+const aucTypePills = document.getElementById("aucTypePills");
+aucTypePills.addEventListener("click", e => {
+  const btn = e.target.closest(".type-pill");
+  if (!btn) return;
+  activeAucType = btn.dataset.type || "ALL";
+  aucTypePills.querySelectorAll(".type-pill").forEach(b => {
+    b.setAttribute("aria-pressed", String(b === btn));
+  });
+  if (lastAuctions) renderAuctions(lastAuctions.rows, lastAuctions.t, lastAuctions.stale);
+});
+
+const auctionFilter = document.getElementById("auctionFilter");
+auctionFilter.addEventListener("input", () => {
+  activeAucQuery = auctionFilter.value;
+  if (lastAuctions) renderAuctions(lastAuctions.rows, lastAuctions.t, lastAuctions.stale);
+});
+auctionFilter.addEventListener("keydown", e => {
+  if (e.key === "Escape" && auctionFilter.value) {
+    e.preventDefault();
+    auctionFilter.value = "";
+    activeAucQuery = "";
+    if (lastAuctions) renderAuctions(lastAuctions.rows, lastAuctions.t, lastAuctions.stale);
+  }
+});
+
+/* ---------- boot ---------- */
+loadDebt();
+loadRates();
+loadAuctions();
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { loadDebt(); loadRates(); loadAuctions(); } });
+</script>
+</body>
+</html>

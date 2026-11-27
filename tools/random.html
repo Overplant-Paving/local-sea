@@ -1,0 +1,844 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Decision Maker · Local Suite 5</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  /* tool accent: warning tint (3-layer, same pattern as core) */
+  :root { --warn: #b0752a; }
+  @media (prefers-color-scheme: dark) {
+    :root { --warn: #d19a4e; }
+  }
+  :root[data-theme="light"] { --warn: #b0752a; }
+  :root[data-theme="dark"] { --warn: #d19a4e; }
+
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.42rem;
+    margin: var(--space-4) 0;
+  }
+  .tab {
+    border: 1px solid var(--border-default);
+    background: var(--bg-elevated);
+    color: var(--text-secondary);
+    border-radius: var(--radius-full);
+    padding: 0.4rem 0.95rem;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    cursor: pointer;
+    transition: all var(--duration-fast) var(--ease-out);
+  }
+  .tab:hover {
+    border-color: var(--border-strong);
+    color: var(--text-primary);
+    background: var(--bg-subtle);
+  }
+  .tab.on {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+    font-weight: 600;
+  }
+
+  .card {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: var(--space-6);
+    box-shadow: var(--shadow-xs);
+    margin-bottom: var(--space-4);
+    display: block;
+  }
+  @media (max-width: 560px) {
+    .card { padding: var(--space-4); }
+  }
+  .panel { display: none; overflow: visible; }
+  .panel.on { display: block; }
+
+  label {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    display: block;
+    margin-bottom: var(--space-1);
+  }
+  textarea {
+    resize: vertical;
+    min-height: 7.5rem;
+    line-height: 1.55;
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+  }
+  .row {
+    display: flex;
+    gap: var(--space-3);
+    flex-wrap: wrap;
+    align-items: flex-end;
+  }
+  .row > div {
+    flex: 1;
+    min-width: 6.5rem;
+  }
+  button.go {
+    border: 1px solid var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
+    border-radius: var(--radius-sm);
+    padding: 0.58rem 1.35rem;
+    font: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background var(--duration-fast) var(--ease-out),
+                border-color var(--duration-fast) var(--ease-out);
+  }
+  button.go:hover {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+  }
+  button.go:active { transform: translateY(1px); }
+
+  button.mini {
+    border: 1px solid var(--border-default);
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    border-radius: var(--radius-sm);
+    padding: 0.38rem 0.78rem;
+    font: inherit;
+    font-size: var(--text-xs);
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color var(--duration-fast) var(--ease-out),
+                background var(--duration-fast) var(--ease-out);
+  }
+  button.mini:hover {
+    border-color: var(--accent);
+    background: var(--bg-subtle);
+  }
+
+  .presets {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.38rem;
+    margin-top: var(--space-3);
+  }
+  .presets-label {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+    margin-right: 0.2rem;
+  }
+
+  .result-big {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: clamp(2.6rem, 11vw, 4.4rem);
+    font-weight: 700;
+    text-align: center;
+    color: var(--accent-text);
+    line-height: 1.08;
+    margin: var(--space-4) 0 var(--space-1);
+    letter-spacing: -0.02em;
+    min-height: 1.1em;
+    word-break: break-word;
+    cursor: pointer;
+  }
+  .result-sub {
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+    margin-bottom: var(--space-2);
+  }
+  .dice-faces {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    justify-content: center;
+    margin: var(--space-3) 0 var(--space-1);
+  }
+  .die {
+    min-width: 3rem;
+    height: 3rem;
+    padding: 0 0.55rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--accent-border);
+    background: var(--accent-subtle);
+    color: var(--accent-text);
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    font-size: 1.35rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--shadow-xs);
+  }
+
+  .coin-wrap { text-align: center; }
+  .coin {
+    width: 8rem;
+    height: 8rem;
+    border-radius: 50%;
+    margin: var(--space-2) auto var(--space-4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 2.4rem;
+    font-weight: 700;
+    color: #4a3800;
+    background: radial-gradient(circle at 35% 30%, #f0c65a, #c69518);
+    box-shadow: var(--shadow);
+    border: 3px solid rgba(0, 0, 0, 0.1);
+    cursor: pointer;
+    user-select: none;
+  }
+  .coin-actions {
+    display: flex;
+    justify-content: center;
+    gap: var(--space-2);
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .streak {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.32rem;
+    justify-content: center;
+    margin-top: var(--space-3);
+  }
+  .streak span {
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    border: 1px solid var(--border-default);
+  }
+  .streak span.h { background: #f0c65a; color: #4a3800; border-color: #c69518; }
+  .streak span.t { background: var(--bg-subtle); color: var(--text-secondary); }
+
+  canvas#wheel {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto;
+    touch-action: none;
+  }
+  .pill-toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: var(--space-3);
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+  }
+  .pill-toggle input {
+    width: auto;
+    accent-color: var(--accent);
+  }
+  .picked-list {
+    list-style: none;
+    padding: 0;
+    margin: var(--space-4) 0 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: var(--space-2);
+  }
+  .picked-list li {
+    padding: 0.55rem 0.85rem;
+    border: 1px solid var(--accent-border);
+    border-radius: var(--radius-sm);
+    background: var(--accent-subtle);
+    color: var(--accent-text);
+    font-weight: 600;
+    font-size: var(--text-sm);
+    overflow-wrap: anywhere;
+  }
+
+  .log {
+    margin-top: var(--space-5);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: var(--space-4) var(--space-5);
+    box-shadow: var(--shadow-xs);
+  }
+  .log h2 {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: var(--space-2);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .log-btns {
+    display: inline-flex;
+    gap: 0.35rem;
+  }
+  .log ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    max-height: 15rem;
+    overflow-y: auto;
+  }
+  .log li {
+    display: flex;
+    gap: 0.7rem;
+    padding: 0.42rem 0;
+    border-bottom: 1px dashed var(--border-subtle);
+    font-size: var(--text-sm);
+    align-items: baseline;
+    flex-wrap: wrap;
+  }
+  .log li:last-child { border-bottom: none; }
+  .log li .kind {
+    font-family: var(--font-mono);
+    color: var(--text-muted);
+    font-size: var(--text-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    min-width: 4.5rem;
+  }
+  .log li .val {
+    font-weight: 600;
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+  }
+  .log li time {
+    margin-left: auto;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    font-variant-numeric: tabular-nums;
+  }
+  .hint {
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+    margin-top: var(--space-2);
+  }
+</style>
+</head>
+<body>
+<div class="tool-shell wrap">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← suite</a>
+      <div class="app-bar-title">
+        <h1>Decision Maker</h1>
+      </div>
+      <div class="app-bar-actions">
+        <button type="button" class="theme-btn icon-btn" id="themeBtn" title="Toggle light/dark theme" aria-label="Toggle light/dark theme">◐</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag">Dice, coins, spinners, and fair picks — every result drawn from your browser's cryptographic randomness with rejection sampling, so it's genuinely unbiased. Settle disputes fairly.</p>
+      <span class="badge badge-accent">100% offline · CSPRNG</span>
+    </div>
+  </header>
+
+  <div class="tabs" id="tabs" role="group" aria-label="Decision modes"></div>
+
+  <!-- DICE -->
+  <section class="panel card" id="p-dice">
+    <div class="row">
+      <div>
+        <label for="diceCount">How many</label>
+        <input type="number" id="diceCount" min="1" max="100" value="2">
+      </div>
+      <div>
+        <label for="diceSides">Sides</label>
+        <select id="diceSides">
+          <option>4</option><option selected>6</option><option>8</option>
+          <option>10</option><option>12</option><option>20</option><option>100</option>
+        </select>
+      </div>
+      <div style="flex:0 0 auto">
+        <button type="button" class="go" id="rollDice">Roll</button>
+      </div>
+    </div>
+    <div class="presets" id="dicePresets">
+      <span class="presets-label">Quick roll:</span>
+      <button type="button" class="mini" data-c="1" data-s="6">1d6</button>
+      <button type="button" class="mini" data-c="2" data-s="6">2d6</button>
+      <button type="button" class="mini" data-c="1" data-s="20">1d20</button>
+      <button type="button" class="mini" data-c="4" data-s="6">4d6</button>
+      <button type="button" class="mini" data-c="1" data-s="100">1d100</button>
+    </div>
+    <div class="result-big" id="diceTotal" title="Click to copy result">—</div>
+    <div class="result-sub" id="diceSub">Choose your dice and roll</div>
+    <div class="dice-faces" id="diceFaces"></div>
+  </section>
+
+  <!-- COIN -->
+  <section class="panel card" id="p-coin">
+    <div class="coin-wrap">
+      <div class="coin" id="coin" title="Click to flip coin">?</div>
+      <div class="coin-actions">
+        <button type="button" class="go" id="flipCoin">Flip</button>
+        <button type="button" class="mini" id="flipCoin10" title="Flip 10 coins at once">Flip ×10</button>
+        <button type="button" class="mini" id="resetCoin">Reset run</button>
+      </div>
+      <div class="result-sub" id="coinTally" style="margin-top:var(--space-4)">Heads 0 · Tails 0</div>
+      <div class="streak" id="coinStreak"></div>
+    </div>
+  </section>
+
+  <!-- SPINNER -->
+  <section class="panel card" id="p-spin">
+    <label for="spinLabels">Wheel labels (one per line)</label>
+    <textarea id="spinLabels" spellcheck="false">Pizza
+Tacos
+Sushi
+Burgers
+Thai
+Ramen</textarea>
+    <div class="row" style="margin-top:var(--space-3);align-items:center">
+      <div style="flex:0 0 auto"><button type="button" class="go" id="spinBtn">Spin</button></div>
+      <div style="flex:0 0 auto"><button type="button" class="mini" id="drawWheel">Update wheel</button></div>
+      <div style="flex:0 0 auto"><button type="button" class="mini" id="shuffleSpin">Shuffle slices</button></div>
+    </div>
+    <div style="margin-top:var(--space-4)"><canvas id="wheel" width="420" height="420" role="img" aria-label="Spinner wheel"></canvas></div>
+    <div class="result-sub" id="spinResult" style="font-size:1.3rem;font-weight:700;color:var(--accent-text);margin-top:var(--space-2);cursor:pointer" title="Click to copy winner"></div>
+  </section>
+
+  <!-- PICK -->
+  <section class="panel card" id="p-pick">
+    <label for="pickList">Options (one per line)</label>
+    <textarea id="pickList" spellcheck="false">Alice
+Bob
+Carol
+Dave
+Erin</textarea>
+    <div class="row" style="margin-top:var(--space-3)">
+      <div>
+        <label for="pickN">Pick how many</label>
+        <input type="number" id="pickN" min="1" value="1">
+      </div>
+      <div style="flex:0 0 auto;display:flex;gap:var(--space-2);align-items:center">
+        <button type="button" class="go" id="pickBtn">Pick</button>
+        <button type="button" class="mini" id="copyPicked">Copy picked</button>
+      </div>
+    </div>
+    <div class="pill-toggle">
+      <input type="checkbox" id="noRepeat" checked>
+      <label for="noRepeat" style="text-transform:none;letter-spacing:0;margin:0;font-family:var(--font-sans);font-weight:500;color:var(--text-secondary)">No repeats (each option at most once)</label>
+    </div>
+    <ul class="picked-list" id="pickResult"></ul>
+  </section>
+
+  <!-- NUMBER -->
+  <section class="panel card" id="p-num">
+    <div class="row">
+      <div>
+        <label for="numMin">Min</label>
+        <input type="number" id="numMin" value="1">
+      </div>
+      <div>
+        <label for="numMax">Max</label>
+        <input type="number" id="numMax" value="100">
+      </div>
+      <div style="flex:0 0 auto">
+        <button type="button" class="go" id="numBtn">Pick</button>
+      </div>
+    </div>
+    <div class="result-big" id="numResult" title="Click to copy number">—</div>
+    <div class="result-sub" id="numSub">Inclusive of both ends</div>
+  </section>
+
+  <div class="log">
+    <h2>
+      <span>Recent results</span>
+      <span class="log-btns">
+        <button type="button" class="mini" id="copyLog">copy</button>
+        <button type="button" class="mini" id="clearLog">clear</button>
+      </span>
+    </h2>
+    <ul id="logList"><li style="color:var(--text-muted);border:none">Nothing yet.</li></ul>
+  </div>
+
+  <footer>No network — everything happens on your machine, using <code>crypto.getRandomValues</code>.</footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+
+Suite.theme.init();
+
+/* ---- unbiased crypto randomness (rejection sampling) ---- */
+// Uniform integer in [0, max) with no modulo bias.
+function randInt(max) {
+  max = Math.floor(max);
+  if (max <= 0) return 0;
+  if (max === 1) return 0;
+  const buf = new Uint32Array(1);
+  const limit = Math.floor(0x100000000 / max) * max; // largest multiple of max <= 2^32
+  let x;
+  do {
+    crypto.getRandomValues(buf);
+    x = buf[0];
+  } while (x >= limit);
+  return x % max;
+}
+// Uniform float in [0,1) from 53 bits of entropy — used only for animation easing target angle.
+function randFloat() {
+  const buf = new Uint32Array(2);
+  crypto.getRandomValues(buf);
+  return (buf[0] * 0x100000 + (buf[1] >>> 12)) / 0x10000000000000;
+}
+// Fisher–Yates shuffle using unbiased randInt.
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = randInt(i + 1);
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function copyText(text, label) {
+  if (!text || text === "—") return;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).catch(() => {});
+  }
+  Suite.ui.toast(label || ("Copied " + text));
+}
+
+/* ---- results log ---- */
+/* not a live region: every action is already announced by its panel's result
+   container; making the log live too would double-announce each result */
+const logList = document.getElementById("logList");
+const log = [];
+function addLog(kind, val) {
+  log.unshift({ kind, val, t: new Date() });
+  if (log.length > 60) log.pop();
+  renderLog();
+}
+function renderLog() {
+  logList.textContent = "";
+  if (!log.length) {
+    const li = document.createElement("li");
+    li.style.cssText = "color:var(--text-muted);border:none";
+    li.textContent = "Nothing yet.";
+    logList.append(li);
+    return;
+  }
+  for (const e of log) {
+    const li = document.createElement("li");
+    const k = document.createElement("span"); k.className = "kind"; k.textContent = e.kind;
+    const v = document.createElement("span"); v.className = "val"; v.textContent = e.val;
+    const tm = document.createElement("time");
+    tm.textContent = e.t.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    li.append(k, v, tm);
+    logList.append(li);
+  }
+}
+document.getElementById("clearLog").addEventListener("click", () => { log.length = 0; renderLog(); });
+document.getElementById("copyLog").addEventListener("click", () => {
+  if (!log.length) return;
+  const text = log.map(e =>
+    "[" + e.t.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }) + "] " +
+    e.kind + ": " + e.val
+  ).join("\n");
+  copyText(text, "Copied recent results log");
+});
+
+/* ---- tabs ---- */
+const TABS = [
+  ["dice", "🎲 Dice"], ["coin", "🪙 Coin"], ["spin", "🎡 Spinner"],
+  ["pick", "🎯 Pick from list"], ["num", "🔢 Number"],
+];
+const tabsEl = document.getElementById("tabs");
+let activeTab = "dice";
+function renderTabs() {
+  tabsEl.textContent = "";
+  for (const [id, label] of TABS) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "tab" + (activeTab === id ? " on" : "");
+    b.textContent = label;
+    b.setAttribute("aria-pressed", String(activeTab === id));
+    b.addEventListener("click", () => { activeTab = id; renderTabs(); showPanel(); });
+    tabsEl.append(b);
+  }
+}
+tabsEl.addEventListener("keydown", e => {
+  if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+  e.preventDefault();
+  const idx = TABS.findIndex(t => t[0] === activeTab);
+  const next = (idx + (e.key === "ArrowRight" ? 1 : TABS.length - 1)) % TABS.length;
+  activeTab = TABS[next][0];
+  renderTabs();
+  showPanel();
+  const btns = tabsEl.querySelectorAll(".tab");
+  if (btns[next]) btns[next].focus();
+});
+function showPanel() {
+  for (const [id] of TABS) {
+    document.getElementById("p-" + id).classList.toggle("on", id === activeTab);
+  }
+  if (activeTab === "spin") drawWheel();
+}
+renderTabs();
+
+/* ---- DICE ---- */
+const diceFaces = document.getElementById("diceFaces");
+const diceTotal = Suite.liveRegion(document.getElementById("diceTotal"));
+const diceSub = document.getElementById("diceSub");
+function doRollDice() {
+  let count = Math.max(1, Math.min(100, parseInt(document.getElementById("diceCount").value, 10) || 1));
+  document.getElementById("diceCount").value = count;
+  const sides = parseInt(document.getElementById("diceSides").value, 10);
+  const rolls = [];
+  for (let i = 0; i < count; i++) rolls.push(randInt(sides) + 1);
+  const total = rolls.reduce((a, b) => a + b, 0);
+  diceFaces.textContent = "";
+  for (const r of rolls) {
+    const d = document.createElement("div");
+    d.className = "die"; d.textContent = r;
+    diceFaces.append(d);
+  }
+  diceTotal.textContent = total;
+  diceSub.textContent = count + "d" + sides + (count > 1 ? "  ·  total of " + count + " dice" : "");
+  addLog(count + "d" + sides, rolls.join(" + ") + (count > 1 ? " = " + total : ""));
+}
+document.getElementById("rollDice").addEventListener("click", doRollDice);
+document.getElementById("dicePresets").addEventListener("click", e => {
+  const b = e.target.closest("button[data-c]");
+  if (!b) return;
+  document.getElementById("diceCount").value = b.dataset.c;
+  document.getElementById("diceSides").value = b.dataset.s;
+  doRollDice();
+});
+diceTotal.addEventListener("click", () => copyText(diceTotal.textContent.trim(), "Copied dice total: " + diceTotal.textContent.trim()));
+
+/* ---- COIN ---- */
+let coinH = 0, coinT = 0;
+const coinStreak = [];
+const coinEl = document.getElementById("coin");
+const coinTally = Suite.liveRegion(document.getElementById("coinTally"));
+const coinStreakEl = document.getElementById("coinStreak");
+function renderCoin() {
+  coinTally.textContent = "Heads " + coinH + " · Tails " + coinT;
+  coinStreakEl.textContent = "";
+  for (const s of coinStreak.slice(-40)) {
+    const sp = document.createElement("span");
+    sp.className = s ? "h" : "t";
+    sp.textContent = s ? "H" : "T";
+    coinStreakEl.append(sp);
+  }
+}
+function doFlipOne(logEntry) {
+  const heads = randInt(2) === 0;
+  coinEl.textContent = heads ? "H" : "T";
+  coinEl.style.background = heads
+    ? "radial-gradient(circle at 35% 30%, #f0c65a, #c69518)"
+    : "radial-gradient(circle at 35% 30%, #c9c6bd, #8a887f)";
+  if (heads) coinH++; else coinT++;
+  coinStreak.push(heads);
+  if (logEntry) {
+    renderCoin();
+    addLog("Coin", heads ? "Heads" : "Tails");
+  }
+  return heads;
+}
+document.getElementById("flipCoin").addEventListener("click", () => doFlipOne(true));
+coinEl.addEventListener("click", () => doFlipOne(true));
+document.getElementById("flipCoin10").addEventListener("click", () => {
+  const batch = [];
+  for (let i = 0; i < 10; i++) batch.push(doFlipOne(false) ? "H" : "T");
+  renderCoin();
+  addLog("10 Coins", batch.join(" "));
+});
+document.getElementById("resetCoin").addEventListener("click", () => {
+  coinH = coinT = 0; coinStreak.length = 0; coinEl.textContent = "?";
+  coinEl.style.background = "radial-gradient(circle at 35% 30%, #f0c65a, #c69518)";
+  renderCoin();
+});
+renderCoin();
+
+/* ---- SPINNER ---- */
+const wheel = document.getElementById("wheel");
+const wctx = wheel.getContext("2d");
+const spinResult = Suite.liveRegion(document.getElementById("spinResult"));
+let wheelAngle = 0;      // current rotation (radians)
+let spinning = false;
+const WHEEL_COLORS = ["#2f6f6a", "#c07f2d", "#7d6ba8", "#3a7d44", "#b5544a", "#4a7ba6", "#a8894a", "#5a8f7b"];
+
+function wheelItems() {
+  return document.getElementById("spinLabels").value
+    .split("\n").map(s => s.trim()).filter(Boolean);
+}
+function drawWheel() {
+  const items = wheelItems();
+  const size = wheel.width, r = size / 2, cx = r, cy = r;
+  const cs = getComputedStyle(document.documentElement);
+  const mutedCol = cs.getPropertyValue("--muted").trim() || "#586069";
+  const cardCol = cs.getPropertyValue("--card").trim() || "#fffdf9";
+  const lineCol = cs.getPropertyValue("--line").trim() || "#e2ddd2";
+  const inkCol = cs.getPropertyValue("--ink").trim() || "#1e2329";
+  wctx.clearRect(0, 0, size, size);
+  if (!items.length) {
+    wctx.fillStyle = mutedCol;
+    wctx.font = "16px sans-serif"; wctx.textAlign = "center";
+    wctx.fillText("Add some labels above", cx, cy);
+    return;
+  }
+  const seg = (Math.PI * 2) / items.length;
+  for (let i = 0; i < items.length; i++) {
+    const a0 = wheelAngle + i * seg, a1 = a0 + seg;
+    wctx.beginPath();
+    wctx.moveTo(cx, cy);
+    wctx.arc(cx, cy, r - 6, a0, a1);
+    wctx.closePath();
+    wctx.fillStyle = WHEEL_COLORS[i % WHEEL_COLORS.length];
+    wctx.fill();
+    // label
+    wctx.save();
+    wctx.translate(cx, cy);
+    wctx.rotate(a0 + seg / 2);
+    wctx.textAlign = "right"; wctx.fillStyle = "#fff";
+    wctx.font = "600 15px ui-sans-serif, system-ui, sans-serif";
+    const label = items[i].length > 16 ? items[i].slice(0, 15) + "…" : items[i];
+    wctx.fillText(label, r - 18, 5);
+    wctx.restore();
+  }
+  // hub
+  wctx.beginPath(); wctx.arc(cx, cy, 22, 0, Math.PI * 2);
+  wctx.fillStyle = cardCol; wctx.fill();
+  wctx.lineWidth = 2; wctx.strokeStyle = lineCol; wctx.stroke();
+  // pointer at top (pointing down into wheel, angle -PI/2)
+  wctx.beginPath();
+  wctx.moveTo(cx - 14, 2); wctx.lineTo(cx + 14, 2); wctx.lineTo(cx, 30);
+  wctx.closePath();
+  wctx.fillStyle = inkCol; wctx.fill();
+}
+document.getElementById("drawWheel").addEventListener("click", drawWheel);
+document.getElementById("shuffleSpin").addEventListener("click", () => {
+  if (spinning) return;
+  const items = wheelItems();
+  if (items.length < 2) return;
+  document.getElementById("spinLabels").value = shuffle(items).join("\n");
+  drawWheel();
+});
+document.getElementById("spinLabels").addEventListener("input", () => { if (!spinning) drawWheel(); });
+document.getElementById("themeBtn").addEventListener("click", () => {
+  if (activeTab === "spin") drawWheel();
+});
+spinResult.addEventListener("click", () => {
+  const txt = spinResult.textContent.replace(/^🎉\s*/, "").trim();
+  if (txt) copyText(txt, "Copied spinner winner: " + txt);
+});
+
+document.getElementById("spinBtn").addEventListener("click", () => {
+  const items = wheelItems();
+  if (items.length < 2 || spinning) return;
+  spinning = true; spinResult.textContent = "";
+  const seg = (Math.PI * 2) / items.length;
+  // pick a winner with unbiased randomness, then animate to land on it
+  const winner = randInt(items.length);
+  // pointer is at top = angle -PI/2. Segment i spans [angle + i*seg, +seg].
+  // We want the winner's center under the pointer: wheelAngle + (winner+0.5)*seg ≡ -PI/2 (mod 2PI)
+  const targetBase = -Math.PI / 2 - (winner + 0.5) * seg;
+  const turns = 5 + Math.floor(randFloat() * 3); // 5–7 full turns
+  const start = wheelAngle;
+  // normalize so final = start + turns*2PI + delta lands on targetBase
+  let final = targetBase;
+  while (final < start + turns * Math.PI * 2) final += Math.PI * 2;
+  const dur = 4200;
+  const t0 = performance.now();
+  const easeOut = t => 1 - Math.pow(1 - t, 3.2); // eased deceleration
+  function frame(now) {
+    const p = Math.min(1, (now - t0) / dur);
+    wheelAngle = start + (final - start) * easeOut(p);
+    drawWheel();
+    if (p < 1) { requestAnimationFrame(frame); }
+    else {
+      spinning = false;
+      wheelAngle = ((final % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+      drawWheel();
+      spinResult.textContent = "🎉 " + items[winner];
+      addLog("Spinner", items[winner]);
+    }
+  }
+  requestAnimationFrame(frame);
+});
+
+/* ---- PICK FROM LIST ---- */
+document.getElementById("pickBtn").addEventListener("click", () => {
+  const opts = document.getElementById("pickList").value.split("\n").map(s => s.trim()).filter(Boolean);
+  const out = document.getElementById("pickResult");
+  out.textContent = "";
+  if (!opts.length) return;
+  let n = Math.max(1, parseInt(document.getElementById("pickN").value, 10) || 1);
+  const noRepeat = document.getElementById("noRepeat").checked;
+  let picked = [];
+  if (noRepeat) {
+    n = Math.min(n, opts.length);
+    picked = shuffle(opts).slice(0, n);
+  } else {
+    for (let i = 0; i < n; i++) picked.push(opts[randInt(opts.length)]);
+  }
+  document.getElementById("pickN").value = n;
+  for (const p of picked) {
+    const li = document.createElement("li");
+    li.textContent = p;
+    out.append(li);
+  }
+  addLog("Pick " + n, picked.join(", "));
+});
+document.getElementById("copyPicked").addEventListener("click", () => {
+  const items = Array.from(document.querySelectorAll("#pickResult li")).map(li => li.textContent);
+  if (!items.length) return;
+  copyText(items.join("\n"), "Copied " + items.length + " picked item" + (items.length === 1 ? "" : "s"));
+});
+Suite.liveRegion(document.getElementById("pickResult"));
+
+/* ---- NUMBER ---- */
+const numResult = Suite.liveRegion(document.getElementById("numResult"));
+const numSub = document.getElementById("numSub");
+document.getElementById("numBtn").addEventListener("click", () => {
+  let lo = Math.floor(Number(document.getElementById("numMin").value));
+  let hi = Math.floor(Number(document.getElementById("numMax").value));
+  if (!Number.isFinite(lo)) lo = 0;
+  if (!Number.isFinite(hi)) hi = 0;
+  if (lo > hi) { [lo, hi] = [hi, lo]; }
+  const span = hi - lo + 1;
+  const val = lo + randInt(span);
+  numResult.textContent = val;
+  numSub.textContent = "Inclusive of both ends (" + lo + " to " + hi + ")";
+  addLog("Number", val + "  (" + lo + "–" + hi + ")");
+});
+numResult.addEventListener("click", () => copyText(numResult.textContent.trim(), "Copied number: " + numResult.textContent.trim()));
+
+/* keyboard: Enter in a number/select field triggers its Go button */
+document.querySelectorAll("input, select").forEach(el => {
+  el.addEventListener("keydown", e => {
+    if (e.key === "Enter") {
+      const panel = el.closest(".panel");
+      if (panel) { const b = panel.querySelector("button.go"); if (b) b.click(); }
+    }
+  });
+});
+
+showPanel();
+</script>
+</body>
+</html>

@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trip Cost Estimator · Local Suite 5</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  .wrap.tool-shell { max-width: 900px; }
+  .card {
+    display: block;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.15rem 1.25rem;
+    box-shadow: var(--shadow-sm);
+    margin-top: 1rem;
+  }
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.8rem;
+  }
+  .card h2 {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    font-weight: 650;
+    margin: 0 0 0.8rem;
+  }
+  .card-head h2 { margin-bottom: 0; }
+  label { font-size: 0.8125rem; color: var(--ink-2); font-weight: 500; display: block; margin-bottom: 0.3rem; }
+  input, select {
+    width: 100%;
+    padding: 0.55rem 0.75rem;
+    font-size: 0.95rem;
+    color: var(--ink);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+  }
+  input:focus, select:focus {
+    border-color: var(--accent);
+    outline: none;
+    box-shadow: 0 0 0 3px var(--focus-ring);
+  }
+  .field { margin-bottom: 0.8rem; }
+  .row { display: flex; gap: 0.75rem; }
+  .row > * { flex: 1; min-width: 0; }
+  @media (max-width: 560px) { .row { flex-direction: column; gap: 0; } }
+  .seg {
+    display: inline-flex;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-subtle);
+    border-radius: var(--radius-pill);
+    padding: 0.2rem;
+    gap: 0.15rem;
+    margin-bottom: 0.95rem;
+  }
+  .seg button {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    padding: 0.35rem 0.9rem;
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    font-size: 0.84rem;
+    font-weight: 550;
+  }
+  .seg button:hover { color: var(--ink); }
+  .seg button.on { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+  .btn {
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: var(--radius-md);
+    padding: 0.48rem 0.88rem;
+    cursor: pointer;
+    font-size: 0.875rem;
+    font-weight: 550;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  .btn.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 600; }
+  .btn.primary:hover { background: var(--accent-hover); color: var(--on-accent); }
+  .btn-sm { padding: 0.3rem 0.65rem; font-size: 0.78rem; }
+  .hint { font-size: 0.82rem; color: var(--muted); margin-top: 0.4rem; }
+  .err { color: var(--bad); }
+  .veh-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.95rem; }
+  @media (max-width: 640px) { .veh-grid { grid-template-columns: 1fr; } }
+  .veh {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 0.95rem 1rem;
+    background: var(--bg-subtle);
+  }
+  .veh h3 {
+    font-size: 0.95rem;
+    font-weight: 650;
+    margin-bottom: 0.75rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .veh h3 .cost { color: var(--accent); font-weight: 700; font-family: var(--font-mono); }
+  .results {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.45rem 1rem;
+    margin-top: 0.65rem;
+    padding-top: 0.65rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.875rem;
+  }
+  .results .k { color: var(--muted); }
+  .results .v { text-align: right; font-weight: 600; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  .big-cost {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.95rem;
+    line-height: 1.05;
+    color: var(--accent);
+    margin: 0.2rem 0 0.15rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .save-row { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; margin-top: 0.65rem; }
+  .chips { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.65rem; }
+  .vchip {
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: var(--radius-pill);
+    padding: 0.25rem 0.72rem;
+    font-size: 0.82rem;
+    cursor: pointer;
+    display: inline-flex;
+    gap: 0.45rem;
+    align-items: center;
+  }
+  .vchip:hover { border-color: var(--accent); background: var(--accent-soft); }
+  .vchip .x { color: var(--muted); font-weight: 700; padding: 0 0.1rem; }
+  .vchip .x:hover { color: var(--bad); }
+  .winner {
+    font-size: 0.92rem;
+    color: var(--ink-2);
+    margin-top: 0.85rem;
+    padding: 0.65rem 0.85rem;
+    border-radius: var(--radius-md);
+    background: var(--accent-soft);
+    border: 1px solid var(--border);
+  }
+  .winner:empty { display: none; }
+  .winner b { color: var(--ink); }
+  details { margin-top: 0.9rem; font-size: 0.875rem; }
+  details summary { cursor: pointer; color: var(--accent); font-weight: 550; }
+  footer { margin-top: 2.25rem; font-size: 0.8125rem; padding-top: 1rem; }
+  code { font-family: var(--font-mono); font-size: 0.82rem; background: var(--chip); padding: 0.08rem 0.35rem; border-radius: 5px; }
+</style>
+</head>
+<body>
+<div class="tool-shell wrap">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← suite</a>
+      <div class="app-bar-title">
+        <h1>Trip Cost Estimator</h1>
+      </div>
+      <div class="app-bar-actions">
+        <button type="button" class="theme-btn icon-btn" id="themeBtn" title="Toggle light/dark theme" aria-label="Toggle light/dark theme">◐</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag">What a drive actually costs in fuel. Works entirely offline; optionally pulls the
+        current national gas average and a real road distance when you're online.</p>
+    </div>
+  </header>
+
+  <section class="card">
+    <h2>Distance</h2>
+    <div class="seg" id="distMode">
+      <button type="button" data-m="direct" class="on" aria-pressed="true">Enter distance</button>
+      <button type="button" data-m="points" aria-pressed="false">From two points</button>
+    </div>
+
+    <div id="directPane">
+      <div class="row">
+        <div class="field"><label for="dist">One-way distance</label><input id="dist" type="number" min="0" step="any" placeholder="e.g. 120"></div>
+        <div class="field"><label for="distUnit">Unit</label>
+          <select id="distUnit"><option value="mi">miles</option><option value="km">kilometres</option></select>
+        </div>
+      </div>
+    </div>
+
+    <div id="pointsPane" hidden>
+      <div class="row">
+        <div class="field"><label for="p1">Start lat, lon</label><input id="p1" placeholder="34.0522, -118.2437"></div>
+        <div class="field"><label for="p2">End lat, lon</label><input id="p2" placeholder="37.7749, -122.4194"></div>
+      </div>
+      <div class="save-row">
+        <button type="button" class="btn primary" id="calcHaversine">Straight-line × 1.25</button>
+        <button type="button" class="btn" id="calcOSRM">Route it (OSRM)</button>
+        <button type="button" class="btn" id="swapPtsBtn" title="Swap start and end coordinates">⇄ Swap</button>
+        <span class="hint" id="ptsMsg" style="margin-top:0"></span>
+      </div>
+      <p class="hint">Straight-line uses the great-circle distance times a 1.25 road factor — a decent
+        offline estimate. "Route it" asks the public OSRM demo server for the real driving distance
+        (one gentle request per click).</p>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Gas price</h2>
+    <div class="row">
+      <div class="field"><label for="price">Price</label><input id="price" type="number" min="0" step="any" placeholder="4.25"></div>
+      <div class="field"><label for="priceUnit">Per</label>
+        <select id="priceUnit"><option value="gal">gallon</option><option value="L">litre</option></select>
+      </div>
+    </div>
+    <details>
+      <summary>Fill from the national average (EIA — optional free key)</summary>
+      <div style="margin-top:.7rem">
+        <div class="field"><label for="eiaKey">EIA API key (stored locally, reused across the suite)</label>
+          <input id="eiaKey" placeholder="paste your EIA v2 key"></div>
+        <div class="save-row">
+          <button class="btn" id="eiaFetch">Fetch latest US average</button>
+          <span class="hint" id="eiaMsg" style="margin-top:0"></span>
+        </div>
+        <p class="hint">Get a free instant key at
+          <a href="https://www.eia.gov/opendata/register.php" target="_blank" rel="noopener">eia.gov/opendata</a>.
+          Pulls US regular retail, all formulations, $/gal.</p>
+      </div>
+    </details>
+  </section>
+
+  <section class="card">
+    <h2>Vehicles &amp; people</h2>
+    <div class="field" style="max-width:220px">
+      <label for="people">Split cost between</label>
+      <input id="people" type="number" min="1" step="1" value="1">
+    </div>
+    <div class="veh-grid" id="vehGrid"></div>
+    <div class="chips" id="savedChips"></div>
+    <p class="hint">Saved vehicles apply to whichever card you click "load into" — tap a chip to reuse it.</p>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>Result</h2>
+      <button type="button" class="btn btn-sm" id="copyTripBtn" hidden>Copy summary</button>
+    </div>
+    <div id="results"><p class="hint">Enter a distance, a gas price, and each vehicle's efficiency.</p></div>
+    <div class="winner" id="winner"></div>
+  </section>
+
+  <footer>
+    Core math runs entirely on your machine — no network. Optional: gas average from
+    <strong>EIA API v2</strong> · road distance from the <strong>OSRM</strong> demo server (be gentle).
+  </footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+
+Suite.theme.init();
+
+const $ = s => document.querySelector(s);
+const esc = Suite.esc;
+
+/* ---------- unit constants ---------- */
+const MI_PER_KM = 0.621371, KM_PER_MI = 1.609344, L_PER_GAL = 3.785412;
+
+/* ---------- vehicles ---------- */
+const DEFAULT_VEH = [
+  { name: "Vehicle A", eff: 28, effUnit: "mpg" },
+  { name: "Vehicle B", eff: 45, effUnit: "mpg" },
+];
+let vehicles = load();
+function load() {
+  const v = Suite.store.get("suite.tripcost.current");
+  if (Array.isArray(v) && v.length === 2) return v;
+  return JSON.parse(JSON.stringify(DEFAULT_VEH));
+}
+function persist() { Suite.store.set("suite.tripcost.current", vehicles); }
+
+let saved = [];
+{
+  const s = Suite.store.get("suite.tripcost.vehicles");
+  if (Array.isArray(s)) saved = s;
+}
+function persistSaved() { Suite.store.set("suite.tripcost.vehicles", saved); }
+
+/* ---------- distance state ---------- */
+let distMode = "direct";
+$("#distMode").querySelectorAll("button").forEach(b => {
+  b.addEventListener("click", () => {
+    distMode = b.dataset.m;
+    $("#distMode").querySelectorAll("button").forEach(x => {
+      const on = x === b;
+      x.classList.toggle("on", on);
+      x.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    $("#directPane").hidden = distMode !== "direct";
+    $("#pointsPane").hidden = distMode !== "points";
+  });
+});
+
+function currentDistanceMiles() {
+  const v = parseFloat($("#dist").value);
+  if (isNaN(v) || v < 0) return null;
+  return $("#distUnit").value === "km" ? v * MI_PER_KM : v;
+}
+
+function parsePair(str) {
+  const m = String(str).split(/[, ]+/).map(s => parseFloat(s)).filter(x => !isNaN(x));
+  if (m.length < 2) return null;
+  const [lat, lon] = m;
+  if (lat < -90 || lat > 90 || lon < -180 || lon > 180) return null;
+  return { lat, lon };
+}
+function haversineMi(a, b) {
+  const R = 3958.7613, rad = Math.PI/180;
+  const dLat = (b.lat-a.lat)*rad, dLon = (b.lon-a.lon)*rad;
+  const s = Math.sin(dLat/2)**2 + Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin(dLon/2)**2;
+  return R * 2 * Math.atan2(Math.sqrt(s), Math.sqrt(1-s));
+}
+
+const ptsMsg = Suite.liveRegion($("#ptsMsg"));
+$("#calcHaversine").addEventListener("click", () => {
+  const a = parsePair($("#p1").value), b = parsePair($("#p2").value);
+  if (!a || !b) { ptsMsg.innerHTML = `<span class="err">Enter both points as "lat, lon".</span>`; return; }
+  const mi = haversineMi(a, b) * 1.25;
+  fillDistance(mi);
+  ptsMsg.textContent = `≈ ${mi.toFixed(1)} mi road estimate`;
+});
+
+$("#calcOSRM").addEventListener("click", async () => {
+  const a = parsePair($("#p1").value), b = parsePair($("#p2").value);
+  if (!a || !b) { ptsMsg.innerHTML = `<span class="err">Enter both points as "lat, lon".</span>`; return; }
+  ptsMsg.textContent = "Routing…";
+  try {
+    const url = `https://router.project-osrm.org/route/v1/driving/${a.lon},${a.lat};${b.lon},${b.lat}?overview=false`;
+    const { v: d } = await Suite.fetchJSON(url, { timeout: 12000 });
+    if (d.code !== "Ok" || !d.routes || !d.routes.length) throw new Error(d.message || "no route");
+    const mi = d.routes[0].distance / 1609.344;
+    fillDistance(mi);
+    const mins = Math.round(d.routes[0].duration / 60);
+    ptsMsg.textContent = `${mi.toFixed(1)} mi driving · ~${mins} min`;
+  } catch(e) {
+    ptsMsg.innerHTML = `<span class="err">Routing failed (${Suite.esc(e.message)}). Try the offline estimate.</span>`;
+  }
+});
+
+$("#swapPtsBtn").addEventListener("click", () => {
+  const tmp = $("#p1").value;
+  $("#p1").value = $("#p2").value;
+  $("#p2").value = tmp;
+});
+
+/* Enter in either point box runs the offline estimate (a11y: text-entry + button pair) */
+["p1", "p2"].forEach(id => {
+  $("#" + id).addEventListener("keydown", e => {
+    if (e.key === "Enter") { e.preventDefault(); $("#calcHaversine").click(); }
+  });
+});
+
+function fillDistance(mi) {
+  // reflect into the direct pane so a single source of truth drives the math
+  distMode = "direct";
+  $("#distMode").querySelectorAll("button").forEach(x => {
+    const on = x.dataset.m === "direct";
+    x.classList.toggle("on", on);
+    x.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  $("#directPane").hidden = false; $("#pointsPane").hidden = false; // keep points visible for tweaks
+  $("#distUnit").value = "mi";
+  $("#dist").value = mi.toFixed(1);
+  compute();
+}
+
+/* ---------- EIA ---------- */
+const eiaMsg = Suite.liveRegion($("#eiaMsg"));
+$("#eiaKey").value = Suite.store.get("suite.key.eia", "");
+$("#eiaFetch").addEventListener("click", async () => {
+  const key = $("#eiaKey").value.trim();
+  if (!key) { eiaMsg.innerHTML = `<span class="err">Paste a key first.</span>`; return; }
+  Suite.store.set("suite.key.eia", key);
+  eiaMsg.textContent = "Fetching…";
+  try {
+    const url = "https://api.eia.gov/v2/petroleum/pri/gnd/data/?api_key=" + encodeURIComponent(key)
+      + "&frequency=weekly&data[0]=value"
+      + "&facets[series][]=EMM_EPMR_PTE_NUS_DPG"
+      + "&sort[0][column]=period&sort[0][direction]=desc&length=1";
+    const { v: d } = await Suite.fetchJSON(url, { timeout: 12000 });
+    const row = d && d.response && d.response.data && d.response.data[0];
+    if (!row || row.value == null) throw new Error("no data returned");
+    $("#price").value = Number(row.value).toFixed(3);
+    $("#priceUnit").value = "gal";
+    eiaMsg.textContent = `US regular avg $${Number(row.value).toFixed(3)}/gal · ${row.period}`;
+    compute();
+  } catch(e) {
+    eiaMsg.innerHTML = `<span class="err">${Suite.esc(e.message === "Failed to fetch" ? "Request blocked/failed" : e.message)}. Enter the price manually.</span>`;
+  }
+});
+/* Enter in the key box triggers the fetch (a11y: text-entry + button pair) */
+$("#eiaKey").addEventListener("keydown", e => {
+  if (e.key === "Enter") { e.preventDefault(); $("#eiaFetch").click(); }
+});
+
+/* ---------- vehicle cards ---------- */
+function renderVehicles() {
+  const grid = $("#vehGrid");
+  grid.textContent = "";
+  vehicles.forEach((v, i) => {
+    const el = document.createElement("div");
+    el.className = "veh";
+    el.innerHTML = `
+      <h3><span>Vehicle ${i+1}</span><span class="cost" id="veh${i}cost"></span></h3>
+      <div class="field"><label for="veh${i}name">Name</label><input id="veh${i}name" data-i="${i}" data-f="name" value=""></div>
+      <div class="row">
+        <div class="field"><label for="veh${i}eff">Efficiency</label><input id="veh${i}eff" data-i="${i}" data-f="eff" type="number" min="0" step="any" value=""></div>
+        <div class="field"><label for="veh${i}unit">Unit</label>
+          <select id="veh${i}unit" data-i="${i}" data-f="effUnit">
+            <option value="mpg">MPG</option>
+            <option value="l100">L/100km</option>
+            <option value="kml">km/L</option>
+          </select>
+        </div>
+      </div>
+      <div id="veh${i}res"></div>
+      <div class="save-row">
+        <button class="btn" data-save="${i}">Save this vehicle</button>
+      </div>`;
+    grid.append(el);
+    el.querySelector(`[data-f="name"]`).value = v.name;
+    el.querySelector(`[data-f="eff"]`).value = v.eff;
+    el.querySelector(`[data-f="effUnit"]`).value = v.effUnit;
+    Suite.liveRegion(el.querySelector(`#veh${i}res`));
+  });
+  grid.querySelectorAll("input,select").forEach(inp => {
+    inp.addEventListener("input", () => {
+      const i = +inp.dataset.i, f = inp.dataset.f;
+      vehicles[i][f] = f === "eff" ? inp.value : inp.value;
+      persist();
+      compute();
+    });
+  });
+  grid.querySelectorAll("[data-save]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const v = vehicles[+btn.dataset.save];
+      const name = (v.name || "Vehicle").trim();
+      saved = saved.filter(s => s.name !== name);
+      saved.unshift({ name, eff: v.eff, effUnit: v.effUnit });
+      saved = saved.slice(0, 8);
+      persistSaved();
+      renderChips();
+    });
+  });
+  renderChips();
+}
+
+function renderChips() {
+  const wrap = $("#savedChips");
+  wrap.textContent = "";
+  if (!saved.length) { wrap.innerHTML = `<span class="hint" style="margin:0">No saved vehicles yet.</span>`; return; }
+  saved.forEach((s, idx) => {
+    const chip = document.createElement("span");
+    chip.className = "vchip";
+    const unitLbl = s.effUnit === "mpg" ? "MPG" : s.effUnit === "l100" ? "L/100km" : "km/L";
+    const load = document.createElement("span");
+    load.textContent = `${s.name} · ${s.eff} ${unitLbl}`;
+    load.title = "Load into Vehicle 1 (hold Shift for Vehicle 2)";
+    load.style.cursor = "pointer";
+    load.setAttribute("role", "button");
+    load.tabIndex = 0;
+    load.setAttribute("aria-label", `Load ${s.name} into Vehicle 1 (hold Shift for Vehicle 2)`);
+    const doLoad = (e) => {
+      const target = e.shiftKey ? 1 : 0;
+      vehicles[target] = { name: s.name, eff: s.eff, effUnit: s.effUnit };
+      persist(); renderVehicles(); compute();
+    };
+    load.addEventListener("click", doLoad);
+    load.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); doLoad(e); }
+    });
+    const x = document.createElement("span");
+    x.className = "x"; x.textContent = "×"; x.title = "Remove";
+    x.setAttribute("role", "button");
+    x.tabIndex = 0;
+    x.setAttribute("aria-label", `Remove ${s.name}`);
+    const doRemove = () => { saved.splice(idx, 1); persistSaved(); renderChips(); };
+    x.addEventListener("click", doRemove);
+    x.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); doRemove(); }
+    });
+    chip.append(load, x);
+    wrap.append(chip);
+  });
+}
+
+/* ---------- core math ---------- */
+function gallonsUsed(distMi, eff, effUnit) {
+  const e = parseFloat(eff);
+  if (isNaN(e) || e <= 0) return null;
+  if (effUnit === "mpg") return distMi / e;
+  if (effUnit === "kml") { const km = distMi * KM_PER_MI; const liters = km / e; return liters / L_PER_GAL; }
+  // l100: litres per 100 km
+  const km = distMi * KM_PER_MI;
+  const liters = km * (e / 100);
+  return liters / L_PER_GAL;
+}
+function pricePerGallon() {
+  const p = parseFloat($("#price").value);
+  if (isNaN(p) || p < 0) return null;
+  return $("#priceUnit").value === "L" ? p * L_PER_GAL : p;
+}
+const money = n => "$" + n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+const resultsEl = Suite.liveRegion($("#results"));
+const winnerEl = Suite.liveRegion($("#winner"));
+let lastSummaryText = "";
+
+function compute() {
+  const distMi = currentDistanceMiles();
+  const ppg = pricePerGallon();
+  const people = Math.max(1, parseInt($("#people").value) || 1);
+  const out = resultsEl;
+
+  if (distMi == null || ppg == null) {
+    out.innerHTML = `<p class="hint">${distMi == null ? "Enter a one-way distance. " : ""}${ppg == null ? "Enter a gas price." : ""}</p>`;
+    winnerEl.textContent = "";
+    lastSummaryText = "";
+    $("#copyTripBtn").hidden = true;
+    vehicles.forEach((_, i) => { const c = $("#veh"+i+"cost"); if (c) c.textContent = ""; const r = $("#veh"+i+"res"); if (r) r.textContent = ""; });
+    return;
+  }
+
+  out.textContent = `${distMi.toFixed(1)} mi one way (${(distMi * 2).toFixed(1)} mi round trip) · $${ppg.toFixed(2)}/gal`;
+
+  const costs = [];
+  vehicles.forEach((v, i) => {
+    const galOne = gallonsUsed(distMi, v.eff, v.effUnit);
+    const resEl = $("#veh"+i+"res");
+    const costEl = $("#veh"+i+"cost");
+    if (galOne == null) {
+      if (resEl) resEl.innerHTML = `<p class="hint">Enter this vehicle's efficiency.</p>`;
+      if (costEl) costEl.textContent = "";
+      costs.push(null);
+      return;
+    }
+    const oneWay = galOne * ppg;
+    const round = oneWay * 2;
+    const perPerson = round / people;
+    const cpm = distMi > 0 ? oneWay / distMi : 0;
+    costs.push({ round, oneWay, galRound: galOne * 2, name: v.name || "Vehicle "+(i+1) });
+    if (costEl) costEl.textContent = money(round);
+    if (resEl) resEl.innerHTML = `
+      <div class="big-cost">${esc(money(round))}</div>
+      <div class="hint" style="margin-top:0">round trip · ${esc((galOne*2).toFixed(2))} gal</div>
+      <div class="results">
+        <div class="k">One way</div><div class="v">${esc(money(oneWay))}</div>
+        <div class="k">Per person (÷${esc(people)})</div><div class="v">${esc(money(perPerson))}</div>
+        <div class="k">Fuel one way</div><div class="v">${esc(galOne.toFixed(2))} gal</div>
+        <div class="k">Cost per mile</div><div class="v">${esc(money(cpm))}/mi</div>
+      </div>`;
+  });
+
+  const valid = costs.filter(c => c);
+  $("#copyTripBtn").hidden = valid.length === 0;
+  if (valid.length === 2) {
+    const [a, b] = costs;
+    const diff = Math.abs(a.round - b.round);
+    if (diff < 0.005) winnerEl.innerHTML = `Both vehicles cost about the same for this trip.`;
+    else {
+      const cheaper = a.round < b.round ? a : b;
+      const dearer = a.round < b.round ? b : a;
+      const pct = dearer.round > 0 ? (diff / dearer.round * 100) : 0;
+      winnerEl.innerHTML = `<b>${Suite.esc(cheaper.name)}</b> is cheaper by <b>${money(diff)}</b> round trip (${pct.toFixed(0)}% less).`;
+    }
+  } else winnerEl.textContent = "";
+
+  if (valid.length > 0) {
+    const lines = [
+      `Trip: ${distMi.toFixed(1)} mi one way (${(distMi * 2).toFixed(1)} mi round trip) @ $${ppg.toFixed(2)}/gal`,
+      ...valid.map(c => `${c.name}: ${money(c.round)} round trip (${money(c.oneWay)} one way, ${c.galRound.toFixed(2)} gal)`),
+    ];
+    if (winnerEl.textContent) lines.push(winnerEl.textContent);
+    lastSummaryText = lines.join("\n");
+  }
+}
+
+$("#copyTripBtn").addEventListener("click", async () => {
+  if (!lastSummaryText) return;
+  try {
+    await navigator.clipboard.writeText(lastSummaryText);
+    if (Suite.ui && Suite.ui.toast) Suite.ui.toast("Trip cost summary copied");
+  } catch (e) { /* clipboard unavailable */ }
+});
+
+/* ---------- wire inputs ---------- */
+["dist","distUnit","price","priceUnit","people"].forEach(id => {
+  $("#"+id).addEventListener("input", compute);
+});
+
+/* ---------- boot ---------- */
+renderVehicles();
+compute();
+</script>
+</body>
+</html>

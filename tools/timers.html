@@ -1,0 +1,681 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stopwatch &amp; Timers · Local Suite 5</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  /* Tool accents: alarm red + deep green for the lap chips (3-layer contract, WCAG AA verified) */
+  :root {
+    --alarm: #993636;
+    --built-deep: #2c5f36;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --alarm: #e07a7a;
+      --built-deep: #7dc487;
+    }
+  }
+  :root[data-theme="light"] {
+    --alarm: #993636;
+    --built-deep: #2c5f36;
+  }
+  :root[data-theme="dark"] {
+    --alarm: #e07a7a;
+    --built-deep: #7dc487;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 0.45rem;
+    margin-bottom: var(--space-4);
+    flex-wrap: wrap;
+  }
+  .tab {
+    border: 1px solid var(--border-default);
+    background: var(--bg-elevated);
+    color: var(--text-secondary);
+    border-radius: var(--radius-full);
+    padding: 0.42rem 1.05rem;
+    cursor: pointer;
+    font: inherit;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    transition: background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+  }
+  .tab:hover {
+    border-color: var(--accent);
+    color: var(--text-primary);
+  }
+  .tab.on {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+    font-weight: 600;
+  }
+
+  .newbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-bottom: var(--space-3);
+    align-items: center;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: var(--space-3) var(--space-4);
+    box-shadow: var(--shadow-xs);
+  }
+  .newbar .name {
+    flex: 1 1 160px;
+    min-width: 140px;
+  }
+  .newbar .num-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+  .newbar .num {
+    width: 4.3rem !important;
+    font-family: var(--font-mono) !important;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .newbar .unit-lbl {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+    margin-right: 0.15rem;
+  }
+
+  .btn:not(.ghost) {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+  }
+  .btn:not(.ghost):hover {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+    color: var(--on-accent);
+  }
+  .btn.ghost {
+    background: var(--bg-elevated);
+    border-color: var(--border-default);
+    color: var(--text-primary);
+  }
+  .btn.ghost:hover {
+    border-color: var(--accent);
+    color: var(--accent-text);
+    background: var(--bg-subtle);
+  }
+  .btn.small {
+    padding: 0.36rem 0.78rem;
+    font-size: var(--text-xs);
+  }
+
+  .presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.42rem;
+    margin-bottom: var(--space-5);
+  }
+  .preset {
+    border: 1px solid var(--border-default);
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    border-radius: var(--radius-full);
+    padding: 0.34rem 0.85rem;
+    cursor: pointer;
+    font: inherit;
+    font-size: var(--text-xs);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    transition: border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+  }
+  .preset:hover {
+    border-color: var(--accent);
+    color: var(--accent-text);
+    background: var(--bg-subtle);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: var(--space-3);
+  }
+  .timer {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 1.05rem 1.15rem;
+    box-shadow: var(--shadow-xs);
+    position: relative;
+    overflow: hidden;
+  }
+  .timer.ringing {
+    border-color: var(--alarm);
+    animation: pulse 1s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { box-shadow: var(--shadow-xs); }
+    50% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--alarm) 40%, transparent); }
+  }
+  .timer .thead {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+  .timer .tname {
+    font-weight: 650;
+    font-size: 1rem;
+    color: var(--text-primary);
+  }
+  .timer .x {
+    border: 0;
+    background: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 1.05rem;
+    line-height: 1;
+    padding: 0.2rem 0.35rem;
+    border-radius: var(--radius-xs);
+  }
+  .timer .x:hover {
+    color: var(--alarm);
+    background: var(--bg-subtle);
+  }
+  .timer .big {
+    font: 700 clamp(2.5rem, 8vw, 3.35rem)/1 var(--font-mono);
+    letter-spacing: -0.02em;
+    margin: 0.55rem 0 0.35rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-primary);
+  }
+  .timer.ringing .big {
+    color: var(--alarm);
+  }
+  .timer .prog {
+    height: 6px;
+    background: var(--bg-subtle);
+    border-radius: var(--radius-full);
+    overflow: hidden;
+    margin: 0.5rem 0 0.85rem;
+  }
+  .timer .prog > i {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+    border-radius: var(--radius-full);
+    transition: width 0.25s linear;
+  }
+  .timer .row {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .muted {
+    color: var(--text-muted);
+    font-size: var(--text-xs);
+  }
+
+  /* Stopwatch */
+  .sw-face {
+    text-align: center;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: var(--space-6) var(--space-4);
+    box-shadow: var(--shadow-xs);
+  }
+  .sw-face .big {
+    font: 700 clamp(2.8rem, 13vw, 5.2rem)/1 var(--font-mono);
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-primary);
+  }
+  .sw-face .ms {
+    color: var(--accent-text);
+    font-size: 0.55em;
+  }
+  .sw-actions {
+    display: flex;
+    gap: var(--space-2);
+    justify-content: center;
+    margin-top: var(--space-5);
+    flex-wrap: wrap;
+  }
+  .laps {
+    margin-top: var(--space-4);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    overflow-x: auto;
+    box-shadow: var(--shadow-xs);
+  }
+  .laps:empty {
+    display: none;
+  }
+  .laps table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+    font-family: var(--font-mono);
+  }
+  .laps th,
+  .laps td {
+    text-align: right;
+    padding: 0.55rem 0.85rem;
+    border-bottom: 1px solid var(--border-subtle);
+    font-size: var(--text-sm);
+  }
+  .laps tr:last-child td {
+    border-bottom: none;
+  }
+  .laps th {
+    font-family: var(--font-sans);
+    color: var(--text-muted);
+    font-weight: 600;
+    font-size: var(--text-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    background: var(--bg-subtle);
+  }
+  .laps td:first-child,
+  .laps th:first-child {
+    text-align: left;
+  }
+  .laps tr.best td {
+    color: var(--built);
+  }
+  .laps tr.worst td {
+    color: var(--alarm);
+  }
+  .laps .tag {
+    font-family: var(--font-sans);
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 0.08rem 0.45rem;
+    border-radius: var(--radius-full);
+    margin-left: 0.45rem;
+  }
+  .laps .tag.best {
+    background: color-mix(in srgb, var(--built) 20%, transparent);
+    color: var(--built-deep);
+  }
+  .laps .tag.worst {
+    background: color-mix(in srgb, var(--alarm) 20%, transparent);
+    color: var(--alarm);
+  }
+
+  /* Visually-hidden status line for screen readers */
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .empty {
+    color: var(--text-muted);
+    text-align: center;
+    padding: 2.2rem 1rem;
+    background: var(--bg-elevated);
+    border: 1px dashed var(--border-default);
+    border-radius: var(--radius-lg);
+    font-size: var(--text-sm);
+  }
+  .hidden {
+    display: none;
+  }
+</style>
+</head>
+<body>
+<div class="tool-shell tool-shell--wide wrap">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← suite</a>
+      <div class="app-bar-title">
+        <h1>Stopwatch &amp; Kitchen Timers</h1>
+      </div>
+      <div class="app-bar-actions">
+        <button type="button" class="theme-btn icon-btn" id="themeBtn" title="Toggle light/dark theme" aria-label="Toggle light/dark theme">◐</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag">Run as many named countdowns as you need — they survive a page reload, each rings its own chime, and the browser tab shows whichever finishes soonest.</p>
+      <span class="badge badge-accent">100% offline</span>
+    </div>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="Timer mode">
+    <button type="button" class="tab on" data-view="timers" aria-pressed="true">⏲ Timers</button>
+    <button type="button" class="tab" data-view="stopwatch" aria-pressed="false">⏱ Stopwatch</button>
+  </div>
+
+  <!-- TIMERS -->
+  <section id="view-timers">
+    <div class="newbar">
+      <input type="text" class="name" id="tName" placeholder="Timer name (e.g. Pasta)" maxlength="40" aria-label="Timer name" autocomplete="off">
+      <div class="num-group">
+        <input type="number" class="num" id="tH" min="0" max="99" placeholder="0" aria-label="Hours"><span class="unit-lbl" aria-hidden="true">h</span>
+        <input type="number" class="num" id="tM" min="0" max="59" placeholder="0" value="5" aria-label="Minutes"><span class="unit-lbl" aria-hidden="true">m</span>
+        <input type="number" class="num" id="tS" min="0" max="59" placeholder="0" aria-label="Seconds"><span class="unit-lbl" aria-hidden="true">s</span>
+      </div>
+      <button type="button" class="btn" id="addTimer">Add timer</button>
+    </div>
+    <div class="presets" id="presets"></div>
+    <div class="grid" id="timerGrid"></div>
+    <p class="empty" id="timerEmpty">No timers yet — add one above or tap a preset.</p>
+  </section>
+
+  <!-- STOPWATCH -->
+  <section id="view-stopwatch" class="hidden">
+    <div class="sw-face">
+      <div class="big" id="swDisplay">00:00<span class="ms">.00</span></div>
+      <div class="sw-actions">
+        <button type="button" class="btn" id="swStart">Start</button>
+        <button type="button" class="btn ghost" id="swLap" disabled>Lap</button>
+        <button type="button" class="btn ghost" id="swReset" disabled>Reset</button>
+        <button type="button" class="btn ghost" id="copyLapsBtn" disabled>Copy laps</button>
+      </div>
+    </div>
+    <div class="laps" id="lapsWrap"></div>
+  </section>
+
+  <!-- a11y: announces timer/lap events without flooding -->
+  <div class="sr" id="announce"></div>
+
+  <footer>No network — everything happens on your machine. Timers persist across reloads via saved timestamps.</footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+
+Suite.theme.init();
+
+const $ = id => document.getElementById(id);
+const KEY = "suite.timers.v1";
+
+/* a11y: screen-reader announcements for events the visuals show asynchronously */
+const announceEl = Suite.liveRegion($("announce"));
+function announce(msg) { announceEl.textContent = msg; }
+
+/* ---- WebAudio chimes (distinct tone set per timer) ---- */
+let AC = null;
+function ac() { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); return AC; }
+const CHIMES = [
+  [880, 1320], [659.25, 987.77], [523.25, 783.99], [740, 1108.73],
+  [622.25, 932.33], [493.88, 739.99], [830.61, 1244.51],
+];
+function playChime(idx) {
+  try {
+    const c = ac(), t0 = c.currentTime, notes = CHIMES[idx % CHIMES.length];
+    notes.forEach((f, i) => {
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = "sine"; o.frequency.value = f;
+      const start = t0 + i * 0.16;
+      g.gain.setValueAtTime(0.0001, start);
+      g.gain.exponentialRampToValueAtTime(0.28, start + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, start + 0.55);
+      o.connect(g).connect(c.destination); o.start(start); o.stop(start + 0.6);
+    });
+  } catch (e) { /* audio not available */ }
+}
+
+/* ---- timers state ---- */
+/* each: {id, name, dur (ms), endAt (epoch|null when paused), remain (ms when paused), chime, ringing} */
+let timers = [];
+function load() { const v = Suite.store.get(KEY); timers = Array.isArray(v) ? v : []; }
+function save() { Suite.store.set(KEY, timers); }
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+function remaining(t) {
+  if (t.ringing) return 0;
+  if (t.endAt) return Math.max(0, t.endAt - Date.now());
+  return t.remain != null ? t.remain : t.dur;
+}
+function fmt(ms) {
+  const total = Math.ceil(ms / 1000);
+  const h = Math.floor(total / 3600), m = Math.floor((total % 3600) / 60), s = total % 60;
+  const pad = n => String(n).padStart(2, "0");
+  return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
+}
+
+const PRESETS = [
+  ["Tea", 3*60], ["Coffee (French press)", 4*60], ["Egg (soft)", 6*60],
+  ["Pasta", 10*60], ["Pizza", 12*60], ["Laundry", 45*60], ["Power nap", 20*60],
+];
+function buildPresets() {
+  const el = $("presets"); el.innerHTML = "";
+  PRESETS.forEach(([name, secs]) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "preset";
+    b.textContent = `${name} · ${fmt(secs*1000)}`;
+    b.addEventListener("click", () => addTimer(name, secs*1000, true));
+    el.append(b);
+  });
+}
+
+function addTimer(name, durMs, start) {
+  if (durMs <= 0) return;
+  const t = { id: uid(), name: name || "Timer", dur: durMs, endAt: null, remain: durMs, chime: timers.length, ringing: false };
+  if (start) { t.endAt = Date.now() + durMs; t.remain = null; }
+  timers.push(t); save(); renderTimers();
+  announce(t.name + " timer " + (start ? "started" : "added") + ", " + fmt(durMs));
+  ac(); // prime audio on user gesture
+}
+
+$("addTimer").addEventListener("click", () => {
+  const h = +$("tH").value || 0, m = +$("tM").value || 0, s = +$("tS").value || 0;
+  const ms = (h*3600 + m*60 + s) * 1000;
+  if (ms <= 0) { alert("Set a duration first."); return; }
+  addTimer($("tName").value.trim(), ms, true);
+  $("tName").value = "";
+});
+["tName", "tH", "tM", "tS"].forEach(id => {
+  $(id).addEventListener("keydown", e => { if (e.key === "Enter") $("addTimer").click(); });
+});
+
+function timerCard(t) {
+  const el = document.createElement("div");
+  el.className = "timer" + (t.ringing ? " ringing" : "");
+  const rem = remaining(t);
+  const pct = t.dur > 0 ? Math.max(0, Math.min(100, 100 - rem / t.dur * 100)) : 0;
+  const running = !!t.endAt && !t.ringing;
+
+  const head = document.createElement("div"); head.className = "thead";
+  const nm = document.createElement("div"); nm.className = "tname"; nm.textContent = t.name;
+  const x = document.createElement("button"); x.type = "button"; x.className = "x"; x.title = "Remove"; x.textContent = "✕";
+  x.setAttribute("aria-label", "Remove timer " + t.name);
+  x.addEventListener("click", () => { timers = timers.filter(z => z.id !== t.id); save(); renderTimers(); });
+  head.append(nm, x);
+
+  const big = document.createElement("div"); big.className = "big"; big.textContent = t.ringing ? "Time!" : fmt(rem);
+  const prog = document.createElement("div"); prog.className = "prog";
+  const bar = document.createElement("i"); bar.style.width = pct + "%"; prog.append(bar);
+
+  const row = document.createElement("div"); row.className = "row";
+  if (t.ringing) {
+    const dis = document.createElement("button"); dis.type = "button"; dis.className = "btn small"; dis.textContent = "Dismiss";
+    dis.addEventListener("click", () => { t.ringing = false; t.endAt = null; t.remain = t.dur; save(); renderTimers(); });
+    const again = document.createElement("button"); again.type = "button"; again.className = "btn ghost small"; again.textContent = "Restart";
+    again.addEventListener("click", () => { t.ringing = false; t.endAt = Date.now() + t.dur; t.remain = null; save(); renderTimers(); });
+    row.append(dis, again);
+  } else if (running) {
+    const pause = document.createElement("button"); pause.type = "button"; pause.className = "btn ghost small"; pause.textContent = "Pause";
+    pause.addEventListener("click", () => { t.remain = remaining(t); t.endAt = null; save(); renderTimers(); });
+    row.append(pause);
+  } else {
+    const startB = document.createElement("button"); startB.type = "button"; startB.className = "btn small";
+    startB.textContent = (t.remain != null && t.remain < t.dur) ? "Resume" : "Start";
+    startB.addEventListener("click", () => { t.endAt = Date.now() + (t.remain != null ? t.remain : t.dur); t.remain = null; save(); renderTimers(); ac(); });
+    const reset = document.createElement("button"); reset.type = "button"; reset.className = "btn ghost small"; reset.textContent = "Reset";
+    reset.addEventListener("click", () => { t.endAt = null; t.remain = t.dur; save(); renderTimers(); });
+    row.append(startB, reset);
+  }
+
+  el.append(head, big, prog, row);
+  return el;
+}
+
+function renderTimers() {
+  const grid = $("timerGrid"); grid.innerHTML = "";
+  $("timerEmpty").style.display = timers.length ? "none" : "block";
+  timers.forEach(t => grid.append(timerCard(t)));
+}
+
+/* ---- tick loop: fire alarms, update tab title, repaint big numbers ---- */
+let lastTitle = "";
+function tick() {
+  let changed = false, soonest = null;
+  const justRang = [];
+  timers.forEach(t => {
+    if (t.endAt && !t.ringing && Date.now() >= t.endAt) { t.ringing = true; changed = true; justRang.push(t.name); }
+    if (t.endAt && !t.ringing) { const r = t.endAt - Date.now(); if (soonest === null || r < soonest) soonest = r; }
+  });
+  if (changed) { save(); renderTimers(); announce("Time! " + justRang.join(", ") + " finished."); }
+
+  // repaint numbers/progress in place (avoid full re-render each frame)
+  const grid = $("timerGrid");
+  timers.forEach((t, i) => {
+    const card = grid.children[i]; if (!card) return;
+    const rem = remaining(t);
+    const big = card.querySelector(".big");
+    if (big && !t.ringing) big.textContent = fmt(rem);
+    const bar = card.querySelector(".prog > i");
+    if (bar && t.dur > 0) bar.style.width = Math.max(0, Math.min(100, 100 - rem/t.dur*100)) + "%";
+  });
+
+  // ringing chimes: repeat every 2s until dismissed
+  const now = Date.now();
+  timers.forEach(t => {
+    if (t.ringing) {
+      if (!t._lastRing || now - t._lastRing >= 2000) { playChime(t.chime); t._lastRing = now; }
+    }
+  });
+
+  // tab title: soonest running, or RINGING
+  const anyRing = timers.some(t => t.ringing);
+  let title = "Timers · Local Suite";
+  if (anyRing) title = "🔔 Time! · Timers";
+  else if (soonest !== null) title = "⏲ " + fmt(soonest) + " · Timers";
+  if (title !== lastTitle) { document.title = title; lastTitle = title; }
+
+  requestAnimationFrame(tick);
+}
+
+/* ---- stopwatch ---- */
+let sw = { running: false, start: 0, elapsed: 0, laps: [] };
+function swNow() { return sw.elapsed + (sw.running ? Date.now() - sw.start : 0); }
+function swFmt(ms) {
+  const cs = Math.floor(ms / 10);
+  const h = Math.floor(cs / 360000), m = Math.floor((cs % 360000) / 6000), s = Math.floor((cs % 6000) / 100), c = cs % 100;
+  const pad = (n, w=2) => String(n).padStart(w, "0");
+  const main = h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
+  return `${main}<span class="ms">.${pad(c)}</span>`;
+}
+function swRender() { $("swDisplay").innerHTML = swFmt(swNow()); }
+function swTick() { if (sw.running) { swRender(); requestAnimationFrame(swTick); } }
+
+$("swStart").addEventListener("click", () => {
+  if (sw.running) {
+    sw.elapsed = swNow(); sw.running = false;
+    $("swStart").textContent = "Start"; $("swLap").disabled = true;
+  } else {
+    sw.start = Date.now(); sw.running = true;
+    $("swStart").textContent = "Stop"; $("swLap").disabled = false; $("swReset").disabled = false;
+    swTick();
+  }
+});
+$("swLap").addEventListener("click", () => {
+  const total = swNow();
+  const prev = sw.laps.length ? sw.laps[sw.laps.length - 1].total : 0;
+  const lap = { n: sw.laps.length + 1, split: total - prev, total };
+  sw.laps.push(lap);
+  renderLaps();
+  announce("Lap " + lap.n + " — split " + swFmt(lap.split).replace(/<[^>]+>/g, ""));
+});
+$("swReset").addEventListener("click", () => {
+  sw = { running: false, start: 0, elapsed: 0, laps: [] };
+  $("swStart").textContent = "Start"; $("swLap").disabled = true; $("swReset").disabled = true;
+  swRender(); renderLaps();
+});
+$("copyLapsBtn").addEventListener("click", () => {
+  if (!sw.laps.length) return;
+  const lines = sw.laps.map(l =>
+    `Lap ${l.n}\tSplit: ${swFmt(l.split).replace(/<[^>]+>/g, "")}\tTotal: ${swFmt(l.total).replace(/<[^>]+>/g, "")}`
+  );
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(lines.join("\n")).catch(() => {});
+  }
+  Suite.ui.toast("Copied stopwatch laps");
+});
+function renderLaps() {
+  const wrap = $("lapsWrap");
+  $("copyLapsBtn").disabled = !sw.laps.length;
+  if (!sw.laps.length) { wrap.innerHTML = ""; return; }
+  let best = Infinity, worst = -Infinity;
+  sw.laps.forEach(l => { if (l.split < best) best = l.split; if (l.split > worst) worst = l.split; });
+  const rows = sw.laps.slice().reverse().map(l => {
+    const cls = sw.laps.length > 1 && l.split === best ? "best" : (sw.laps.length > 1 && l.split === worst ? "worst" : "");
+    const tag = cls === "best" ? '<span class="tag best">fastest</span>' : cls === "worst" ? '<span class="tag worst">slowest</span>' : "";
+    return `<tr class="${cls}"><td>Lap ${l.n}${tag}</td><td>${swFmt(l.split)}</td><td>${swFmt(l.total)}</td></tr>`;
+  }).join("");
+  wrap.innerHTML = `<table><thead><tr><th>Lap</th><th>Split</th><th>Total</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+/* ---- tab switching ---- */
+const viewTabs = [...document.querySelectorAll(".tab")];
+viewTabs.forEach((tab, idx) => {
+  tab.addEventListener("click", () => {
+    viewTabs.forEach(t => {
+      const on = t === tab;
+      t.classList.toggle("on", on);
+      t.setAttribute("aria-pressed", String(on));
+    });
+    const v = tab.dataset.view;
+    $("view-timers").classList.toggle("hidden", v !== "timers");
+    $("view-stopwatch").classList.toggle("hidden", v !== "stopwatch");
+  });
+  tab.addEventListener("keydown", e => {
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+      e.preventDefault();
+      const next = viewTabs[(idx + (e.key === "ArrowRight" ? 1 : viewTabs.length - 1)) % viewTabs.length];
+      next.focus();
+      next.click();
+    }
+  });
+});
+
+document.addEventListener("keydown", e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (/input|textarea|select/i.test(document.activeElement && document.activeElement.tagName)) return;
+  if ($("view-stopwatch").classList.contains("hidden")) return;
+  if (e.code === "Space") {
+    e.preventDefault();
+    $("swStart").click();
+  } else if ((e.key === "l" || e.key === "L") && !$("swLap").disabled) {
+    e.preventDefault();
+    $("swLap").click();
+  }
+});
+
+/* ---- init ---- */
+load();
+// clear stale _lastRing markers on load
+timers.forEach(t => delete t._lastRing);
+buildPresets();
+renderTimers();
+swRender();
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

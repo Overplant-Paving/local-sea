@@ -1,0 +1,732 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emergency Quick-Reference · Local Suite 5</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  /* tool accents: emergency red (3-layer, same pattern as core) */
+  :root {
+    --emerg: #b53427;
+    --emerg-deep: #b53427;
+    --emerg-soft: #f7e4e1;
+    --soft-muted: #525965;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --emerg: #ec7560;
+      --emerg-deep: #a83a2a;
+      --emerg-soft: #3a201d;
+      --soft-muted: #a6aeb9;
+    }
+  }
+  :root[data-theme="light"] {
+    --emerg: #b53427;
+    --emerg-deep: #b53427;
+    --emerg-soft: #f7e4e1;
+    --soft-muted: #525965;
+  }
+  :root[data-theme="dark"] {
+    --emerg: #ec7560;
+    --emerg-deep: #a83a2a;
+    --emerg-soft: #3a201d;
+    --soft-muted: #a6aeb9;
+  }
+
+  .call911 {
+    background: var(--emerg-deep);
+    color: #fff;
+    border-radius: var(--radius-lg);
+    padding: 1.05rem 1.3rem;
+    margin: var(--space-4) 0;
+    display: flex;
+    align-items: center;
+    gap: 1.1rem;
+    flex-wrap: wrap;
+    box-shadow: var(--shadow-sm);
+  }
+  .call911 .big {
+    font-size: 2.5rem;
+    font-weight: 800;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+  .call911 a {
+    color: #fff;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .call911 .txt {
+    font-size: 0.98rem;
+    line-height: 1.45;
+    flex: 1 1 240px;
+  }
+
+  .hotlines {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0.75rem;
+    margin-bottom: var(--space-4);
+  }
+  .hot {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 0.85rem 1rem;
+    box-shadow: var(--shadow-xs);
+  }
+  .hot .name {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .hot .num {
+    font-size: 1.38rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    margin-top: 0.15rem;
+  }
+  .hot .num a {
+    color: var(--emerg);
+    text-decoration: none;
+  }
+  .hot .num a:hover {
+    text-decoration: underline;
+  }
+  .hot .desc {
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    margin-top: 0.2rem;
+    line-height: 1.4;
+  }
+
+  .topic-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.65rem;
+  }
+  .topic-toolbar input[type="search"] {
+    flex: 1 1 220px;
+    padding: 0.48rem 0.8rem;
+    font-size: var(--text-sm);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-pill);
+  }
+  .topic-count {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+  }
+
+  nav.jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.42rem;
+    margin-bottom: var(--space-4);
+  }
+  nav.jump a {
+    border: 1px solid var(--border-default);
+    background: var(--bg-elevated);
+    color: var(--accent-text);
+    border-radius: var(--radius-pill);
+    padding: 0.34rem 0.85rem;
+    font-size: 0.84rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+  }
+  nav.jump a:hover {
+    border-color: var(--accent);
+    background: var(--accent-subtle);
+  }
+
+  section.topic {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 1.15rem 1.25rem;
+    box-shadow: var(--shadow-xs);
+    margin-top: var(--space-4);
+    scroll-margin-top: 1rem;
+  }
+  section.topic > h2 {
+    font-size: 1.22rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  section.topic > h2 .ic {
+    font-size: 1.28rem;
+  }
+  section.topic h3 {
+    font-size: 0.98rem;
+    font-weight: 650;
+    margin: 0.95rem 0 0.25rem;
+    color: var(--accent-text);
+  }
+  ol, ul {
+    margin: 0.35rem 0 0.35rem 1.35rem;
+  }
+  li {
+    margin: 0.3rem 0;
+    line-height: 1.52;
+  }
+  .callout {
+    border: 1px solid color-mix(in srgb, var(--emerg) 32%, var(--border-subtle));
+    border-left: 4px solid var(--emerg);
+    background: var(--emerg-soft);
+    color: var(--text-primary);
+    padding: 0.6rem 0.9rem;
+    border-radius: var(--radius-sm);
+    margin: 0.65rem 0;
+    font-size: 0.92rem;
+    line-height: 1.48;
+  }
+  .callout b {
+    color: var(--emerg);
+  }
+
+  .metro {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    flex-wrap: wrap;
+    margin: 0.85rem 0;
+    background: var(--accent-subtle);
+    border: 1px solid var(--accent-border);
+    border-radius: var(--radius-md);
+    padding: 0.85rem 1rem;
+  }
+  .metro button {
+    border: 1px solid var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
+    border-radius: var(--radius-sm);
+    padding: 0.58rem 1.1rem;
+    font-size: 0.96rem;
+    cursor: pointer;
+    font-weight: 600;
+    transition: background var(--dur-fast) var(--ease);
+  }
+  .metro button:hover {
+    background: var(--accent-hover);
+  }
+  .metro button.stop {
+    background: var(--emerg-deep);
+    border-color: var(--emerg-deep);
+    color: #fff;
+  }
+  .metro .beat {
+    width: 2.35rem;
+    height: 2.35rem;
+    border-radius: 50%;
+    background: var(--bg-elevated);
+    border: 2px solid var(--accent);
+    flex: none;
+    transition: transform 0.06s, background 0.06s;
+  }
+  .metro .beat.on {
+    background: var(--accent);
+    transform: scale(1.18);
+  }
+  .metro .lbl {
+    font-size: 0.9rem;
+    color: var(--soft-muted);
+    flex: 1 1 200px;
+  }
+  .metro .lbl b {
+    color: var(--text-primary);
+  }
+  .metro-counter {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    font-variant-numeric: tabular-nums;
+    color: var(--accent-text);
+    background: var(--bg-elevated);
+    border: 1px solid var(--accent-border);
+    border-radius: var(--radius-pill);
+    padding: 0.22rem 0.65rem;
+  }
+  .metro-counter:empty {
+    display: none;
+  }
+
+  fieldset.card {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 1.15rem 1.25rem;
+    box-shadow: var(--shadow-xs);
+    margin-top: var(--space-5);
+    display: block;
+    flex-direction: row;
+    gap: normal;
+  }
+  fieldset.card legend {
+    font-size: 1.22rem;
+    font-weight: 700;
+    padding: 0 0.4rem;
+    color: var(--text-primary);
+  }
+  .card-head-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.55rem;
+  }
+  .cardgrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 0.8rem;
+    margin-top: 0.5rem;
+  }
+  label.fld {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+  label.fld span {
+    display: block;
+    margin-bottom: 0.2rem;
+  }
+  input.f, textarea.f {
+    width: 100%;
+    font: inherit;
+    font-size: 0.95rem;
+    color: var(--text-primary);
+    background: var(--bg-canvas);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+    padding: 0.5rem 0.68rem;
+  }
+  textarea.f {
+    min-height: 3.4rem;
+    resize: vertical;
+  }
+  .cardactions {
+    display: flex;
+    gap: 0.55rem;
+    margin-top: 1rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .cardactions button {
+    border: 1px solid var(--border-default);
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    border-radius: var(--radius-sm);
+    padding: 0.5rem 0.95rem;
+    font: inherit;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+  }
+  .cardactions button:hover {
+    border-color: var(--accent);
+    background: var(--bg-subtle);
+  }
+  .cardactions button.primary {
+    background: var(--accent);
+    color: var(--on-accent);
+    border-color: var(--accent);
+  }
+  .cardactions button.primary:hover {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+  }
+  .saved {
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--ok);
+  }
+
+  footer {
+    margin-top: 2.5rem;
+    font-size: 0.82rem;
+    padding-top: 1rem;
+  }
+
+  @media print {
+    body { padding: 0; background: #fff; color: #000; font-size: 12pt; }
+    .tool-shell { padding: 0; max-width: 100%; }
+    .topbar, .app-bar-top, nav.jump, .topic-toolbar, header .tag, .app-bar-meta,
+    footer, .metro button, .metro-counter, .theme-btn, .fav-btn,
+    #topicsWrap, .call911 .txt, .cardactions, #cardFillBadge { display: none !important; }
+    .app-bar { border-bottom: none; margin-bottom: 0.5rem; padding-bottom: 0; }
+    .call911 { background: #fff; color: #000; border: 2px solid #000; box-shadow: none; }
+    .call911 .big, .call911 a { color: #000; }
+    fieldset.card { border: 2px solid #000; box-shadow: none; page-break-inside: avoid; }
+    input.f, textarea.f { border: none; background: #fff; color: #000; padding: 0; }
+    .hotlines { display: grid; }
+    .hot { border: 1px solid #000; box-shadow: none; }
+    .hot .num a { color: #000; }
+    h1 { font-size: 18pt; }
+  }
+</style>
+</head>
+<body>
+<div class="tool-shell wrap">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← suite</a>
+      <div class="app-bar-title">
+        <h1>Emergency Quick-Reference</h1>
+      </div>
+      <div class="app-bar-actions">
+        <button type="button" class="theme-btn icon-btn" id="themeBtn" title="Toggle light/dark theme" aria-label="Toggle light/dark theme">◐</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag">Works with no internet, on any device. In a real emergency, <b>call 911 first</b> —
+      this page is a reminder, not a replacement for trained help.</p>
+      <span class="badge badge-ok"><span class="dot ok" aria-hidden="true"></span>100% offline</span>
+    </div>
+  </header>
+
+  <div class="call911">
+    <div class="big"><a href="tel:911">911</a></div>
+    <div class="txt">Life-threatening emergency? Call now. Speak calmly: your location, what happened,
+      how many people, and stay on the line until told to hang up.</div>
+  </div>
+
+  <div class="hotlines">
+    <div class="hot">
+      <div class="name">Poison Control</div>
+      <div class="num"><a href="tel:18002221222">1-800-222-1222</a></div>
+      <div class="desc">24/7, free, confidential — swallowed, inhaled, or exposure to anything.</div>
+    </div>
+    <div class="hot">
+      <div class="name">Suicide &amp; Crisis Lifeline</div>
+      <div class="num"><a href="tel:988">988</a></div>
+      <div class="desc">Call or text 24/7 for mental-health crisis or emotional distress.</div>
+    </div>
+    <div class="hot">
+      <div class="name">Non-emergency</div>
+      <div class="num">311 / local</div>
+      <div class="desc">Use your local non-emergency line when it isn't life-threatening.</div>
+    </div>
+  </div>
+
+  <div class="topic-toolbar">
+    <input type="search" id="topicFilter" placeholder="Filter topics (e.g. infant, tourniquet, aspirin, burn, FAST)…" aria-label="Filter first-aid topics" autocomplete="off">
+    <span class="topic-count" id="topicCount" aria-live="polite"></span>
+  </div>
+
+  <nav class="jump" id="topicsWrap" aria-label="First-aid topics">
+    <a href="#cpr">CPR</a>
+    <a href="#choking">Choking</a>
+    <a href="#bleeding">Bleeding</a>
+    <a href="#burns">Burns</a>
+    <a href="#stroke">Stroke (FAST)</a>
+    <a href="#heart">Heart attack</a>
+    <a href="#card">Emergency card</a>
+  </nav>
+
+  <section class="topic" id="cpr">
+    <h2><span class="ic" aria-hidden="true">❤️</span> CPR — no breathing / no pulse</h2>
+    <div class="callout"><b>Call 911 first</b> (or have someone call) and get an AED if available. Start CPR if the person is unresponsive and not breathing normally.</div>
+
+    <div class="metro">
+      <div class="beat" id="beat" aria-hidden="true"></div>
+      <button id="metroBtn" type="button">▶ Start 110 BPM</button>
+      <div class="lbl">Push to the beat — <b>100–120 compressions/min</b>. (This tone is ~110/min.)</div>
+      <span class="metro-counter" id="metroStats" aria-hidden="true"></span>
+    </div>
+
+    <h3>Adult</h3>
+    <ol>
+      <li>Kneel beside them. Place the heel of one hand in the <b>center of the chest</b>, other hand on top, fingers interlocked.</li>
+      <li>Push <b>hard and fast, at least 2 inches deep</b>, letting the chest fully recoil between pushes.</li>
+      <li>Keep the rhythm at 100–120/min (the metronome above). Minimize pauses.</li>
+      <li>If trained and willing: 30 compressions, then 2 rescue breaths. Otherwise <b>hands-only CPR is fine</b> — just keep pushing.</li>
+      <li>Continue until the person moves/breathes, an AED/medic takes over, or you're too exhausted to continue.</li>
+    </ol>
+
+    <h3>Child (1 year to puberty)</h3>
+    <ol>
+      <li>Use <b>one or two hands</b> in the center of the chest. Push about <b>2 inches</b> deep.</li>
+      <li>Same 100–120/min rhythm. If trained: 30:2 (or 15:2 with two rescuers).</li>
+      <li>If alone and unwitnessed collapse, give <b>2 minutes of CPR before</b> leaving to call 911.</li>
+    </ol>
+
+    <h3>Infant (under 1 year)</h3>
+    <ol>
+      <li>Use <b>two fingers</b> (or two thumbs encircling the chest) just below the nipple line.</li>
+      <li>Push about <b>1.5 inches</b> deep, 100–120/min.</li>
+      <li>If trained: 30:2 (single rescuer). Be gentle but firm; full recoil between pushes.</li>
+    </ol>
+    <div class="callout">Untrained and unsure? A 911 dispatcher can talk you through CPR step by step — <b>stay on the phone</b>.</div>
+  </section>
+
+  <section class="topic" id="choking">
+    <h2><span class="ic" aria-hidden="true">🫁</span> Choking</h2>
+    <div class="callout">If they can <b>cough forcefully or speak</b>, encourage coughing — don't interfere. Act when they <b>can't breathe, cough, or make sound</b>.</div>
+    <h3>Adult or child (responsive)</h3>
+    <ol>
+      <li>Give <b>5 back blows</b>: bend them forward, strike firmly between the shoulder blades with the heel of your hand.</li>
+      <li>Give <b>5 abdominal thrusts</b> (Heimlich): fist just above the navel, grasp with other hand, thrust inward and upward.</li>
+      <li>Alternate 5 back blows and 5 thrusts until the object clears or they become unresponsive.</li>
+      <li>If they go unresponsive: lower them safely, <b>call 911</b>, and start CPR (check the mouth for a visible object before breaths).</li>
+    </ol>
+    <h3>Infant (under 1)</h3>
+    <ol>
+      <li>Face-down along your forearm, head lower than body: <b>5 back blows</b> between the shoulder blades.</li>
+      <li>Turn face-up: <b>5 chest thrusts</b> with two fingers (as in infant CPR).</li>
+      <li>Repeat until cleared or unresponsive — then start infant CPR and call 911.</li>
+    </ol>
+    <div class="callout">Pregnant or very large person: give <b>chest thrusts</b> instead of abdominal thrusts.</div>
+  </section>
+
+  <section class="topic" id="bleeding">
+    <h2><span class="ic" aria-hidden="true">🩸</span> Severe bleeding</h2>
+    <ol>
+      <li><b>Call 911</b> for heavy or spurting bleeding. Protect yourself (gloves if available).</li>
+      <li>Apply <b>firm, direct pressure</b> with a clean cloth or gauze right on the wound.</li>
+      <li><b>Do not lift the cloth to peek</b> — if it soaks through, add more on top and keep pressing.</li>
+      <li>If it doesn't stop and you have a <b>tourniquet</b>, apply it 2–3 inches above the wound (not on a joint), tighten until bleeding stops, and note the time.</li>
+      <li>Keep the person warm and lying down; treat for shock. Stay with them until help arrives.</li>
+    </ol>
+    <div class="callout"><b>Embedded object?</b> Don't pull it out — press around it and pad to hold it in place.</div>
+  </section>
+
+  <section class="topic" id="burns">
+    <h2><span class="ic" aria-hidden="true">🔥</span> Burns</h2>
+    <ol>
+      <li><b>Cool it</b>: run <b>cool (not ice-cold) water</b> over the burn for 10–20 minutes. Remove rings/tight clothing near the area before it swells.</li>
+      <li><b>Do not</b> apply ice, butter, oil, or toothpaste. Don't break blisters.</li>
+      <li>Cover loosely with a clean, non-stick dressing or cling film.</li>
+      <li>Over-the-counter pain relief helps. Keep the person warm overall.</li>
+    </ol>
+    <div class="callout"><b>Call 911 / seek ER care</b> for burns that are: larger than the person's palm, on the face/hands/feet/genitals or over a joint, deep/white/charred, from chemicals or electricity, or on a child or older adult.</div>
+  </section>
+
+  <section class="topic" id="stroke">
+    <h2><span class="ic" aria-hidden="true">🧠</span> Stroke — think FAST</h2>
+    <ul>
+      <li><b>F — Face:</b> Ask them to smile. Does one side droop?</li>
+      <li><b>A — Arms:</b> Ask them to raise both arms. Does one drift down?</li>
+      <li><b>S — Speech:</b> Ask them to repeat a simple sentence. Is it slurred or strange?</li>
+      <li><b>T — Time:</b> Any one of these? <b>Call 911 immediately</b> and note the time symptoms started.</li>
+    </ul>
+    <div class="callout">Note the <b>time last known well</b> — treatment options depend on it. Don't give food, drink, or medication.</div>
+  </section>
+
+  <section class="topic" id="heart">
+    <h2><span class="ic" aria-hidden="true">💔</span> Heart attack</h2>
+    <p>Common signs: chest pressure/pain/squeezing; discomfort in arm(s), jaw, neck, or back; shortness of breath; cold sweat, nausea, lightheadedness. Signs can be subtler in women, older adults, and people with diabetes.</p>
+    <ol>
+      <li><b>Call 911 now</b> — don't drive yourself if you can avoid it.</li>
+      <li>Have the person <b>rest and stay calm</b>; loosen tight clothing.</li>
+      <li>If they're not allergic and it isn't advised against, an <b>aspirin (chew 1 adult or 4 low-dose)</b> can help — a dispatcher will advise.</li>
+      <li>If they become unresponsive and aren't breathing normally, <b>start CPR</b> and use an AED if available.</li>
+    </ol>
+  </section>
+
+  <fieldset class="card" id="card">
+    <legend>🪪 Family Emergency Card</legend>
+    <div class="card-head-row">
+      <p class="tag" style="color:var(--text-secondary);font-size:0.9rem;margin:0">Stored only on this device. Fill it in, then <b>Print</b> for a wallet/fridge copy.</p>
+      <span class="badge badge-neutral" id="cardFillBadge">0 / 11 fields</span>
+    </div>
+    <div class="cardgrid">
+      <label class="fld"><span>Household / name</span><input class="f" id="f_name" placeholder="The Rivera family"></label>
+      <label class="fld"><span>Home address</span><input class="f" id="f_addr" placeholder="123 Main St, Apt 4"></label>
+      <label class="fld"><span>ICE contact 1 (name &amp; phone)</span><input class="f" id="f_ice1" placeholder="Sam — 555-123-4567"></label>
+      <label class="fld"><span>ICE contact 2 (name &amp; phone)</span><input class="f" id="f_ice2" placeholder="Grandma — 555-987-6543"></label>
+      <label class="fld"><span>Primary doctor / clinic</span><input class="f" id="f_doc" placeholder="Dr. Lee — 555-222-3333"></label>
+      <label class="fld"><span>Preferred hospital</span><input class="f" id="f_hosp" placeholder="County General"></label>
+      <label class="fld"><span>Insurance / policy #</span><input class="f" id="f_ins" placeholder="BlueCross · #ABC123"></label>
+      <label class="fld"><span>Blood types (if known)</span><input class="f" id="f_blood" placeholder="Mom O+, Kids A-"></label>
+    </div>
+    <div class="cardgrid" style="margin-top:0.65rem">
+      <label class="fld"><span>Allergies</span><textarea class="f" id="f_allergy" placeholder="Penicillin (Mom); peanuts (Ana)"></textarea></label>
+      <label class="fld"><span>Current medications &amp; conditions</span><textarea class="f" id="f_meds" placeholder="Dad: metformin, high BP · Ana: inhaler (asthma)"></textarea></label>
+      <label class="fld"><span>Other notes (utilities shutoffs, pets, meeting spot)</span><textarea class="f" id="f_notes" placeholder="Gas valve behind house · meet at the oak tree · cat: Mochi"></textarea></label>
+    </div>
+    <div class="cardactions">
+      <button class="primary" id="saveBtn" type="button">Save</button>
+      <button id="printBtn" type="button">🖨 Print card</button>
+      <button id="copyCardBtn" type="button">Copy text</button>
+      <button id="clearBtn" type="button">Clear</button>
+      <span class="saved" id="savedMsg"></span>
+    </div>
+  </fieldset>
+
+  <footer>No network — everything happens on your machine. First-aid steps follow mainstream guidance
+    (Red Cross / AHA); when in doubt, call 911 and follow the dispatcher.</footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+
+Suite.theme.init();
+
+/* ---------- CPR metronome (WebAudio, ~110 BPM) ---------- */
+let audioCtx = null, metroTimer = null, running = false, beatCount = 0;
+const beat = document.getElementById("beat");
+const metroBtn = document.getElementById("metroBtn");
+const metroStats = document.getElementById("metroStats");
+const BPM = 110, interval = 60000 / BPM;
+
+function click(){
+  if (!audioCtx) return;
+  const t = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.frequency.value = (beatCount % 30 === 0) ? 1180 : 1000;
+  gain.gain.setValueAtTime(0.0001, t);
+  gain.gain.exponentialRampToValueAtTime(0.5, t + 0.001);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+  osc.connect(gain).connect(audioCtx.destination);
+  osc.start(t); osc.stop(t + 0.06);
+  beat.classList.add("on");
+  setTimeout(() => beat.classList.remove("on"), 90);
+  beatCount++;
+  const cyclePos = ((beatCount - 1) % 30) + 1;
+  metroStats.textContent = "Push #" + beatCount + " · 30:2 cycle " + cyclePos + "/30";
+}
+function startMetro(){
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === "suspended") audioCtx.resume();
+  running = true;
+  beatCount = 0;
+  click();
+  metroTimer = setInterval(click, interval);
+  metroBtn.textContent = "■ Stop";
+  metroBtn.classList.add("stop");
+}
+function stopMetro(){
+  running = false;
+  clearInterval(metroTimer); metroTimer = null;
+  beat.classList.remove("on");
+  metroBtn.textContent = "▶ Start 110 BPM";
+  metroBtn.classList.remove("stop");
+  metroStats.textContent = "";
+}
+metroBtn.addEventListener("click", () => running ? stopMetro() : startMetro());
+
+/* ---------- quick topic filter ---------- */
+const topicFilter = document.getElementById("topicFilter");
+const topicCount = document.getElementById("topicCount");
+const topics = [...document.querySelectorAll("section.topic")];
+function filterTopics() {
+  const q = topicFilter.value.trim().toLowerCase();
+  let shown = 0;
+  topics.forEach(sec => {
+    const match = !q || sec.textContent.toLowerCase().includes(q);
+    sec.hidden = !match;
+    if (match) shown++;
+  });
+  topicCount.textContent = q ? (shown + " of " + topics.length + " topics") : "";
+}
+topicFilter.addEventListener("input", filterTopics);
+topicFilter.addEventListener("keydown", e => {
+  if (e.key === "Escape" && topicFilter.value) {
+    topicFilter.value = "";
+    filterTopics();
+  }
+});
+
+/* ---------- emergency card (localStorage) ---------- */
+const FIELDS = ["name","addr","ice1","ice2","doc","hosp","ins","blood","allergy","meds","notes"];
+const LABELS = {
+  name: "Household / Name",
+  addr: "Home Address",
+  ice1: "ICE Contact 1",
+  ice2: "ICE Contact 2",
+  doc: "Primary Doctor / Clinic",
+  hosp: "Preferred Hospital",
+  ins: "Insurance / Policy #",
+  blood: "Blood Types",
+  allergy: "Allergies",
+  meds: "Medications & Conditions",
+  notes: "Other Notes"
+};
+const CARD_KEY = "suite.emergency.card";
+const savedMsg = Suite.liveRegion(document.getElementById("savedMsg"));
+const cardFillBadge = document.getElementById("cardFillBadge");
+
+function updateCardBadge() {
+  let filled = 0;
+  FIELDS.forEach(f => {
+    const el = document.getElementById("f_" + f);
+    if (el && el.value.trim()) filled++;
+  });
+  cardFillBadge.textContent = filled + " / " + FIELDS.length + " fields";
+  cardFillBadge.className = "badge " + (filled > 0 ? "badge-accent" : "badge-neutral");
+}
+
+function loadCard(){
+  const v = Suite.store.get(CARD_KEY);
+  const data = (v && typeof v === "object") ? v : {};
+  FIELDS.forEach(f => { const el = document.getElementById("f_" + f); if (el && data[f] != null) el.value = data[f]; });
+  updateCardBadge();
+}
+function saveCard(){
+  const data = {};
+  FIELDS.forEach(f => { const el = document.getElementById("f_" + f); if (el) data[f] = el.value; });
+  Suite.store.set(CARD_KEY, data); /* never throws (ARCHITECTURE.md §3) — read back to keep v1's failure message */
+  const back = Suite.store.get(CARD_KEY);
+  updateCardBadge();
+  if (back && JSON.stringify(back) === JSON.stringify(data)) flash("Saved to this device ✓");
+  else flash("Couldn't save (storage full?)");
+}
+function flash(msg){
+  savedMsg.textContent = msg;
+  setTimeout(() => { if (savedMsg.textContent === msg) savedMsg.textContent = ""; }, 2500);
+}
+document.getElementById("saveBtn").addEventListener("click", saveCard);
+document.getElementById("printBtn").addEventListener("click", () => { saveCard(); window.print(); });
+document.getElementById("copyCardBtn").addEventListener("click", async () => {
+  const lines = ["FAMILY EMERGENCY CARD"];
+  FIELDS.forEach(f => {
+    const el = document.getElementById("f_" + f);
+    const val = el ? el.value.trim() : "";
+    if (val) lines.push(LABELS[f] + ": " + val);
+  });
+  if (lines.length === 1) {
+    flash("Fill in at least one field first");
+    return;
+  }
+  const text = lines.join("\n");
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch (e) {}
+  flash("Copied card text ✓");
+  if (Suite.ui && Suite.ui.toast) Suite.ui.toast("Emergency card copied to clipboard");
+});
+document.getElementById("clearBtn").addEventListener("click", () => {
+  if (!confirm("Clear all emergency-card fields on this device?")) return;
+  FIELDS.forEach(f => { const el = document.getElementById("f_" + f); if (el) el.value = ""; });
+  /* Suite.store exposes no remove(); raw removal keeps v1 behavior (key deleted, not blanked) */
+  try { localStorage.removeItem(CARD_KEY); } catch (e) {}
+  updateCardBadge();
+  flash("Cleared");
+});
+// autosave on blur, update badge on input
+FIELDS.forEach(f => {
+  const el = document.getElementById("f_" + f);
+  if (el) {
+    el.addEventListener("change", saveCard);
+    el.addEventListener("input", updateCardBadge);
+  }
+});
+loadCard();
+</script>
+</body>
+</html>

@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drought Monitor · Local Suite</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  /* tool accents (3-layer, same pattern as core) — Phase 4 a11y: theme-split status
+     colors; the single hexes failed WCAG AA in one theme (--stale on the light bg,
+     --errsoft on both cards). */
+  :root{ --stale:#986424; --errsoft:#b65b37; }
+  @media (prefers-color-scheme:dark){ :root{ --stale:#c07f2d; --errsoft:#c6704e; } }
+  :root[data-theme="light"]{ --stale:#986424; --errsoft:#b65b37; }
+  :root[data-theme="dark"]{ --stale:#c07f2d; --errsoft:#c6704e; }
+
+  .locbar{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin:.6rem 0 .4rem;font-size:.88rem;color:var(--text-secondary);
+    background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:var(--radius-md);padding:.55rem .85rem;box-shadow:var(--shadow-xs)}
+  .locbar b{color:var(--text-primary);font-weight:600}
+  .linkbtn{background:none;border:none;color:var(--accent);cursor:pointer;font-size:.84rem;padding:0;text-decoration:underline}
+
+  .hero{border-radius:var(--radius-lg);padding:1.5rem 1.4rem;box-shadow:var(--shadow-sm);border:1px solid var(--border-subtle);margin-top:.5rem}
+  .hero .cat-lbl{font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;opacity:.88;font-weight:600}
+  .hero .cat{font-size:clamp(1.65rem,3vw,2.05rem);font-weight:750;line-height:1.12;margin-top:.18rem}
+  .hero .cat .code{font-weight:800;opacity:.92}
+  .hero .county{font-size:1rem;margin-top:.48rem;opacity:.92;font-weight:600}
+  .hero .valid{font-size:.8rem;margin-top:.22rem;opacity:.84;font-variant-numeric:tabular-nums}
+
+  .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.65rem;margin-top:.85rem}
+  @media(max-width:720px){.stats-grid{grid-template-columns:repeat(2,1fr)}}
+  .stat-tile{background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:var(--radius-md);
+    padding:.65rem .8rem;box-shadow:var(--shadow-xs)}
+  .stat-tile .k{font-size:.69rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text-secondary);font-weight:600}
+  .stat-tile .v{font-size:1.1rem;font-weight:700;color:var(--text-primary);margin-top:.15rem;font-variant-numeric:tabular-nums}
+  .stat-tile .s{font-size:.74rem;color:var(--text-secondary);margin-top:.1rem;font-variant-numeric:tabular-nums}
+
+  .card{display:block;padding:1.1rem 1.2rem;margin-top:.9rem;background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:var(--radius-lg);box-shadow:var(--shadow-xs)}
+  .card h2{font-size:1rem;font-weight:650;margin-bottom:.2rem}
+  .card .sub{font-size:.82rem;color:var(--text-secondary);margin-bottom:.75rem}
+  svg.spark{display:block;width:100%;height:auto;cursor:crosshair}
+  svg.spark rect:hover{opacity:.82}
+  .spark-axis{font-size:9px;fill:var(--text-secondary)}
+  .week-detail{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;
+    margin-top:.65rem;padding:.45rem .7rem;background:var(--surface-2);border:1px solid var(--border-subtle);
+    border-radius:var(--radius-md);font-size:.81rem;color:var(--text-secondary);font-variant-numeric:tabular-nums}
+  .week-detail b{color:var(--text-primary);font-weight:600}
+  .scale{display:flex;flex-wrap:wrap;gap:.5rem 1rem;margin-top:.75rem;font-size:.76rem;color:var(--text-secondary)}
+  .scale .item{display:flex;align-items:center;gap:.35rem}
+  .scale .sw{width:.85rem;height:.85rem;border-radius:3px;border:1px solid rgba(0,0,0,.18)}
+
+  .impact-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:.55rem;margin-top:.55rem}
+  .impact-row{display:flex;gap:.6rem;align-items:flex-start;padding:.55rem .7rem;border:1px solid var(--border-subtle);
+    border-radius:var(--radius-md);background:var(--surface-2);font-size:.79rem;line-height:1.4}
+  .impact-row.current{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+  .impact-badge{flex:none;font-size:.72rem;font-weight:750;padding:.15rem .42rem;border-radius:5px;border:1px solid rgba(0,0,0,.15);min-width:2.7rem;text-align:center}
+  .impact-body b{display:block;color:var(--text-primary);font-weight:600;margin-bottom:.1rem}
+  .impact-body span{color:var(--text-secondary)}
+
+  .msg{padding:2.2rem 1rem;text-align:center;color:var(--text-secondary)}
+  .msg .big{font-size:1.12rem;font-weight:650;color:var(--text-primary);margin-bottom:.38rem}
+  .stamp{font-size:.76rem;color:var(--text-secondary);margin:.75rem 0 0;font-variant-numeric:tabular-nums}
+  .stamp.err{color:var(--stale);font-weight:500}
+  .skel{background:var(--surface-2);border-radius:var(--radius-lg);height:150px;animation:pulse 1.3s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
+  @media (prefers-reduced-motion:reduce){.skel{animation:none}}
+  footer{margin-top:2.4rem;font-size:.8rem;padding-top:1rem;color:var(--text-secondary);border-top:1px solid var(--border-subtle)}
+  .setup{max-width:460px;margin:2rem auto;background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:var(--radius-lg);padding:1.25rem;box-shadow:var(--shadow-sm)}
+  .setup h2{font-size:1.18rem;margin-bottom:.3rem;font-weight:650}
+  .setup p{color:var(--text-secondary);font-size:.88rem;margin-bottom:1rem;line-height:1.45}
+  .setup .row{display:flex;gap:.5rem;margin-bottom:.7rem}
+  .setup input{flex:1}
+  input[type=text]{padding:.5rem .65rem;border:1px solid var(--border-subtle);border-radius:var(--radius-md);background:var(--surface-2);color:var(--text-primary);font-size:.92rem}
+  .btn{border:none;border-radius:var(--radius-md);padding:.52rem .9rem;cursor:pointer;font-size:.88rem;font-weight:600}
+  .btn.primary{background:var(--accent);color:var(--on-accent)}
+  .btn.ghost{background:var(--surface-2);border:1px solid var(--border-subtle);color:var(--text-primary)}
+  .err-inline{color:var(--errsoft);font-size:.82rem;min-height:1.1rem}
+  @media (max-width:640px){
+    .app-bar-top{flex-wrap:wrap;row-gap:.45rem}
+    .app-bar-title{flex:1 1 calc(100% - 90px)}
+    .app-bar-actions{margin-left:auto}
+  }
+</style>
+</head>
+<body>
+<div class="tool-shell tool-shell--wide wrap">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← suite</a>
+      <div class="app-bar-title">
+        <span class="dot" aria-hidden="true"></span>
+        <h1>Drought Monitor</h1>
+      </div>
+      <div class="app-bar-actions">
+        <button class="btn btn-sm" id="refreshBtn" type="button" title="Refresh drought data (R)">↻ Refresh</button>
+        <button class="btn btn-sm" id="copyBtn" type="button" title="Copy drought summary">⎘ Copy summary</button>
+        <button class="theme-btn icon-btn" id="themeBtn" type="button" title="Toggle light/dark">◐</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag">Your county's U.S. Drought Monitor category and its trend over the past year.</p>
+    </div>
+  </header>
+
+  <div id="app"></div>
+
+  <footer id="foot">
+    Data: U.S. Drought Monitor (NDMC · USDA · NOAA), read via the Esri Living Atlas ArcGIS service;
+    county from the FCC Census Block API. The USDM's own data portal (usdmdataservices.unl.edu) blocks
+    browser requests, so this tool reads the same weekly USDM layers from a CORS-enabled mirror.
+  </footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+
+Suite.theme.init();
+Suite.location.watch();
+
+/* ---------- suite helpers ---------- */
+const esc=Suite.esc;
+function getLoc(){ return Suite.location.get(); }
+function setLoc(l){ Suite.location.set(l); }
+function cacheGet(key){ const e=Suite.store.get("suite.cache.drought."+key); return (e&&typeof e==="object"&&"t"in e&&"v"in e)?e:null; }
+function cacheSet(key,v){ Suite.store.set("suite.cache.drought."+key,{t:Date.now(),v}); }
+const TTL=1440*60*1000;
+async function fetchJSON(url){ return (await Suite.fetchJSON(url,{fallbackToCache:false})).v; }
+
+/* ---------- USDM category model ---------- */
+const CATS=[
+  {dm:-1, code:"None", name:"No Drought",           col:"#e9ecec", ink:"#3a4048", impact:"Normal moisture conditions; no drought impacts reported."},
+  {dm:0,  code:"D0",   name:"Abnormally Dry",        col:"#ffff00", ink:"#5a5400", impact:"Short-term dryness slowing planting or growth; elevated fire risk possible."},
+  {dm:1,  code:"D1",   name:"Moderate Drought",      col:"#fcd37f", ink:"#6b4e12", impact:"Some damage to crops and pastures; streams, reservoirs, or wells running low."},
+  {dm:2,  code:"D2",   name:"Severe Drought",        col:"#ffaa00", ink:"#5c3d00", impact:"Crop or pasture losses likely; water shortages common; voluntary restrictions."},
+  {dm:3,  code:"D3",   name:"Extreme Drought",       col:"#e60000", ink:"#ffffff", impact:"Major crop and pasture losses; widespread water shortages or restrictions."},
+  {dm:4,  code:"D4",   name:"Exceptional Drought",   col:"#730000", ink:"#ffffff", impact:"Exceptional and widespread crop/pasture losses; water emergencies in reservoirs/wells."},
+];
+function cat(dm){ return CATS.find(c=>c.dm===dm)||CATS[0]; }
+
+/* ---------- ArcGIS drought endpoints (Esri Living Atlas, USDM data) ---------- */
+const DS="https://services9.arcgis.com/RHVPKKiFTONKtxq3/arcgis/rest/services/US_Drought_Intensity_v1/FeatureServer";
+const L_CURRENT=DS+"/3/query";
+const L_HIST=DS+"/2/query";
+const FCC="https://geo.fcc.gov/api/census/block/find";
+
+const appEl=Suite.liveRegion(document.getElementById("app"));
+let refreshTimer=null;
+let lastResult=null;
+
+/* ---------- first-run location ---------- */
+function parseCoordPair(s){
+  const m=String(s||"").trim().match(/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/);
+  if(!m) return null;
+  const lat=parseFloat(m[1]), lon=parseFloat(m[2]);
+  if(!isFinite(lat)||!isFinite(lon)||lat<-90||lat>90||lon<-180||lon>180) return null;
+  return {lat:+lat.toFixed(4), lon:+lon.toFixed(4), label:`${lat.toFixed(3)}, ${lon.toFixed(3)}`};
+}
+
+function renderSetup(){
+  clearInterval(refreshTimer);
+  const setupHtml=`
+    <div class="setup">
+      <h2>Set your location</h2>
+      <p>The monitor reads the drought category for your county. Enter a 5-digit US ZIP or coordinates (lat, lon), or use your device location.
+         This is saved for the whole suite.</p>
+      <div class="row">
+        <input type="text" id="zip" placeholder="US ZIP (79101) or lat, lon" maxlength="32" aria-label="US ZIP code or coordinates">
+        <button class="btn primary" id="zipBtn">Set</button>
+      </div>
+      <div class="row"><button class="btn ghost" id="geoBtn" style="flex:1">Use my location</button></div>
+      <div class="err-inline" id="setupErr"></div>
+    </div>`;
+  appEl.innerHTML=setupHtml;
+  const zip=document.getElementById("zip"), err=document.getElementById("setupErr");
+  document.getElementById("zipBtn").addEventListener("click",async()=>{
+    const z=zip.value.trim(); err.textContent="";
+    const coord=parseCoordPair(z);
+    if(coord){ setLoc(coord); boot(); return; }
+    if(!/^\d{5}$/.test(z)){ err.textContent="Enter a 5-digit ZIP or lat, lon pair."; return; }
+    try{ const d=await fetchJSON(`https://api.zippopotam.us/us/${z}`); const p=d.places[0];
+      setLoc({lat:parseFloat(p.latitude),lon:parseFloat(p.longitude),label:`${p["place name"]}, ${p["state abbreviation"]}`}); boot();
+    }catch(e){ err.textContent="Couldn't find that ZIP. Try another."; }
+  });
+  zip.addEventListener("keydown",e=>{ if(e.key==="Enter") document.getElementById("zipBtn").click(); });
+  document.getElementById("geoBtn").addEventListener("click",()=>{
+    if(!navigator.geolocation){ err.textContent="Geolocation isn't available here."; return; }
+    err.textContent="Locating…";
+    navigator.geolocation.getCurrentPosition(
+      pos=>{ setLoc({lat:+pos.coords.latitude.toFixed(4),lon:+pos.coords.longitude.toFixed(4),label:"My location"}); boot(); },
+      e=>{ err.textContent="Location denied. Try a ZIP instead (may need http://)."; });
+  });
+}
+
+/* ---------- shell ---------- */
+function renderShell(){
+  const loc=getLoc();
+  const shellHtml=`
+    <div class="locbar"><span>For <b id="locLabel">${esc(loc.label)}</b></span><button class="linkbtn" id="changeLoc">change</button></div>
+    <div id="hero"><div class="skel"></div></div>
+    <div id="statsStrip"></div>
+    <div id="trend"></div>
+    <div id="impacts"></div>
+    <div id="stamp" class="stamp"></div>`;
+  appEl.innerHTML=shellHtml;
+  document.getElementById("changeLoc").addEventListener("click",renderSetup);
+}
+
+/* ---------- helpers ---------- */
+function periodToDate(p){
+  return new Date(+p.slice(0,4), +p.slice(4,6)-1, +p.slice(6,8));
+}
+function maxDmFromFeatures(features){
+  let dm=-1;
+  for(const f of features){ const v=f.attributes?f.attributes.dm:(f.properties&&f.properties.dm); if(v!=null&&v>dm) dm=v; }
+  return dm;
+}
+
+/* ---------- load ---------- */
+async function load(force=false){
+  const loc=getLoc(); if(!loc) return;
+  const ck="c_"+loc.lat.toFixed(3)+"_"+loc.lon.toFixed(3);
+  const cached=cacheGet(ck);
+  if(!force && cached && Date.now()-cached.t<TTL){ renderResult(cached.v, cached.t, null); return; }
+  if(cached){ renderResult(cached.v, cached.t, null); }
+  try{
+    const result=await fetchDrought(loc);
+    cacheSet(ck,result);
+    renderResult(result, Date.now(), null);
+  }catch(e){
+    if(cached) renderResult(cached.v, cached.t, e.message||String(e));
+    else renderError(e.message||String(e));
+  }
+}
+
+async function fetchDrought(loc){
+  const pt=`${loc.lon},${loc.lat}`;
+  const countyP=fetchJSON(`${FCC}?latitude=${loc.lat}&longitude=${loc.lon}&format=json&showall=false`).catch(()=>null);
+
+  const curUrl=`${L_CURRENT}?geometry=${encodeURIComponent(pt)}&geometryType=esriGeometryPoint&inSR=4326`+
+    `&spatialRel=esriSpatialRelIntersects&outFields=dm,period&returnGeometry=false&f=json`;
+  const weeksUrl=`${L_HIST}?where=1%3D1&returnDistinctValues=true&outFields=period&orderByFields=period%20DESC`+
+    `&resultRecordCount=52&returnGeometry=false&f=json`;
+  const [cur,weeks]=await Promise.all([fetchJSON(curUrl), fetchJSON(weeksUrl)]);
+
+  const periods=(weeks.features||[]).map(f=>f.attributes.period).filter(Boolean).sort();
+  const earliest=periods.length?periods[0]:"20250101";
+
+  const histUrl=`${L_HIST}?geometry=${encodeURIComponent(pt)}&geometryType=esriGeometryPoint&inSR=4326`+
+    `&spatialRel=esriSpatialRelIntersects&where=${encodeURIComponent("period>='"+earliest+"'")}`+
+    `&groupByFieldsForStatistics=period&outStatistics=${encodeURIComponent(JSON.stringify([{statisticType:"max",onStatisticField:"dm",outStatisticFieldName:"maxdm"}]))}`+
+    `&orderByFields=period&returnGeometry=false&f=json`;
+  const hist=await fetchJSON(histUrl);
+  const dmByPeriod={};
+  for(const f of (hist.features||[])){ dmByPeriod[f.attributes.period]=f.attributes.maxdm; }
+
+  const trend=periods.map(p=>({period:p, dm:(p in dmByPeriod)?dmByPeriod[p]:-1}));
+  const curDm=maxDmFromFeatures(cur.features||[]);
+  const latestPeriod=periods.length?periods[periods.length-1]:(cur.features&&cur.features[0]&&cur.features[0].attributes.period);
+
+  const co=await countyP;
+  let county=null;
+  if(co&&co.County&&co.County.name){ county={name:co.County.name, state:co.State&&co.State.code, fips:co.County.FIPS}; }
+
+  return {curDm, trend, latestPeriod, county};
+}
+
+/* ---------- render ---------- */
+function renderResult(r, stamp, err){
+  lastResult=r;
+  if(!document.getElementById("hero")) renderShell();
+  const c=cat(r.curDm);
+  const county=r.county? esc(r.county.name)+(r.county.state?", "+esc(r.county.state):"") : (getLoc()?esc(getLoc().label):"your area");
+  const validTxt=r.latestPeriod? "Week of "+periodToDate(r.latestPeriod).toLocaleDateString([], {month:"long",day:"numeric",year:"numeric"}) : "";
+  const heroHtml=`
+    <div class="hero" style="background:${c.col};color:${c.ink};border-color:${c.col}">
+      <div class="cat-lbl">Current U.S. Drought Monitor category</div>
+      <div class="cat">${c.dm>=0?`<span class="code">${c.code}</span> · `:""}${esc(c.name)}</div>
+      <div class="county">${county}</div>
+      <div class="valid">${esc(validTxt)}</div>
+    </div>`;
+  document.getElementById("hero").innerHTML=heroHtml;
+
+  renderStatsStrip(r);
+  renderTrend(r.trend);
+  renderImpacts(r.curDm);
+  renderStamp(stamp, err);
+}
+
+function renderStatsStrip(r){
+  const el=document.getElementById("statsStrip");
+  if(!el) return;
+  const trend=Array.isArray(r.trend)?r.trend:[];
+  const n=trend.length;
+  const d1Plus=trend.filter(w=>w.dm>=1).length;
+  const d0Plus=trend.filter(w=>w.dm>=0).length;
+  let peak={dm:-1, period:null};
+  for(const w of trend){ if(w.dm>peak.dm || (w.dm===peak.dm && !peak.period)) peak={dm:w.dm, period:w.period}; }
+  const peakCat=cat(peak.dm);
+  const peakDate=peak.period?periodToDate(peak.period).toLocaleDateString([],{month:"short",day:"numeric",year:"numeric"}):"";
+  let yoy="—", yoySub="52-week span";
+  if(n>=2){
+    const first=trend[0].dm, last=trend[n-1].dm, diff=last-first;
+    const fc=cat(first);
+    yoySub=`Was ${fc.code==="None"?"None":fc.code} 1 yr ago`;
+    if(diff===0) yoy="Unchanged";
+    else if(diff>0) yoy=`+${diff} level${diff>1?"s":""} drier`;
+    else yoy=`${Math.abs(diff)} level${Math.abs(diff)>1?"s":""} wetter`;
+  }
+  const fipsTxt=r.county&&r.county.fips?r.county.fips:"—";
+  const stripHtml=`
+    <div class="stats-grid">
+      <div class="stat-tile">
+        <div class="k">Weeks in Drought (D1–D4)</div>
+        <div class="v">${esc(String(d1Plus))} / ${esc(String(n||52))}</div>
+        <div class="s">${esc(String(d0Plus))} wks D0+ abnormally dry</div>
+      </div>
+      <div class="stat-tile">
+        <div class="k">52-Week Peak Severity</div>
+        <div class="v">${peakCat.code==="None"?"None":esc(peakCat.code+" · "+peakCat.name)}</div>
+        <div class="s">${peakDate?esc("First reached "+peakDate):"Past 52 weeks"}</div>
+      </div>
+      <div class="stat-tile">
+        <div class="k">Year-over-Year</div>
+        <div class="v">${esc(yoy)}</div>
+        <div class="s">${esc(yoySub)}</div>
+      </div>
+      <div class="stat-tile">
+        <div class="k">County FIPS</div>
+        <div class="v">${esc(String(fipsTxt))}</div>
+        <div class="s">${r.county&&r.county.name?esc(r.county.name):"FCC block lookup"}</div>
+      </div>
+    </div>`;
+  el.innerHTML=stripHtml;
+}
+
+function renderTrend(trend){
+  const el=document.getElementById("trend");
+  if(!trend||!trend.length){ el.innerHTML=`<div class="card"><div class="msg">No drought history available for this point.</div></div>`; return; }
+  const W=760, H=120, pad={l:6,r:6,t:8,b:18};
+  const n=trend.length;
+  const bw=(W-pad.l-pad.r)/n;
+  const maxLevel=5;
+  const usableH=H-pad.t-pad.b;
+  let bars="";
+  trend.forEach((d,i)=>{
+    const level=d.dm+1;
+    const c=cat(d.dm);
+    const h=level===0? 3 : (level/maxLevel)*usableH;
+    const x=pad.l+i*bw;
+    const y=pad.t+usableH-h;
+    const dt=periodToDate(d.period);
+    bars+=`<rect data-idx="${i}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(1,bw-1).toFixed(1)}" height="${h.toFixed(1)}" `+
+      `fill="${c.col}" stroke="rgba(0,0,0,.08)" stroke-width=".3">`+
+      `<title>${esc(dt.toLocaleDateString([], {month:"short",day:"numeric",year:"numeric"}))} — ${c.code==="None"?"No drought":c.code+" "+esc(c.name)}</title></rect>`;
+  });
+  const idxs=[0, Math.floor(n/2), n-1];
+  let axis="";
+  idxs.forEach(i=>{
+    const x=pad.l+i*bw+bw/2;
+    const anchor=i===0?"start":(i===n-1?"end":"middle");
+    axis+=`<text class="spark-axis" x="${x.toFixed(1)}" y="${H-4}" text-anchor="${anchor}">${esc(periodToDate(trend[i].period).toLocaleDateString([], {month:"short",year:"2-digit"}))}</text>`;
+  });
+  const baseY=(pad.t+usableH).toFixed(1);
+  const scale=CATS.map(c=>`<span class="item"><span class="sw" style="background:${c.col}"></span>${c.code==="None"?"None":c.code}</span>`).join("");
+  const lastW=trend[n-1];
+  const lastC=cat(lastW.dm);
+  const lastDt=periodToDate(lastW.period).toLocaleDateString([], {month:"short",day:"numeric",year:"numeric"});
+  const cardHtml=`
+    <div class="card">
+      <h2>52-week trend</h2>
+      <div class="sub">Weekly U.S. Drought Monitor category at your location over the past year. Hover or tap any week bar to inspect.</div>
+      <svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="52-week drought trend">
+        <line x1="${pad.l}" y1="${baseY}" x2="${W-pad.r}" y2="${baseY}" stroke="var(--line)" stroke-width="1"/>
+        ${bars}${axis}
+      </svg>
+      <div class="week-detail" id="weekDetail">
+        <span>Selected week: <b id="wdDate">${esc(lastDt)}</b> (latest)</span>
+        <span>Category: <b id="wdCat">${esc(lastC.code==="None"?"No Drought":lastC.code+" · "+lastC.name)}</b></span>
+      </div>
+      <div class="scale">${scale}</div>
+    </div>`;
+  el.innerHTML=cardHtml;
+  const wdDate=document.getElementById("wdDate");
+  const wdCat=document.getElementById("wdCat");
+  el.querySelectorAll("svg.spark rect").forEach(rect=>{
+    const show=()=>{
+      const idx=parseInt(rect.getAttribute("data-idx"),10);
+      const item=trend[idx];
+      if(!item) return;
+      const c=cat(item.dm);
+      const dt=periodToDate(item.period).toLocaleDateString([], {month:"short",day:"numeric",year:"numeric"});
+      const wksAgo=n-1-idx;
+      wdDate.textContent=dt + (wksAgo===0?" (latest)":` (${wksAgo} wk${wksAgo>1?"s":""} ago)`);
+      wdCat.textContent=c.code==="None"?"No Drought":`${c.code} · ${c.name}`;
+    };
+    rect.addEventListener("mouseenter", show);
+    rect.addEventListener("click", show);
+  });
+}
+
+function renderImpacts(curDm){
+  const el=document.getElementById("impacts");
+  if(!el) return;
+  const rows=CATS.map(c=>{
+    const isCur=c.dm===curDm;
+    return `<div class="impact-row${isCur?" current":""}">
+      <span class="impact-badge" style="background:${c.col};color:${c.ink}">${esc(c.code)}</span>
+      <div class="impact-body">
+        <b>${esc(c.name)}${isCur?" (Current)":""}</b>
+        <span>${esc(c.impact)}</span>
+      </div>
+    </div>`;
+  }).join("");
+  const html=`
+    <div class="card">
+      <h2>USDM intensity scale &amp; typical impacts</h2>
+      <div class="sub">Standard U.S. Drought Monitor classifications from None through D4 Exceptional Drought.</div>
+      <div class="impact-list">${rows}</div>
+    </div>`;
+  el.innerHTML=html;
+}
+
+function renderStamp(stamp, err){
+  const el=document.getElementById("stamp"); if(!el) return;
+  let s=stamp?`Data from ${new Date(stamp).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})} · USDM updates weekly (Thursdays)`:"";
+  if(err){ el.className="stamp err"; el.textContent=(s?s+" · ":"")+"connection issue: "+err; }
+  else{ el.className="stamp"; el.textContent=s; }
+}
+
+function renderError(msg){
+  if(!document.getElementById("hero")) renderShell();
+  const errHtml=`<div class="card"><div class="msg"><div class="big">Couldn't load drought data</div>
+    The drought service didn't respond. Check your connection; the monitor retries automatically.<br><br>
+    <span style="font-size:.8rem;color:var(--text-secondary)">${esc(msg)}</span></div></div>`;
+  document.getElementById("hero").innerHTML=errHtml;
+  document.getElementById("trend").innerHTML="";
+}
+
+function boot(){
+  if(!getLoc()){ renderSetup(); return; }
+  renderShell();
+  load();
+  clearInterval(refreshTimer);
+  refreshTimer=setInterval(()=>load(false), 6*3600*1000);
+}
+
+document.getElementById("refreshBtn").addEventListener("click", ()=>{ if(getLoc()) load(true); });
+document.getElementById("copyBtn").addEventListener("click", async()=>{
+  const loc=getLoc();
+  const lines=[`Drought Monitor Summary — ${loc?loc.label:"Unset location"}`];
+  if(lastResult){
+    const c=cat(lastResult.curDm);
+    const co=lastResult.county?`${lastResult.county.name}${lastResult.county.state?", "+lastResult.county.state:""}`:(loc?loc.label:"");
+    const valid=lastResult.latestPeriod?periodToDate(lastResult.latestPeriod).toLocaleDateString([],{month:"short",day:"numeric",year:"numeric"}):"";
+    const d1Plus=(lastResult.trend||[]).filter(w=>w.dm>=1).length;
+    lines.push(`County: ${co}${lastResult.county&&lastResult.county.fips?" (FIPS "+lastResult.county.fips+")":""}`);
+    lines.push(`Current category: ${c.dm>=0?c.code+" · ":""}${c.name}${valid?" (Week of "+valid+")":""}`);
+    lines.push(`52-week drought weeks (D1–D4): ${d1Plus} / ${(lastResult.trend||[]).length}`);
+  }
+  const btn=document.getElementById("copyBtn");
+  try{
+    await navigator.clipboard.writeText(lines.join("\n"));
+    btn.textContent="✓ Copied";
+    setTimeout(()=>{ btn.textContent="⎘ Copy summary"; }, 1800);
+  }catch(_){
+    btn.textContent="Copy unavailable";
+    setTimeout(()=>{ btn.textContent="⎘ Copy summary"; }, 1800);
+  }
+});
+
+document.addEventListener("keydown", e=>{
+  if(e.target && (e.target.tagName==="INPUT" || e.target.tagName==="SELECT" || e.target.tagName==="TEXTAREA")) return;
+  if((e.key==="r" || e.key==="R") && getLoc()){
+    e.preventDefault();
+    load(true);
+  }
+});
+
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden && getLoc()) load(); });
+boot();
+
+Suite.location.autoBoot();
+</script>
+</body>
+</html>

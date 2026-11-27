@@ -1,0 +1,784 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checklist &amp; Routine Tracker · Local Suite 5</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  .muted { color: var(--text-muted); }
+  .hidden { display: none !important; }
+
+  .btn {
+    border: 1px solid var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
+    border-radius: var(--radius-sm);
+    padding: 0.48rem 0.9rem;
+    cursor: pointer;
+    font: inherit;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    transition: all var(--duration-fast) var(--ease-out);
+  }
+  .btn:hover:not(:disabled) {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+    color: var(--on-accent);
+  }
+  .btn.ghost {
+    background: var(--bg-elevated);
+    border-color: var(--border-default);
+    color: var(--text-primary);
+    font-weight: 500;
+  }
+  .btn.ghost:hover:not(:disabled) {
+    background: var(--bg-subtle);
+    border-color: var(--accent);
+    color: var(--text-primary);
+  }
+  .btn.ghost[aria-pressed="true"] {
+    background: var(--accent-subtle);
+    border-color: var(--accent-border);
+    color: var(--accent-text);
+    font-weight: 600;
+  }
+  .btn.small {
+    padding: 0.34rem 0.72rem;
+    font-size: var(--text-xs);
+  }
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    align-items: center;
+    margin-bottom: var(--space-4);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: var(--space-3) var(--space-4);
+    box-shadow: var(--shadow-xs);
+  }
+  .toolbar select {
+    flex: 1 1 190px;
+    min-width: 0;
+    max-width: 100%;
+    font-weight: 600;
+  }
+
+  /* inline name form + soft-confirm bar (no native dialogs — calmer and testable) */
+  .inline-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+    background: var(--bg-elevated);
+    border: 1px solid var(--accent-border);
+    border-left: 4px solid var(--accent);
+    border-radius: var(--radius-md);
+    padding: 0.75rem 0.95rem;
+    margin-bottom: var(--space-4);
+    box-shadow: var(--shadow-xs);
+  }
+  .inline-bar input[type="text"] {
+    flex: 1 1 200px;
+    min-width: 0;
+    width: auto;
+  }
+  .inline-bar .msg {
+    flex: 1 1 220px;
+    min-width: 0;
+    font-size: var(--text-sm);
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+  }
+
+  /* templates */
+  .tpls-head {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    margin: 0.2rem 0 var(--space-2);
+  }
+  .tpls {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+  }
+  .tplcard {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: var(--space-4) var(--space-5);
+    box-shadow: var(--shadow-xs);
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    transition: border-color var(--duration-fast) var(--ease-out);
+  }
+  .tplcard:hover {
+    border-color: var(--accent-border);
+  }
+  .tplcard h3 {
+    font-size: var(--text-base);
+    font-weight: 650;
+    color: var(--text-primary);
+  }
+  .tplcard p {
+    font-size: var(--text-xs);
+    color: var(--text-secondary);
+    overflow-wrap: anywhere;
+    line-height: 1.45;
+  }
+  .tplcard .btn {
+    margin-top: auto;
+    align-self: flex-start;
+  }
+
+  /* progress card */
+  .progress-card {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 0.85rem 1.1rem;
+    box-shadow: var(--shadow-xs);
+    margin-bottom: var(--space-3);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem 0.9rem;
+    align-items: center;
+    transition: border-color var(--duration-fast) var(--ease-out),
+                background var(--duration-fast) var(--ease-out);
+  }
+  .progress-card.complete {
+    border-color: var(--ok-border);
+    background: color-mix(in srgb, var(--ok-subtle) 45%, var(--bg-elevated));
+  }
+  .progress-card .ptext {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-weight: 650;
+    font-size: var(--text-sm);
+    color: var(--text-primary);
+    white-space: nowrap;
+  }
+  progress {
+    flex: 1 1 150px;
+    min-width: 0;
+    height: 10px;
+    accent-color: var(--accent);
+    border-radius: var(--radius-full);
+    -webkit-appearance: none;
+    appearance: none;
+    border: none;
+    overflow: hidden;
+  }
+  progress::-webkit-progress-bar {
+    background: var(--bg-subtle);
+    border-radius: var(--radius-full);
+  }
+  progress::-webkit-progress-value {
+    background: var(--accent);
+    border-radius: var(--radius-full);
+    transition: width var(--duration-normal) var(--ease-out);
+  }
+  progress::-moz-progress-bar {
+    background: var(--accent);
+    border-radius: var(--radius-full);
+  }
+  .progress-actions {
+    display: inline-flex;
+    gap: 0.4rem;
+    margin-left: auto;
+    flex-wrap: wrap;
+  }
+
+  /* add-item form */
+  .addform {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: var(--space-3);
+  }
+  .addform input {
+    flex: 1;
+    min-width: 0;
+    background: var(--bg-elevated) !important;
+  }
+
+  /* items */
+  .items-panel {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-xs);
+    overflow: hidden;
+  }
+  ul.items {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .item {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.6rem 0.85rem;
+    border-bottom: 1px solid var(--border-subtle);
+    font-size: 0.95rem;
+    transition: background var(--duration-fast) var(--ease-out);
+  }
+  .item:last-child { border-bottom: none; }
+  .item:hover {
+    background: color-mix(in srgb, var(--bg-subtle) 55%, transparent);
+  }
+  .item input[type="checkbox"] {
+    width: 1.1rem;
+    height: 1.1rem;
+    accent-color: var(--accent);
+    flex: none;
+    cursor: pointer;
+  }
+  .item label {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+    padding: 0.15rem 0;
+    color: var(--text-primary);
+  }
+  .item.done label {
+    color: var(--text-muted);
+    text-decoration: line-through;
+  }
+  .item input.edit-input {
+    flex: 1;
+    min-width: 0;
+    width: auto;
+  }
+  .item .acts {
+    display: flex;
+    gap: 0.28rem;
+    flex: none;
+  }
+  .iconbtn {
+    border: 1px solid var(--border-default);
+    background: var(--bg-canvas);
+    color: var(--text-secondary);
+    border-radius: var(--radius-xs);
+    padding: 0.2rem 0.48rem;
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.82rem;
+    line-height: 1.2;
+    transition: border-color var(--duration-fast) var(--ease-out),
+                color var(--duration-fast) var(--ease-out),
+                background var(--duration-fast) var(--ease-out);
+  }
+  .iconbtn:hover:not(:disabled) {
+    color: var(--accent-text);
+    border-color: var(--accent);
+    background: var(--accent-subtle);
+  }
+  .iconbtn[data-act="del"]:hover:not(:disabled) {
+    color: var(--danger);
+    border-color: var(--danger);
+    background: var(--danger-subtle);
+  }
+  .iconbtn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  .empty {
+    color: var(--text-secondary);
+    background: var(--bg-elevated);
+    border: 1px dashed var(--border-default);
+    border-radius: var(--radius-lg);
+    padding: var(--space-5) var(--space-4);
+    text-align: center;
+    font-size: var(--text-sm);
+    margin-bottom: var(--space-4);
+  }
+  .list-empty {
+    color: var(--text-muted);
+    padding: var(--space-5) var(--space-4);
+    text-align: center;
+    font-size: var(--text-sm);
+  }
+
+  .datarow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+    margin-top: var(--space-5);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--border-subtle);
+  }
+  #status {
+    font-size: var(--text-xs);
+    color: var(--text-secondary);
+    overflow-wrap: anywhere;
+  }
+  #quotaNote {
+    color: var(--danger);
+    font-size: var(--text-xs);
+    margin-top: var(--space-2);
+  }
+</style>
+</head>
+<body>
+<div class="tool-shell wrap">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← suite</a>
+      <div class="app-bar-title">
+        <h1>Checklist &amp; Routine Tracker</h1>
+      </div>
+      <div class="app-bar-actions">
+        <button type="button" class="theme-btn icon-btn" id="themeBtn" title="Toggle light/dark theme" aria-label="Toggle light/dark theme">◐</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag">Reusable lists that reset — pack, shop, open, close. Check things off, then reset the checks and run the routine again; nothing leaves this browser.</p>
+      <span class="badge badge-accent">100% offline</span>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <select id="listPick" aria-label="Active list"></select>
+    <button type="button" class="btn" id="newListBtn">New list</button>
+    <button type="button" class="btn ghost" id="templatesBtn" aria-pressed="false">Templates</button>
+    <button type="button" class="btn ghost" id="renameBtn">Rename</button>
+    <button type="button" class="btn ghost" id="dupBtn" title="Duplicate active list">Duplicate</button>
+    <button type="button" class="btn ghost" id="deleteBtn">Delete</button>
+  </div>
+
+  <!-- inline name form (new / rename) -->
+  <div class="inline-bar hidden" id="nameForm">
+    <label class="muted" for="nameInput" id="nameLabel" style="font-size:var(--text-xs);font-family:var(--font-mono);text-transform:uppercase;letter-spacing:0.05em;font-weight:600">List name</label>
+    <input type="text" id="nameInput" maxlength="80" placeholder="e.g. Morning routine">
+    <button type="button" class="btn small" id="nameSave">Save</button>
+    <button type="button" class="btn ghost small" id="nameCancel">Cancel</button>
+  </div>
+
+  <!-- soft confirm (delete list / reset checks) -->
+  <div class="inline-bar hidden" id="confirmBar">
+    <span class="msg" id="confirmMsg"></span>
+    <button type="button" class="btn small" id="confirmYes">Confirm</button>
+    <button type="button" class="btn ghost small" id="confirmNo">Cancel</button>
+  </div>
+
+  <!-- starter templates -->
+  <section id="templates" class="hidden">
+    <p class="tpls-head">Start from a template — it becomes a normal list you can edit</p>
+    <div class="tpls" id="tplGrid"></div>
+  </section>
+
+  <p class="empty hidden" id="emptyHint">No checklists yet. Pick a starter template above, or create a blank list.</p>
+
+  <!-- active list -->
+  <section id="listView" class="hidden">
+    <div class="progress-card" id="progressCard">
+      <span class="ptext" id="progressText">0 of 0 · 0%</span>
+      <progress id="bar" max="1" value="0" aria-label="List completion"></progress>
+      <div class="progress-actions">
+        <button type="button" class="btn ghost small" id="copyMdBtn" title="Copy checklist as Markdown">Copy MD</button>
+        <button type="button" class="btn ghost small" id="resetBtn">Reset checks</button>
+      </div>
+    </div>
+    <form class="addform" id="addForm">
+      <input type="text" id="newItem" maxlength="200" placeholder="Add an item and press Enter" aria-label="New item text">
+      <button class="btn" type="submit" id="addBtn">Add</button>
+    </form>
+    <div class="items-panel">
+      <ul class="items" id="items"></ul>
+      <p class="list-empty hidden" id="listEmpty">This list is empty — add its first item above.</p>
+    </div>
+  </section>
+
+  <div class="datarow">
+    <button type="button" class="btn ghost small" id="exportBtn">Export JSON</button>
+    <button type="button" class="btn ghost small" id="importBtn">Import JSON</button>
+    <input type="file" id="importFile" accept=".json,application/json" class="hidden" aria-label="Checklists JSON file to import">
+    <span id="status"></span>
+  </div>
+  <p id="quotaNote" class="hidden">Storage is full — this change could not be saved. Export a backup, then clear some browser data.</p>
+
+  <footer>No network — lists live in this browser's storage under <code>suite.checklists.v1</code>. Export a JSON backup any time.</footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+
+Suite.theme.init();
+
+const $ = id => document.getElementById(id);
+const KEY = "suite.checklists.v1";
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+/* ---- built-in starter templates (copied into a fresh, fully editable list) ---- */
+const TEMPLATES = [
+  { name: "Travel packing", items: ["Passport / ID", "Phone charger", "Toiletries kit", "Medications", "Socks & underwear", "Rain jacket", "Headphones", "Reusable water bottle"] },
+  { name: "Grocery staples", items: ["Eggs", "Milk", "Bread", "Coffee", "Rice or pasta", "Onions & garlic", "Frozen vegetables", "Olive oil"] },
+  { name: "Camping trip", items: ["Tent & stakes", "Sleeping bag", "Headlamp + batteries", "Camp stove & fuel", "First-aid kit", "Water filter", "Matches / lighter", "Trash bags"] },
+];
+
+/* ---- data: one object under suite.checklists.v1 -> { lists: [...], active: id } ---- */
+function sanitize(v) {
+  if (!v || typeof v !== "object" || !Array.isArray(v.lists)) return null;
+  const lists = v.lists.map(l => {
+    if (!l || typeof l !== "object" || typeof l.name !== "string" || !l.name.trim()) return null;
+    return {
+      id: String(l.id || uid()),
+      name: l.name.slice(0, 80),
+      items: (Array.isArray(l.items) ? l.items : []).map(it => ({
+        id: String((it && it.id) || uid()),
+        text: String(it && it.text != null ? it.text : "").slice(0, 200),
+        done: !!(it && it.done),
+      })).filter(it => it.text.trim() !== ""),
+    };
+  }).filter(Boolean);
+  let active = typeof v.active === "string" ? v.active : null;
+  if (!lists.some(l => l.id === active)) active = lists.length ? lists[0].id : null;
+  return { lists, active };
+}
+let data = sanitize(Suite.store.get(KEY)) || { lists: [], active: null };
+
+function save() {
+  const ok = Suite.store.set(KEY, data);
+  $("quotaNote").classList.toggle("hidden", ok);
+  return ok;
+}
+const activeList = () => data.lists.find(l => l.id === data.active) || null;
+function uniqueName(base) {
+  let name = base, n = 2;
+  while (data.lists.some(l => l.name === name)) name = base + " " + n++;
+  return name;
+}
+
+/* ---- inline name form (new / rename) ---- */
+let nameMode = "new";
+function openNameForm(mode) {
+  nameMode = mode;
+  hideConfirm();
+  $("nameForm").classList.remove("hidden");
+  $("nameLabel").textContent = mode === "rename" ? "Rename list" : "New list name";
+  $("nameInput").value = mode === "rename" && activeList() ? activeList().name : "";
+  $("nameInput").focus();
+}
+function closeNameForm() { $("nameForm").classList.add("hidden"); }
+function commitName() {
+  const name = $("nameInput").value.trim().slice(0, 80);
+  if (!name) return;
+  if (nameMode === "rename") {
+    const l = activeList(); if (!l) return;
+    l.name = name;
+  } else {
+    const l = { id: uid(), name: uniqueName(name), items: [] };
+    data.lists.push(l);
+    data.active = l.id;
+  }
+  closeNameForm(); save(); render();
+}
+$("newListBtn").addEventListener("click", () => openNameForm("new"));
+$("renameBtn").addEventListener("click", () => { if (activeList()) openNameForm("rename"); });
+$("dupBtn").addEventListener("click", () => {
+  const l = activeList(); if (!l) return;
+  const copy = {
+    id: uid(),
+    name: uniqueName(l.name + " copy"),
+    items: l.items.map(it => ({ id: uid(), text: it.text, done: false })),
+  };
+  data.lists.push(copy);
+  data.active = copy.id;
+  save(); render();
+  setStatus(`Duplicated "${l.name}" as "${copy.name}".`);
+  Suite.ui.toast(`Duplicated as "${copy.name}"`);
+});
+$("nameSave").addEventListener("click", commitName);
+$("nameCancel").addEventListener("click", closeNameForm);
+$("nameInput").addEventListener("keydown", e => {
+  if (e.key === "Enter") { e.preventDefault(); commitName(); }
+  else if (e.key === "Escape") closeNameForm();
+});
+
+/* ---- soft confirm bar (delete list, reset checks) ---- */
+let pendingConfirm = null;
+function askConfirm(msg, yesLabel, fn) {
+  closeNameForm();
+  pendingConfirm = fn;
+  $("confirmMsg").textContent = msg;
+  $("confirmYes").textContent = yesLabel;
+  $("confirmBar").classList.remove("hidden");
+  $("confirmYes").focus();
+}
+function hideConfirm() { pendingConfirm = null; $("confirmBar").classList.add("hidden"); }
+$("confirmYes").addEventListener("click", () => {
+  const fn = pendingConfirm; hideConfirm();
+  if (fn) fn();
+});
+$("confirmNo").addEventListener("click", hideConfirm);
+$("confirmBar").addEventListener("keydown", e => {
+  if (e.key === "Escape") hideConfirm();
+});
+
+$("deleteBtn").addEventListener("click", () => {
+  const l = activeList(); if (!l) return;
+  askConfirm(`Delete "${l.name}" and its ${l.items.length} item(s)? This can't be undone.`, "Delete list", () => {
+    data.lists = data.lists.filter(x => x.id !== l.id);
+    data.active = data.lists.length ? data.lists[0].id : null;
+    save(); render();
+    setStatus(`Deleted "${l.name}".`);
+  });
+});
+
+/* Reset checks — the point of the tool: unchecks everything, keeps every item. */
+$("resetBtn").addEventListener("click", () => {
+  const l = activeList(); if (!l) return;
+  const done = l.items.filter(i => i.done).length;
+  if (!done) { setStatus("Nothing checked — the list is already fresh."); return; }
+  askConfirm(`Uncheck all ${done} checked item(s) in "${l.name}"? Items are kept.`, "Reset checks", () => {
+    l.items.forEach(i => { i.done = false; });
+    save(); render();
+    setStatus(`Checks reset — "${l.name}" is ready to run again.`);
+    Suite.ui.toast("Checks reset");
+  });
+});
+
+/* Copy checklist as Markdown */
+$("copyMdBtn").addEventListener("click", () => {
+  const l = activeList(); if (!l) return;
+  const md = `# ${l.name}\n\n` + l.items.map(i => `- [${i.done ? "x" : " "}] ${i.text}`).join("\n");
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(md).catch(() => {});
+  }
+  setStatus(`Copied "${l.name}" as Markdown.`);
+  Suite.ui.toast("Copied checklist as Markdown");
+});
+
+/* ---- templates ---- */
+let templatesOpen = false;
+$("templatesBtn").addEventListener("click", () => {
+  templatesOpen = !templatesOpen;
+  render();
+});
+function buildTemplateCards() {
+  const grid = $("tplGrid");
+  grid.textContent = "";
+  TEMPLATES.forEach((t, i) => {
+    const card = document.createElement("div");
+    card.className = "tplcard";
+    const h = document.createElement("h3"); h.textContent = t.name;
+    const p = document.createElement("p");
+    p.textContent = t.items.length + " items · " + t.items.slice(0, 3).join(", ") + "…";
+    const b = document.createElement("button");
+    b.className = "btn small"; b.type = "button";
+    b.dataset.tpl = String(i);
+    b.textContent = "Use template";
+    b.setAttribute("aria-label", "Create a list from the " + t.name + " template");
+    b.addEventListener("click", () => {
+      const l = {
+        id: uid(),
+        name: uniqueName(t.name),
+        items: t.items.map(text => ({ id: uid(), text, done: false })),
+      };
+      data.lists.push(l);
+      data.active = l.id;
+      templatesOpen = false;
+      save(); render();
+      setStatus(`Created "${l.name}" from the template — edit it freely.`);
+    });
+    card.append(h, p, b);
+    grid.append(card);
+  });
+}
+buildTemplateCards();
+
+/* ---- items ---- */
+$("addForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const l = activeList(); if (!l) return;
+  const text = $("newItem").value.trim().slice(0, 200);
+  if (!text) return;
+  l.items.push({ id: uid(), text, done: false });
+  $("newItem").value = "";
+  save(); render();
+  $("newItem").focus();
+});
+
+function moveItem(l, idx, dir) {
+  const j = idx + dir;
+  if (j < 0 || j >= l.items.length) return;
+  const [it] = l.items.splice(idx, 1);
+  l.items.splice(j, 0, it);
+  save(); render();
+  /* keep keyboard focus on the same item's same-direction button after re-render */
+  const row = $("items").querySelector(`.item[data-id="${it.id}"]`);
+  if (row) {
+    const btn = row.querySelector(`[data-act="${dir < 0 ? "up" : "down"}"]`);
+    if (btn && !btn.disabled) btn.focus();
+    else row.querySelector('input[type="checkbox"]').focus();
+  }
+}
+
+function startEdit(l, item, row) {
+  const label = row.querySelector("label");
+  const input = document.createElement("input");
+  input.type = "text"; input.className = "edit-input"; input.maxLength = 200;
+  input.value = item.text;
+  input.setAttribute("aria-label", "Edit item text");
+  let closed = false;
+  const commit = () => {
+    if (closed) return; closed = true;
+    const t = input.value.trim().slice(0, 200);
+    if (t) item.text = t;
+    save(); render();
+  };
+  input.addEventListener("keydown", e => {
+    if (e.key === "Enter") { e.preventDefault(); commit(); }
+    else if (e.key === "Escape") { closed = true; render(); }
+  });
+  input.addEventListener("blur", commit);
+  label.replaceWith(input);
+  input.focus(); input.select();
+}
+
+function renderItems(l) {
+  const ul = $("items");
+  ul.textContent = "";
+  $("listEmpty").classList.toggle("hidden", l.items.length > 0);
+  l.items.forEach((item, idx) => {
+    const li = document.createElement("li");
+    li.className = "item" + (item.done ? " done" : "");
+    li.dataset.id = item.id;
+
+    const cb = document.createElement("input");
+    cb.type = "checkbox"; cb.id = "ck-" + item.id; cb.checked = item.done;
+    cb.addEventListener("change", () => { item.done = cb.checked; save(); render(); });
+
+    const label = document.createElement("label");
+    label.htmlFor = cb.id;
+    label.textContent = item.text;
+
+    const acts = document.createElement("div");
+    acts.className = "acts";
+    const mk = (act, glyph, aria, disabled) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "iconbtn"; b.dataset.act = act;
+      b.textContent = glyph; b.setAttribute("aria-label", aria);
+      b.disabled = !!disabled;
+      return b;
+    };
+    const up = mk("up", "↑", "Move item up", idx === 0);
+    const down = mk("down", "↓", "Move item down", idx === l.items.length - 1);
+    const edit = mk("edit", "✎", "Edit item");
+    const del = mk("del", "✕", "Delete item");
+    up.addEventListener("click", () => moveItem(l, l.items.indexOf(item), -1));
+    down.addEventListener("click", () => moveItem(l, l.items.indexOf(item), +1));
+    edit.addEventListener("click", () => startEdit(l, item, li));
+    del.addEventListener("click", () => {
+      l.items = l.items.filter(i => i.id !== item.id);
+      save(); render();
+    });
+    acts.append(up, down, edit, del);
+
+    li.append(cb, label, acts);
+    ul.append(li);
+  });
+}
+
+/* ---- progress: "7 of 12 · 58%" + native <progress> ---- */
+function renderProgress(l) {
+  const total = l.items.length;
+  const done = l.items.filter(i => i.done).length;
+  const pct = total ? Math.round(done / total * 100) : 0;
+  $("progressText").textContent = `${done} of ${total} · ${pct}%`;
+  const bar = $("bar");
+  bar.max = Math.max(total, 1);
+  bar.value = done;
+  $("resetBtn").disabled = done === 0;
+  $("copyMdBtn").disabled = total === 0;
+  $("progressCard").classList.toggle("complete", total > 0 && done === total);
+}
+
+/* ---- top-level render ---- */
+function render() {
+  const has = data.lists.length > 0;
+  const pick = $("listPick");
+  pick.textContent = "";
+  data.lists.forEach(l => {
+    const o = document.createElement("option");
+    o.value = l.id; o.textContent = l.name;
+    if (l.id === data.active) o.selected = true;
+    pick.append(o);
+  });
+  pick.disabled = !has;
+  $("renameBtn").disabled = !has;
+  $("dupBtn").disabled = !has;
+  $("deleteBtn").disabled = !has;
+  $("emptyHint").classList.toggle("hidden", has);
+  $("templates").classList.toggle("hidden", has && !templatesOpen);
+  $("templatesBtn").setAttribute("aria-pressed", String(!has || templatesOpen));
+  $("listView").classList.toggle("hidden", !has);
+
+  const l = activeList();
+  if (l) { renderProgress(l); renderItems(l); }
+}
+$("listPick").addEventListener("change", () => {
+  data.active = $("listPick").value;
+  hideConfirm(); closeNameForm();
+  save(); render();
+});
+
+/* ---- export / import the whole store as JSON ---- */
+$("exportBtn").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "checklists.json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+  setStatus("Exported " + data.lists.length + " list(s) to checklists.json.");
+  Suite.ui.toast("Exported checklists.json");
+});
+$("importBtn").addEventListener("click", () => $("importFile").click());
+$("importFile").addEventListener("change", e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    let incoming = null;
+    try { incoming = sanitize(JSON.parse(r.result)); } catch (err) { /* handled below */ }
+    if (!incoming) {
+      setStatus("Could not read that file — expected a checklists JSON export.");
+    } else {
+      data = incoming;
+      save(); render();
+      setStatus("Imported " + data.lists.length + " list(s).");
+      Suite.ui.toast("Imported " + data.lists.length + " list(s)");
+    }
+    e.target.value = "";
+  };
+  r.readAsText(f);
+});
+
+function setStatus(msg) { $("status").textContent = msg; }
+
+/* ---- a11y: announce progress + status changes ---- */
+Suite.liveRegion($("progressText"));
+Suite.liveRegion($("status"));
+
+render();
+</script>
+</body>
+</html>

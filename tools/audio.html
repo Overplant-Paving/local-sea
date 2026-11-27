@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Audio Transfer · Local Suite 5</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  :root {
+    --signal: var(--warn);
+    --bad: var(--danger);
+  }
+  .wrap {
+    max-width: 1120px;
+    margin: 0 auto;
+  }
+  .warning {
+    margin: 0 0 1.1rem;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--warn-border);
+    border-left: 4px solid var(--warn);
+    border-radius: var(--radius-md);
+    background: var(--warn-soft);
+    color: var(--ink);
+    line-height: 1.5;
+    font-size: 0.875rem;
+  }
+  .warning strong {
+    color: var(--warn);
+    font-weight: 650;
+  }
+  .tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.35rem;
+    margin: 0 0 1.15rem;
+    padding: 0.28rem;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+  }
+  .tab, .primary, .secondary {
+    min-height: 42px;
+    border-radius: var(--radius-sm);
+    padding: 0.55rem 1rem;
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+  }
+  .tab {
+    border: 1px solid transparent;
+    color: var(--muted);
+    background: transparent;
+  }
+  .tab:hover {
+    color: var(--ink);
+  }
+  .tab[aria-selected="true"] {
+    border-color: var(--border-strong);
+    color: var(--ink);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+  }
+  .panel[hidden], [hidden] {
+    display: none !important;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(300px, 0.92fr);
+    gap: 1rem;
+    align-items: start;
+  }
+  .card {
+    padding: 1.15rem;
+    display: block;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+  }
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    margin-bottom: 0.35rem;
+  }
+  .card h2 {
+    font-size: 1rem;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+    margin: 0;
+  }
+  .hint, .status {
+    color: var(--muted);
+    font-size: 0.84rem;
+    line-height: 1.5;
+  }
+  .status {
+    min-height: 2.75rem;
+    margin-top: 0.85rem;
+    padding: 0.65rem 0.8rem;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    color: var(--ink-2);
+    overflow-wrap: anywhere;
+  }
+  .status.error {
+    color: var(--danger);
+    background: var(--danger-soft);
+    border-color: var(--danger-border);
+    border-left: 3px solid var(--danger);
+  }
+  .status.good {
+    color: var(--ok);
+    background: var(--ok-soft);
+    border-color: var(--ok-border);
+    border-left: 3px solid var(--ok);
+  }
+  label.field {
+    display: block;
+    color: var(--ink-2);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    margin-top: 0.9rem;
+  }
+  input[type="file"] {
+    width: 100%;
+    margin-top: 0.35rem;
+    padding: 0.58rem 0.7rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    color: var(--ink);
+    background: var(--surface-2);
+    font: inherit;
+    font-size: 0.84rem;
+  }
+  input[type="file"]::file-selector-button {
+    margin-right: 0.65rem;
+    padding: 0.35rem 0.7rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-xs);
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.9rem;
+  }
+  .primary {
+    border: 1px solid var(--accent);
+    color: var(--on-accent);
+    background: var(--accent);
+  }
+  .primary:hover:not(:disabled) {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+  }
+  .secondary {
+    border: 1px solid var(--border-strong);
+    color: var(--ink);
+    background: var(--surface-2);
+  }
+  .secondary:hover:not(:disabled) {
+    background: var(--surface-3);
+  }
+  .btn-compact {
+    min-height: 32px;
+    padding: 0.3rem 0.65rem;
+    font-size: 0.76rem;
+    border-radius: var(--radius-xs);
+  }
+  button:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+  .progress-wrap {
+    margin-top: 0.95rem;
+  }
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .progress-label span:last-child {
+    font-family: var(--font-mono);
+    color: var(--ink-2);
+  }
+  .progress {
+    height: 10px;
+    border-radius: var(--radius-pill);
+    overflow: hidden;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    margin-top: 0.38rem;
+  }
+  .progress > div {
+    height: 100%;
+    width: 0;
+    background: var(--accent);
+    transition: width 0.16s linear;
+  }
+  .progress.error > div {
+    background: var(--danger);
+  }
+  .schedule-pill {
+    margin-top: 0.75rem;
+    padding: 0.55rem 0.75rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .schedule-pill b {
+    font-family: var(--font-mono);
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+  .metric {
+    padding: 0.6rem 0.65rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    min-width: 0;
+  }
+  .metric b {
+    display: block;
+    font-size: 0.86rem;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+  .metric span {
+    display: block;
+    margin-top: 0.15rem;
+    color: var(--muted);
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .metric.wide {
+    grid-column: span 2;
+  }
+  .states {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-top: 0.85rem;
+  }
+  .state {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    padding: 0.25rem 0.65rem;
+    background: var(--surface-2);
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 550;
+  }
+  .state::before {
+    content: "";
+    display: inline-block;
+    width: 0.48rem;
+    height: 0.48rem;
+    margin-right: 0.38rem;
+    border-radius: 50%;
+    background: var(--border-strong);
+  }
+  .state.on {
+    color: var(--ink);
+    background: var(--ok-soft);
+    border-color: var(--ok-border);
+  }
+  .state.on::before {
+    background: var(--ok);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 20%, transparent);
+  }
+  .signal {
+    height: 9px;
+    border-radius: var(--radius-pill);
+    overflow: hidden;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    margin-top: 0.8rem;
+  }
+  .signal > div {
+    width: 0;
+    height: 100%;
+    background: linear-gradient(90deg, var(--ok), var(--signal), var(--danger));
+    transition: width 0.12s linear;
+  }
+  #rxLevel {
+    margin-top: 0.35rem;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+  }
+  .processing {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 0.85rem;
+    font-size: 0.78rem;
+  }
+  .processing th, .processing td {
+    padding: 0.48rem 0.4rem;
+    text-align: left;
+    border-bottom: 1px solid var(--line);
+  }
+  .processing th {
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .processing td:not(:first-child), .processing th:not(:first-child) {
+    text-align: center;
+    font-family: var(--font-mono);
+  }
+  .hash-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-top: 0.85rem;
+  }
+  .hash {
+    margin-top: 0.25rem;
+    padding: 0.5rem 0.65rem;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    font: 0.74rem/1.45 var(--font-mono);
+    color: var(--ink-2);
+    overflow-wrap: anywhere;
+  }
+  .integrity {
+    margin-top: 0.85rem;
+    padding: 0.7rem 0.8rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    font-size: 0.82rem;
+    overflow-wrap: anywhere;
+  }
+  .integrity.verified {
+    color: var(--ok);
+    background: var(--ok-soft);
+    border-color: var(--ok-border);
+  }
+  .integrity.failed {
+    color: var(--danger);
+    background: var(--danger-soft);
+    border-color: var(--danger-border);
+  }
+  .download {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 42px;
+    margin-top: 0.75rem;
+    padding: 0.55rem 0.95rem;
+    border-radius: var(--radius-sm);
+    background: var(--accent);
+    color: var(--on-accent);
+    text-decoration: none;
+    font-size: 0.86rem;
+    font-weight: 650;
+  }
+  details {
+    margin-top: 0.9rem;
+    padding-top: 0.65rem;
+    border-top: 1px solid var(--line);
+  }
+  summary {
+    color: var(--ink-2);
+    cursor: pointer;
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+  details p {
+    margin-top: 0.45rem;
+  }
+  footer {
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+    line-height: 1.55;
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+  @media (max-width: 780px) {
+    .grid { grid-template-columns: 1fr; }
+    .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 440px) {
+    .metrics { grid-template-columns: 1fr 1fr; }
+    .metric.wide { grid-column: span 2; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .progress > div, .signal > div { transition: none; }
+  }
+</style>
+</head>
+<body>
+<div class="tool-shell tool-shell--wide wrap">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← suite</a>
+      <div class="app-bar-title">
+        <h1>Audio Transfer</h1>
+      </div>
+      <div class="app-actions">
+        <span class="chip">Acoustic v2 · Offline</span>
+        <button class="theme-btn" id="themeBtn" type="button" title="Toggle light/dark">◐ theme</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag">Move a file from one browser’s speaker through the air to another browser’s microphone. Filename, size, session identity, fountain equations, and SHA-256 all travel acoustically—there is no payload upload, relay, pairing server, account, or network data path.</p>
+    </div>
+  </header>
+
+  <div class="warning" role="note"><strong>Audible transmission:</strong> this tool intentionally plays a modem-like 1.5–6.5 kHz signal. Start at a comfortable device volume, keep speakers away from ears, and stop if the sound is uncomfortable. The waveform targets conservative 0.12 RMS / 0.50 peak before the page’s output gain. Acoustic v2 is plaintext: anyone in earshot with a compatible receiver may recover the file.</div>
+
+  <div class="tabs" role="tablist" aria-label="Audio Transfer mode">
+    <button class="tab" id="sendTab" type="button" role="tab" aria-selected="true" aria-controls="sendPanel">Send</button>
+    <button class="tab" id="receiveTab" type="button" role="tab" aria-selected="false" aria-controls="receivePanel" tabindex="-1">Receive</button>
+  </div>
+
+  <section class="panel" id="sendPanel" role="tabpanel" aria-labelledby="sendTab">
+    <div class="grid">
+      <div class="card">
+        <div class="card-head">
+          <h2>Send through the speaker</h2>
+          <button class="secondary btn-compact" id="loadSampleBtn" type="button" title="Load a small sample payload for acoustic testing">Load sample file</button>
+        </div>
+        <p class="hint">Files may contain any binary bytes and are limited to 1 MiB. Control packets use robust C0 BPSK. File data becomes 512-byte source blocks and a finite R1 BPSK robust-soliton fountain with about 35% equation overhead, so the receiver can recover from missing equations without a return channel.</p>
+        <label class="field" for="sendFile">File · 1 MiB maximum
+          <input id="sendFile" type="file">
+        </label>
+        <div class="schedule-pill" id="sendScheduleHint" aria-live="polite">
+          <span>Estimated fountain schedule</span>
+          <b id="sendScheduleValue">Select a file (≤ 1 MiB)</b>
+        </div>
+        <div class="actions">
+          <button class="primary" id="startSendBtn" type="button" disabled>Start Transfer</button>
+          <button class="secondary" id="stopSendBtn" type="button" hidden>■ Stop</button>
+        </div>
+        <div class="status" id="sendStatus" role="status" aria-live="polite">Choose a file to send.</div>
+        <div class="progress-wrap">
+          <div class="progress-label"><span>Audible packet schedule</span><span id="sendPacket">0 / 0</span></div>
+          <div class="progress" id="sendProgress" role="progressbar" aria-label="Sender packet progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="sendBar"></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <h2>Transfer details</h2>
+          <button class="secondary btn-compact" id="copySendShaBtn" type="button" disabled>Copy SHA-256</button>
+        </div>
+        <div class="metrics">
+          <div class="metric wide"><b id="sendName">—</b><span>safe filename</span></div>
+          <div class="metric"><b id="sendSize">—</b><span>file size</span></div>
+          <div class="metric"><b id="sendRate">—</b><span>actual acoustic payload rate</span></div>
+          <div class="metric wide"><b id="sendProfile">C0 BPSK + R1 BPSK</b><span>control + data profiles</span></div>
+          <div class="metric"><b id="sendSampleRate">—</b><span>observed context rate</span></div>
+          <div class="metric"><b id="sendSession">—</b><span>session</span></div>
+        </div>
+        <div class="hash-bar">
+          <span class="hint">SHA-256</span>
+        </div>
+        <p class="hash" id="sendSha">—</p>
+        <details>
+          <summary>What the speaker sends</summary>
+          <p class="hint">Manifest and final packets use audible C0 OFDM with BPSK. DATA uses wider audible R1 OFDM with BPSK. Both retain deterministic preambles, training, pilots, K=7 rate-1/2 convolutional coding with soft Viterbi decode, interleaving, duplicated C0 protected headers, and CRC32C. Every physical packet remains below four seconds at the observed 44.1 or 48 kHz context rate.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="receivePanel" role="tabpanel" aria-labelledby="receiveTab" hidden>
+    <div class="grid">
+      <div class="card">
+        <div class="card-head">
+          <h2>Receive from the microphone</h2>
+          <span class="chip">CRC32C + SHA-256</span>
+        </div>
+        <p class="hint">Receive asks only for microphone permission. Hosted HTTPS is the reliable mobile path; installing or revisiting the Local Suite PWA once keeps this page available offline on that secure origin.</p>
+        <div class="actions">
+          <button class="primary" id="receiveBtn" type="button">Receive</button>
+          <button class="secondary" id="stopReceiveBtn" type="button" hidden>■ Stop</button>
+          <button class="secondary" id="resetReceiveBtn" type="button">Reset receiver</button>
+        </div>
+        <div class="status" id="receiveStatus" role="status" aria-live="polite">Ready. Start Receive before starting the sending speaker.</div>
+        <div class="states" aria-label="Receiver state">
+          <span class="state" id="stateListening">listening</span>
+          <span class="state" id="stateSignal">signal</span>
+          <span class="state" id="stateLocked">locked + CRC</span>
+        </div>
+        <div class="signal" aria-hidden="true"><div id="signalBar"></div></div>
+        <p class="hint" id="rxLevel">−60.0 dBFS · peak 0.000</p>
+        <div class="progress-wrap">
+          <div class="progress-label"><span>Fountain recovery · CRC-valid packets</span><span id="rxPackets">0</span></div>
+          <div class="progress" id="receiveProgress" role="progressbar" aria-label="Receiver verified recovery progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="receiveBar"></div></div>
+        </div>
+        <div class="integrity idle" id="integrityResult" aria-live="polite">No file has been verified.</div>
+        <a class="download" id="downloadLink" hidden>Download File</a>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <h2>Live receiver details</h2>
+          <button class="secondary btn-compact" id="copyRxReportBtn" type="button">Copy report</button>
+        </div>
+        <div class="metrics">
+          <div class="metric wide"><b id="rxName">—</b><span>acoustic filename</span></div>
+          <div class="metric"><b id="rxSize">—</b><span>declared size</span></div>
+          <div class="metric"><b id="rxRate">—</b><span>unique verified bytes</span></div>
+          <div class="metric"><b id="rxSampleRate">—</b><span>observed context rate</span></div>
+          <div class="metric"><b id="rxSession">—</b><span>locked session</span></div>
+          <div class="metric"><b id="rxDecoder">idle</b><span>decoder</span></div>
+          <div class="metric"><b id="rxQueue">0 / 6</b><span>bounded DSP queue</span></div>
+          <div class="metric wide"><b id="rxProfile">C0 BPSK + R1 BPSK</b><span>bounded dual-profile acquisition</span></div>
+          <div class="metric"><b id="rxDrops">0</b><span>capture drops</span></div>
+          <div class="metric"><b id="rxDevice">—</b><span>microphone</span></div>
+          <div class="metric"><b id="rxChannels">—</b><span>input channels</span></div>
+        </div>
+
+        <table class="processing" aria-label="Requested, browser-supported, and effective microphone processing">
+          <thead><tr><th>Processing</th><th>Requested</th><th>Supported</th><th>Effective</th></tr></thead>
+          <tbody>
+            <tr><td>Echo cancellation</td><td id="ecRequested">off</td><td id="ecSupported">—</td><td id="ecEffective">—</td></tr>
+            <tr><td>Noise suppression</td><td id="nsRequested">off</td><td id="nsSupported">—</td><td id="nsEffective">—</td></tr>
+            <tr><td>Auto gain control</td><td id="agcRequested">off</td><td id="agcSupported">—</td><td id="agcEffective">—</td></tr>
+          </tbody>
+        </table>
+        <p class="hint">Browsers and operating systems may keep processing enabled despite an off request. Effective values come from the selected track’s actual settings, not assumptions.</p>
+        <details>
+          <summary>Integrity and privacy boundary</summary>
+          <p class="hint">A receiver locks to one nonzero 128-bit session and one SHA-256 manifest identity. CRC32C-invalid packets never enter the bounded incremental fountain solver; conflicting equations fail the transfer. Progress reaches 100% and the download link appears only after all source blocks solve, the repeated C0 final identity agrees, the exact declared length is assembled, and Web Crypto reproduces the acoustically declared SHA-256.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <footer>Local processing only. No payload, metadata, microphone sample, or transfer progress is sent to a server or stored persistently. AudioWorklet, modem Worker, microphone tracks, AudioContext, queues, temporary URLs, and stale callbacks are stopped or revoked on Stop, Reset, tab changes, completion, and page exit.</footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script src="../assets/acoustic/app/audio-runtime.js" data-suite-vendor></script>
+<script>
+"use strict";
+(function () {
+  const sendFile = document.getElementById("sendFile");
+  const loadSampleBtn = document.getElementById("loadSampleBtn");
+  const sendScheduleValue = document.getElementById("sendScheduleValue");
+  const sendSha = document.getElementById("sendSha");
+  const copySendShaBtn = document.getElementById("copySendShaBtn");
+  const copyRxReportBtn = document.getElementById("copyRxReportBtn");
+  const stopSendBtn = document.getElementById("stopSendBtn");
+  const stopReceiveBtn = document.getElementById("stopReceiveBtn");
+
+  function updateScheduleEstimate() {
+    const file = sendFile && sendFile.files && sendFile.files[0];
+    if (!file) {
+      if (sendScheduleValue) sendScheduleValue.textContent = "Select a file (≤ 1 MiB)";
+      return;
+    }
+    if (file.size === 0 || file.size > 1048576) {
+      if (sendScheduleValue) sendScheduleValue.textContent = file.size === 0 ? "Empty file (unsupported)" : "Exceeds 1 MiB limit";
+      return;
+    }
+    const k = Math.max(1, Math.ceil(file.size / 512));
+    const dataEquations = Math.max(k + 4, Math.ceil(k * 1.35));
+    const totalPackets = dataEquations + 6;
+    if (sendScheduleValue) {
+      sendScheduleValue.textContent = `${k} block${k === 1 ? "" : "s"} · ~${totalPackets} packets`;
+    }
+  }
+
+  function syncShaButton() {
+    if (!copySendShaBtn || !sendSha) return;
+    const val = (sendSha.textContent || "").trim();
+    copySendShaBtn.disabled = !/^[0-9a-f]{64}$/i.test(val);
+  }
+
+  if (sendFile) {
+    sendFile.addEventListener("change", () => {
+      updateScheduleEstimate();
+      setTimeout(syncShaButton, 120);
+    });
+  }
+
+  if (sendSha && typeof MutationObserver === "function") {
+    new MutationObserver(syncShaButton).observe(sendSha, { childList: true, characterData: true, subtree: true });
+  }
+
+  if (loadSampleBtn && sendFile && typeof DataTransfer === "function") {
+    loadSampleBtn.addEventListener("click", () => {
+      const sampleText = "Local Suite 5 Acoustic v2 sample payload — C0 BPSK control + R1 BPSK fountain recovery with SHA-256 end-to-end verification.\n";
+      const file = new File([sampleText], "acoustic-sample.txt", { type: "text/plain" });
+      const dt = new DataTransfer();
+      dt.items.add(file);
+      sendFile.files = dt.files;
+      sendFile.dispatchEvent(new Event("change", { bubbles: true }));
+      if (window.Suite && Suite.ui && typeof Suite.ui.toast === "function") {
+        Suite.ui.toast("Sample file loaded");
+      }
+    });
+  }
+
+  if (copySendShaBtn && sendSha) {
+    copySendShaBtn.addEventListener("click", async () => {
+      const val = (sendSha.textContent || "").trim();
+      if (!/^[0-9a-f]{64}$/i.test(val)) return;
+      if (window.Suite && Suite.ui && typeof Suite.ui.copy === "function") {
+        await Suite.ui.copy(val, "SHA-256 copied");
+      }
+    });
+  }
+
+  if (copyRxReportBtn) {
+    copyRxReportBtn.addEventListener("click", async () => {
+      const getVal = (id) => (document.getElementById(id)?.textContent || "—").trim();
+      const report = [
+        `File: ${getVal("rxName")} (${getVal("rxSize")})`,
+        `Session: ${getVal("rxSession")} · Decoder: ${getVal("rxDecoder")}`,
+        `Verified packets: ${getVal("rxPackets")} · Rate: ${getVal("rxRate")}`,
+        `Level: ${getVal("rxLevel")} · Context: ${getVal("rxSampleRate")}`,
+        `Integrity: ${getVal("integrityResult")}`
+      ].join("\n");
+      if (window.Suite && Suite.ui && typeof Suite.ui.copy === "function") {
+        await Suite.ui.copy(report, "Receiver report copied");
+      }
+    });
+  }
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      if (stopSendBtn && !stopSendBtn.hidden) {
+        stopSendBtn.click();
+      } else if (stopReceiveBtn && !stopReceiveBtn.hidden) {
+        stopReceiveBtn.click();
+      }
+    }
+  });
+})();
+</script>
+</body>
+</html>

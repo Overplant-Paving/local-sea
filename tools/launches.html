@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rocket Launch Schedule · Local Suite 5</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  /* 3-layer tool tokens: WCAG AA verified launch status badge colors */
+  :root {
+    --go: #2c5f35;
+    --tbd: #83561a;
+    --fail: #ab2e1f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --go: #7dc487;
+      --tbd: #d69a4c;
+      --fail: #e88574;
+    }
+  }
+  :root[data-theme="light"] {
+    --go: #2c5f35;
+    --tbd: #83561a;
+    --fail: #ab2e1f;
+  }
+  :root[data-theme="dark"] {
+    --go: #7dc487;
+    --tbd: #d69a4c;
+    --fail: #e88574;
+  }
+
+  .next {
+    margin: var(--space-4) 0;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+    padding: var(--space-6) var(--space-5);
+    text-align: center;
+  }
+  .next .eyebrow {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--accent-text);
+    font-weight: 600;
+  }
+  .next .rname {
+    font-size: clamp(1.25rem, 2.4vw, 1.55rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin: 0.35rem 0 0.15rem;
+    color: var(--text-primary);
+  }
+  .next .prov {
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+  }
+  .cd {
+    display: flex;
+    justify-content: center;
+    gap: var(--space-3);
+    margin: var(--space-4) 0 var(--space-3);
+    flex-wrap: wrap;
+  }
+  .cd .unit {
+    min-width: 4.5rem;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 0.65rem 0.85rem;
+  }
+  .cd .v {
+    font-family: var(--font-mono);
+    font-size: clamp(1.75rem, 3vw, 2.35rem);
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+  }
+  .cd .l {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    margin-top: 0.3rem;
+    font-weight: 600;
+  }
+  .cd.past .v {
+    color: var(--text-muted);
+  }
+  .next .when {
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+    font-family: var(--font-mono);
+    margin-top: 0.35rem;
+  }
+  .approx {
+    color: var(--tbd);
+    font-size: var(--text-sm);
+    margin-top: 0.65rem;
+    font-weight: 500;
+  }
+
+  .badge {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 0.16rem 0.6rem;
+    border-radius: var(--radius-full);
+    vertical-align: middle;
+  }
+  .badge.go {
+    background: color-mix(in srgb, var(--go) 18%, transparent);
+    color: var(--go);
+  }
+  .badge.tbd {
+    background: color-mix(in srgb, var(--tbd) 18%, transparent);
+    color: var(--tbd);
+  }
+  .badge.fail {
+    background: color-mix(in srgb, var(--fail) 18%, transparent);
+    color: var(--fail);
+  }
+  .badge.info {
+    background: var(--accent-subtle);
+    color: var(--accent-text);
+  }
+
+  .controls {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    flex-wrap: wrap;
+    margin: var(--space-4) 0 var(--space-2);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: var(--space-2) var(--space-3);
+    box-shadow: var(--shadow-xs);
+  }
+  .controls .grow {
+    flex: 1 1 12rem;
+  }
+  .controls input[type="search"], .controls select {
+    padding: 0.44rem 0.7rem !important;
+    font-size: var(--text-sm) !important;
+    width: auto !important;
+  }
+  .controls input[type="search"] {
+    width: 100% !important;
+  }
+  .controls button {
+    border: 1px solid var(--border-default);
+    background: var(--bg-subtle);
+    color: var(--text-primary);
+    border-radius: var(--radius-sm);
+    padding: 0.45rem 0.85rem;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .controls button:hover {
+    border-color: var(--accent);
+    color: var(--accent-text);
+  }
+
+  h2 {
+    font-size: var(--text-lg);
+    font-weight: 650;
+    margin: var(--space-4) 0 var(--space-2);
+  }
+
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin-top: var(--space-2);
+  }
+  .launch {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-xs);
+    padding: var(--space-4);
+    display: flex;
+    gap: var(--space-4);
+    align-items: flex-start;
+    transition: border-color var(--dur-fast) var(--ease);
+  }
+  .launch:hover {
+    border-color: var(--border-strong);
+  }
+  .launch .main {
+    flex: 1;
+    min-width: 0;
+  }
+  .launch .lname {
+    font-weight: 650;
+    font-size: var(--text-base);
+    color: var(--text-primary);
+    line-height: 1.35;
+  }
+  .launch .row2 {
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+    margin-top: 0.3rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.85rem;
+  }
+  .launch .blurb {
+    font-size: var(--text-sm);
+    color: var(--text-primary);
+    margin-top: 0.55rem;
+    max-width: 70ch;
+    line-height: 1.55;
+  }
+  .launch .side {
+    text-align: right;
+    flex: none;
+    min-width: 8.5rem;
+  }
+  .launch .side .t0 {
+    font-weight: 650;
+    font-size: var(--text-sm);
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    color: var(--text-primary);
+  }
+  .launch .side .rel {
+    color: var(--text-muted);
+    font-size: var(--text-xs);
+    font-family: var(--font-mono);
+    margin-top: 0.2rem;
+  }
+  @media (max-width: 560px) {
+    .launch {
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+    .launch .side {
+      text-align: left;
+      min-width: 0;
+      display: flex;
+      gap: var(--space-3);
+      align-items: baseline;
+    }
+    .cd .unit {
+      min-width: 3.8rem;
+      padding: 0.5rem 0.65rem;
+    }
+  }
+
+  .msg {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-xs);
+    padding: 2.5rem 1.5rem;
+    text-align: center;
+    color: var(--text-secondary);
+  }
+  .msg.err {
+    border-color: var(--danger-border);
+    border-left: 4px solid var(--danger);
+  }
+  .stamp {
+    color: var(--text-muted);
+    font-size: var(--text-xs);
+    font-family: var(--font-mono);
+    margin-top: var(--space-4);
+  }
+  .throttle-note {
+    color: var(--text-secondary);
+    font-size: var(--text-xs);
+    margin-top: var(--space-1);
+  }
+  .skeleton {
+    animation: pulse 1.4s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:.55} 50%{opacity:1} }
+</style>
+</head>
+<body>
+<div class="tool-shell wrap">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← suite</a>
+      <div class="app-bar-title">
+        <span class="dot" id="statusDot" aria-hidden="true"></span>
+        <h1>Rocket Launch Schedule</h1>
+      </div>
+      <div class="app-bar-actions">
+        <button type="button" class="btn btn-sm" id="copySchedBtn" title="Copy upcoming launch schedule">Copy schedule</button>
+        <button type="button" class="theme-btn icon-btn" id="themeBtn" title="Toggle light/dark">◐</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag sub">The next launches worldwide, with a live countdown to liftoff.</p>
+      <span id="freshness"></span>
+    </div>
+  </header>
+
+  <div id="next"></div>
+
+  <div class="controls">
+    <div class="grow">
+      <input type="search" id="launchSearch" placeholder="Filter by mission, rocket, provider, or pad…" aria-label="Filter launches" autocomplete="off">
+    </div>
+    <select id="statusFilter" aria-label="Filter by launch status">
+      <option value="all">All statuses</option>
+      <option value="go">Go for launch</option>
+      <option value="tbd">TBD / TBC / Hold</option>
+    </select>
+    <button type="button" id="refreshBtn" title="Fetch fresh data (the service allows ~15 requests/hour — this page caches for an hour)">↻ refresh</button>
+  </div>
+  <p class="throttle-note">This feed is rate-limited to about 15 requests/hour, so the page serves its cached copy and only fetches fresh data once an hour.</p>
+
+  <h2 id="listHead" style="display:none">Upcoming</h2>
+  <div class="list" id="list"></div>
+  <p class="stamp" id="stamp"></p>
+
+  <footer>Data: The Space Devs · Launch Library 2 (ll.thespacedevs.com)</footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+
+Suite.theme.init();
+
+/* ---- helpers ---- */
+const CACHE_KEY = "suite.cache.launches.upcoming";
+const BACKOFF_KEY = "suite.launches.backoffUntil";
+const REFRESH_MS = 3600000;                 // 1 hour — respect the 15/hr throttle (manifest cacheTtlMin: 60)
+const FEED_URL = "https://ll.thespacedevs.com/2.3.0/launches/upcoming/?limit=10&mode=normal";
+const nextEl = document.getElementById("next");
+const listEl = document.getElementById("list");
+const stampEl = Suite.liveRegion(document.getElementById("stamp"));
+const statusDot = document.getElementById("statusDot");
+const freshnessEl = document.getElementById("freshness");
+
+let currentItems = [];
+
+function cacheGet() {
+  const e = Suite.store.get(CACHE_KEY);
+  return (e && typeof e === "object" && "t" in e && "v" in e) ? e : null;
+}
+function itemsOf(v) {
+  return Array.isArray(v) ? v : ((v && v.results) || []).map(slim);
+}
+function ago(t) {
+  const s = Math.round((Date.now() - t) / 1000);
+  if (s < 90) return "just now";
+  if (s < 5400) return Math.round(s / 60) + " min ago";
+  if (s < 172800) return Math.round(s / 3600) + " hr ago";
+  return Math.round(s / 86400) + " days ago";
+}
+function preciseTime(p) {
+  const n = (p || "").toLowerCase();
+  return n === "second" || n === "minute" || n === "hour";
+}
+function badgeClass(abbrev) {
+  const a = (abbrev || "").toLowerCase();
+  if (a === "go" || a === "success") return "go";
+  if (a === "tbd" || a === "tbc" || a === "hold") return "tbd";
+  if (a === "failure" || a === "partial failure") return "fail";
+  return "info";
+}
+
+function slim(r) {
+  const rocket = r.rocket && r.rocket.configuration;
+  return {
+    id: r.id,
+    name: r.name,
+    net: r.net,
+    precision: r.net_precision && r.net_precision.name,
+    status: r.status ? { name: r.status.name, abbrev: r.status.abbrev } : null,
+    provider: r.launch_service_provider ? r.launch_service_provider.name : "",
+    rocket: rocket ? (rocket.name || rocket.full_name) : "",
+    pad: r.pad ? r.pad.name : "",
+    location: r.pad && r.pad.location ? r.pad.location.name : "",
+    mission: r.mission ? {
+      name: r.mission.name,
+      description: r.mission.description,
+      orbit: r.mission.orbit ? (r.mission.orbit.abbrev || r.mission.orbit.name) : "",
+      type: r.mission.type,
+    } : null,
+  };
+}
+
+/* ---- countdown ---- */
+let cdData = null, cdTimer = null;
+
+function renderNext(item) {
+  cdData = item;
+  nextEl.innerHTML = "";
+  const box = document.createElement("div");
+  box.className = "next";
+  const t0 = item ? new Date(item.net) : null;
+
+  const eyebrow = document.createElement("div");
+  eyebrow.className = "eyebrow";
+  eyebrow.textContent = "Next launch";
+  const rname = document.createElement("div"); rname.className = "rname"; rname.textContent = item.name;
+  const prov = document.createElement("div"); prov.className = "prov";
+  prov.textContent = [item.provider, item.location].filter(Boolean).join(" · ");
+  box.append(eyebrow, rname, prov);
+
+  if (item.status) {
+    const b = document.createElement("span");
+    b.className = "badge " + badgeClass(item.status.abbrev);
+    b.textContent = item.status.name;
+    b.style.marginTop = ".5rem"; b.style.display = "inline-block";
+    box.append(b);
+  }
+
+  if (preciseTime(item.precision)) {
+    const cd = document.createElement("div"); cd.className = "cd"; cd.id = "cdBox";
+    ["Days", "Hours", "Min", "Sec"].forEach(l => {
+      const u = document.createElement("div"); u.className = "unit";
+      const v = document.createElement("div"); v.className = "v"; v.textContent = "–"; v.dataset.u = l;
+      const lab = document.createElement("div"); lab.className = "l"; lab.textContent = l;
+      u.append(v, lab); cd.append(u);
+    });
+    box.append(cd);
+    const when = document.createElement("div"); when.className = "when";
+    when.textContent = t0.toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) +
+      " (" + Intl.DateTimeFormat().resolvedOptions().timeZone + ")";
+    box.append(when);
+  } else {
+    const ap = document.createElement("div"); ap.className = "approx";
+    ap.textContent = "Targeting " + t0.toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" }) +
+      " — date not yet firm (precision: " + (item.precision || "unknown") + ").";
+    box.append(ap);
+  }
+  nextEl.append(box);
+  tick();
+}
+
+function tick() {
+  if (!cdData) return;
+  const box = document.getElementById("cdBox");
+  if (!box) return;
+  let diff = new Date(cdData.net).getTime() - Date.now();
+  const past = diff < 0;
+  box.classList.toggle("past", past);
+  diff = Math.abs(diff);
+  const d = Math.floor(diff / 86400000);
+  const h = Math.floor(diff / 3600000) % 24;
+  const m = Math.floor(diff / 60000) % 60;
+  const s = Math.floor(diff / 1000) % 60;
+  const map = { Days: d, Hours: h, Min: m, Sec: s };
+  box.querySelectorAll(".v").forEach(v => {
+    v.textContent = (map[v.dataset.u] < 10 && v.dataset.u !== "Days" ? "0" : "") + map[v.dataset.u];
+  });
+  const when = box.parentElement.querySelector(".when");
+  if (past && when && !when.dataset.flagged) {
+    when.dataset.flagged = "1";
+    when.textContent = "T-0 has passed — awaiting confirmation. " + when.textContent;
+  }
+}
+
+/* ---- list ---- */
+function relStr(net, precise) {
+  const diff = new Date(net).getTime() - Date.now();
+  const past = diff < 0; const a = Math.abs(diff);
+  const d = Math.floor(a / 86400000), h = Math.floor(a / 3600000) % 24;
+  let out = d > 0 ? d + "d " + h + "h" : h + "h " + (Math.floor(a / 60000) % 60) + "m";
+  if (!precise) out = "~" + out;
+  return (past ? "" : "T- ") + out + (past ? " ago" : "");
+}
+
+function getFilteredItems() {
+  const q = document.getElementById("launchSearch").value.trim().toLowerCase();
+  const sf = document.getElementById("statusFilter").value;
+  return currentItems.filter(item => {
+    if (sf !== "all") {
+      const cls = badgeClass(item.status && item.status.abbrev);
+      if (sf === "go" && cls !== "go") return false;
+      if (sf === "tbd" && cls !== "tbd") return false;
+    }
+    if (q) {
+      const hay = [
+        item.name, item.provider, item.rocket, item.pad, item.location,
+        item.mission && item.mission.name, item.mission && item.mission.description,
+        item.mission && item.mission.orbit
+      ].filter(Boolean).join(" ").toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function renderList(items) {
+  listEl.innerHTML = "";
+  document.getElementById("listHead").style.display = currentItems.length ? "" : "none";
+  if (!items.length && currentItems.length) {
+    const empty = document.createElement("div");
+    empty.className = "msg";
+    empty.textContent = "No upcoming launches match your filter.";
+    listEl.append(empty);
+    return;
+  }
+  items.forEach(item => {
+    const el = document.createElement("div");
+    el.className = "launch";
+    const main = document.createElement("div"); main.className = "main";
+    const nm = document.createElement("div"); nm.className = "lname"; nm.textContent = item.name;
+    if (item.status) {
+      const b = document.createElement("span");
+      b.className = "badge " + badgeClass(item.status.abbrev);
+      b.textContent = item.status.name; b.style.marginLeft = ".5rem";
+      nm.append(b);
+    }
+    const row2 = document.createElement("div"); row2.className = "row2";
+    const bits = [];
+    if (item.rocket) bits.push("🚀 " + item.rocket);
+    if (item.pad || item.location) bits.push("📍 " + [item.pad, item.location].filter(Boolean).join(", "));
+    if (item.mission && item.mission.orbit) bits.push("🛰 " + item.mission.orbit);
+    bits.forEach(b => { const s = document.createElement("span"); s.textContent = b; row2.append(s); });
+    main.append(nm, row2);
+    if (item.mission && item.mission.description) {
+      const bl = document.createElement("div"); bl.className = "blurb";
+      const d = item.mission.description;
+      bl.textContent = d.length > 260 ? d.slice(0, 257) + "…" : d;
+      main.append(bl);
+    }
+    const side = document.createElement("div"); side.className = "side";
+    const t0 = document.createElement("div"); t0.className = "t0";
+    const dt = new Date(item.net);
+    t0.textContent = preciseTime(item.precision)
+      ? dt.toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })
+      : dt.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+    const rel = document.createElement("div"); rel.className = "rel";
+    rel.textContent = relStr(item.net, preciseTime(item.precision));
+    side.append(t0, rel);
+    el.append(main, side);
+    listEl.append(el);
+  });
+}
+
+function paint(items, stampMsg) {
+  currentItems = items.slice();
+  const now = Date.now();
+  const upcoming = items.filter(i => !i.status || !/success|failure/i.test(i.status.abbrev || ""));
+  const pool = upcoming.length ? upcoming : items;
+  const future = pool.find(i => new Date(i.net).getTime() > now) || pool[0];
+  if (future) {
+    renderNext(future);
+  } else {
+    nextEl.innerHTML = "";
+    const m = document.createElement("div");
+    m.className = "msg";
+    m.textContent = "No upcoming launches returned in the schedule.";
+    nextEl.append(m);
+  }
+  renderList(getFilteredItems());
+  stampEl.textContent = stampMsg;
+}
+
+/* ---- load ---- */
+async function load(force) {
+  const cached = cacheGet();
+  if (cached) {
+    paint(itemsOf(cached.v), "Cached · updated " + ago(cached.t) + ".");
+    statusDot.className = "dot ok";
+    Suite.ui.freshness(freshnessEl, { t: cached.t, fromCache: true });
+  } else {
+    nextEl.innerHTML = "";
+    const sk = document.createElement("div"); sk.className = "msg skeleton"; sk.textContent = "Loading launch schedule…";
+    nextEl.append(sk);
+  }
+  const fresh = cached && (Date.now() - cached.t) < REFRESH_MS;
+  if (fresh && !force) return;
+
+  const backoffUntil = +Suite.store.get(BACKOFF_KEY, 0) || 0;
+  if (!force && cached && Date.now() < backoffUntil) {
+    statusDot.className = "dot stale";
+    Suite.ui.freshness(freshnessEl, { t: cached.t, stale: true });
+    stampEl.textContent = "Source is rate-limiting — showing cached data from " + ago(cached.t) + ".";
+    return;
+  }
+
+  try {
+    const r = await Suite.fetchJSON(FEED_URL, {
+      cacheKey: "launches.upcoming", ttl: force ? 0 : REFRESH_MS, fallbackToCache: false
+    });
+    Suite.store.remove(BACKOFF_KEY);
+    paint(itemsOf(r.v), "Updated just now.");
+    statusDot.className = "dot ok";
+    Suite.ui.freshness(freshnessEl, { t: r.t, fromCache: false });
+  } catch (err) {
+    const throttled = /HTTP (429|403)\b/.test((err && err.message) || "");
+    if (throttled) Suite.store.set(BACKOFF_KEY, Date.now() + REFRESH_MS);
+    if (cached) {
+      statusDot.className = "dot stale";
+      Suite.ui.freshness(freshnessEl, { t: cached.t, stale: true });
+      stampEl.textContent = (throttled ? "Rate limit reached — " : "Live fetch failed — ") +
+        "showing cached schedule from " + ago(cached.t) + ".";
+    } else {
+      statusDot.className = "dot err";
+      Suite.ui.freshness(freshnessEl, { error: true, label: "Unavailable" });
+      nextEl.innerHTML = "";
+      const m = document.createElement("div"); m.className = "msg err";
+      m.innerHTML = "<p style='color:var(--ink);font-weight:600;margin-bottom:.4rem'>Couldn't load launches</p>";
+      const p = document.createElement("p");
+      p.textContent = throttled ? "Rate limited — the feed allows ~15/hour."
+        : ((err && err.message) || "Check your connection and try refresh.");
+      m.append(p); nextEl.append(m);
+    }
+  }
+}
+
+document.getElementById("refreshBtn").addEventListener("click", () => load(true));
+document.getElementById("launchSearch").addEventListener("input", () => renderList(getFilteredItems()));
+document.getElementById("statusFilter").addEventListener("change", () => renderList(getFilteredItems()));
+
+document.getElementById("copySchedBtn").addEventListener("click", async () => {
+  const items = getFilteredItems();
+  if (!items.length) {
+    Suite.ui.toast("No launches to copy", { kind: "warn" });
+    return;
+  }
+  const lines = items.map(i => {
+    const st = i.status ? `[${i.status.abbrev || i.status.name}] ` : "";
+    const loc = [i.provider, i.pad, i.location].filter(Boolean).join(" · ");
+    return `${st}${i.name} — ${new Date(i.net).toUTCString()} (${loc})`;
+  });
+  try {
+    await navigator.clipboard.writeText(lines.join("\n"));
+    Suite.ui.toast(`Copied ${items.length} upcoming launches`);
+  } catch (e) {
+    Suite.ui.toast("Copy failed", { kind: "err" });
+  }
+});
+
+cdTimer = setInterval(tick, 1000);
+load(false);
+</script>
+</body>
+</html>

@@ -1,0 +1,658 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Astronomy Picture of the Day · Local Suite 5</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  .apod-shell {
+    max-width: 1020px;
+  }
+
+  .keycard {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-xs);
+    padding: var(--space-3) var(--space-4);
+    margin-bottom: var(--space-3);
+    font-size: var(--text-sm);
+  }
+  .keycard summary {
+    cursor: pointer;
+    color: var(--accent-text);
+    font-weight: 600;
+  }
+  .keycard .row {
+    display: flex;
+    gap: var(--space-2);
+    margin-top: var(--space-3);
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .keycard input {
+    flex: 1 1 14rem;
+    min-width: 12rem;
+    width: auto !important;
+    font-family: var(--font-mono);
+  }
+  .keycard button {
+    border: 1px solid var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
+    border-radius: var(--radius-sm);
+    padding: 0.48rem 0.9rem;
+    cursor: pointer;
+    font: inherit;
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+  .keycard .note {
+    color: var(--text-secondary);
+    font-size: var(--text-xs);
+    margin-top: var(--space-2);
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    align-items: center;
+    margin: var(--space-3) 0 var(--space-4);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: var(--space-2) var(--space-3);
+    box-shadow: var(--shadow-xs);
+  }
+  .controls button, .controls input[type=date] {
+    border: 1px solid var(--border-default);
+    background: var(--bg-canvas);
+    color: var(--text-primary);
+    border-radius: var(--radius-sm);
+    padding: 0.42rem 0.78rem;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    cursor: pointer;
+    font-family: inherit;
+    width: auto !important;
+    transition: border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+  }
+  .controls input[type=date] {
+    font-family: var(--font-mono);
+  }
+  .controls button:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: var(--bg-subtle);
+  }
+  .controls button:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
+  .controls .spacer {
+    flex: 1;
+  }
+
+  .hero {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .media-wrap {
+    position: relative;
+    background: #090b0f;
+  }
+  .media {
+    background: #090b0f;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 220px;
+  }
+  .media img {
+    max-width: 100%;
+    max-height: 78vh;
+    display: block;
+    object-fit: contain;
+  }
+  .media-wrap a.hd {
+    position: absolute;
+    bottom: 0.75rem;
+    right: 0.85rem;
+    background: rgba(12, 15, 20, 0.76);
+    backdrop-filter: blur(4px);
+    color: #fffdf9;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    padding: 0.28rem 0.7rem;
+    border-radius: var(--radius-full);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .media-wrap a.hd:hover {
+    background: rgba(12, 15, 20, 0.92);
+    border-color: rgba(255, 255, 255, 0.45);
+  }
+  .videocard {
+    position: relative;
+    display: block;
+    background: #090b0f;
+  }
+  .videocard img {
+    max-width: 100%;
+    max-height: 78vh;
+    display: block;
+    margin: 0 auto;
+  }
+  .videocard .play {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(12, 15, 20, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #fffdf9;
+    padding: 0.6rem 1.2rem;
+    border-radius: var(--radius-full);
+    font-size: var(--text-base);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .videocard:hover .play {
+    background: rgba(12, 15, 20, 0.92);
+  }
+  .videolink {
+    display: block;
+    padding: 3rem 1.25rem;
+    text-align: center;
+    color: var(--text-primary);
+    text-decoration: none;
+    background: var(--bg-subtle);
+    font-weight: 600;
+  }
+
+  .body {
+    padding: var(--space-5) var(--space-6);
+  }
+  .body h2 {
+    font-size: clamp(1.35rem, 2.4vw, 1.65rem);
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+  }
+  .meta {
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+    margin: var(--space-2) 0 var(--space-4);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.1rem;
+    align-items: center;
+  }
+  .explanation {
+    max-width: 68ch;
+    font-size: 1.03rem;
+    line-height: 1.75;
+    color: var(--text-primary);
+  }
+  .apod-links {
+    margin-top: var(--space-4);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    font-size: var(--text-xs);
+  }
+
+  .msg {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-xs);
+    padding: 2.5rem 1.5rem;
+    text-align: center;
+    color: var(--text-secondary);
+    margin-bottom: var(--space-3);
+  }
+  .msg.err {
+    border-color: var(--danger-border);
+    border-left: 4px solid var(--danger);
+  }
+  .stamp {
+    color: var(--text-muted);
+    font-size: var(--text-xs);
+    font-family: var(--font-mono);
+    margin-top: var(--space-3);
+  }
+
+  .cached-strip {
+    margin-top: var(--space-4);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: var(--space-3) var(--space-4);
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    flex-wrap: wrap;
+  }
+  .cached-strip[hidden] {
+    display: none;
+  }
+  .cached-strip .c-lbl {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    font-weight: 600;
+    margin-right: var(--space-1);
+  }
+  .cached-pill {
+    border: 1px solid var(--border-default);
+    background: var(--bg-subtle);
+    color: var(--text-secondary);
+    border-radius: var(--radius-full);
+    padding: 0.2rem 0.65rem;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    cursor: pointer;
+  }
+  .cached-pill:hover {
+    border-color: var(--accent);
+    color: var(--text-primary);
+  }
+  .cached-pill.on {
+    background: var(--accent-subtle);
+    border-color: var(--accent);
+    color: var(--accent-text);
+    font-weight: 600;
+  }
+
+  .skeleton {
+    animation: pulse 1.4s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:.55} 50%{opacity:1} }
+
+  @media (max-width: 560px) {
+    .body {
+      padding: var(--space-4);
+    }
+    .controls .spacer {
+      display: none;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="tool-shell tool-shell--wide wrap apod-shell">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← suite</a>
+      <div class="app-bar-title">
+        <span class="dot" id="statusDot" aria-hidden="true"></span>
+        <h1>Astronomy Picture of the Day</h1>
+      </div>
+      <div class="app-bar-actions">
+        <button type="button" class="btn btn-sm" id="copyApodBtn" title="Copy title, date, credit, and explanation">Copy summary</button>
+        <button type="button" class="theme-btn icon-btn" id="themeBtn" title="Toggle light/dark">◐</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag sub">NASA's daily window on the cosmos — one image, one explanation.</p>
+      <span id="freshness"></span>
+    </div>
+  </header>
+
+  <details class="keycard" id="keycard">
+    <summary id="keySummary">Using the shared NASA demo key (30 requests/hour). Add your own free key →</summary>
+    <div class="row">
+      <input type="text" id="keyInput" placeholder="Paste your NASA API key" aria-label="NASA API key" autocomplete="off" spellcheck="false">
+      <button type="button" id="keySave">Save key</button>
+      <button type="button" id="keyClear" style="background:var(--card);color:var(--ink);border-color:var(--line)">Use demo</button>
+    </div>
+    <p class="note">Free instant key at <a href="https://api.nasa.gov/" target="_blank" rel="noopener">api.nasa.gov</a> — raises the limit to 1,000/hour. Stored only in this browser (<code>suite.key.nasa</code>).</p>
+  </details>
+
+  <div class="controls">
+    <button type="button" id="prevBtn" title="Previous day (←)">‹ prev</button>
+    <button type="button" id="todayBtn" title="Today's picture">today</button>
+    <button type="button" id="nextBtn" title="Next day (→)">next ›</button>
+    <input type="date" id="datePick" aria-label="Choose a date">
+    <button type="button" id="randBtn" title="Jump to a random date since 1995">🎲 random</button>
+    <div class="spacer"></div>
+    <button type="button" id="refreshBtn" title="Re-fetch this date">↻ refresh</button>
+  </div>
+
+  <div id="view"></div>
+  <p class="stamp" id="stamp"></p>
+
+  <div class="cached-strip" id="cachedStrip" hidden aria-label="Cached APOD dates in this browser"></div>
+
+  <footer>Data: NASA Astronomy Picture of the Day · api.nasa.gov/planetary/apod</footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+
+Suite.theme.init();
+
+/* ---- constants & helpers ---- */
+const FIRST = "1995-06-16";                     // first APOD
+const view = Suite.liveRegion(document.getElementById("view"));
+const stampEl = Suite.liveRegion(document.getElementById("stamp"));
+const datePick = document.getElementById("datePick");
+const statusDot = document.getElementById("statusDot");
+const freshnessEl = document.getElementById("freshness");
+const cachedStrip = document.getElementById("cachedStrip");
+
+function todayStr() {
+  const d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+const TODAY = todayStr();
+datePick.max = TODAY;
+datePick.min = FIRST;
+
+const TTL = 24 * 60 * 60 * 1000;
+let rlBackoff = 1;
+
+function getKey() { return Suite.key("nasa").value; }
+function usingDemo() { return Suite.key("nasa").isDemo; }
+
+function cacheGet(date) {
+  const e = Suite.store.get("suite.cache.apod." + date);
+  return (e && typeof e === "object" && "t" in e && "v" in e) ? e : null;
+}
+
+function fmtDate(d) {
+  const [y, m, day] = d.split("-").map(Number);
+  return new Date(y, m - 1, day).toLocaleDateString(undefined, { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+}
+function ago(t) {
+  const s = Math.round((Date.now() - t) / 1000);
+  if (s < 90) return "just now";
+  if (s < 5400) return Math.round(s / 60) + " min ago";
+  if (s < 172800) return Math.round(s / 3600) + " hr ago";
+  return Math.round(s / 86400) + " days ago";
+}
+function apodArchiveUrl(dateStr) {
+  const m = String(dateStr || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return "https://apod.nasa.gov/apod/astropix.html";
+  return "https://apod.nasa.gov/apod/ap" + m[1].slice(2) + m[2] + m[3] + ".html";
+}
+
+/* ---- rendering ---- */
+let current = TODAY;
+let lastApod = null;
+
+function renderLoading(date) {
+  view.innerHTML = "";
+  const box = document.createElement("div");
+  box.className = "msg skeleton";
+  box.textContent = "Loading " + fmtDate(date) + "…";
+  view.append(box);
+}
+
+function renderError(date, err, status, cached) {
+  view.innerHTML = "";
+  const box = document.createElement("div");
+  box.className = "msg err";
+  const h = document.createElement("p");
+  h.style.color = "var(--ink)"; h.style.fontWeight = "600"; h.style.marginBottom = ".4rem";
+  h.textContent = "Couldn't load this picture";
+  const p = document.createElement("p");
+  let hint = err && err.message ? err.message : "Network error";
+  if (status === 429) hint = "Rate limit reached on the demo key. Wait a bit, or add your own free key above.";
+  if (status === 404) hint = "No picture published for this date yet — try another day.";
+  p.textContent = hint;
+  box.append(h, p);
+  view.append(box);
+  if (cached) renderApod(cached.v, cached.t, true);
+}
+
+function renderApod(d, cachedAt, appended) {
+  if (!appended) view.innerHTML = "";
+  lastApod = d;
+  const hero = document.createElement("article");
+  hero.className = "hero";
+
+  if (d.media_type === "video") {
+    const url = String(d.url || "");
+    if (d.thumbnail_url) {
+      const a = document.createElement("a");
+      a.className = "videocard"; a.href = url; a.target = "_blank"; a.rel = "noopener";
+      a.setAttribute("aria-label", "Watch today's video on the source site (opens in a new tab)");
+      const img = document.createElement("img");
+      img.src = String(d.thumbnail_url);
+      img.alt = (d.title ? String(d.title) + " — " : "") + "video still";
+      img.loading = "eager";
+      const play = document.createElement("span");
+      play.className = "play";
+      play.textContent = "▶ Watch video ↗";
+      a.append(img, play);
+      hero.append(a);
+    } else {
+      const a = document.createElement("a");
+      a.className = "videolink"; a.href = url; a.target = "_blank"; a.rel = "noopener";
+      a.textContent = "▶ Open today's video (" + url + ")";
+      hero.append(a);
+    }
+  } else {
+    const mw = document.createElement("div");
+    mw.className = "media-wrap";
+    const m = document.createElement("div");
+    m.className = "media";
+    const img = document.createElement("img");
+    img.src = String(d.url || "");
+    img.alt = d.title ? String(d.title) : "Astronomy Picture of the Day";
+    img.loading = "eager";
+    m.append(img);
+    mw.append(m);
+    if (d.hdurl && d.hdurl !== d.url) {
+      const hd = document.createElement("a");
+      hd.className = "hd"; hd.href = String(d.hdurl); hd.target = "_blank"; hd.rel = "noopener";
+      hd.textContent = "HD ↗";
+      mw.append(hd);
+    }
+    hero.append(mw);
+  }
+
+  const bodyEl = document.createElement("div");
+  bodyEl.className = "body";
+  const h2 = document.createElement("h2");
+  h2.textContent = d.title ? String(d.title) : "(untitled)";
+  const meta = document.createElement("div");
+  meta.className = "meta";
+  const dt = document.createElement("span");
+  dt.textContent = "📅 " + fmtDate(d.date || current);
+  meta.append(dt);
+  if (d.copyright) {
+    const c = document.createElement("span");
+    c.textContent = "© " + String(d.copyright).replace(/\s+/g, " ").trim();
+    meta.append(c);
+  }
+  const exp = document.createElement("p");
+  exp.className = "explanation";
+  exp.textContent = d.explanation == null ? "" : String(d.explanation);
+
+  const linksRow = document.createElement("div");
+  linksRow.className = "apod-links";
+  const archLink = document.createElement("a");
+  archLink.href = apodArchiveUrl(d.date || current);
+  archLink.target = "_blank";
+  archLink.rel = "noopener";
+  archLink.textContent = "Official APOD page ↗";
+  linksRow.append(archLink);
+
+  const libLink = document.createElement("a");
+  libLink.href = "nasaimages.html";
+  libLink.textContent = "Search NASA Image Library →";
+  linksRow.append(libLink);
+
+  bodyEl.append(h2, meta, exp, linksRow);
+  hero.append(bodyEl);
+  view.append(hero);
+
+  if (appended && cachedAt) {
+    const s = document.createElement("p");
+    s.className = "stamp";
+    s.textContent = "Showing cached copy from " + ago(cachedAt) + ".";
+    view.append(s);
+  }
+  renderCachedStrip();
+}
+
+function renderCachedStrip() {
+  const dates = [];
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith("suite.cache.apod.")) {
+        const d = k.slice("suite.cache.apod.".length);
+        if (/^\d{4}-\d{2}-\d{2}$/.test(d)) dates.push(d);
+      }
+    }
+  } catch (e) {}
+  dates.sort().reverse();
+  if (dates.length <= 1) {
+    cachedStrip.hidden = true;
+    cachedStrip.textContent = "";
+    return;
+  }
+  cachedStrip.hidden = false;
+  cachedStrip.textContent = "";
+  const lbl = document.createElement("span");
+  lbl.className = "c-lbl";
+  lbl.textContent = "Cached offline:";
+  cachedStrip.append(lbl);
+  dates.slice(0, 8).forEach(d => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "cached-pill" + (d === current ? " on" : "");
+    btn.textContent = d;
+    btn.addEventListener("click", () => load(d, false));
+    cachedStrip.append(btn);
+  });
+}
+
+/* ---- load flow ---- */
+async function load(date, force) {
+  current = date;
+  datePick.value = date <= TODAY && date >= FIRST ? date : "";
+  updateNav();
+  stampEl.textContent = "";
+
+  const cached = cacheGet(date);
+  const isPast = date < TODAY;
+  const ttl = force ? 0 : (isPast ? Infinity : TTL * rlBackoff);
+  const willUseCache = !!cached && ttl > 0 && (Date.now() - cached.t) < ttl;
+  if (!willUseCache) renderLoading(date);
+
+  const url = "https://api.nasa.gov/planetary/apod?api_key=" + encodeURIComponent(getKey()) +
+    "&date=" + date + "&thumbs=true";
+  try {
+    const r = await Suite.fetchJSON(url, {
+      cacheKey: "apod." + date, ttl, fallbackToCache: false
+    });
+    renderApod(r.v, r.t, false);
+    statusDot.className = "dot ok";
+    Suite.ui.freshness(freshnessEl, { t: r.t, fromCache: r.fromCache });
+    if (r.fromCache) {
+      stampEl.textContent = isPast
+        ? "Cached · loaded " + ago(r.t) + "."
+        : "Cached · today's picture from " + ago(r.t) + ".";
+    } else {
+      stampEl.textContent = "Loaded just now" + (usingDemo() ? " · demo key" : "") + ".";
+    }
+  } catch (err) {
+    const m = /HTTP (\d+)/.exec(err && err.message || "");
+    const status = m ? +m[1] : 0;
+    if (status === 429) rlBackoff = Math.min(rlBackoff * 2, 8);
+    renderError(date, err, status, cached);
+    if (cached) {
+      statusDot.className = "dot stale";
+      Suite.ui.freshness(freshnessEl, { t: cached.t, stale: true });
+      stampEl.textContent = status === 429
+        ? "Source is rate-limiting — showing cached data from " + ago(cached.t) + "."
+        : "Live fetch failed — showing what we had.";
+    } else {
+      statusDot.className = "dot err";
+      Suite.ui.freshness(freshnessEl, { error: true, label: "Unavailable" });
+    }
+  }
+}
+
+function shiftDate(date, days) {
+  const [y, m, d] = date.split("-").map(Number);
+  const dt = new Date(y, m - 1, d + days);
+  return dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0") + "-" + String(dt.getDate()).padStart(2, "0");
+}
+function updateNav() {
+  document.getElementById("nextBtn").disabled = current >= TODAY;
+  document.getElementById("prevBtn").disabled = current <= FIRST;
+}
+function randomDate() {
+  const start = Date.parse(FIRST), end = Date.parse(TODAY);
+  const t = start + Math.random() * (end - start);
+  const dt = new Date(t);
+  return dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0") + "-" + String(dt.getDate()).padStart(2, "0");
+}
+
+/* ---- key card ---- */
+function refreshKeyUI() {
+  const sum = document.getElementById("keySummary");
+  if (usingDemo()) sum.textContent = "Using the shared NASA demo key (30 requests/hour). Add your own free key →";
+  else sum.textContent = "Using your saved NASA key (1,000/hour). ✓ Change or remove →";
+  document.getElementById("keyInput").value = usingDemo() ? "" : getKey();
+}
+function saveKey() {
+  const v = document.getElementById("keyInput").value.trim();
+  if (v) { Suite.store.set("suite.key.nasa", v); refreshKeyUI(); load(current, true); }
+}
+document.getElementById("keySave").addEventListener("click", saveKey);
+document.getElementById("keyInput").addEventListener("keydown", e => {
+  if (e.key === "Enter") { e.preventDefault(); saveKey(); }
+});
+document.getElementById("keyClear").addEventListener("click", () => {
+  Suite.store.remove("suite.key.nasa"); refreshKeyUI(); load(current, true);
+});
+
+/* ---- controls ---- */
+document.getElementById("prevBtn").addEventListener("click", () => load(shiftDate(current, -1), false));
+document.getElementById("nextBtn").addEventListener("click", () => { if (current < TODAY) load(shiftDate(current, 1), false); });
+document.getElementById("todayBtn").addEventListener("click", () => load(TODAY, false));
+document.getElementById("randBtn").addEventListener("click", () => load(randomDate(), false));
+document.getElementById("refreshBtn").addEventListener("click", () => load(current, true));
+datePick.addEventListener("change", () => { if (datePick.value) load(datePick.value, false); });
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT" || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === "ArrowLeft" && current > FIRST) load(shiftDate(current, -1), false);
+  if (e.key === "ArrowRight" && current < TODAY) load(shiftDate(current, 1), false);
+});
+
+document.getElementById("copyApodBtn").addEventListener("click", async () => {
+  if (!lastApod) {
+    Suite.ui.toast("No APOD loaded to copy", { kind: "warn" });
+    return;
+  }
+  const credit = lastApod.copyright ? ` · © ${String(lastApod.copyright).replace(/\s+/g, " ").trim()}` : " · NASA APOD";
+  const text = `${lastApod.title || "APOD"} (${lastApod.date || current}${credit})\n\n${lastApod.explanation || ""}\n\n${lastApod.hdurl || lastApod.url || apodArchiveUrl(lastApod.date || current)}`;
+  try {
+    await navigator.clipboard.writeText(text);
+    Suite.ui.toast("Copied APOD summary & link");
+  } catch (e) {
+    Suite.ui.toast("Copy failed", { kind: "err" });
+  }
+});
+
+refreshKeyUI();
+load(TODAY, false);
+</script>
+</body>
+</html>

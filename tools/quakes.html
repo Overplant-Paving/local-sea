@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Earthquake Monitor · Local Suite 5</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  /* 3-layer tool tokens: map ocean backdrop + WCAG AA verified status accents */
+  :root {
+    --ocean: #eae6dc;
+    --OceanGrid: #d5cfc2;
+    --tsu: #b42f24;
+    --stale: #8a5612;
+    --errsoft: #b42f24;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ocean: #141920;
+      --OceanGrid: #252c37;
+      --tsu: #f27d72;
+      --stale: #f0b254;
+      --errsoft: #f27d72;
+    }
+  }
+  :root[data-theme="light"] {
+    --ocean: #eae6dc;
+    --OceanGrid: #d5cfc2;
+    --tsu: #b42f24;
+    --stale: #8a5612;
+    --errsoft: #b42f24;
+  }
+  :root[data-theme="dark"] {
+    --ocean: #141920;
+    --OceanGrid: #252c37;
+    --tsu: #f27d72;
+    --stale: #f0b254;
+    --errsoft: #f27d72;
+  }
+
+  .locbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem 1rem;
+    flex-wrap: wrap;
+    margin: 0.25rem 0 0.9rem;
+    padding: 0.55rem 0.85rem;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+  }
+  .locbar-left {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+  .locbar b {
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+  .linkbtn {
+    background: none;
+    border: none;
+    color: var(--accent-text);
+    cursor: pointer;
+    font: inherit;
+    font-size: var(--text-xs);
+    font-weight: 600;
+    padding: 0.15rem 0.35rem;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .linkbtn:hover {
+    color: var(--accent-hover);
+  }
+
+  .controls {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+    gap: 0.85rem 1.1rem;
+    align-items: end;
+    margin: 0.85rem 0 1rem;
+    padding: 1rem 1.15rem;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-xs);
+  }
+  .ctl {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    min-width: 0;
+  }
+  .ctl label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    display: flex;
+    justify-content: space-between;
+    gap: 0.35rem;
+  }
+  .ctl .val {
+    color: var(--accent-text);
+    font-weight: 700;
+    font-family: var(--font-mono);
+    text-transform: none;
+  }
+  .ctl select,
+  .ctl input[type="search"],
+  .ctl input[type="text"] {
+    width: 100%;
+    padding: 0.46rem 0.65rem;
+    font-size: var(--text-sm);
+    background: var(--bg-canvas);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+  }
+  .ctl input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+    cursor: pointer;
+    margin: 0.25rem 0;
+  }
+  .preset-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    grid-column: 1 / -1;
+    padding-top: 0.55rem;
+    border-top: 1px solid var(--border-subtle);
+  }
+  .preset-group {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    flex-wrap: wrap;
+  }
+  .preset-lbl {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-right: 0.2rem;
+  }
+  .chip-btn {
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-subtle);
+    color: var(--text-secondary);
+    border-radius: var(--radius-pill);
+    padding: 0.18rem 0.58rem;
+    font: inherit;
+    font-size: 0.75rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+  }
+  .chip-btn:hover {
+    border-color: var(--accent);
+    color: var(--text-primary);
+  }
+  .chip-btn.on {
+    background: var(--accent-subtle);
+    border-color: var(--accent);
+    color: var(--accent-text);
+    font-weight: 600;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+    gap: 0.65rem;
+    margin: 0.2rem 0 1rem;
+  }
+  .stat {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 0.7rem 0.85rem;
+    box-shadow: var(--shadow-xs);
+  }
+  .stat b {
+    font-size: 1.45rem;
+    font-weight: 700;
+    display: block;
+    line-height: 1.15;
+    color: var(--accent-text);
+    font-variant-numeric: tabular-nums;
+  }
+  .stat span {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 600;
+  }
+
+  .mapcard {
+    padding: 0.75rem;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-xs);
+    display: block;
+  }
+  svg.map {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: var(--ocean);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-subtle);
+  }
+  .grat {
+    stroke: var(--OceanGrid);
+    stroke-width: 0.6;
+    fill: none;
+  }
+  .grat.eq {
+    stroke: var(--text-muted);
+    stroke-width: 0.8;
+    opacity: 0.55;
+    stroke-dasharray: 3 3;
+  }
+  .qdot {
+    stroke: rgba(0, 0, 0, 0.45);
+    stroke-width: 0.5;
+    cursor: pointer;
+    transition: stroke-width 0.12s ease;
+  }
+  .qdot:hover,
+  .qdot.active {
+    stroke: var(--text-primary);
+    stroke-width: 1.8;
+  }
+  .home {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.6;
+  }
+  .legend {
+    display: flex;
+    gap: 0.5rem 0.9rem;
+    flex-wrap: wrap;
+    margin-top: 0.6rem;
+    font-size: 0.76rem;
+    color: var(--text-secondary);
+    align-items: center;
+    padding: 0 0.25rem;
+  }
+  .legend .sw {
+    display: inline-block;
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 50%;
+    margin-right: 0.3rem;
+    vertical-align: -1px;
+  }
+  .legend-note {
+    margin-left: auto;
+    color: var(--text-muted);
+    font-size: 0.74rem;
+  }
+  @media (max-width: 640px) {
+    .legend-note {
+      margin-left: 0;
+      width: 100%;
+    }
+  }
+
+  .stamp {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+  }
+  .stamp.err {
+    color: var(--stale);
+    font-weight: 600;
+  }
+
+  .list {
+    margin-top: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .q {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0.85rem;
+    align-items: center;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 0.72rem 0.95rem;
+    box-shadow: var(--shadow-xs);
+    transition: border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+  }
+  .q:hover,
+  .q.active {
+    border-color: var(--accent);
+  }
+  .q.new {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent-soft);
+  }
+  .badge {
+    font-weight: 700;
+    font-size: 1.02rem;
+    color: #fff;
+    border-radius: var(--radius-sm);
+    min-width: 3rem;
+    text-align: center;
+    padding: 0.35rem 0.35rem;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+    display: block;
+  }
+  .badge small {
+    display: block;
+    font-size: 0.55rem;
+    font-weight: 600;
+    opacity: 0.9;
+    letter-spacing: 0.05em;
+  }
+  .q .place {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+  }
+  .q .place a {
+    color: var(--text-primary);
+    text-decoration: none;
+  }
+  .q .place a:hover {
+    color: var(--accent-text);
+    text-decoration: underline;
+  }
+  .q .meta {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-top: 0.15rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .q .newtag {
+    display: inline-block;
+    font-size: 0.62rem;
+    font-weight: 700;
+    color: var(--accent-text);
+    background: var(--accent-subtle);
+    border: 1px solid var(--accent);
+    border-radius: var(--radius-xs);
+    padding: 0.05rem 0.35rem;
+    margin-left: 0.45rem;
+    vertical-align: 1px;
+    letter-spacing: 0.04em;
+  }
+  .q .right {
+    text-align: right;
+    font-size: 0.76rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .q .right b {
+    display: block;
+    color: var(--text-primary);
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  @media (max-width: 480px) {
+    .q {
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 0.6rem;
+    }
+    .q .right {
+      grid-column: 2;
+      text-align: left;
+      display: flex;
+      gap: 0.5rem;
+      align-items: baseline;
+    }
+  }
+
+  .msg {
+    padding: 2.2rem 1.2rem;
+    text-align: center;
+    color: var(--text-secondary);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+  }
+  .msg .big {
+    font-size: 1.12rem;
+    font-weight: 650;
+    color: var(--text-primary);
+    margin-bottom: 0.35rem;
+  }
+
+  /* First-run location setup card */
+  .card.setup {
+    max-width: 460px;
+    margin: 1.5rem auto;
+    padding: 1.35rem 1.4rem;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+    display: block;
+  }
+  .setup h2 {
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 0.35rem;
+    color: var(--text-primary);
+  }
+  .setup p {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    margin-bottom: 1rem;
+    line-height: 1.5;
+  }
+  .setup .row {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 0.65rem;
+  }
+  .setup input {
+    flex: 1;
+  }
+  .err-inline {
+    color: var(--errsoft);
+    font-size: 0.82rem;
+    min-height: 1.15rem;
+    margin-top: 0.25rem;
+  }
+  @media (max-width: 640px) {
+    .app-bar-top { flex-wrap: wrap; row-gap: 0.45rem; }
+    .app-bar-title { flex: 1 1 calc(100% - 90px); }
+    .app-bar-actions { margin-left: auto; }
+  }
+</style>
+</head>
+<body>
+<div class="tool-shell tool-shell--wide wrap">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← suite</a>
+      <div class="app-bar-title">
+        <span class="dot" id="statusDot" aria-hidden="true"></span>
+        <h1>Earthquake Monitor</h1>
+      </div>
+      <div class="app-bar-actions">
+        <button type="button" class="btn btn-sm" id="refreshBtn" title="Refresh earthquake feed" aria-label="Refresh earthquake feed">↻ Refresh</button>
+        <button type="button" class="btn btn-sm" id="copyBtn" title="Copy summary to clipboard" aria-label="Copy summary to clipboard">Copy</button>
+        <button type="button" class="theme-btn icon-btn" id="themeBtn" title="Toggle light/dark theme" aria-label="Toggle light/dark theme">◐</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag">Live quakes from USGS, filterable by magnitude and distance, plotted on a world grid.</p>
+    </div>
+  </header>
+
+  <main id="app"></main>
+
+  <footer>
+    Data: U.S. Geological Survey · earthquake.usgs.gov GeoJSON feeds. Times shown in your local zone.
+    Refreshes every 5 minutes; cached locally between visits.
+  </footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+
+Suite.theme.init();
+Suite.location.watch();
+
+/* ---------- shared suite helpers ---------- */
+const esc = Suite.esc;
+function getLoc() { return Suite.location.get(); }
+function setLoc(l) { Suite.location.set(l); }
+
+function haversineKm(lat1, lon1, lat2, lon2) {
+  const R = 6371, r = Math.PI / 180;
+  const dLa = (lat2 - lat1) * r, dLo = (lon2 - lon1) * r;
+  const s = Math.sin(dLa / 2) ** 2 + Math.cos(lat1 * r) * Math.cos(lat2 * r) * Math.sin(dLo / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(s));
+}
+function relTime(ms) {
+  const d = Math.round((Date.now() - ms) / 1000);
+  if (d < 60) return Math.max(0, d) + "s ago";
+  if (d < 3600) return Math.round(d / 60) + "m ago";
+  if (d < 86400) return Math.round(d / 3600) + "h ago";
+  return Math.round(d / 86400) + "d ago";
+}
+
+/* ---------- magnitude color scale (USGS-ish) ---------- */
+function magColor(m) {
+  if (m == null) return "#9aa0a8";
+  if (m < 2.5) return "#6a9e57";
+  if (m < 4)   return "#c9a227";
+  if (m < 5)   return "#e08a2e";
+  if (m < 6)   return "#d9622b";
+  if (m < 7)   return "#c23b3b";
+  return "#8f2d6b";
+}
+/* Phase 4 a11y: badge text ink per band — dark ink passes WCAG AA on <M6, white on M6+. */
+function magInk(m) { return (m != null && m >= 6) ? "#fff" : "#16191d"; }
+
+/* ---------- app state ---------- */
+const TTL = 5 * 60 * 1000; // manifest cacheTtlMin: 5
+const FEEDS = {
+  all_day: { url: "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson", label: "All · past day" },
+  "2.5_week": { url: "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_week.geojson", label: "M2.5+ · past week" },
+  significant_month: { url: "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/significant_month.geojson", label: "Significant · past month" }
+};
+const state = {
+  feed: Suite.store.get("suite.quakes.feed") || "all_day",
+  minMag: parseFloat(Suite.store.get("suite.quakes.minMag", "0")),
+  maxDist: parseFloat(Suite.store.get("suite.quakes.maxDist", "20000")), // km, 20000 ≈ all
+  query: "",
+  sort: "time",
+  selectedId: null,
+  data: null,
+  stamp: null,
+  error: null,
+  lastShown: []
+};
+let refreshTimer = null;
+
+const appEl = document.getElementById("app");
+const statusDot = document.getElementById("statusDot");
+
+function setDot(kind) {
+  if (!statusDot) return;
+  statusDot.className = "dot" + (kind ? " " + kind : "");
+}
+
+/* ---------- first-run location setup ---------- */
+function renderSetup() {
+  clearInterval(refreshTimer);
+  appEl.innerHTML = `
+    <div class="card setup">
+      <h2>Set your location</h2>
+      <p>The monitor filters and centers on your spot. Enter a US ZIP, coordinates (lat, lon), or use your device location.
+         This is saved for the whole suite.</p>
+      <div class="row">
+        <input type="text" id="zip" inputmode="numeric" placeholder="US ZIP e.g. 90012" maxlength="32" aria-label="US ZIP code">
+        <button type="button" class="btn btn-primary primary" id="zipBtn">Set</button>
+      </div>
+      <div class="row">
+        <button type="button" class="btn btn-ghost ghost" id="geoBtn" style="flex:1">Use my location</button>
+      </div>
+      <div class="err-inline" id="setupErr"></div>
+    </div>`;
+  const zip = document.getElementById("zip");
+  const err = Suite.liveRegion(document.getElementById("setupErr"));
+  document.getElementById("zipBtn").addEventListener("click", async () => {
+    const z = zip.value.trim();
+    err.textContent = "";
+    const coordMatch = z.match(/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/);
+    if (coordMatch) {
+      const lat = parseFloat(coordMatch[1]), lon = parseFloat(coordMatch[2]);
+      if (isFinite(lat) && isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180) {
+        setLoc({ lat: +lat.toFixed(4), lon: +lon.toFixed(4), label: `${lat.toFixed(2)}, ${lon.toFixed(2)}` });
+        boot();
+        return;
+      }
+    }
+    if (!/^\d{5}$/.test(z)) { err.textContent = "Enter a 5-digit ZIP."; return; }
+    try {
+      const d = (await Suite.fetchJSON(`https://api.zippopotam.us/us/${z}`)).v;
+      const p = d.places[0];
+      setLoc({ lat: parseFloat(p.latitude), lon: parseFloat(p.longitude), label: `${p["place name"]}, ${p["state abbreviation"]}` });
+      boot();
+    } catch (e) { err.textContent = "Couldn't find that ZIP. Try another."; }
+  });
+  zip.addEventListener("keydown", e => { if (e.key === "Enter") document.getElementById("zipBtn").click(); });
+  document.getElementById("geoBtn").addEventListener("click", () => {
+    if (!navigator.geolocation) { err.textContent = "Geolocation isn't available here."; return; }
+    err.textContent = "Locating…";
+    navigator.geolocation.getCurrentPosition(
+      pos => { setLoc({ lat: +pos.coords.latitude.toFixed(4), lon: +pos.coords.longitude.toFixed(4), label: "My location" }); boot(); },
+      () => { err.textContent = "Location denied. Try a ZIP instead (may need http://)."; }
+    );
+  });
+}
+
+/* ---------- main dashboard shell ---------- */
+function renderShell() {
+  const loc = getLoc();
+  const feedOpts = Object.entries(FEEDS).map(([k, v]) => `<option value="${k}"${k === state.feed ? " selected" : ""}>${v.label}</option>`).join("");
+  appEl.innerHTML = `
+    <div class="locbar">
+      <div class="locbar-left">
+        <span>Centered on <b id="locLabel"></b></span>
+        <button type="button" class="linkbtn" id="changeLoc">change</button>
+      </div>
+      <div id="stamp" class="stamp"></div>
+    </div>
+    <div class="controls card">
+      <div class="ctl">
+        <label for="feedSel"><span>Feed</span></label>
+        <select id="feedSel">${feedOpts}</select>
+      </div>
+      <div class="ctl">
+        <label for="minMag"><span>Min magnitude</span><span class="val" id="minMagVal"></span></label>
+        <input type="range" id="minMag" min="0" max="7" step="0.5" value="${state.minMag}">
+      </div>
+      <div class="ctl">
+        <label for="maxDist"><span>Within</span><span class="val" id="maxDistVal"></span></label>
+        <input type="range" id="maxDist" min="250" max="20000" step="250" value="${state.maxDist}">
+      </div>
+      <div class="ctl">
+        <label for="placeSearch"><span>Filter place</span></label>
+        <input type="search" id="placeSearch" placeholder="e.g. Alaska, CA, Japan…" aria-label="Filter earthquakes by place">
+      </div>
+      <div class="ctl">
+        <label for="sortSel"><span>Sort order</span></label>
+        <select id="sortSel">
+          <option value="time">Newest first</option>
+          <option value="mag">Largest magnitude</option>
+          <option value="dist">Nearest to you</option>
+          <option value="depth">Shallowest first</option>
+        </select>
+      </div>
+      <div class="preset-row">
+        <div class="preset-group" aria-label="Magnitude presets">
+          <span class="preset-lbl">Quick mag:</span>
+          <button type="button" class="chip-btn" data-mag="0">All</button>
+          <button type="button" class="chip-btn" data-mag="2.5">M2.5+</button>
+          <button type="button" class="chip-btn" data-mag="4.5">M4.5+</button>
+          <button type="button" class="chip-btn" data-mag="6">M6.0+</button>
+        </div>
+        <div class="preset-group" aria-label="Distance presets">
+          <span class="preset-lbl">Radius:</span>
+          <button type="button" class="chip-btn" data-dist="500">500 km</button>
+          <button type="button" class="chip-btn" data-dist="2000">2,000 km</button>
+          <button type="button" class="chip-btn" data-dist="20000">Anywhere</button>
+        </div>
+      </div>
+    </div>
+    <div class="stats" id="stats"></div>
+    <div class="card mapcard" id="mapCard"></div>
+    <div class="list" id="list"></div>`;
+
+  document.getElementById("locLabel").textContent = loc ? loc.label : "—";
+  document.getElementById("changeLoc").addEventListener("click", renderSetup);
+  document.getElementById("minMagVal").textContent = "M" + state.minMag.toFixed(1);
+  document.getElementById("maxDistVal").textContent = distLabel(state.maxDist);
+  Suite.liveRegion(document.getElementById("stats"));
+  Suite.liveRegion(document.getElementById("stamp"));
+  Suite.liveRegion(document.getElementById("list"));
+
+  const feedSel = document.getElementById("feedSel");
+  feedSel.addEventListener("change", () => {
+    state.feed = feedSel.value;
+    Suite.store.set("suite.quakes.feed", state.feed);
+    load();
+  });
+  const minMag = document.getElementById("minMag");
+  minMag.addEventListener("input", () => {
+    state.minMag = parseFloat(minMag.value);
+    Suite.store.set("suite.quakes.minMag", state.minMag);
+    document.getElementById("minMagVal").textContent = "M" + state.minMag.toFixed(1);
+    syncPresetButtons();
+    renderData();
+  });
+  const maxDist = document.getElementById("maxDist");
+  maxDist.addEventListener("input", () => {
+    state.maxDist = parseFloat(maxDist.value);
+    Suite.store.set("suite.quakes.maxDist", state.maxDist);
+    document.getElementById("maxDistVal").textContent = distLabel(state.maxDist);
+    syncPresetButtons();
+    renderData();
+  });
+  const placeSearch = document.getElementById("placeSearch");
+  placeSearch.addEventListener("input", () => {
+    state.query = placeSearch.value.trim().toLowerCase();
+    renderData();
+  });
+  const sortSel = document.getElementById("sortSel");
+  sortSel.addEventListener("change", () => {
+    state.sort = sortSel.value;
+    renderData();
+  });
+
+  appEl.querySelectorAll("[data-mag]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      minMag.value = btn.dataset.mag;
+      minMag.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+  });
+  appEl.querySelectorAll("[data-dist]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      maxDist.value = btn.dataset.dist;
+      maxDist.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+  });
+  syncPresetButtons();
+}
+
+function syncPresetButtons() {
+  appEl.querySelectorAll("[data-mag]").forEach(btn => {
+    btn.classList.toggle("on", Math.abs(parseFloat(btn.dataset.mag) - state.minMag) < 0.01);
+  });
+  appEl.querySelectorAll("[data-dist]").forEach(btn => {
+    btn.classList.toggle("on", Math.abs(parseFloat(btn.dataset.dist) - state.maxDist) < 1);
+  });
+}
+
+function distLabel(km) { return km >= 20000 ? "anywhere" : `${Math.round(km)} km`; }
+
+/* ---------- seen-quake tracking for new-quake highlight ---------- */
+function seenSet() { try { return new Set(Suite.store.get("suite.quakes.seen", [])); } catch (e) { return new Set(); } }
+function saveSeen(ids) { Suite.store.set("suite.quakes.seen", ids.slice(0, 600)); }
+
+/* ---------- data load ---------- */
+async function load() {
+  const key = state.feed;
+  const cached = Suite.store.get("suite.cache.quakes." + key);
+  if (cached && typeof cached === "object" && "v" in cached) {
+    state.data = cached.v; state.stamp = cached.t; state.error = null; renderData();
+  }
+  try {
+    const r = await Suite.fetchJSON(FEEDS[state.feed].url, { cacheKey: "quakes." + key, ttl: TTL });
+    state.data = r.v; state.stamp = r.t;
+    state.error = r.stale ? "offline — showing cached data" : null;
+    setDot(r.stale ? "stale" : "ok");
+    renderData();
+  } catch (e) {
+    state.error = e.message || String(e);
+    setDot(state.data ? "stale" : "err");
+    if (!state.data) renderData(); else renderStamp();
+  }
+}
+
+/* ---------- render data ---------- */
+let firstRenderDone = false;
+function renderData() {
+  const loc = getLoc();
+  const listEl = document.getElementById("list");
+  if (!listEl) return;
+  renderStamp();
+
+  if (!state.data) {
+    document.getElementById("mapCard").innerHTML = "";
+    listEl.innerHTML = `<div class="card msg"><div class="big">Couldn't reach USGS</div>
+      No cached quakes to show yet. Check your connection; the monitor will retry automatically.</div>`;
+    document.getElementById("stats").innerHTML = "";
+    state.lastShown = [];
+    return;
+  }
+
+  const seen = seenSet();
+  const feats = (state.data.features || []).map(f => {
+    const p = f.properties || {}, g = f.geometry && f.geometry.coordinates || [];
+    const lon = g[0], lat = g[1], depth = g[2];
+    const dist = (loc && isFinite(lat) && isFinite(lon)) ? haversineKm(loc.lat, loc.lon, lat, lon) : null;
+    return {
+      id: f.id, mag: p.mag, place: p.place, time: p.time, url: p.url, tsunami: p.tsunami,
+      lat, lon, depth, dist, isNew: !seen.has(f.id)
+    };
+  });
+
+  // filter
+  const shown = feats.filter(q =>
+    (q.mag == null || q.mag >= state.minMag) &&
+    (state.maxDist >= 20000 || q.dist == null || q.dist <= state.maxDist) &&
+    (!state.query || String(q.place || "").toLowerCase().includes(state.query))
+  );
+
+  // sort
+  if (state.sort === "mag") shown.sort((a, b) => (b.mag ?? -99) - (a.mag ?? -99) || b.time - a.time);
+  else if (state.sort === "dist") shown.sort((a, b) => (a.dist ?? 1e9) - (b.dist ?? 1e9) || b.time - a.time);
+  else if (state.sort === "depth") shown.sort((a, b) => (a.depth ?? 1e9) - (b.depth ?? 1e9) || b.time - a.time);
+  else shown.sort((a, b) => b.time - a.time);
+
+  state.lastShown = shown;
+
+  // stats (keep exact allowlisted expressions for first 4 stats)
+  const largest = shown.reduce((m, q) => (q.mag != null && q.mag > m) ? q.mag : m, -Infinity);
+  const newCount = firstRenderDone ? shown.filter(q => q.isNew).length : 0;
+  document.getElementById("stats").innerHTML = `
+    <div class="stat"><b>${shown.length}</b><span>shown</span></div>
+    <div class="stat"><b>${largest>-Infinity?"M"+largest.toFixed(1):"—"}</b><span>largest</span></div>
+    <div class="stat"><b>${loc&&shown.length&&shown.some(q=>q.dist!=null)?Math.round(Math.min(...shown.filter(q=>q.dist!=null).map(q=>q.dist)))+" km":"—"}</b><span>nearest</span></div>
+    ${firstRenderDone?`<div class="stat"><b>${newCount}</b><span>new</span></div>`:""}`;
+
+  drawMap(shown, loc);
+  renderList(shown, listEl);
+
+  // record seen for next refresh (all feature ids, not just filtered)
+  saveSeen(feats.map(q => q.id));
+  firstRenderDone = true;
+}
+
+function renderStamp() {
+  const el = document.getElementById("stamp");
+  if (!el) return;
+  let s = "";
+  if (state.stamp) {
+    const age = Date.now() - state.stamp;
+    const fresh = age < 6 * 60 * 1000;
+    s = `Data from ${new Date(state.stamp).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}` +
+      (fresh ? "" : " · showing cached, retrying");
+  }
+  if (state.error) { el.className = "stamp err"; el.textContent = (s ? s + " · " : "") + "connection issue: " + state.error; }
+  else { el.className = "stamp"; el.textContent = s; }
+}
+
+/* ---------- equirectangular SVG map ---------- */
+function drawMap(quakes, loc) {
+  const W = 980, H = 490;
+  const px = lon => (lon + 180) / 360 * W;
+  const py = lat => (90 - lat) / 180 * H;
+  let g = "";
+  for (let lon = -180; lon <= 180; lon += 30) {
+    const x = px(lon).toFixed(1);
+    g += `<line class="grat" x1="${x}" y1="0" x2="${x}" y2="${H}"/>`;
+  }
+  for (let lat = -90; lat <= 90; lat += 30) {
+    const y = py(lat).toFixed(1);
+    const cls = lat === 0 ? "grat eq" : "grat";
+    g += `<line class="${cls}" x1="0" y1="${y}" x2="${W}" y2="${y}"/>`;
+  }
+  g += `<text x="6" y="${(py(0) - 5).toFixed(1)}" font-size="9.5" fill="var(--text-muted)">Equator</text>`;
+
+  // quake dots — smaller first so big ones sit on top
+  const sorted = [...quakes].sort((a, b) => (a.mag || 0) - (b.mag || 0));
+  let dots = "";
+  for (const q of sorted) {
+    if (!isFinite(q.lat) || !isFinite(q.lon)) continue;
+    const r = Math.max(1.8, q.mag != null ? (q.mag * q.mag) / 7 + 1.6 : 1.8);
+    const op = q.isNew && firstRenderDone ? 1 : 0.84;
+    const activeCls = state.selectedId && q.id === state.selectedId ? " qdot active" : "qdot";
+    dots += `<circle class="${activeCls}" data-qid="${esc(q.id)}" cx="${px(q.lon).toFixed(1)}" cy="${py(q.lat).toFixed(1)}" r="${r.toFixed(1)}" fill="${magColor(q.mag)}" fill-opacity="${op}">` +
+          `<title>M${q.mag != null ? q.mag.toFixed(1) : "?"} — ${esc(q.place)}</title></circle>`;
+  }
+  let home = "";
+  if (loc) {
+    const hx = +px(loc.lon).toFixed(1), hy = +py(loc.lat).toFixed(1);
+    home = `<g><line class="home" x1="${hx - 6}" y1="${hy}" x2="${hx + 6}" y2="${hy}"/>` +
+         `<line class="home" x1="${hx}" y1="${hy - 6}" x2="${hx}" y2="${hy + 6}"/>` +
+         `<circle class="home" cx="${hx}" cy="${hy}" r="7"/></g>`;
+  }
+  const legend = [["<2.5", "#6a9e57"], ["2.5–4", "#c9a227"], ["4–5", "#e08a2e"], ["5–6", "#d9622b"], ["6–7", "#c23b3b"], ["7+", "#8f2d6b"]]
+    .map(([l, c]) => `<span><span class="sw" style="background:${c}"></span>${l}</span>`).join("");
+
+  const mapCard = document.getElementById("mapCard");
+  mapCard.innerHTML =
+    `<svg class="map" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="World map of recent earthquakes">` +
+      g + dots + home + `</svg>` +
+    `<div class="legend">${legend}<span class="legend-note">dot size ∝ magnitude · ✛ you</span></div>`;
+
+  mapCard.querySelectorAll("circle.qdot").forEach(c => {
+    c.addEventListener("click", () => {
+      const id = c.getAttribute("data-qid");
+      state.selectedId = id;
+      const row = document.querySelector(`.q[data-qid="${CSS.escape(id)}"]`);
+      if (row) {
+        document.querySelectorAll(".q.active").forEach(el => el.classList.remove("active"));
+        row.classList.add("active");
+        row.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    });
+  });
+}
+
+/* ---------- list ---------- */
+function renderList(quakes, listEl) {
+  if (!quakes.length) {
+    listEl.innerHTML = `<div class="card msg"><div class="big">No quakes match</div>
+      Nothing in this feed passes your magnitude and distance filters. Widen them, or pick a broader feed.</div>`;
+    return;
+  }
+  const rowsHtml = quakes.slice(0, 250).map(q => {
+    const col = magColor(q.mag);
+    const magTxt = q.mag != null ? q.mag.toFixed(1) : "?";
+    const depthTxt = isFinite(q.depth) ? `${Math.round(q.depth)} km deep` : "";
+    const distTxt = (q.dist != null) ? `${Math.round(q.dist).toLocaleString()} km away` : "";
+    const meta = [depthTxt, distTxt].filter(Boolean).join(" · ");
+    const tsu = q.tsunami ? ` · <span style="color:var(--tsu);font-weight:600">tsunami advisory</span>` : "";
+    const isNew = q.isNew && firstRenderDone;
+    const placeHtml = q.url
+      ? `<a href="${esc(q.url)}" target="_blank" rel="noopener">${esc(q.place || "Unknown location")}</a>`
+      : esc(q.place || "Unknown location");
+    return `<div class="q${isNew ? " new" : ""}" data-qid="${esc(q.id)}">
+      <div class="badge" style="background:${esc(col)};color:${esc(magInk(q.mag))}"><small>M</small>${esc(magTxt)}</div>
+      <div>
+        <div class="place">${placeHtml}${isNew ? `<span class="newtag">NEW</span>` : ""}</div>
+        <div class="meta">${esc(meta)}${tsu}</div>
+      </div>
+      <div class="right"><b>${esc(relTime(q.time))}</b>${esc(new Date(q.time).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }))}</div>
+    </div>`;
+  }).join("");
+  listEl.innerHTML = rowsHtml;
+}
+
+/* ---------- toolbar actions ---------- */
+document.getElementById("refreshBtn").addEventListener("click", () => {
+  if (!getLoc()) return;
+  load();
+  if (Suite.ui && Suite.ui.toast) Suite.ui.toast("Refreshing USGS feed…");
+});
+
+document.getElementById("copyBtn").addEventListener("click", async () => {
+  const loc = getLoc();
+  const shown = state.lastShown || [];
+  const largest = shown.reduce((m, q) => (q.mag != null && q.mag > m) ? q.mag : m, -Infinity);
+  const top3 = shown.slice(0, 3).map(q => `M${q.mag != null ? q.mag.toFixed(1) : "?"} ${q.place || "Unknown"} (${relTime(q.time)})`).join("; ");
+  const text = `Earthquake Monitor (${FEEDS[state.feed].label}) — Centered on ${loc ? loc.label : "unconfigured"}: ${shown.length} shown, largest ${largest > -Infinity ? "M" + largest.toFixed(1) : "—"}${top3 ? ". Recent: " + top3 : ""}`;
+  try {
+    await navigator.clipboard.writeText(text);
+    if (Suite.ui && Suite.ui.toast) Suite.ui.toast("Copied earthquake summary");
+  } catch (e) {}
+});
+
+/* ---------- boot ---------- */
+function boot() {
+  if (!getLoc()) { renderSetup(); return; }
+  renderShell();
+  load();
+  clearInterval(refreshTimer);
+  refreshTimer = setInterval(load, 5 * 60 * 1000);
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden && getLoc()) load(); });
+boot();
+
+Suite.location.autoBoot();
+</script>
+</body>
+</html>

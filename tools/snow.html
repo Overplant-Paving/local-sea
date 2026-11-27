@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snowpack &amp; SNOTEL · Local Suite</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  /* tool accents (3-layer, same pattern as core).
+     Phase 4 a11y (light theme): --low darkened #c99a1e -> #a37d18 (the below-median bar
+     fill needed 3:1 against the --bar track), --star darkened #d9a521 -> #b88c1c (the ★
+     glyph needs 3:1 against the card); --err split per theme (the single hex failed
+     WCAG AA on the dark card). */
+  :root { --snow: #2b6ca8; --low: #a37d18; --high: #3a7d44; --star: #b88c1c; --bar: #dfe6ee; --err: #c0392b; }
+  @media (prefers-color-scheme: dark) {
+    :root { --snow: #6aa3d9; --low: #e0be55; --high: #7dc487; --star: #e0be55; --bar: #2c3340; --err: #cf695e; }
+  }
+  :root[data-theme="light"] { --snow: #2b6ca8; --low: #a37d18; --high: #3a7d44; --star: #b88c1c; --bar: #dfe6ee; --err: #c0392b; }
+  :root[data-theme="dark"] { --snow: #6aa3d9; --low: #e0be55; --high: #7dc487; --star: #e0be55; --bar: #2c3340; --err: #cf695e; }
+
+  .toolbar-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap;
+    margin-top: .85rem; padding: .7rem .95rem; background: var(--bg-elevated); border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg); box-shadow: var(--shadow-xs);
+  }
+  .locbar { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; font-size: .85rem; color: var(--text-secondary); }
+  .locchip {
+    border: 1px solid var(--border-subtle); background: var(--surface-2); color: var(--text-primary);
+    border-radius: var(--radius-pill); padding: .3rem .75rem; cursor: pointer; font-size: .82rem; font-weight: 550;
+    transition: border-color var(--dur-fast), background var(--dur-fast);
+  }
+  .locchip:hover { border-color: var(--border-strong); background: var(--surface-3); }
+  .snow-controls { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+  .snow-controls input[type=search] {
+    border: 1px solid var(--border-subtle); background: var(--surface-2); color: var(--text-primary);
+    border-radius: var(--radius-md); padding: .35rem .65rem; font-size: .83rem; min-width: 180px;
+  }
+  .snow-controls select {
+    border: 1px solid var(--border-subtle); background: var(--surface-2); color: var(--text-primary);
+    border-radius: var(--radius-md); padding: .35rem .55rem; font-size: .82rem;
+  }
+
+  .firstrun {
+    background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm); padding: 1.4rem; margin-top: 1.2rem; max-width: 34rem;
+  }
+  .firstrun h2 { font-size: 1.18rem; margin-bottom: .4rem; font-weight: 650; }
+  .firstrun p { color: var(--text-secondary); font-size: .89rem; margin-bottom: 1rem; line-height: 1.45; }
+  .row { display: flex; gap: .55rem; flex-wrap: wrap; align-items: center; }
+  input.txt {
+    border: 1px solid var(--border-subtle); background: var(--surface-2); color: var(--text-primary);
+    border-radius: var(--radius-md); padding: .52rem .7rem; font-size: .92rem;
+  }
+  .btn {
+    border: 1px solid var(--border-subtle); background: var(--surface-2); color: var(--text-primary);
+    border-radius: var(--radius-md); padding: .52rem .9rem; cursor: pointer; font-size: .88rem; font-weight: 550;
+  }
+  .btn:hover { border-color: var(--border-strong); background: var(--surface-3); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+  .err { color: var(--err); font-size: .82rem; }
+
+  .stats-strip {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: .7rem; margin-top: .9rem;
+  }
+  @media (max-width: 720px) { .stats-strip { grid-template-columns: repeat(2, 1fr); } }
+  .stat-tile {
+    background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-md);
+    padding: .68rem .82rem; box-shadow: var(--shadow-xs);
+  }
+  .stat-tile .k { font-size: .69rem; text-transform: uppercase; letter-spacing: .06em; color: var(--text-secondary); font-weight: 600; }
+  .stat-tile .v { font-size: 1.25rem; font-weight: 700; color: var(--text-primary); margin-top: .12rem; font-variant-numeric: tabular-nums; line-height: 1.2; }
+  .stat-tile .s { font-size: .74rem; color: var(--text-secondary); margin-top: .1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .section-h { margin: 1.4rem 0 .25rem; font-size: .76rem; font-weight: 650; text-transform: uppercase; letter-spacing: .08em; color: var(--text-secondary); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: .8rem; margin-top: .6rem; }
+  .st {
+    background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-xs); padding: .95rem 1.05rem; display: flex; flex-direction: column; gap: .5rem;
+    transition: border-color var(--dur-fast), box-shadow var(--dur-fast);
+  }
+  .st:hover { border-color: var(--border-strong); box-shadow: var(--shadow-sm); }
+  .st .top { display: flex; justify-content: space-between; align-items: start; gap: .5rem; }
+  .st .name { font-weight: 650; font-size: 1rem; line-height: 1.25; color: var(--text-primary); }
+  .st .sub { font-size: .77rem; color: var(--text-secondary); margin-top: .12rem; font-variant-numeric: tabular-nums; }
+  .star { background: none; border: none; cursor: pointer; font-size: 1.15rem; line-height: 1; color: var(--text-secondary); flex: none; padding: .1rem .2rem; border-radius: var(--radius-sm); }
+  .star:hover { background: var(--surface-2); }
+  .star.on { color: var(--star); }
+  .readings { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+  .reading { background: var(--surface-2); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: .52rem .65rem; }
+  .reading .k { font-size: .68rem; text-transform: uppercase; letter-spacing: .05em; color: var(--text-secondary); font-weight: 600; }
+  .reading .v { font-size: 1.42rem; font-weight: 700; line-height: 1.15; color: var(--snow); font-variant-numeric: tabular-nums; margin-top: .1rem; }
+  .reading .v small { font-size: .78rem; color: var(--text-secondary); font-weight: 500; }
+  .pom { margin-top: .1rem; }
+  .pom .pk { font-size: .74rem; color: var(--text-secondary); display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; }
+  .pombar { height: 8px; border-radius: 5px; background: var(--bar); overflow: hidden; margin-top: .3rem; position: relative; }
+  .pombar i { display: block; height: 100%; border-radius: 5px; }
+  .pombar .mid { position: absolute; top: -2px; bottom: -2px; left: 50%; width: 1px; background: var(--text-secondary); opacity: .5; }
+  .st .asof { font-size: .73rem; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+  .card-msg {
+    background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-xs); padding: 2rem 1.5rem; text-align: center; color: var(--text-secondary); margin-top: 1.2rem;
+  }
+  .card-msg .big { font-size: 1.15rem; font-weight: 650; color: var(--text-primary); margin-bottom: .45rem; }
+  .skelcard { background: var(--surface-2); border-radius: var(--radius-lg); height: 160px; animation: pulse 1.4s infinite; }
+  @keyframes pulse { 50% { opacity: .55; } }
+  @media (prefers-reduced-motion: reduce) { .skelcard { animation: none; } }
+  .stamp { font-size: .78rem; color: var(--text-secondary); margin-top: .95rem; font-variant-numeric: tabular-nums; }
+  footer { font-size: .8rem; margin-top: 2.2rem; padding-top: 1rem; color: var(--text-secondary); border-top: 1px solid var(--border-subtle); }
+  @media (max-width: 640px) {
+    .app-bar-top { flex-wrap: wrap; row-gap: .45rem; }
+    .app-bar-title { flex: 1 1 calc(100% - 90px); }
+    .app-bar-actions { margin-left: auto; }
+  }
+</style>
+</head>
+<body>
+<div class="tool-shell tool-shell--wide wrap">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← suite</a>
+      <div class="app-bar-title">
+        <span class="dot" aria-hidden="true"></span>
+        <h1>Snowpack &amp; SNOTEL</h1>
+      </div>
+      <div class="app-bar-actions">
+        <button class="btn btn-sm" id="refreshBtn" type="button" title="Refresh SNOTEL readings (R)">↻ Refresh</button>
+        <button class="btn btn-sm" id="copyBtn" type="button" title="Copy snowpack summary">⎘ Copy summary</button>
+        <button class="theme-btn icon-btn" id="themeBtn" type="button" title="Toggle light/dark">◐</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag">Mountain snow depth and snow-water equivalent from the nearest USDA SNOTEL stations —
+        for skiers watching the base and anyone watching the water supply. Star the ones you follow.</p>
+    </div>
+  </header>
+  <div class="toolbar-bar" id="toolbarBar" hidden>
+    <div class="locbar" id="locbar"></div>
+    <div class="snow-controls">
+      <input type="search" id="stSearch" placeholder="Filter stations by name or state…" aria-label="Filter stations by name or state">
+      <select id="stSort" aria-label="Sort stations">
+        <option value="dist">Nearest first</option>
+        <option value="depth">Deepest snow first</option>
+        <option value="swe">Highest SWE first</option>
+        <option value="elev">Highest elevation</option>
+      </select>
+    </div>
+  </div>
+
+  <div id="firstrun"></div>
+  <div id="snowStats"></div>
+  <main id="main"></main>
+
+  <footer>
+    Data: USDA NRCS Air &amp; Water Database (AWDB) · wcc.sc.egov.usda.gov. SNWD = snow depth, WTEQ =
+    snow-water equivalent; "% of median" compares today with the 1991–2020 median for the date where published.
+    Shortcuts: <kbd>/</kbd> search · <kbd>R</kbd> refresh.
+  </footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+
+Suite.theme.init();
+Suite.location.watch();
+
+const $ = (s, r = document) => r.querySelector(s);
+const AWDB = "https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1";
+
+const DATA_TTL = 60 * 60 * 1000;
+const STATIONS_TTL = 7 * 864e5;
+const DATA_CACHE = "suite.cache.snow.data";
+
+let searchQuery = "";
+let sortMode = "dist";
+let lastRenderedSummary = [];
+
+/* ---------- helpers ---------- */
+function haversineMi(la1, lo1, la2, lo2) {
+  const R = 3958.8, r = Math.PI / 180;
+  const dLa = (la2 - la1) * r, dLo = (lo2 - lo1) * r;
+  const s = Math.sin(dLa / 2) ** 2 + Math.cos(la1 * r) * Math.cos(la2 * r) * Math.sin(dLo / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(s));
+}
+function ymd(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function parseCoordPair(s) {
+  const m = String(s || "").trim().match(/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/);
+  if (!m) return null;
+  const lat = parseFloat(m[1]), lon = parseFloat(m[2]);
+  if (!isFinite(lat) || !isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) return null;
+  return { lat: +lat.toFixed(4), lon: +lon.toFixed(4), label: `${lat.toFixed(3)}, ${lon.toFixed(3)}` };
+}
+
+/* ---------- favorites ---------- */
+function getFavs() { const f = Suite.store.get("suite.pref.snow.fav"); return Array.isArray(f) ? f : []; }
+function setFavs(a) { Suite.store.set("suite.pref.snow.fav", a); }
+function toggleFav(trip) {
+  const f = getFavs(); const i = f.indexOf(trip);
+  if (i >= 0) f.splice(i, 1); else f.push(trip);
+  setFavs(f); return f;
+}
+
+/* ---------- location / first run ---------- */
+function renderLocBar() {
+  const bar = $("#locbar"); bar.textContent = "";
+  const tb = $("#toolbarBar");
+  const loc = Suite.location.get();
+  if (!loc) { tb.hidden = true; return; }
+  tb.hidden = false;
+  const chip = document.createElement("button"); chip.className = "locchip";
+  chip.textContent = "📍 " + loc.label + " · change";
+  chip.addEventListener("click", showFirstRun);
+  bar.append(chip);
+}
+function showFirstRun() {
+  $("#main").textContent = "";
+  $("#snowStats").textContent = "";
+  $("#toolbarBar").hidden = true;
+  const box = $("#firstrun"); box.innerHTML = "";
+  const card = document.createElement("div"); card.className = "firstrun";
+  const h = document.createElement("h2"); h.textContent = "Where are you?";
+  const p = document.createElement("p"); p.textContent = "Set a location so we can find the nearest SNOTEL stations. Enter a 5-digit US ZIP or coordinates (lat, lon), or use your browser location — saved for the whole suite.";
+  const r1 = document.createElement("div"); r1.className = "row";
+  const zip = document.createElement("input"); zip.className = "txt"; zip.placeholder = "US ZIP (81657) or lat, lon"; zip.maxLength = 32;
+  zip.setAttribute("aria-label", "US ZIP code or coordinates");
+  const zb = document.createElement("button"); zb.className = "btn primary"; zb.textContent = "Look up ZIP"; r1.append(zip, zb);
+  const r2 = document.createElement("div"); r2.className = "row"; r2.style.marginTop = ".6rem";
+  const gb = document.createElement("button"); gb.className = "btn"; gb.textContent = "Use my location"; r2.append(gb);
+  const err = document.createElement("div"); err.className = "err"; err.style.marginTop = ".5rem";
+  Suite.liveRegion(err);
+  card.append(h, p, r1, r2, err); box.append(card);
+  const lookupZip = async () => {
+    const v = zip.value.trim(); err.textContent = "";
+    const coord = parseCoordPair(v);
+    if (coord) { Suite.location.set(coord); boot(); return; }
+    if (!/^\d{5}$/.test(v)) { err.textContent = "Enter a 5-digit ZIP or lat, lon pair."; return; }
+    try { const d = (await Suite.fetchJSON("https://api.zippopotam.us/us/" + v, { timeout: 15000 })).v; const pl = d.places[0];
+      Suite.location.set({ lat: +pl.latitude, lon: +pl.longitude, label: pl["place name"] + ", " + pl["state abbreviation"] }); boot();
+    } catch (e) { err.textContent = "ZIP not found."; }
+  };
+  zb.addEventListener("click", lookupZip);
+  zip.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); lookupZip(); } });
+  gb.addEventListener("click", () => {
+    err.textContent = "";
+    if (!navigator.geolocation) { err.textContent = "Geolocation unavailable."; return; }
+    gb.textContent = "Locating…";
+    navigator.geolocation.getCurrentPosition(
+      pos => { Suite.location.set({ lat: +pos.coords.latitude.toFixed(4), lon: +pos.coords.longitude.toFixed(4), label: "My location" }); boot(); },
+      e => { gb.textContent = "Use my location"; err.textContent = "Couldn't get location (may need http://)."; }
+    );
+  });
+}
+
+/* ---------- station list (cached ~7 days, trimmed) ---------- */
+async function getStations() {
+  const c = Suite.store.get("suite.cache.snow.stations", null);
+  const usable = c && typeof c === "object" && Array.isArray(c.v) && c.v.length;
+  if (usable && Date.now() - c.t < STATIONS_TTL) return { list: c.v, t: c.t, stale: false };
+  try {
+    const r = await Suite.fetchJSON(AWDB + "/stations?stationTriplets=*:*:SNTL&activeOnly=true&returnForecastPointMetadata=false&returnReservoirMetadata=false&returnStationElements=false", { timeout: 22000, tries: 3 });
+    const trimmed = r.v
+      .filter(s => isFinite(s.latitude) && isFinite(s.longitude))
+      .map(s => ({ t: s.stationTriplet, n: s.name, st: s.stateCode, lat: s.latitude, lon: s.longitude, el: s.elevation }));
+    Suite.store.set("suite.cache.snow.stations", { t: r.t, v: trimmed });
+    return { list: trimmed, t: r.t, stale: false };
+  } catch (e) {
+    if (usable) return { list: c.v, t: c.t, stale: true };
+    throw e;
+  }
+}
+
+/* ---------- data ---------- */
+function latestValue(values) {
+  if (!values) return null;
+  for (let i = values.length - 1; i >= 0; i--) {
+    if (values[i].value !== null && values[i].value !== undefined) return values[i];
+  }
+  return null;
+}
+async function getData(triplets, force = false) {
+  if (!triplets.length) return { byTrip: {}, t: null, stale: false };
+  const setKey = triplets.slice().sort().join(",");
+  const prior = Suite.store.get(DATA_CACHE, null);
+  if (prior && prior.key !== setKey) {
+    try { localStorage.removeItem(DATA_CACHE); } catch (e) {}
+  }
+  const end = new Date(); const beg = new Date(Date.now() - 9 * 864e5);
+  const url = AWDB + "/data?stationTriplets=" + encodeURIComponent(triplets.join(","))
+    + "&elements=SNWD,WTEQ&duration=DAILY&beginDate=" + ymd(beg) + "&endDate=" + ymd(end) + "&centralTendencyType=MEDIAN";
+  const r = await Suite.fetchJSON(url, { cacheKey: "snow.data", ttl: force ? 0 : DATA_TTL, timeout: 18000, tries: 2 });
+  if (!r.fromCache) Suite.store.set(DATA_CACHE, { t: r.t, key: setKey, v: r.v });
+  const byTrip = {};
+  for (const st of (r.v || [])) {
+    const rec = { snwd: null, wteq: null, medianPeak: null };
+    for (const e of (st.data || [])) {
+      const code = e.stationElement && e.stationElement.elementCode;
+      const lv = latestValue(e.values);
+      if (code === "SNWD") rec.snwd = lv;
+      if (code === "WTEQ") {
+        rec.wteq = lv;
+        if (e.timingCentralTendencies && e.timingCentralTendencies.medianPeak) rec.medianPeak = e.timingCentralTendencies.medianPeak.value;
+      }
+    }
+    byTrip[st.stationTriplet] = rec;
+  }
+  return { byTrip, t: r.t, stale: r.stale };
+}
+
+/* ---------- render ---------- */
+function stationCard(s, rec, loc) {
+  const el = document.createElement("article"); el.className = "st";
+  const top = document.createElement("div"); top.className = "top";
+  const nameWrap = document.createElement("div");
+  const name = document.createElement("div"); name.className = "name"; name.textContent = s.n;
+  const sub = document.createElement("div"); sub.className = "sub";
+  const dist = loc ? Math.round(haversineMi(loc.lat, loc.lon, s.lat, s.lon)) + " mi · " : "";
+  sub.textContent = dist + s.st + " · " + (isFinite(s.el) ? Math.round(s.el).toLocaleString() + " ft" : "");
+  nameWrap.append(name, sub);
+  const isFav = getFavs().includes(s.t);
+  const star = document.createElement("button"); star.className = "star" + (isFav ? " on" : "");
+  star.textContent = "★"; star.title = "Follow this station";
+  star.setAttribute("aria-label", (isFav ? "Unfollow " : "Follow ") + s.n);
+  star.setAttribute("aria-pressed", String(isFav));
+  star.addEventListener("click", () => { toggleFav(s.t); render(); });
+  top.append(nameWrap, star);
+  el.append(top);
+
+  const readings = document.createElement("div"); readings.className = "readings";
+  const depth = rec && rec.snwd ? rec.snwd.value : null;
+  const swe = rec && rec.wteq ? rec.wteq.value : null;
+  readings.append(reading("Snow depth", depth, "in"), reading("Snow-water eq.", swe, "in"));
+  el.append(readings);
+
+  if (rec && rec.wteq && rec.wteq.median !== null && rec.wteq.median !== undefined) {
+    const med = rec.wteq.median;
+    const pom = document.createElement("div"); pom.className = "pom";
+    const pk = document.createElement("div"); pk.className = "pk";
+    if (med > 0 && swe !== null) {
+      const pct = Math.round((swe / med) * 100);
+      const l = document.createElement("span"); l.textContent = "% of median SWE";
+      const rv = document.createElement("span"); rv.textContent = pct + "% (median " + med.toFixed(1) + '")';
+      pk.append(l, rv);
+      const barWrap = document.createElement("div"); barWrap.className = "pombar";
+      const fill = document.createElement("i");
+      fill.style.width = Math.min(100, pct / 2) + "%";
+      fill.style.background = pct >= 90 ? "var(--high)" : pct >= 60 ? "var(--snow)" : "var(--low)";
+      const mid = document.createElement("span"); mid.className = "mid";
+      barWrap.append(fill, mid);
+      pom.append(pk, barWrap);
+    } else {
+      const l = document.createElement("span"); l.textContent = "Median SWE for today";
+      const rv = document.createElement("span"); rv.textContent = med.toFixed(1) + '"';
+      pk.append(l, rv); pom.append(pk);
+    }
+    el.append(pom);
+  }
+
+  const asof = document.createElement("div"); asof.className = "asof";
+  const dt = (rec && (rec.snwd || rec.wteq)) ? (rec.snwd || rec.wteq).date : null;
+  asof.textContent = dt ? "As of " + dt : "No recent data";
+  el.append(asof);
+  return el;
+}
+function reading(label, val, unit) {
+  const d = document.createElement("div"); d.className = "reading";
+  const k = document.createElement("div"); k.className = "k"; k.textContent = label;
+  const v = document.createElement("div"); v.className = "v";
+  if (val === null || val === undefined) { v.textContent = "—"; }
+  else { v.textContent = (Math.round(val * 10) / 10).toString(); const sm = document.createElement("small"); sm.textContent = " " + unit; v.append(sm); }
+  d.append(k, v); return d;
+}
+
+function renderSnowStats(stations, byTrip) {
+  const box = $("#snowStats");
+  box.textContent = "";
+  if (!stations.length) return;
+  let maxDepth = null, maxSwe = null, maxEl = null;
+  const pcts = [];
+  for (const s of stations) {
+    const rec = byTrip[s.t];
+    const d = rec && rec.snwd && isFinite(rec.snwd.value) ? +rec.snwd.value : null;
+    const w = rec && rec.wteq && isFinite(rec.wteq.value) ? +rec.wteq.value : null;
+    const m = rec && rec.wteq && isFinite(rec.wteq.median) ? +rec.wteq.median : null;
+    if (d != null && (!maxDepth || d > maxDepth.v)) maxDepth = { v: d, n: s.n };
+    if (w != null && (!maxSwe || w > maxSwe.v)) maxSwe = { v: w, n: s.n };
+    if (isFinite(s.el) && (!maxEl || s.el > maxEl.v)) maxEl = { v: s.el, n: s.n };
+    if (w != null && m != null && m > 0) pcts.push(Math.round((w / m) * 100));
+  }
+  const avgPct = pcts.length ? Math.round(pcts.reduce((a, b) => a + b, 0) / pcts.length) : null;
+  const strip = document.createElement("div"); strip.className = "stats-strip";
+  const mk = (kTxt, vTxt, sTxt) => {
+    const t = document.createElement("div"); t.className = "stat-tile";
+    const k = document.createElement("div"); k.className = "k"; k.textContent = kTxt;
+    const v = document.createElement("div"); v.className = "v"; v.textContent = vTxt;
+    const s = document.createElement("div"); s.className = "s"; s.textContent = sTxt;
+    t.append(k, v, s); return t;
+  };
+  strip.append(
+    mk("Deepest snowpack", maxDepth ? (Math.round(maxDepth.v * 10) / 10) + " in" : "—", maxDepth ? maxDepth.n : "No snow depth reported"),
+    mk("Highest SWE", maxSwe ? (Math.round(maxSwe.v * 10) / 10) + " in" : "—", maxSwe ? maxSwe.n : "No SWE reported"),
+    mk("Avg % of median", avgPct != null ? avgPct + "%" : "Off-season", pcts.length ? `Across ${pcts.length} reporting station(s)` : "1991–2020 median SWE = 0\""),
+    mk("Highest station", maxEl ? Math.round(maxEl.v).toLocaleString() + " ft" : "—", maxEl ? maxEl.n : "")
+  );
+  box.append(strip);
+}
+
+function sortAndFilterStations(list, byTrip, loc) {
+  let out = list.slice();
+  if (searchQuery) {
+    out = out.filter(s => `${s.n} ${s.st} ${s.t}`.toLowerCase().includes(searchQuery));
+  }
+  if (sortMode === "depth") {
+    out.sort((a, b) => {
+      const da = byTrip[a.t] && byTrip[a.t].snwd && isFinite(byTrip[a.t].snwd.value) ? +byTrip[a.t].snwd.value : -1;
+      const db = byTrip[b.t] && byTrip[b.t].snwd && isFinite(byTrip[b.t].snwd.value) ? +byTrip[b.t].snwd.value : -1;
+      return db - da;
+    });
+  } else if (sortMode === "swe") {
+    out.sort((a, b) => {
+      const wa = byTrip[a.t] && byTrip[a.t].wteq && isFinite(byTrip[a.t].wteq.value) ? +byTrip[a.t].wteq.value : -1;
+      const wb = byTrip[b.t] && byTrip[b.t].wteq && isFinite(byTrip[b.t].wteq.value) ? +byTrip[b.t].wteq.value : -1;
+      return wb - wa;
+    });
+  } else if (sortMode === "elev") {
+    out.sort((a, b) => (b.el || 0) - (a.el || 0));
+  } else if (loc) {
+    out.sort((a, b) => haversineMi(loc.lat, loc.lon, a.lat, a.lon) - haversineMi(loc.lat, loc.lon, b.lat, b.lon));
+  }
+  return out;
+}
+
+let ALL_STATIONS = null, STATIONS_INFO = { t: null, stale: false }, LAST_DATA = { byTrip: {}, t: null, stale: false };
+async function render(force = false) {
+  const loc = Suite.location.get(); if (!loc) return;
+  const main = $("#main");
+  if (!ALL_STATIONS) main.innerHTML = '<div class="grid">' + '<div class="skelcard"></div>'.repeat(6) + '</div>';
+  try {
+    if (!ALL_STATIONS) { const r = await getStations(); ALL_STATIONS = r.list; STATIONS_INFO = { t: r.t, stale: r.stale }; }
+  } catch (e) {
+    main.innerHTML = "";
+    const c = document.createElement("div"); c.className = "card-msg";
+    const b = document.createElement("div"); b.className = "big"; b.textContent = "Couldn't load the station list";
+    const p = document.createElement("div"); p.textContent = "The SNOTEL service didn't answer. Try again shortly.";
+    c.append(b, p); main.append(c); return;
+  }
+  const favs = getFavs();
+  const withDist = ALL_STATIONS.map(s => ({ s, d: haversineMi(loc.lat, loc.lon, s.lat, s.lon) })).sort((a, b) => a.d - b.d);
+  const nearest = withDist.slice(0, 8).map(x => x.s);
+  const favStations = favs.map(t => ALL_STATIONS.find(s => s.t === t)).filter(Boolean);
+  const nearestNonFav = nearest.filter(s => !favs.includes(s.t));
+
+  const triplets = [...new Set([...favStations.map(s => s.t), ...nearestNonFav.map(s => s.t)])];
+  let data = { byTrip: {}, t: null, stale: false };
+  try { data = await getData(triplets, force); } catch (e) { /* no cache either */ }
+  LAST_DATA = data;
+
+  const allVisible = [...favStations, ...nearestNonFav];
+  lastRenderedSummary = allVisible.map(s => ({ s, rec: data.byTrip[s.t] }));
+  renderSnowStats(allVisible, data.byTrip);
+
+  main.textContent = "";
+  const shownFavs = sortAndFilterStations(favStations, data.byTrip, loc);
+  if (shownFavs.length) {
+    const h = document.createElement("div"); h.className = "section-h"; h.textContent = "Following";
+    const g = document.createElement("div"); g.className = "grid";
+    for (const s of shownFavs) g.append(stationCard(s, data.byTrip[s.t], loc));
+    main.append(h, g);
+  }
+  const shownNear = sortAndFilterStations(nearestNonFav, data.byTrip, loc);
+  const h2 = document.createElement("div"); h2.className = "section-h";
+  h2.textContent = favStations.length ? "Nearest stations" : "Nearest SNOTEL stations";
+  const g2 = document.createElement("div"); g2.className = "grid";
+  for (const s of shownNear) g2.append(stationCard(s, data.byTrip[s.t], loc));
+  main.append(h2, g2);
+
+  const stamp = document.createElement("div"); stamp.className = "stamp";
+  if (STATIONS_INFO.stale || data.stale) {
+    const ts = [];
+    if (STATIONS_INFO.stale && STATIONS_INFO.t) ts.push(STATIONS_INFO.t);
+    if (data.stale && data.t) ts.push(data.t);
+    const from = new Date(ts.length ? Math.min(...ts) : Date.now());
+    stamp.textContent = "Offline — showing cached data from " +
+      from.toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  } else {
+    stamp.textContent = "Updated " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  }
+  main.append(stamp);
+}
+
+$("#stSearch").addEventListener("input", e => {
+  searchQuery = e.target.value.trim().toLowerCase();
+  if (Suite.location.get()) render(false);
+});
+$("#stSort").addEventListener("change", e => {
+  sortMode = e.target.value;
+  if (Suite.location.get()) render(false);
+});
+$("#refreshBtn").addEventListener("click", () => { if (Suite.location.get()) render(true); });
+$("#copyBtn").addEventListener("click", async () => {
+  const loc = Suite.location.get();
+  const lines = [`Snowpack & SNOTEL Summary — ${loc ? loc.label : "Unset location"}`];
+  for (const { s, rec } of lastRenderedSummary) {
+    const d = rec && rec.snwd && rec.snwd.value != null ? `${Math.round(rec.snwd.value * 10) / 10} in` : "—";
+    const w = rec && rec.wteq && rec.wteq.value != null ? `${Math.round(rec.wteq.value * 10) / 10} in` : "—";
+    const el = isFinite(s.el) ? `${Math.round(s.el).toLocaleString()} ft` : "";
+    lines.push(`  • ${s.n} (${s.st}, ${el}): Snow depth ${d} · SWE ${w}`);
+  }
+  const btn = $("#copyBtn");
+  try {
+    await navigator.clipboard.writeText(lines.join("\n"));
+    btn.textContent = "✓ Copied";
+    setTimeout(() => { btn.textContent = "⎘ Copy summary"; }, 1800);
+  } catch (_) {
+    btn.textContent = "Copy unavailable";
+    setTimeout(() => { btn.textContent = "⎘ Copy summary"; }, 1800);
+  }
+});
+
+document.addEventListener("keydown", e => {
+  if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "SELECT" || e.target.tagName === "TEXTAREA")) return;
+  if (e.key === "/") {
+    const s = $("#stSearch");
+    if (s && !$("#toolbarBar").hidden) { e.preventDefault(); s.focus(); }
+  } else if ((e.key === "r" || e.key === "R") && Suite.location.get()) {
+    e.preventDefault();
+    render(true);
+  }
+});
+
+/* ---------- boot ---------- */
+Suite.liveRegion($("#main"));
+function boot() { $("#firstrun").innerHTML = ""; renderLocBar(); render(); }
+if (Suite.location.get()) boot(); else showFirstRun();
+document.addEventListener("visibilitychange", () => { if (!document.hidden && Suite.location.get()) render(); });
+
+Suite.location.autoBoot();
+</script>
+</body>
+</html>

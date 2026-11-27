@@ -1,0 +1,676 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Holiday &amp; Observance Calendar · Local Suite 5</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  /* Tool accents: warn/good/bad palette (3-layer contract, WCAG AA verified) */
+  :root {
+    --warn: #8a5612;
+    --warn-soft: #f9eedb;
+    --good: #2d7438;
+    --bad: #a33d24;
+    --soft-muted: #555d69;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --warn: #f0b254;
+      --warn-soft: rgba(240, 178, 84, 0.14);
+      --good: #7cd488;
+      --bad: #f27d72;
+      --soft-muted: #9ba3ae;
+    }
+  }
+  :root[data-theme="light"] {
+    --warn: #8a5612;
+    --warn-soft: #f9eedb;
+    --good: #2d7438;
+    --bad: #a33d24;
+    --soft-muted: #555d69;
+  }
+  :root[data-theme="dark"] {
+    --warn: #f0b254;
+    --warn-soft: rgba(240, 178, 84, 0.14);
+    --good: #7cd488;
+    --bad: #f27d72;
+    --soft-muted: #9ba3ae;
+  }
+
+  .yearbar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: var(--space-4) 0;
+    flex-wrap: wrap;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: var(--space-3) var(--space-4);
+    box-shadow: var(--shadow-xs);
+  }
+  .yearbar button {
+    border: 1px solid var(--border-default);
+    background: var(--bg-subtle);
+    color: var(--text-primary);
+    border-radius: var(--radius-sm);
+    width: 2.25rem;
+    height: 2.25rem;
+    cursor: pointer;
+    font: inherit;
+    font-size: 1.05rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+  }
+  .yearbar button:hover {
+    border-color: var(--accent);
+    background: var(--bg-elevated);
+  }
+  .yearbar .yr {
+    font-family: var(--font-mono);
+    font-size: 1.55rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    min-width: 4.5rem;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .yearbar .today-btn,
+  .yearbar .act-btn {
+    width: auto;
+    padding: 0 0.85rem;
+    font-size: var(--text-xs);
+    font-weight: 600;
+  }
+  .yearbar .year-jump {
+    width: 5.5rem !important;
+    height: 2.25rem;
+    padding: 0.3rem 0.5rem !important;
+    font-family: var(--font-mono) !important;
+    font-size: var(--text-sm) !important;
+    text-align: center;
+  }
+  .yearbar-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-left: auto;
+    flex-wrap: wrap;
+  }
+
+  .hero {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: var(--space-5);
+    box-shadow: var(--shadow-sm);
+    margin: var(--space-4) 0 var(--space-6);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: var(--space-5);
+    align-items: start;
+  }
+  .hero .hcol {
+    min-width: 0;
+    padding-left: var(--space-3);
+    border-left: 3px solid var(--accent);
+  }
+  .hero .big {
+    font-family: var(--font-mono);
+    font-size: clamp(2.1rem, 4vw, 2.75rem);
+    font-weight: 700;
+    color: var(--accent-text);
+    line-height: 1.05;
+    font-variant-numeric: tabular-nums;
+  }
+  .hero .lbl {
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 600;
+    margin-top: 0.2rem;
+  }
+  .hero .sub {
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+    margin-top: 0.35rem;
+    line-height: 1.45;
+  }
+
+  section {
+    margin-top: var(--space-6);
+  }
+  section h2 {
+    font-size: var(--text-lg);
+    font-weight: 650;
+    margin-bottom: 0.25rem;
+  }
+  section .note {
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+    margin-bottom: var(--space-3);
+    max-width: 68ch;
+  }
+
+  .table-scroll {
+    overflow-x: auto;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-xs);
+    background: var(--bg-elevated);
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    background: var(--bg-elevated);
+    font-size: 0.9rem;
+  }
+  th, td {
+    text-align: left;
+    padding: 0.7rem 0.95rem;
+    border-bottom: 1px solid var(--border-subtle);
+    white-space: nowrap;
+  }
+  th {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    font-weight: 600;
+    background: var(--bg-subtle);
+  }
+  tr:last-child td {
+    border-bottom: none;
+  }
+  tr.past td {
+    opacity: 0.55;
+  }
+  tr.next td {
+    background: var(--accent-soft);
+  }
+  tr.next td .dow {
+    color: var(--soft-muted);
+  }
+  td .name {
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+  td .dow {
+    color: var(--text-muted);
+    font-size: 0.8rem;
+  }
+  .tag-obs {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--warn);
+    background: var(--warn-soft);
+    padding: 0.12rem 0.5rem;
+    border-radius: var(--radius-full);
+    margin-left: 0.4rem;
+  }
+  .badge {
+    font-size: 0.74rem;
+    font-weight: 600;
+    padding: 0.14rem 0.56rem;
+    border-radius: var(--radius-full);
+    white-space: nowrap;
+  }
+  .badge.closed {
+    background: color-mix(in srgb, var(--bad) 16%, transparent);
+    color: var(--bad);
+  }
+  .badge.early {
+    background: var(--warn-soft);
+    color: var(--warn);
+  }
+  .badge.open {
+    background: var(--chip);
+    color: var(--muted);
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: var(--space-3);
+  }
+  .minicard {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 1rem 1.15rem;
+    box-shadow: var(--shadow-xs);
+  }
+  .minicard .k {
+    font-size: var(--text-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+  .minicard .v {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-top: 0.25rem;
+    color: var(--text-primary);
+  }
+  .minicard .d {
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+    margin-top: 0.2rem;
+    line-height: 1.45;
+  }
+
+  @media (max-width: 560px) {
+    .yearbar-actions {
+      margin-left: 0;
+      width: 100%;
+    }
+    th, td {
+      padding: 0.55rem 0.65rem;
+    }
+    td:first-child {
+      white-space: normal;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="tool-shell tool-shell--wide wrap">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← suite</a>
+      <div class="app-bar-title">
+        <h1>Holiday &amp; Observance Calendar</h1>
+      </div>
+      <div class="app-bar-actions">
+        <button type="button" class="theme-btn icon-btn" id="themeBtn" title="Toggle light/dark theme" aria-label="Toggle light/dark theme">◐</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag">U.S. federal holidays, stock-market closures, long-weekend spans, and daylight-saving changes for any year — computed on your machine from the date rules.</p>
+      <span class="badge badge-accent">100% offline</span>
+    </div>
+  </header>
+
+  <div class="yearbar">
+    <button type="button" id="prevYear" aria-label="Previous year">‹</button>
+    <span class="yr" id="yearLabel">—</span>
+    <button type="button" id="nextYear" aria-label="Next year">›</button>
+    <button type="button" class="today-btn" id="thisYear">this year</button>
+    <input type="number" class="year-jump" id="yearJump" min="1900" max="2199" aria-label="Jump to year" title="Type a year (1900–2199)">
+    <div class="yearbar-actions">
+      <button type="button" class="act-btn" id="copyYearBtn">Copy schedule</button>
+      <button type="button" class="act-btn" id="dlYearIcsBtn">Download .ics</button>
+    </div>
+  </div>
+
+  <div class="hero" id="hero"></div>
+
+  <section>
+    <h2>Federal holidays</h2>
+    <p class="note">The 11 U.S. federal holidays. When a fixed-date holiday lands on a weekend, most federal
+      offices observe it on the nearest weekday (Saturday → Friday, Sunday → Monday) — shown as
+      <span class="tag-obs">observed</span>.</p>
+    <div class="table-scroll">
+      <table id="fedTable">
+        <thead><tr><th>Holiday</th><th>Date</th><th>Observed</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Stock-market closures (NYSE / Nasdaq)</h2>
+    <p class="note">U.S. equity markets follow their own calendar: they add <strong>Good Friday</strong> but do
+      <em>not</em> close for Columbus Day or Veterans Day, and they hold shortened (1:00&nbsp;pm ET) sessions around
+      a few holidays. Rules can change — confirm the official schedule at
+      <a href="https://www.nyse.com/markets/hours-calendars" target="_blank" rel="noopener">nyse.com</a>.</p>
+    <div class="table-scroll">
+      <table id="mktTable">
+        <thead><tr><th>Date</th><th>Occasion</th><th>Market</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Daylight saving time</h2>
+    <p class="note">Most of the U.S. springs forward on the second Sunday of March and falls back on the first
+      Sunday of November, both at 2:00&nbsp;am local time. (Hawaii and most of Arizona do not observe DST.)</p>
+    <div class="cards" id="dstCards"></div>
+  </section>
+
+  <section>
+    <h2>Civil &amp; cultural observances</h2>
+    <p class="note">Widely observed non-federal dates computed for the selected year, including U.S. general Election Day (Tuesday after the first Monday in November).</p>
+    <div class="cards" id="obsCards"></div>
+  </section>
+
+  <footer id="footer">No network — everything happens on your machine. Federal-holiday and DST rules are U.S. law;
+    market rules follow current NYSE/Nasdaq practice and are provided for convenience.</footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+
+Suite.theme.init();
+
+/* ---------- date helpers (all local time, no tz surprises) ---------- */
+const DAY = 86400000;
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+function nthWeekday(y, month, weekday, n) { // month 0-based, weekday 0=Sun
+  const first = new Date(y, month, 1);
+  const offset = (weekday - first.getDay() + 7) % 7;
+  return new Date(y, month, 1 + offset + (n - 1) * 7);
+}
+function lastWeekday(y, month, weekday) {
+  const last = new Date(y, month + 1, 0);
+  const offset = (last.getDay() - weekday + 7) % 7;
+  return new Date(y, month, last.getDate() - offset);
+}
+function observedFed(d) { // federal weekend-shift rule
+  const wd = d.getDay();
+  if (wd === 6) return new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1); // Sat -> Fri
+  if (wd === 0) return new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1); // Sun -> Mon
+  return new Date(d);
+}
+function easter(y) { // Anonymous Gregorian algorithm (Computus)
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100,
+        d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25),
+        g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30,
+        i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7,
+        m = Math.floor((a + 11 * h + 22 * l) / 451),
+        month = Math.floor((h + l - 7 * m + 114) / 31),
+        day = ((h + l - 7 * m + 114) % 31) + 1;
+  return new Date(y, month - 1, day);
+}
+function sameDay(a, b) { return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate(); }
+function startOfDay(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+const fmtLong = d => `${["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][d.getDay()]}, ${MONTHS[d.getMonth()].slice(0,3)} ${d.getDate()}`;
+const fmtDOW = d => ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][d.getDay()];
+
+/* ---------- federal holidays for a year ---------- */
+function federalHolidays(y) {
+  return [
+    { name: "New Year's Day",              date: new Date(y, 0, 1),  fixed: true },
+    { name: "Birthday of Martin Luther King, Jr.", date: nthWeekday(y, 0, 1, 3), fixed: false },
+    { name: "Washington's Birthday",       date: nthWeekday(y, 1, 1, 3), fixed: false }, // 3rd Mon Feb
+    { name: "Memorial Day",                date: lastWeekday(y, 4, 1),  fixed: false },   // last Mon May
+    { name: "Juneteenth National Independence Day", date: new Date(y, 5, 19), fixed: true },
+    { name: "Independence Day",            date: new Date(y, 6, 4),  fixed: true },
+    { name: "Labor Day",                   date: nthWeekday(y, 8, 1, 1), fixed: false },  // 1st Mon Sep
+    { name: "Columbus Day",                date: nthWeekday(y, 9, 1, 2), fixed: false },  // 2nd Mon Oct
+    { name: "Veterans Day",                date: new Date(y, 10, 11), fixed: true },
+    { name: "Thanksgiving Day",            date: nthWeekday(y, 10, 4, 4), fixed: false }, // 4th Thu Nov
+    { name: "Christmas Day",               date: new Date(y, 11, 25), fixed: true },
+  ].map(h => ({ ...h, observed: h.fixed ? observedFed(h.date) : new Date(h.date) }));
+}
+
+/* ---------- NYSE / Nasdaq market calendar ---------- */
+function marketDays(y) {
+  const rows = [];
+  const add = (date, name, status) => rows.push({ date, name, status }); // status: closed | early
+  // Full closures
+  add(observedFed(new Date(y, 0, 1)), "New Year's Day", "closed");
+  add(nthWeekday(y, 0, 1, 3), "Martin Luther King, Jr. Day", "closed");
+  add(nthWeekday(y, 1, 1, 3), "Presidents' Day", "closed");
+  const gf = new Date(easter(y).getTime() - 2 * DAY);
+  add(gf, "Good Friday", "closed");
+  add(lastWeekday(y, 4, 1), "Memorial Day", "closed");
+  add(observedFed(new Date(y, 5, 19)), "Juneteenth", "closed");
+  add(observedFed(new Date(y, 6, 4)), "Independence Day", "closed");
+  add(nthWeekday(y, 8, 1, 1), "Labor Day", "closed");
+  const thanks = nthWeekday(y, 10, 4, 4);
+  add(thanks, "Thanksgiving Day", "closed");
+  add(observedFed(new Date(y, 11, 25)), "Christmas Day", "closed");
+  // Early (1:00 pm ET) closes — only when they land on a weekday
+  const dayAfterThanks = new Date(thanks.getTime() + DAY);
+  add(dayAfterThanks, "Day after Thanksgiving", "early");
+  const jul3 = new Date(y, 6, 3);
+  if (jul3.getDay() >= 1 && jul3.getDay() <= 5 && new Date(y, 6, 4).getDay() >= 1 && new Date(y, 6, 4).getDay() <= 5)
+    add(jul3, "Independence Day eve", "early");
+  const dec24 = new Date(y, 11, 24);
+  if (dec24.getDay() >= 1 && dec24.getDay() <= 5) add(dec24, "Christmas Eve", "early");
+  return rows.sort((a, b) => a.date - b.date);
+}
+
+/* ---------- DST ---------- */
+function dstDates(y) {
+  return {
+    spring: nthWeekday(y, 2, 0, 2), // 2nd Sun Mar
+    fall: nthWeekday(y, 10, 0, 1),  // 1st Sun Nov
+  };
+}
+
+/* ---------- Cultural & civic observances ---------- */
+function observances(y) {
+  const firstMonNov = nthWeekday(y, 10, 1, 1);
+  const electionDay = new Date(firstMonNov.getFullYear(), firstMonNov.getMonth(), firstMonNov.getDate() + 1);
+  return [
+    { name: "Valentine's Day", date: new Date(y, 1, 14), note: "Feb 14 (fixed)" },
+    { name: "St. Patrick's Day", date: new Date(y, 2, 17), note: "Mar 17 (fixed)" },
+    { name: "Easter Sunday", date: easter(y), note: "Gregorian Computus" },
+    { name: "Mother's Day", date: nthWeekday(y, 4, 0, 2), note: "2nd Sunday in May" },
+    { name: "Father's Day", date: nthWeekday(y, 5, 0, 3), note: "3rd Sunday in June" },
+    { name: "Halloween", date: new Date(y, 9, 31), note: "Oct 31 (fixed)" },
+    { name: "U.S. Election Day", date: electionDay, note: "Tue after 1st Mon in Nov" },
+  ];
+}
+
+/* ---------- long weekends (observed holiday on Mon or Fri) ---------- */
+function longWeekends(fromYear) {
+  const out = [];
+  for (let y = fromYear; y <= fromYear + 1; y++) {
+    for (const h of federalHolidays(y)) {
+      const wd = h.observed.getDay();
+      if (wd === 1) out.push({ name: h.name, start: new Date(h.observed.getTime() - 2 * DAY), day: h.observed, kind: "Mon" });
+      else if (wd === 5) out.push({ name: h.name, start: h.observed, day: h.observed, kind: "Fri" });
+    }
+    // Thanksgiving (Thursday) commonly pairs with Friday for a 4-day weekend
+    const thanks = nthWeekday(y, 10, 4, 4);
+    out.push({ name: "Thanksgiving weekend", start: thanks, day: thanks, kind: "Thu–Sun" });
+  }
+  return out.sort((a, b) => a.day - b.day);
+}
+
+/* ---------- rendering ---------- */
+let year = new Date().getFullYear();
+const today = startOfDay(new Date());
+
+function daysUntil(d) { return Math.round((startOfDay(d) - today) / DAY); }
+
+function renderHero() {
+  const hero = document.getElementById("hero");
+  // next federal holiday from today (search this & next 2 years)
+  let nextHol = null;
+  for (let y = today.getFullYear(); y <= today.getFullYear() + 2 && !nextHol; y++) {
+    for (const h of federalHolidays(y)) {
+      if (startOfDay(h.observed) >= today) { nextHol = h; break; }
+    }
+  }
+  // next long weekend from today
+  let nextLW = null;
+  for (const lw of longWeekends(today.getFullYear())) {
+    if (startOfDay(lw.start) >= today || (startOfDay(lw.start) <= today && startOfDay(lw.day) >= today)) { nextLW = lw; break; }
+  }
+  let html = "";
+  if (nextHol) {
+    const n = daysUntil(nextHol.observed);
+    html += `<div class="hcol"><div class="big">${n === 0 ? "Today" : n}</div>
+      <div class="lbl">${n === 0 ? "is a holiday" : n === 1 ? "day away" : "days away"}</div>
+      <div class="sub">Next holiday: <strong>${Suite.esc(nextHol.name)}</strong><br>${fmtDOW(nextHol.observed)}, ${MONTHS[nextHol.observed.getMonth()]} ${nextHol.observed.getDate()}</div></div>`;
+  }
+  if (nextLW) {
+    const n = daysUntil(nextLW.start);
+    html += `<div class="hcol"><div class="big">${n <= 0 ? "Now" : n}</div>
+      <div class="lbl">${n <= 0 ? "long weekend on" : n === 1 ? "day to a long weekend" : "days to a long weekend"}</div>
+      <div class="sub"><strong>${Suite.esc(nextLW.name)}</strong><br>${fmtLong(nextLW.start)} → ${fmtLong(new Date(nextLW.day.getTime() + (nextLW.kind === "Fri" ? 2 : 0) * DAY))} · ${nextLW.kind} weekend</div></div>`;
+  }
+  hero.innerHTML = html;
+}
+
+function renderFedTable() {
+  const tb = document.querySelector("#fedTable tbody");
+  const hols = federalHolidays(year);
+  // find the next upcoming (by observed date) within this year for highlight
+  let nextIdx = hols.findIndex(h => startOfDay(h.observed) >= today);
+  tb.innerHTML = hols.map((h, i) => {
+    const shifted = !sameDay(h.date, h.observed);
+    const past = startOfDay(h.observed) < today;
+    const isNext = i === nextIdx;
+    return `<tr class="${past ? "past" : ""} ${isNext ? "next" : ""}">
+      <td><span class="name">${Suite.esc(h.name)}</span></td>
+      <td><span class="dow">${fmtDOW(h.date)}</span><br>${MONTHS[h.date.getMonth()]} ${h.date.getDate()}</td>
+      <td>${shifted ? `${fmtDOW(h.observed)}, ${MONTHS[h.observed.getMonth()].slice(0,3)} ${h.observed.getDate()} <span class="tag-obs">observed</span>` : "—"}</td>
+    </tr>`;
+  }).join("");
+}
+
+function renderMktTable() {
+  const tb = document.querySelector("#mktTable tbody");
+  const rows = marketDays(year);
+  tb.innerHTML = rows.map(r => {
+    const past = startOfDay(r.date) < today;
+    const badge = r.status === "closed"
+      ? `<span class="badge closed">Closed</span>`
+      : `<span class="badge early">Early close 1:00 pm ET</span>`;
+    return `<tr class="${past ? "past" : ""}">
+      <td><span class="dow">${fmtDOW(r.date)}</span><br>${MONTHS[r.date.getMonth()]} ${r.date.getDate()}</td>
+      <td>${Suite.esc(r.name)}</td>
+      <td>${badge}</td>
+    </tr>`;
+  }).join("");
+}
+
+function renderDST() {
+  const el = document.getElementById("dstCards");
+  const { spring, fall } = dstDates(year);
+  const mk = (title, d, dir, note) => {
+    const n = daysUntil(d);
+    return `<div class="minicard">
+      <div class="k">${title}</div>
+      <div class="v">${MONTHS[d.getMonth()]} ${d.getDate()}</div>
+      <div class="d">${fmtDOW(d)} · ${dir}<br>${n === 0 ? "today" : n > 0 ? `in ${n} day${n===1?"":"s"}` : `${-n} day${n===-1?"":"s"} ago`} · ${note}</div>
+    </div>`;
+  };
+  el.innerHTML =
+    mk("Spring forward", spring, "clocks +1h at 2:00 am", "DST begins") +
+    mk("Fall back", fall, "clocks −1h at 2:00 am", "DST ends");
+}
+
+function renderObs() {
+  const el = document.getElementById("obsCards");
+  const list = observances(year);
+  const html = list.map(o => {
+    const n = daysUntil(o.date);
+    const rel = n === 0 ? "today" : n > 0 ? `in ${n} day${n === 1 ? "" : "s"}` : `${-n} day${n === -1 ? "" : "s"} ago`;
+    return '<div class="minicard">' +
+      '<div class="k">' + Suite.esc(o.name) + '</div>' +
+      '<div class="v">' + MONTHS[o.date.getMonth()] + ' ' + o.date.getDate() + '</div>' +
+      '<div class="d">' + fmtDOW(o.date) + ' · ' + rel + '<br>' + Suite.esc(o.note) + '</div>' +
+      '</div>';
+  }).join("");
+  el.innerHTML = html;
+}
+
+function render() {
+  document.getElementById("yearLabel").textContent = year;
+  document.getElementById("yearJump").value = year;
+  renderHero();
+  renderFedTable();
+  renderMktTable();
+  renderDST();
+  renderObs();
+}
+
+/* ---------- copy & .ics export ---------- */
+document.getElementById("copyYearBtn").addEventListener("click", () => {
+  const hols = federalHolidays(year);
+  const lines = [`U.S. Federal Holidays — ${year}`];
+  hols.forEach(h => {
+    const shifted = !sameDay(h.date, h.observed);
+    const dStr = `${fmtDOW(h.date)}, ${MONTHS[h.date.getMonth()]} ${h.date.getDate()}`;
+    const oStr = shifted ? ` (observed ${fmtDOW(h.observed)}, ${MONTHS[h.observed.getMonth()].slice(0,3)} ${h.observed.getDate()})` : "";
+    lines.push(`• ${h.name}: ${dStr}${oStr}`);
+  });
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(lines.join("\n")).catch(() => {});
+  }
+  Suite.ui.toast(`Copied ${year} holiday schedule`);
+});
+
+function ymdBasic(d) {
+  return d.getFullYear() +
+    String(d.getMonth() + 1).padStart(2, "0") +
+    String(d.getDate()).padStart(2, "0");
+}
+document.getElementById("dlYearIcsBtn").addEventListener("click", () => {
+  const hols = federalHolidays(year);
+  const now = new Date();
+  const stamp = now.getUTCFullYear() +
+    String(now.getUTCMonth() + 1).padStart(2, "0") +
+    String(now.getUTCDate()).padStart(2, "0") + "T" +
+    String(now.getUTCHours()).padStart(2, "0") +
+    String(now.getUTCMinutes()).padStart(2, "0") +
+    String(now.getUTCSeconds()).padStart(2, "0") + "Z";
+  const lines = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//Local Suite 5//Holiday Calendar//EN",
+    "CALSCALE:GREGORIAN"
+  ];
+  hols.forEach((h, idx) => {
+    const start = h.observed;
+    const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 1);
+    const shifted = !sameDay(h.date, h.observed);
+    const summary = h.name + (shifted ? " (Observed)" : "");
+    lines.push(
+      "BEGIN:VEVENT",
+      `UID:us-fed-${year}-${idx + 1}@local-suite`,
+      `DTSTAMP:${stamp}`,
+      `DTSTART;VALUE=DATE:${ymdBasic(start)}`,
+      `DTEND;VALUE=DATE:${ymdBasic(end)}`,
+      `SUMMARY:${summary.replace(/[,;\\]/g, "\\$&")}`,
+      "END:VEVENT"
+    );
+  });
+  lines.push("END:VCALENDAR");
+  const blob = new Blob([lines.join("\r\n") + "\r\n"], { type: "text/calendar;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `us-federal-holidays-${year}.ics`;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  Suite.ui.toast(`Downloaded ${year} federal holidays .ics`);
+});
+
+/* a11y: announce the year change that re-renders every section */
+Suite.liveRegion(document.getElementById("yearLabel"));
+
+document.getElementById("prevYear").addEventListener("click", () => { year--; render(); });
+document.getElementById("nextYear").addEventListener("click", () => { year++; render(); });
+document.getElementById("thisYear").addEventListener("click", () => { year = new Date().getFullYear(); render(); });
+document.getElementById("yearJump").addEventListener("change", e => {
+  const v = parseInt(e.target.value, 10);
+  if (v >= 1900 && v <= 2199) { year = v; render(); }
+  else e.target.value = year;
+});
+document.addEventListener("keydown", e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (/input|textarea|select/i.test(document.activeElement && document.activeElement.tagName)) return;
+  if (e.key === "ArrowLeft") { year--; render(); }
+  else if (e.key === "ArrowRight") { year++; render(); }
+});
+
+render();
+</script>
+</body>
+</html>

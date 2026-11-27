@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cost-of-Living Tracker · Local Suite 5</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  /* tool accents (3-layer, same pattern as core) */
+  /* a11y (Phase 4): light --core darkened — the small core-CPI figures were 4.1:1 on the card, now 5.1:1 */
+  :root { --core: #9a5f22; --grid: #e9e5db; --pos: #b23b3b; --neg: #3a7d44; }
+  @media (prefers-color-scheme: dark) {
+    :root { --core: #d69a52; --grid: #262a31; --pos: #e0736b; --neg: #7dc487; }
+  }
+  :root[data-theme="light"] { --core: #9a5f22; --grid: #e9e5db; --pos: #b23b3b; --neg: #3a7d44; }
+  :root[data-theme="dark"] { --core: #d69a52; --grid: #262a31; --pos: #e0736b; --neg: #7dc487; }
+
+  .stamp {
+    display: inline-flex; align-items: center; gap: .45rem; margin-top: .45rem;
+    font-size: .78rem; font-weight: 550; color: var(--accent); background: var(--accent-soft);
+    border: 1px solid var(--line); border-radius: var(--radius-pill); padding: .25rem .75rem;
+  }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: .9rem; margin: .4rem 0 1.2rem; }
+  .stat {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-xs); padding: 1rem 1.2rem;
+  }
+  .stat .lbl { font-size: .73rem; font-weight: 650; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+  .stat b { font-size: 2rem; font-weight: 700; display: block; line-height: 1.1; margin-top: .2rem; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+  .stat .sub { font-size: .8rem; color: var(--muted); margin-top: .15rem; font-variant-numeric: tabular-nums; }
+  .stat.headline b { color: var(--accent); }
+  .stat.core b { color: var(--core); }
+
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-xs); padding: 1.15rem 1.25rem; margin-top: 1.1rem;
+    display: block; gap: normal;
+  }
+  .card h2 { font-size: .82rem; font-weight: 650; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin-bottom: .35rem; }
+  .card .note { font-size: .84rem; color: var(--muted); margin-bottom: .75rem; line-height: 1.45; }
+
+  .calc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: .75rem; align-items: end; }
+  .calc-fld label { display: block; font-size: .72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-bottom: .3rem; }
+  .calc-in, .calc-fld select { width: 100%; background: var(--bg); border: 1px solid var(--line); color: var(--ink); border-radius: var(--radius-sm); font: inherit; font-size: .92rem; }
+  .calc-in { display: flex; align-items: center; overflow: hidden; }
+  .calc-in span { padding: 0 .5rem; color: var(--muted); font-size: .88rem; user-select: none; }
+  .calc-in input { flex: 1; width: 100%; border: 0; background: transparent; color: var(--ink); padding: .5rem .55rem; font: inherit; font-variant-numeric: tabular-nums; outline: none; }
+  .calc-fld select { padding: .5rem .6rem; font-variant-numeric: tabular-nums; }
+  .calc-in:focus-within, .calc-fld select:focus { outline: none; border-color: var(--accent); box-shadow: var(--focus-ring); }
+  .calc-out { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .7rem; margin-top: .9rem; padding-top: .85rem; border-top: 1px solid var(--line-subtle); }
+  .c-box { background: var(--surface-muted); border: 1px solid var(--line-subtle); border-radius: var(--radius-md); padding: .6rem .8rem; }
+  .c-box .k { font-size: .7rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .c-box .v { font-size: 1.25rem; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; margin-top: .15rem; }
+  .c-box.hi { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 30%, var(--line)); }
+  .c-box.hi .v { color: var(--accent); }
+
+  .legend { display: flex; gap: 1.2rem; font-size: .82rem; margin: .4rem 0 .2rem; flex-wrap: wrap; }
+  .legend span { display: inline-flex; align-items: center; gap: .4rem; color: var(--muted); }
+  .swatch { width: .85rem; height: .2rem; border-radius: 2px; display: inline-block; }
+  .chartbox { width: 100%; overflow-x: auto; }
+  svg.chart { width: 100%; height: auto; display: block; min-width: 480px; }
+  .spark-row { display: flex; gap: .85rem; flex-wrap: wrap; margin-top: .6rem; }
+  .spark { flex: 1; min-width: 200px; border: 1px solid var(--line); border-radius: var(--radius-md); padding: .8rem 1rem; background: var(--surface-muted); }
+  .spark .k { font-size: .73rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+  .spark .v { font-size: 1.3rem; font-weight: 650; margin: .15rem 0; font-variant-numeric: tabular-nums; }
+  .cats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: .8rem; }
+  .catcard { border: 1px solid var(--line); border-radius: var(--radius-md); padding: .85rem 1rem; background: var(--surface-muted); }
+  .catcard .k { font-size: .82rem; font-weight: 600; color: var(--muted); }
+  .catcard .v { font-size: 1.6rem; font-weight: 700; margin-top: .15rem; font-variant-numeric: tabular-nums; }
+  .up { color: var(--pos); } .down { color: var(--neg); }
+
+  details { margin-top: 1.1rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--card); box-shadow: var(--shadow-xs); }
+  details summary { cursor: pointer; padding: 1rem 1.25rem; font-weight: 600; user-select: none; }
+  details[open] summary { border-bottom: 1px solid var(--line); }
+  .panel { padding: 1.15rem 1.25rem; }
+  .panel label { font-size: .82rem; font-weight: 600; color: var(--muted); display: block; margin-bottom: .35rem; }
+  .panel select, .panel input, .panel textarea {
+    width: 100%; background: var(--bg); border: 1px solid var(--line); color: var(--ink);
+    border-radius: var(--radius-sm); padding: .55rem .7rem; font: inherit; font-size: .9rem;
+  }
+  .panel select:focus, .panel input:focus, .panel textarea:focus { outline: none; border-color: var(--accent); box-shadow: var(--focus-ring); }
+  .panel textarea { min-height: 110px; font-family: var(--font-mono); font-size: .82rem; resize: vertical; }
+  .panel .row { display: flex; gap: .7rem; flex-wrap: wrap; align-items: end; margin-bottom: .8rem; }
+  .panel .row > div { flex: 1; min-width: 150px; }
+  .btn {
+    border: 1px solid var(--accent); border-radius: var(--radius-sm); padding: .55rem 1.05rem; cursor: pointer; font: inherit;
+    font-weight: 600; font-size: .88rem; background: var(--accent); color: var(--bg); display: inline-flex; align-items: center; gap: .35rem;
+  }
+  .btn.ghost { background: var(--card); border: 1px solid var(--line); color: var(--ink); }
+  .btn.ghost:hover { border-color: var(--accent); color: var(--accent); }
+  .btn:hover { filter: brightness(1.04); }
+  .btn-sm { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: var(--radius-sm); padding: .32rem .7rem; font: inherit; font-size: .8rem; font-weight: 550; cursor: pointer; display: inline-flex; align-items: center; gap: .3rem; }
+  .btn-sm:hover { border-color: var(--accent); color: var(--accent); }
+  .msg { font-size: .85rem; margin-top: .6rem; min-height: 1.1rem; }
+  .msg.ok { color: var(--neg); } .msg.err { color: var(--pos); }
+  .tip { color: var(--muted); font-size: .82rem; line-height: 1.45; }
+</style>
+</head>
+<body>
+<div class="tool-shell wrap">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← suite</a>
+      <div class="app-bar-title">
+        <h1>Cost-of-Living Tracker</h1>
+      </div>
+      <div class="app-bar-actions">
+        <button type="button" class="theme-btn icon-btn" id="themeBtn" title="Toggle light/dark theme" aria-label="Toggle light/dark theme">◐</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag">Consumer Price Index at a glance — headline and core inflation year-over-year,
+        plus the categories that hit home. Data is embedded (the BLS API blocks browser requests);
+        update it any time by pasting fresh numbers below.</p>
+      <div style="display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-top:.45rem">
+        <span class="stamp" id="stamp" style="margin-top:0"></span>
+        <button type="button" class="btn-sm" id="copyCpiBtn" title="Copy CPI summary">Copy summary</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="card">
+    <h2>Year-over-year inflation</h2>
+    <p class="note" id="chartNote"></p>
+    <div class="legend">
+      <span><i class="swatch" style="background:var(--accent)"></i> Headline CPI-U</span>
+      <span><i class="swatch" style="background:var(--core)"></i> Core (ex food &amp; energy)</span>
+    </div>
+    <div class="chartbox"><svg class="chart" id="chart" viewBox="0 0 720 300" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Line chart: year-over-year headline and core CPI inflation, last 36 months"></svg></div>
+    <div class="spark-row" id="sparks"></div>
+  </div>
+
+  <div class="card">
+    <h2>Category breakdown</h2>
+    <p class="note" id="catNote"></p>
+    <div class="cats" id="cats"></div>
+  </div>
+
+  <div class="card" id="calcCard">
+    <h2>Purchasing power &amp; cumulative inflation calculator</h2>
+    <p class="note">Compare how prices changed between any two months in the embedded CPI series.</p>
+    <div class="calc-grid">
+      <div class="calc-fld">
+        <label for="cpiAmt">Starting amount</label>
+        <div class="calc-in"><span>$</span><input type="number" id="cpiAmt" value="100" min="0" step="10"></div>
+      </div>
+      <div class="calc-fld">
+        <label for="cpiFrom">From month</label>
+        <select id="cpiFrom"></select>
+      </div>
+      <div class="calc-fld">
+        <label for="cpiTo">To month</label>
+        <select id="cpiTo"></select>
+      </div>
+      <div class="calc-fld">
+        <label for="cpiCat">Index series</label>
+        <select id="cpiCat">
+          <option value="headline">Headline CPI-U</option>
+          <option value="core">Core CPI-U</option>
+          <option value="food">Food</option>
+          <option value="energy">Energy</option>
+          <option value="shelter">Shelter</option>
+        </select>
+      </div>
+    </div>
+    <div class="calc-out" id="cpiCalcOut"></div>
+  </div>
+
+  <details id="updatePanel">
+    <summary>Update the data</summary>
+    <div class="panel">
+      <p class="tip" style="margin-bottom:.9rem">CPI updates once a month. Grab the latest index values from
+        <a href="https://www.bls.gov/cpi/" target="_blank" rel="noopener">bls.gov/cpi</a>
+        (series <b>CUUR0000SA0</b> for headline, <b>CUUR0000SA0L1E</b> for core) and paste rows here —
+        any mix of <code>2026 M06 336.8</code>, <code>2026-06,336.8</code>, or a copied BLS table works.
+        Values are stored on this machine only and merged with the embedded series.</p>
+      <div class="row">
+        <div>
+          <label for="series">These rows are for</label>
+          <select id="series">
+            <option value="headline">Headline CPI-U (CUUR0000SA0)</option>
+            <option value="core">Core CPI-U (CUUR0000SA0L1E)</option>
+            <option value="food">Food (CUUR0000SAF1)</option>
+            <option value="energy">Energy (CUUR0000SA0E)</option>
+            <option value="shelter">Shelter (CUUR0000SAH1)</option>
+          </select>
+        </div>
+      </div>
+      <label for="paste">Paste index values</label>
+      <textarea id="paste" placeholder="2026 M06 336.812&#10;2026 M07 337.9"></textarea>
+      <div class="row" style="margin-top:.8rem">
+        <button type="button" class="btn" id="mergeBtn">Merge &amp; refresh</button>
+        <button type="button" class="btn ghost" id="clearBtn">Clear my updates</button>
+      </div>
+      <div class="msg" id="pasteMsg"></div>
+
+      <hr style="border:none; border-top:1px solid var(--line); margin:1.2rem 0">
+      <p class="tip" style="margin-bottom:.7rem">Optional: if you run a small CORS relay
+        (there's a ready-made template in the suite's <code>relay/worker.js</code>, or configure it in <a href="settings.html#relayCard">Settings</a>), set its base URL
+        and this tool will fetch the live BLS v1 series through it. The relay receives
+        <code>&lt;base&gt;?url=&lt;encoded&nbsp;target&gt;</code> and returns the raw JSON.</p>
+      <div class="row">
+        <div>
+          <label for="relay">Relay base URL</label>
+          <input id="relay" placeholder="https://my-relay.workers.dev">
+        </div>
+        <button type="button" class="btn" id="relayBtn">Fetch live</button>
+      </div>
+      <div class="msg" id="relayMsg"></div>
+    </div>
+  </details>
+
+  <footer class="tool-footer" id="footer">Data: U.S. Bureau of Labor Statistics · Consumer Price Index (CPI-U, not seasonally adjusted).</footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+
+Suite.theme.init();
+document.getElementById("themeBtn").addEventListener("click", () => render());
+
+/* ---------- embedded CPI-U data (not seasonally adjusted, index 1982-84=100) ---------- */
+const BLS = /* @suite:bls */{"asOf":"2026-06","series":{"headline":{"id":"CUUR0000SA0","start":"2021-01","values":[261.582,263.014,264.877,267.054,269.195,271.696,273.003,273.567,274.31,276.589,277.948,278.802,281.148,283.716,287.504,289.109,292.296,296.311,296.276,296.171,296.808,298.012,297.711,296.797,299.17,300.84,301.836,303.363,304.127,305.109,305.691,307.026,307.789,307.671,307.051,306.746,308.417,310.326,312.332,313.548,314.069,314.175,314.54,314.796,315.301,315.664,315.493,315.605,317.671,319.082,319.799,320.795,321.465,322.561,323.048,323.976,324.8,null,324.122,324.054,325.252,326.785,330.213,333.02,335.123,333.952]},"core":{"id":"CUUR0000SA0L1E","start":"2021-01","values":[269.755,270.696,271.713,273.968,275.893,278.218,279.146,279.507,279.884,281.617,282.754,283.908,285.996,288.059,289.305,290.846,292.506,294.68,295.646,297.178,298.442,299.315,299.6,300.113,301.962,304.011,305.476,306.899,308.096,308.91,309.402,310.103,310.817,311.38,311.606,311.907,313.623,315.419,317.088,317.978,318.629,319.003,319.214,320.017,321.109,321.758,321.947,322.007,323.842,325.252,325.933,326.815,327.509,328.364,328.98,329.97,330.804,null,330.425,330.506,331.95,333.242,334.391,335.803,336.846,336.882]},"food":{"id":"CUUR0000SAF1","start":"2021-01","values":[270.938,271.363,271.812,273.09,274.212,276.206,278.127,279.135,281.506,284.205,285.507,286.966,289.772,292.794,295.728,298.711,302.038,305.041,308.532,310.875,313.142,315.323,315.857,316.839,319.136,320.569,320.863,321.566,322.249,322.556,323.523,324.1,324.704,325.731,325.172,325.409,327.327,327.731,328.043,328.678,329.12,329.71,330.561,330.75,332.083,332.678,332.904,333.566,335.517,336.274,337.751,337.747,338.598,339.498,340.036,341.295,342.405,null,341.721,343.795,345.165,346.564,346.796,348.499,349.032,349.731]},"energy":{"id":"CUUR0000SA0E","start":"2021-01","values":[205.273,213.277,225.861,229.116,235.339,240.72,244.8,246.639,248.228,255.338,259.1,256.207,260.653,267.771,298.246,298.469,316.761,340.917,325.407,305.372,297.343,300.359,292.953,274.937,283.33,281.673,279.084,283.352,279.816,283.854,284.828,294.328,296.004,286.754,277.029,269.375,270.42,276.331,285.002,290.76,290.139,286.675,287.868,282.614,275.74,272.807,268.213,267.963,273.045,275.867,275.734,279.888,280.097,284.307,283.395,283.247,283.589,null,279.588,274.131,272.668,277.179,310.28,329.907,346.042,328.95]},"shelter":{"id":"CUUR0000SAH1","start":"2021-01","values":[328.282,329.005,330.122,331.354,332.454,334.222,335.812,336.284,337.451,338.671,339.997,341.241,342.604,344.607,346.618,348.389,350.58,352.967,354.935,357.264,359.704,362.093,364.195,366.868,369.585,372.51,374.971,376.636,378.776,380.594,382.226,383.221,385.433,386.435,387.892,389.433,391.896,393.906,396.174,397.539,399.274,400.234,401.545,403.257,404.133,405.287,406.25,407.242,409.153,410.635,411.99,413.389,414.689,415.455,416.271,417.902,418.598,null,418.593,420.134,421.526,422.776,424.45,427.049,428.677,429.062]}}}/* /@suite:bls */;
+
+const CAT_DEFS = [
+  { name: "food",    label: "Food" },
+  { name: "energy",  label: "Energy" },
+  { name: "shelter", label: "Shelter" }
+];
+
+/* ---------- build a month->value map from embedded + user overrides ---------- */
+function ymAdd(startYm, i){
+  const [y, m] = startYm.split("-").map(Number);
+  const t = (y * 12 + (m - 1)) + i;
+  return (Math.floor(t / 12)) + "-" + String(t % 12 + 1).padStart(2, "0");
+}
+function embMap(name){
+  const s = BLS.series[name], map = {};
+  for (let i = 0; i < s.values.length; i++){
+    if (s.values[i] != null) map[ymAdd(s.start, i)] = s.values[i];
+  }
+  return map;
+}
+function userOverrides(){
+  const v = Suite.store.get("suite.data.cpi");
+  return (v && typeof v === "object") ? v : {};
+}
+function seriesMap(name){
+  const m = embMap(name), ov = userOverrides()[name] || {};
+  for (const ym in ov) m[ym] = ov[ym];
+  return m;
+}
+function sortedYms(map){ return Object.keys(map).sort(); }
+
+/* ---------- YoY computation ---------- */
+function yoySeries(name){
+  const map = seriesMap(name), yms = sortedYms(map), out = [];
+  for (const ym of yms){
+    const [y, mo] = ym.split("-"); const prev = (Number(y) - 1) + "-" + mo;
+    if (map[prev] != null && map[ym] != null) out.push({ ym, v: (map[ym] / map[prev] - 1) * 100 });
+  }
+  return out;
+}
+function fmtMonth(ym){
+  const [y, m] = ym.split("-").map(Number);
+  return new Date(y, m - 1, 1).toLocaleDateString("en-US", { month: "short", year: "numeric" });
+}
+function fmtLongMonth(ym){
+  const [y, m] = ym.split("-").map(Number);
+  return new Date(y, m - 1, 1).toLocaleDateString("en-US", { month: "long", year: "numeric" });
+}
+
+document.getElementById("stamp").textContent =
+  "Data: " + fmtLongMonth(BLS.asOf) + " · refreshed monthly at build time";
+
+/* ---------- SVG chart ---------- */
+function css(v){ return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
+const esc = Suite.esc;
+
+function drawChart(){
+  const H = yoySeries("headline"), C = yoySeries("core");
+  const svg = document.getElementById("chart");
+  const W = 720, Ht = 300, padL = 44, padR = 14, padT = 16, padB = 40;
+  const win = 36;
+  const hd = H.slice(-win), cr = C.slice(-win);
+  const labels = hd.map(p => p.ym);
+  const all = [...hd.map(p => p.v), ...cr.map(p => p.v)];
+  let lo = Math.min(0, ...all), hi = Math.max(...all);
+  lo = Math.floor(lo) - .5; hi = Math.ceil(hi) + .5;
+  const n = Math.max(hd.length, cr.length);
+  const x = i => padL + (n <= 1 ? 0 : i / (n - 1)) * (W - padL - padR);
+  const y = v => padT + (1 - (v - lo) / (hi - lo)) * (Ht - padT - padB);
+  const line = (pts) => pts.map((p, i) => (i ? "L" : "M") + x(i).toFixed(1) + " " + y(p.v).toFixed(1)).join(" ");
+  const gridC = css("--grid"), muted = css("--muted"), accent = css("--accent"), core = css("--core");
+  let g = "";
+  const step = (hi - lo) > 8 ? 2 : 1;
+  for (let v = Math.ceil(lo); v <= hi; v += step){
+    const yy = y(v).toFixed(1);
+    g += `<line x1="${padL}" y1="${yy}" x2="${W - padR}" y2="${yy}" stroke="${gridC}" stroke-width="1"/>`;
+    g += `<text x="${padL - 6}" y="${(+yy + 3).toFixed(1)}" text-anchor="end" font-size="10" fill="${muted}">${v}%</text>`;
+  }
+  for (let i = 0; i < labels.length; i += 6){
+    g += `<text x="${x(i).toFixed(1)}" y="${Ht - padB + 16}" text-anchor="middle" font-size="10" fill="${muted}">${esc(fmtMonth(labels[i]))}</text>`;
+  }
+  const lastLbl = labels.length ? labels[labels.length - 1] : "";
+  if (lastLbl) g += `<text x="${x(labels.length - 1).toFixed(1)}" y="${Ht - padB + 16}" text-anchor="end" font-size="10" fill="${muted}">${esc(fmtMonth(lastLbl))}</text>`;
+  g += `<path d="${line(cr)}" fill="none" stroke="${core}" stroke-width="2"/>`;
+  g += `<path d="${line(hd)}" fill="none" stroke="${accent}" stroke-width="2.4"/>`;
+  if (hd.length) g += `<circle cx="${x(hd.length - 1).toFixed(1)}" cy="${y(hd[hd.length - 1].v).toFixed(1)}" r="3.2" fill="${accent}"/>`;
+  if (cr.length) g += `<circle cx="${x(cr.length - 1).toFixed(1)}" cy="${y(cr[cr.length - 1].v).toFixed(1)}" r="3.2" fill="${core}"/>`;
+  svg.setAttribute("viewBox", `0 0 ${W} ${Ht}`);
+  svg.innerHTML = g;
+}
+
+function sparkline(pts, color){
+  if (!pts.length) return "";
+  const W = 200, H = 44, pad = 3;
+  const vals = pts.map(p => p.v), lo = Math.min(...vals), hi = Math.max(...vals), rng = hi - lo || 1;
+  const x = i => pad + (pts.length <= 1 ? 0 : i / (pts.length - 1)) * (W - 2 * pad);
+  const y = v => pad + (1 - (v - lo) / rng) * (H - 2 * pad);
+  const d = pts.map((p, i) => (i ? "L" : "M") + x(i).toFixed(1) + " " + y(p.v).toFixed(1)).join(" ");
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="44" preserveAspectRatio="none" aria-hidden="true">
+    <path d="${d}" fill="none" stroke="${color}" stroke-width="2"/>
+    <circle cx="${x(pts.length - 1).toFixed(1)}" cy="${y(pts[pts.length - 1].v).toFixed(1)}" r="2.6" fill="${color}"/></svg>`;
+}
+
+function syncCalcSelects(){
+  const cat = document.getElementById("cpiCat").value || "headline";
+  const map = seriesMap(cat);
+  const yms = sortedYms(map);
+  const fromEl = document.getElementById("cpiFrom");
+  const toEl = document.getElementById("cpiTo");
+  const prevFrom = fromEl.value, prevTo = toEl.value;
+  const opts = yms.map(ym => `<option value="${esc(ym)}">${esc(fmtMonth(ym))}</option>`).join("");
+  fromEl.innerHTML = opts;
+  toEl.innerHTML = opts;
+  fromEl.value = (prevFrom && map[prevFrom] != null) ? prevFrom : (yms[0] || "");
+  toEl.value = (prevTo && map[prevTo] != null) ? prevTo : (yms[yms.length - 1] || "");
+}
+
+function renderCalc(){
+  const cat = document.getElementById("cpiCat").value || "headline";
+  const map = seriesMap(cat);
+  const fromYm = document.getElementById("cpiFrom").value;
+  const toYm = document.getElementById("cpiTo").value;
+  const amt = Math.max(0, parseFloat(document.getElementById("cpiAmt").value) || 0);
+  const vFrom = map[fromYm], vTo = map[toYm];
+  const outEl = document.getElementById("cpiCalcOut");
+  if (vFrom == null || vTo == null || vFrom <= 0){ outEl.innerHTML = ""; return; }
+  const adj = amt * (vTo / vFrom);
+  const cumPct = (vTo / vFrom - 1) * 100;
+  const [y1, m1] = fromYm.split("-").map(Number);
+  const [y2, m2] = toYm.split("-").map(Number);
+  const mos = (y2 - y1) * 12 + (m2 - m1);
+  const yrs = Math.abs(mos) / 12;
+  const ann = yrs >= 1 ? (Math.pow(vTo / vFrom, 1 / (mos / 12)) - 1) * 100 : null;
+  const fmt$2 = n => "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const calcHtml = `
+    <div class="c-box hi">
+      <div class="k">Equivalent in ${esc(fmtMonth(toYm))}</div>
+      <div class="v">${esc(fmt$2(adj))}</div>
+    </div>
+    <div class="c-box">
+      <div class="k">Cumulative change</div>
+      <div class="v">${esc((cumPct >= 0 ? "+" : "") + cumPct.toFixed(1) + "%")}</div>
+    </div>
+    <div class="c-box">
+      <div class="k">Annualized rate</div>
+      <div class="v">${esc(ann != null && isFinite(ann) ? (ann >= 0 ? "+" : "") + ann.toFixed(1) + "% / yr" : "—")}</div>
+    </div>
+    <div class="c-box">
+      <div class="k">Index (${esc(fmtMonth(fromYm))} → ${esc(fmtMonth(toYm))})</div>
+      <div class="v" style="font-size:1.05rem">${esc(vFrom.toFixed(1))} → ${esc(vTo.toFixed(1))}</div>
+    </div>`;
+  outEl.innerHTML = calcHtml;
+}
+
+["cpiAmt", "cpiFrom", "cpiTo"].forEach(id => document.getElementById(id).addEventListener("input", renderCalc));
+document.getElementById("cpiCat").addEventListener("change", () => { syncCalcSelects(); renderCalc(); });
+
+function render(){
+  const H = yoySeries("headline"), C = yoySeries("core");
+  const lastH = H[H.length - 1], lastC = C[C.length - 1];
+  const statsEl = document.getElementById("stats");
+  const fmt = v => (v >= 0 ? "+" : "") + v.toFixed(1) + "%";
+  const statsHtml = `
+    <div class="stat headline"><div class="lbl">Headline inflation</div>
+      <b>${lastH ? esc(fmt(lastH.v)) : "—"}</b><div class="sub">${lastH ? esc(fmtMonth(lastH.ym)) + " · year-over-year" : ""}</div></div>
+    <div class="stat core"><div class="lbl">Core inflation</div>
+      <b>${lastC ? esc(fmt(lastC.v)) : "—"}</b><div class="sub">${lastC ? esc(fmtMonth(lastC.ym)) + " · ex food & energy" : ""}</div></div>`;
+  statsEl.innerHTML = statsHtml;
+  document.getElementById("chartNote").textContent =
+    `Last 36 months of year-over-year change. ${lastH ? "Latest embedded reading: " + fmtMonth(lastH.ym) + "." : ""}`;
+  drawChart();
+  const sEl = document.getElementById("sparks");
+  const s1 = H.slice(-24), s2 = C.slice(-24);
+  const sparksHtml = `
+    <div class="spark"><div class="k">Headline · 24-mo trend</div>
+      <div class="v" style="color:var(--accent)">${lastH ? esc(fmt(lastH.v)) : "—"}</div>${sparkline(s1, css("--accent"))}</div>
+    <div class="spark"><div class="k">Core · 24-mo trend</div>
+      <div class="v" style="color:var(--core)">${lastC ? esc(fmt(lastC.v)) : "—"}</div>${sparkline(s2, css("--core"))}</div>`;
+  sEl.innerHTML = sparksHtml;
+  const cats = CAT_DEFS.map(c => {
+    const Y = yoySeries(c.name), last = Y[Y.length - 1];
+    return { k: c.label, v: last ? last.v : null, vintage: last ? fmtMonth(last.ym) : "" };
+  });
+  document.getElementById("catNote").textContent =
+    "Latest year-over-year change by category (embedded, " + fmtMonth(BLS.asOf) + " vintage). Energy is the volatile one.";
+  const catsHtml = cats.map(c => `
+    <div class="catcard"><div class="k">${esc(c.k)}</div>
+      <div class="v ${c.v != null && c.v >= 0 ? "up" : "down"}">${c.v != null ? esc((c.v >= 0 ? "+" : "") + c.v.toFixed(1)) + "%" : "—"}</div>
+      <div class="k" style="font-size:.72rem">${esc(c.vintage)}</div></div>`).join("");
+  document.getElementById("cats").innerHTML = catsHtml;
+  syncCalcSelects();
+  renderCalc();
+}
+
+document.getElementById("copyCpiBtn").addEventListener("click", async () => {
+  const H = yoySeries("headline"), C = yoySeries("core");
+  const lastH = H[H.length - 1], lastC = C[C.length - 1];
+  const fmt = v => (v >= 0 ? "+" : "") + v.toFixed(1) + "%";
+  const catTxt = CAT_DEFS.map(c => {
+    const Y = yoySeries(c.name), last = Y[Y.length - 1];
+    return `${c.label}: ${last ? fmt(last.v) : "—"}`;
+  }).join(" | ");
+  const txt = `CPI-U YoY (${lastH ? fmtMonth(lastH.ym) : BLS.asOf}): Headline ${lastH ? fmt(lastH.v) : "—"} | Core ${lastC ? fmt(lastC.v) : "—"} | ${catTxt}`;
+  try {
+    await navigator.clipboard.writeText(txt);
+    Suite.ui.toast("CPI summary copied");
+  } catch (_) {
+    Suite.ui.toast("Could not copy CPI summary");
+  }
+});
+
+/* ---------- paste parsing ---------- */
+const MONTHS = { jan:1, feb:2, mar:3, apr:4, may:5, jun:6, jul:7, aug:8, sep:9, oct:10, nov:11, dec:12 };
+function parsePaste(text){
+  const out = {}; let count = 0;
+  for (let raw of text.split(/\r?\n/)){
+    const l = raw.trim(); if (!l) continue;
+    let ym = null, val = null;
+    let m;
+    if (m = l.match(/\b(20\d{2})[-\/](\d{1,2})\b/)){ ym = m[1] + "-" + String(+m[2]).padStart(2, "0"); }
+    else if (m = l.match(/\b(20\d{2})\D+M(\d{1,2})\b/i)){ ym = m[1] + "-" + String(+m[2]).padStart(2, "0"); }
+    else if (m = l.match(/\b(20\d{2})\b/)){
+      const yy = m[1];
+      const mm = l.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i);
+      if (mm) ym = yy + "-" + String(MONTHS[mm[1].toLowerCase()]).padStart(2, "0");
+    }
+    const nums = l.match(/-?\d+(?:\.\d+)?/g) || [];
+    for (let i = nums.length - 1; i >= 0; i--){ const f = parseFloat(nums[i]); if (f >= 50 && f < 2000){ val = f; break; } }
+    if (ym && val != null){ out[ym] = val; count++; }
+  }
+  return { out, count };
+}
+function saveOverrides(series, rows){
+  const all = userOverrides();
+  all[series] = Object.assign(all[series] || {}, rows);
+  Suite.store.set("suite.data.cpi", all);
+}
+
+const pasteMsg = Suite.liveRegion(document.getElementById("pasteMsg"));
+document.getElementById("mergeBtn").addEventListener("click", () => {
+  const series = document.getElementById("series").value;
+  const { out, count } = parsePaste(document.getElementById("paste").value);
+  if (!count){ pasteMsg.className = "msg err"; pasteMsg.textContent = "Couldn't find any year-month + value rows. Try lines like “2026 M07 337.9”."; return; }
+  saveOverrides(series, out);
+  pasteMsg.className = "msg ok"; pasteMsg.textContent = `Merged ${count} month${count > 1 ? "s" : ""} into ${series} CPI.`;
+  document.getElementById("paste").value = "";
+  render();
+});
+document.getElementById("clearBtn").addEventListener("click", () => {
+  Suite.store.remove("suite.data.cpi");
+  pasteMsg.className = "msg ok"; pasteMsg.textContent = "Your updates were cleared. Showing embedded data only.";
+  render();
+});
+
+/* ---------- optional live fetch through a personal relay (Suite.relay) ---------- */
+const relayInput = document.getElementById("relay");
+const relayMsg = Suite.liveRegion(document.getElementById("relayMsg"));
+function normalizeRelayBase(s){
+  return s.trim().replace(/[?&]url=$/, "").replace(/\/$/, "");
+}
+function savedRelayBase(){
+  const v = Suite.store.get("suite.relay.url");
+  if (typeof v === "string" && v.trim()) return v.trim();
+  const legacy = Suite.store.get("suite.relay");
+  if (typeof legacy === "string" && legacy.trim()) return normalizeRelayBase(legacy);
+  return "";
+}
+relayInput.value = savedRelayBase();
+
+async function fetchLive(){
+  const base = normalizeRelayBase(relayInput.value);
+  if (!base){ relayMsg.className = "msg err"; relayMsg.textContent = "Enter a relay base URL first."; return; }
+  Suite.store.set("suite.relay.url", base);
+  relayMsg.className = "msg"; relayMsg.textContent = "Fetching live BLS series…";
+  const targets = { headline: BLS.series.headline.id, core: BLS.series.core.id };
+  let merged = 0;
+  try {
+    for (const s in targets){
+      const url = Suite.relay(`https://api.bls.gov/publicAPI/v1/timeseries/data/${targets[s]}`);
+      const r = await Suite.fetchJSON(url, { accept: "application/json" });
+      const rows = (((r.v.Results || {}).series || [])[0] || {}).data || [];
+      const o = {};
+      for (const row of rows){
+        if (String(row.period).startsWith("M") && +row.period.slice(1) <= 12){
+          const ym = row.year + "-" + String(+row.period.slice(1)).padStart(2, "0");
+          if (row.value !== "-") o[ym] = parseFloat(row.value);
+        }
+      }
+      if (Object.keys(o).length){ saveOverrides(s, o); merged += Object.keys(o).length; }
+    }
+    relayMsg.className = "msg ok"; relayMsg.textContent = `Live fetch merged ${merged} data points.`;
+    render();
+  } catch(e){
+    relayMsg.className = "msg err";
+    relayMsg.textContent = "Relay fetch failed: " + (e.message || e) + ". Check the relay URL and that it forwards to api.bls.gov.";
+  }
+}
+document.getElementById("relayBtn").addEventListener("click", fetchLive);
+relayInput.addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); fetchLive(); } });
+
+Suite.liveRegion(document.getElementById("stats"));
+render();
+</script>
+</body>
+</html>

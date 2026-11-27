@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Election &amp; Voting Info · Local Suite 5</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  /* tool accents: deadline-warning palette (3-layer, same pattern as core) */
+  :root { --warn: #8a5a1e; --warn-soft: #f0e2ce; }
+  @media (prefers-color-scheme: dark) {
+    :root { --warn: #d9a05a; --warn-soft: #33291a; }
+  }
+  :root[data-theme="light"] { --warn: #8a5a1e; --warn-soft: #f0e2ce; }
+  :root[data-theme="dark"] { --warn: #d9a05a; --warn-soft: #33291a; }
+
+  .tool-shell.wrap {
+    max-width: 1040px;
+  }
+
+  .countdown {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: var(--space-5) var(--space-6);
+    box-shadow: var(--shadow-xs);
+    margin: var(--space-4) 0;
+    display: flex;
+    gap: var(--space-5);
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+  .countdown-lead {
+    display: flex;
+    align-items: center;
+    gap: var(--space-5);
+    flex-wrap: wrap;
+    flex: 1 1 320px;
+    min-width: 0;
+  }
+  .countdown-num {
+    min-width: 5.5rem;
+    padding-right: var(--space-4);
+    border-right: 1px solid var(--border-subtle);
+  }
+  .countdown .big {
+    font-size: clamp(2.1rem, 4.5vw, 2.75rem);
+    font-weight: 750;
+    color: var(--accent-text);
+    line-height: 1.05;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.025em;
+  }
+  .countdown .lbl {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-top: 0.2rem;
+  }
+  .countdown-body {
+    flex: 1 1 240px;
+    min-width: 0;
+  }
+  .countdown-title {
+    font-size: var(--text-lg);
+    font-weight: 650;
+    color: var(--text-primary);
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    flex-wrap: wrap;
+  }
+  .countdown .sub {
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+    margin-top: 0.25rem;
+    line-height: 1.5;
+  }
+  .countdown-next {
+    display: inline-block;
+    margin-top: var(--space-2);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-full);
+    padding: 0.16rem 0.6rem;
+  }
+  .countdown-actions {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  @media (max-width: 640px) {
+    .countdown {
+      padding: var(--space-4);
+      gap: var(--space-3);
+    }
+    .countdown-num {
+      border-right: none;
+      padding-right: 0;
+    }
+  }
+
+  .banner {
+    background: var(--warn-soft);
+    border: 1px solid color-mix(in srgb, var(--warn) 42%, transparent);
+    border-left: 4px solid var(--warn);
+    border-radius: var(--radius-md);
+    padding: var(--space-3) var(--space-4);
+    font-size: var(--text-sm);
+    line-height: 1.55;
+    color: var(--text-primary);
+    margin-bottom: var(--space-5);
+  }
+  .banner strong {
+    color: var(--warn);
+    font-weight: 650;
+  }
+
+  .picker {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: var(--space-3) var(--space-4);
+    box-shadow: var(--shadow-xs);
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: var(--space-4);
+  }
+  .picker label {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  #stateSelect {
+    width: auto;
+    min-width: 190px;
+    flex: 0 1 230px;
+    background: var(--bg-canvas);
+  }
+  .picker-search-wrap {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-left: auto;
+    flex: 1 1 240px;
+    justify-content: flex-end;
+    min-width: 0;
+  }
+  #search {
+    width: auto;
+    flex: 1 1 200px;
+    max-width: 300px;
+    box-shadow: none;
+    padding: 0.5rem 0.75rem;
+    font-size: var(--text-sm);
+    background: var(--bg-canvas);
+  }
+  .match-count {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  @media (max-width: 640px) {
+    #stateSelect {
+      flex: 1 1 100%;
+    }
+    .picker-search-wrap {
+      flex: 1 1 100%;
+      margin-left: 0;
+      justify-content: stretch;
+    }
+    #search {
+      max-width: none;
+    }
+  }
+
+  .pinned {
+    background: var(--bg-elevated);
+    border: 1.5px solid var(--accent);
+    border-radius: var(--radius-lg);
+    padding: var(--space-5);
+    box-shadow: var(--shadow-sm);
+    margin-bottom: var(--space-5);
+  }
+  .pinned-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    flex-wrap: wrap;
+  }
+  .pinned h2 {
+    font-size: var(--text-xl);
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    letter-spacing: -0.015em;
+  }
+  .pinned .pin-ic {
+    color: var(--accent-text);
+  }
+  .pinned-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    flex-wrap: wrap;
+  }
+  .pinned-desc {
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+    margin-top: var(--space-1);
+  }
+  .pinned .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: var(--space-3);
+  }
+  .btnlink {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    text-decoration: none;
+    border: 1px solid var(--accent-border);
+    background: var(--accent-subtle);
+    color: var(--accent-text);
+    border-radius: var(--radius-sm);
+    padding: 0.5rem 0.9rem;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    transition: border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+  }
+  .btnlink:hover {
+    border-color: var(--accent);
+    text-decoration: none;
+  }
+  .btnlink.plain {
+    background: var(--bg-subtle);
+    border-color: var(--border-default);
+    color: var(--text-primary);
+    font-weight: 500;
+  }
+  .btnlink.plain:hover {
+    border-color: var(--accent);
+    color: var(--accent-text);
+  }
+  .pinned .fine {
+    color: var(--text-muted);
+    font-size: var(--text-xs);
+    margin-top: var(--space-3);
+    line-height: 1.5;
+  }
+
+  .national {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: var(--space-4);
+    margin: var(--space-5) 0;
+  }
+  .ncard {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: var(--space-4) var(--space-5);
+    box-shadow: var(--shadow-xs);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+  .ncard h3 {
+    font-size: var(--text-base);
+    font-weight: 650;
+    margin-bottom: 0.25rem;
+    color: var(--text-primary);
+  }
+  .ncard p {
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+    line-height: 1.5;
+  }
+  .ncard .btnlink {
+    align-self: flex-start;
+  }
+
+  .dir-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-2);
+    flex-wrap: wrap;
+    margin: var(--space-6) 0 var(--space-1);
+  }
+  section h2.sec {
+    font-size: var(--text-lg);
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    margin: 0;
+  }
+  .note {
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+    margin-bottom: var(--space-3);
+  }
+  .table-scroll {
+    position: relative;
+    overflow-x: auto;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-xs);
+    background: var(--bg-elevated);
+  }
+  @media (max-width: 640px) {
+    th, td {
+      padding: 0.48rem 0.5rem;
+      font-size: 0.82rem;
+    }
+    td.st {
+      white-space: normal;
+      max-width: 125px;
+    }
+    .office-links {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.15rem;
+    }
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    background: var(--bg-elevated);
+    font-size: var(--text-sm);
+  }
+  th, td {
+    text-align: left;
+    padding: 0.62rem 0.9rem;
+    border-bottom: 1px solid var(--border-subtle);
+    vertical-align: middle;
+  }
+  th {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    font-weight: 600;
+    background: var(--bg-subtle);
+  }
+  tr:last-child td {
+    border-bottom: none;
+  }
+  tbody tr:hover td {
+    background: color-mix(in srgb, var(--bg-subtle) 60%, transparent);
+  }
+  td.st {
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--text-primary);
+  }
+  td.st .st-abbr {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+    font-weight: 500;
+    margin-left: 0.35rem;
+  }
+  tr.hl td {
+    background: var(--accent-subtle);
+  }
+  .office-links {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+  }
+  .office-sublink {
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+  }
+  .pinbtn {
+    border: 1px solid var(--border-default);
+    background: var(--bg-elevated);
+    color: var(--text-secondary);
+    border-radius: var(--radius-sm);
+    padding: 0.25rem 0.62rem;
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    transition: border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+  }
+  .pinbtn:hover {
+    border-color: var(--accent);
+    color: var(--accent-text);
+  }
+  .pinbtn.is-pinned {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+  }
+  td.act-col {
+    text-align: right;
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+<div class="tool-shell tool-shell--wide wrap">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← suite</a>
+      <div class="app-bar-title">
+        <span class="dot ok" aria-hidden="true"></span>
+        <h1>Election &amp; Voting Info</h1>
+      </div>
+      <div class="app-bar-actions">
+        <button type="button" class="theme-btn icon-btn" id="themeBtn" title="Toggle light/dark theme" aria-label="Toggle light/dark theme">◐</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag">Official election-office links for all 50 states and D.C., national voting resources, and a
+        countdown to the next federal election. This is a curated directory — always confirm dates and rules with
+        your own state's election office.</p>
+      <span class="badge badge-ok"><span class="dot ok" aria-hidden="true"></span>Offline · 51 jurisdictions</span>
+    </div>
+  </header>
+
+  <div class="countdown" id="countdown"></div>
+
+  <div class="banner">
+    <strong>Registration deadlines vary.</strong> Most states cut off voter registration
+    <strong>15–30 days before an election</strong>; a number of states offer same-day or Election-Day
+    registration, and North Dakota has no registration at all. Deadlines and rules change every cycle —
+    treat the guidance here as a starting point and verify with your state's official office below.
+  </div>
+
+  <div class="picker">
+    <label for="stateSelect">Your state:</label>
+    <select id="stateSelect"><option value="">— choose —</option></select>
+    <div class="picker-search-wrap">
+      <input class="search" id="search" type="search" placeholder="Filter states or postal codes…" aria-label="Filter the state table" autocomplete="off">
+      <button type="button" class="btn btn-sm btn-ghost" id="clearSearchBtn" hidden>Clear</button>
+      <span class="match-count" id="matchCount" aria-live="polite">51 shown</span>
+    </div>
+  </div>
+
+  <div id="pinned"></div>
+
+  <div class="national">
+    <div class="ncard">
+      <div>
+        <h3>vote.gov</h3>
+        <p>The U.S. government's official portal: register to vote and get directed to your state's process.</p>
+      </div>
+      <a class="btnlink" href="https://vote.gov/" target="_blank" rel="noopener">Open vote.gov →</a>
+    </div>
+    <div class="ncard">
+      <div>
+        <h3>U.S. Election Assistance Commission</h3>
+        <p>Nonpartisan federal resource on registering, voting options, and how elections are run (eac.gov).</p>
+      </div>
+      <a class="btnlink" href="https://www.eac.gov/voters" target="_blank" rel="noopener">Voter resources →</a>
+    </div>
+    <div class="ncard">
+      <div>
+        <h3>Can I Vote (NASS)</h3>
+        <p>Nonpartisan lookup from the National Association of Secretaries of State for status and polling places.</p>
+      </div>
+      <a class="btnlink" href="https://www.canivote.org/" target="_blank" rel="noopener">canivote.org →</a>
+    </div>
+  </div>
+
+  <section>
+    <div class="dir-head">
+      <h2 class="sec">All states &amp; D.C. — official election offices</h2>
+    </div>
+    <p class="note">Each link goes to the state's own government elections division, where you can register,
+      check your status, find your polling place, and see exact deadlines. Pick your state above to pin it to the top.</p>
+    <div class="table-scroll">
+      <table id="stateTable">
+        <thead><tr><th>State</th><th>Official election office</th><th class="act-col">Pin</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>No network — this is a static, offline directory of official links. Compiled for convenience;
+    it is not an election authority. Always confirm registration deadlines, ballot contents, and polling
+    locations with your state or local election office.</footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+
+Suite.theme.init();
+Suite.location.watch();
+
+const esc = Suite.esc;
+
+/* ---------- state election offices (official .gov sites) ----------
+   Curated content — survives migration verbatim; refreshed each election cycle, not here. */
+const STATES = [
+  ["AL","Alabama","https://www.sos.alabama.gov/alabama-votes"],
+  ["AK","Alaska","https://www.elections.alaska.gov/"],
+  ["AZ","Arizona","https://azsos.gov/elections"],
+  ["AR","Arkansas","https://www.sos.arkansas.gov/elections"],
+  ["CA","California","https://www.sos.ca.gov/elections"],
+  ["CO","Colorado","https://www.coloradosos.gov/pubs/elections/main.html"],
+  ["CT","Connecticut","https://portal.ct.gov/sots/election-services/voter-information/voter-faqs"],
+  ["DE","Delaware","https://elections.delaware.gov/"],
+  ["DC","District of Columbia","https://www.dcboe.org/"],
+  ["FL","Florida","https://dos.fl.gov/elections/"],
+  ["GA","Georgia","https://sos.ga.gov/elections-division-georgia-secretary-states-office"],
+  ["HI","Hawaii","https://elections.hawaii.gov/"],
+  ["ID","Idaho","https://sos.idaho.gov/elections/"],
+  ["IL","Illinois","https://www.elections.il.gov/"],
+  ["IN","Indiana","https://www.in.gov/sos/elections/"],
+  ["IA","Iowa","https://sos.iowa.gov/elections/voterinformation/index.html"],
+  ["KS","Kansas","https://sos.ks.gov/elections/elections.html"],
+  ["KY","Kentucky","https://www.elect.ky.gov/"],
+  ["LA","Louisiana","https://www.sos.la.gov/ElectionsAndVoting"],
+  ["ME","Maine","https://www.maine.gov/sos/cec/elec/"],
+  ["MD","Maryland","https://elections.maryland.gov/"],
+  ["MA","Massachusetts","https://www.sec.state.ma.us/divisions/elections/elections-and-voting.htm"],
+  ["MI","Michigan","https://www.michigan.gov/sos/elections"],
+  ["MN","Minnesota","https://www.sos.mn.gov/elections-voting/"],
+  ["MS","Mississippi","https://www.sos.ms.gov/elections-voting"],
+  ["MO","Missouri","https://www.sos.mo.gov/elections"],
+  ["MT","Montana","https://sosmt.gov/elections/"],
+  ["NE","Nebraska","https://sos.nebraska.gov/elections"],
+  ["NV","Nevada","https://www.nvsos.gov/sos/elections"],
+  ["NH","New Hampshire","https://www.sos.nh.gov/elections"],
+  ["NJ","New Jersey","https://www.nj.gov/state/elections/index.shtml"],
+  ["NM","New Mexico","https://www.sos.nm.gov/voting-and-elections/"],
+  ["NY","New York","https://elections.ny.gov/"],
+  ["NC","North Carolina","https://www.ncsbe.gov/"],
+  ["ND","North Dakota","https://www.vote.nd.gov/"],
+  ["OH","Ohio","https://www.ohiosos.gov/elections/"],
+  ["OK","Oklahoma","https://oklahoma.gov/elections.html"],
+  ["OR","Oregon","https://sos.oregon.gov/voting-elections/Pages/default.aspx"],
+  ["PA","Pennsylvania","https://www.vote.pa.gov/"],
+  ["RI","Rhode Island","https://elections.ri.gov/"],
+  ["SC","South Carolina","https://scvotes.gov/"],
+  ["SD","South Dakota","https://sdsos.gov/elections-voting/"],
+  ["TN","Tennessee","https://sos.tn.gov/elections"],
+  ["TX","Texas","https://www.sos.state.tx.us/elections/"],
+  ["UT","Utah","https://vote.utah.gov/"],
+  ["VT","Vermont","https://sos.vermont.gov/elections/"],
+  ["VA","Virginia","https://www.elections.virginia.gov/"],
+  ["WA","Washington","https://www.sos.wa.gov/elections/"],
+  ["WV","West Virginia","https://sos.wv.gov/elections/"],
+  ["WI","Wisconsin","https://elections.wi.gov/"],
+  ["WY","Wyoming","https://sos.wyo.gov/elections/"],
+];
+
+function hostOf(u) { try { return new URL(u).host.replace(/^www\./, ""); } catch (e) { return u; } }
+
+async function copyText(text, label) {
+  try {
+    await navigator.clipboard.writeText(text);
+    Suite.ui.toast(label || "Copied to clipboard");
+  } catch (e) {
+    Suite.ui.toast("Clipboard unavailable in this context", { kind: "warn" });
+  }
+}
+
+/* ---------- next federal election countdown ---------- */
+function upcomingElections(count = 2) {
+  // Federal general elections: Tue after first Mon of Nov, even years.
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  let y = now.getFullYear();
+  if (y % 2 === 1) y += 1; // next even year
+  const list = [];
+  for (let yr = y; list.length < count && yr <= y + 8; yr += 2) {
+    const firstMon = (() => { const d = new Date(yr, 10, 1); return new Date(yr, 10, 1 + ((1 - d.getDay() + 7) % 7)); })();
+    const elDay = new Date(firstMon.getTime() + 86400000); // Tuesday after
+    if (elDay >= today) {
+      const kind = (yr % 4 === 0) ? "Presidential general election" : "Midterm general election";
+      list.push({ date: elDay, kind, year: yr });
+    }
+  }
+  return list;
+}
+
+function nextElection() {
+  return upcomingElections(1)[0] || null;
+}
+
+function renderCountdown() {
+  const el = document.getElementById("countdown");
+  const upcoming = upcomingElections(2);
+  const e = upcoming[0];
+  if (!e) { el.style.display = "none"; return; }
+  const following = upcoming[1];
+  const days = Math.round((new Date(e.date.getFullYear(), e.date.getMonth(), e.date.getDate()) - new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate())) / 86400000);
+  const dfmt = e.date.toLocaleDateString(undefined, { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+  const nextCycleTxt = following
+    ? "Following federal cycle: " + following.year + " " + following.kind + " (" +
+      following.date.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) + ")"
+    : "";
+  el.innerHTML = `
+    <div class="countdown-lead">
+      <div class="countdown-num">
+        <div class="big">${days === 0 ? "Today" : days}</div>
+        <div class="lbl">${days === 0 ? "is Election Day" : days === 1 ? "day to Election Day" : "days to Election Day"}</div>
+      </div>
+      <div class="countdown-body">
+        <div class="countdown-title">${esc(e.kind)}</div>
+        <div class="sub">${dfmt} · polls set by your state<br>
+        Primaries and local elections happen on other dates — check your state office for those.</div>
+        ${following ? `<div class="countdown-next">${esc(nextCycleTxt)}</div>` : ""}
+      </div>
+    </div>
+    <div class="countdown-actions">
+      <button type="button" class="btn btn-sm btn-ghost" id="copyElectionBtn" title="Copy election date and summary">Copy date</button>
+    </div>`;
+  const copyBtn = document.getElementById("copyElectionBtn");
+  if (copyBtn) {
+    copyBtn.addEventListener("click", () => {
+      copyText(`${e.kind} — ${dfmt} (${days === 0 ? "Today" : days + " days away"})`, "Copied election date");
+    });
+  }
+}
+
+/* ---------- pinned state card ---------- */
+const PIN_KEY = "suite.voting.state";
+function renderPinned(abbr) {
+  const wrap = document.getElementById("pinned");
+  const s = STATES.find(x => x[0] === abbr);
+  if (!s) { wrap.innerHTML = ""; return; }
+  const [, name, url] = s;
+  const regUrl = "https://vote.gov/register/" + abbr.toLowerCase();
+  wrap.innerHTML = `<div class="pinned">
+    <div class="pinned-head">
+      <h2><span class="pin-ic" aria-hidden="true">★</span> ${esc(name)} <span class="badge badge-accent">${esc(abbr)}</span></h2>
+      <div class="pinned-actions">
+        <button type="button" class="btn btn-sm btn-ghost" id="copyStateBtn">Copy links</button>
+        <button type="button" class="btn btn-sm btn-ghost" id="unpinStateBtn" aria-label="Unpin ${esc(name)}">Unpin</button>
+      </div>
+    </div>
+    <p class="pinned-desc">Your state's official election office is the
+      authoritative source for registration, deadlines, ballots, and polling places.</p>
+    <div class="links">
+      <a class="btnlink" href="${esc(url)}" target="_blank" rel="noopener">${esc(name)} election office →</a>
+      <a class="btnlink plain" href="https://vote.gov/register/${abbr.toLowerCase()}" target="_blank" rel="noopener">Register via vote.gov →</a>
+      <a class="btnlink plain" href="https://www.canivote.org/" target="_blank" rel="noopener">Check my status →</a>
+    </div>
+    <p class="fine">Registration typically closes 15–30 days before Election Day, though many states offer
+      same-day registration — confirm the exact cutoff at ${esc(hostOf(url))}. This card is a convenience
+      link, not official guidance.</p>
+  </div>`;
+  const copyBtn = document.getElementById("copyStateBtn");
+  if (copyBtn) {
+    copyBtn.addEventListener("click", () => {
+      copyText(`${name} (${abbr})\nOfficial election office: ${url}\nRegister via vote.gov: ${regUrl}`, `Copied ${name} voting links`);
+    });
+  }
+  const unpinBtn = document.getElementById("unpinStateBtn");
+  if (unpinBtn) {
+    unpinBtn.addEventListener("click", () => selectState(""));
+  }
+}
+
+/* ---------- state table ---------- */
+const searchInput = document.getElementById("search");
+const clearSearchBtn = document.getElementById("clearSearchBtn");
+const matchCountEl = document.getElementById("matchCount");
+
+function renderTable(filter, pinned) {
+  const tb = document.querySelector("#stateTable tbody");
+  const rawFilter = (filter || "").trim();
+  const f = rawFilter.toLowerCase();
+  clearSearchBtn.hidden = !rawFilter;
+  const rows = STATES.filter(s => !f || s[1].toLowerCase().includes(f) || s[0].toLowerCase().includes(f) || hostOf(s[2]).toLowerCase().includes(f));
+  matchCountEl.textContent = f ? `${rows.length} of ${STATES.length}` : `${STATES.length} shown`;
+
+  if (!rows.length) {
+    tb.innerHTML = `<tr><td colspan="3">
+      <div class="state-box msg">
+        <div class="state-title big">No matching state or territory</div>
+        <p class="state-desc">No entry matches "${esc(rawFilter)}". Try a state name or 2-letter postal code.</p>
+        <div class="state-actions"><button type="button" class="btn btn-sm btn-ghost" id="resetFilterBtn">Show all 51 jurisdictions</button></div>
+      </div>
+    </td></tr>`;
+    const resetBtn = document.getElementById("resetFilterBtn");
+    if (resetBtn) {
+      resetBtn.addEventListener("click", () => {
+        searchInput.value = "";
+        renderTable("", pinned);
+        searchInput.focus();
+      });
+    }
+    return;
+  }
+
+  tb.innerHTML = rows.map(s => {
+    const [abbr, name, url] = s;
+    const isPinned = abbr === pinned;
+    const pinLabel = isPinned ? `${name} is pinned (click to unpin)` : `Pin ${name}`;
+    return `<tr class="${esc(isPinned ? "hl" : "")}">
+      <td class="st">${esc(name)} <span class="st-abbr">${esc(abbr)}</span></td>
+      <td>
+        <div class="office-links">
+          <a href="${esc(url)}" target="_blank" rel="noopener">${esc(hostOf(url))}</a>
+          <a class="office-sublink" href="https://vote.gov/register/${abbr.toLowerCase()}" target="_blank" rel="noopener">vote.gov</a>
+        </div>
+      </td>
+      <td class="act-col"><button type="button" class="pinbtn${esc(isPinned ? " is-pinned" : "")}" data-abbr="${esc(abbr)}" aria-pressed="${esc(String(isPinned))}" aria-label="${esc(pinLabel)}">${esc(isPinned ? "pinned" : "pin")}</button></td>
+    </tr>`;
+  }).join("");
+  tb.querySelectorAll(".pinbtn").forEach(b => b.addEventListener("click", () => {
+    const next = b.dataset.abbr === pinned ? "" : b.dataset.abbr;
+    selectState(next);
+  }));
+}
+
+/* ---------- glue ---------- */
+const sel = document.getElementById("stateSelect");
+STATES.forEach(s => { const o = document.createElement("option"); o.value = s[0]; o.textContent = s[1]; sel.append(o); });
+
+Suite.liveRegion(document.getElementById("pinned"));
+
+let pinned = Suite.store.get(PIN_KEY, "") || "";
+// first-run hint: infer from shared suite location label if present
+if (!pinned) {
+  const loc = Suite.store.get("suite.location");
+  if (loc && typeof loc === "object" && loc.label) {
+    const m = /,\s*([A-Z]{2})\b/.exec(loc.label);
+    if (m && STATES.some(s => s[0] === m[1])) pinned = m[1];
+  }
+}
+
+function selectState(abbr) {
+  pinned = abbr;
+  if (abbr) Suite.store.set(PIN_KEY, abbr);
+  else Suite.store.remove(PIN_KEY);
+  sel.value = abbr;
+  renderPinned(abbr);
+  renderTable(searchInput.value, abbr);
+}
+
+sel.addEventListener("change", () => selectState(sel.value));
+searchInput.addEventListener("input", e => renderTable(e.target.value, pinned));
+searchInput.addEventListener("keydown", e => {
+  if (e.key === "Escape" && searchInput.value) {
+    e.preventDefault();
+    searchInput.value = "";
+    renderTable("", pinned);
+  }
+});
+clearSearchBtn.addEventListener("click", () => {
+  searchInput.value = "";
+  renderTable("", pinned);
+  searchInput.focus();
+});
+
+renderCountdown();
+sel.value = pinned;
+renderPinned(pinned);
+renderTable("", pinned);
+</script>
+</body>
+</html>

@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notepad That Stays · Local Suite 5</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  html, body {
+    height: 100%;
+  }
+  body {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+    background: var(--bg-canvas);
+  }
+  .notes-topbar.app-bar {
+    margin-bottom: 0;
+    padding: var(--space-2) var(--space-4);
+    border-bottom: 1px solid var(--border-subtle);
+    background: var(--bg-elevated);
+    flex-shrink: 0;
+  }
+  .notes-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    flex-wrap: wrap;
+    margin-left: auto;
+  }
+  .saved {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--ok);
+    background: var(--ok-subtle);
+    border: 1px solid var(--ok-border);
+    padding: 0.18rem 0.55rem;
+    border-radius: var(--radius-full);
+    white-space: nowrap;
+  }
+  .saved.dirty {
+    color: var(--warn);
+    background: var(--warn-subtle);
+    border-color: var(--warn-border);
+  }
+
+  .main {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    width: 260px;
+    border-right: 1px solid var(--border-subtle);
+    background: var(--bg-subtle);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    flex-shrink: 0;
+  }
+  .side-top {
+    padding: var(--space-3);
+    border-bottom: 1px solid var(--border-subtle);
+    display: flex;
+    gap: var(--space-2);
+  }
+  .side-top button {
+    flex: 1;
+  }
+  .note-list {
+    list-style: none;
+    margin: 0;
+    padding: var(--space-2);
+    overflow-y: auto;
+    flex: 1;
+  }
+  .note-list li {
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    margin-bottom: 0.25rem;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    border: 1px solid transparent;
+    transition: background var(--duration-fast) var(--ease-out),
+                border-color var(--duration-fast) var(--ease-out);
+  }
+  .note-list li:hover {
+    background: var(--bg-elevated);
+    border-color: var(--border-subtle);
+  }
+  .note-list li.on {
+    background: var(--bg-elevated);
+    border-color: var(--accent-border);
+    box-shadow: var(--shadow-xs);
+  }
+  .note-list li .nm {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--text-sm);
+    color: var(--text-primary);
+  }
+  .note-list li.on .nm {
+    color: var(--accent-text);
+    font-weight: 600;
+  }
+  .note-list li .wc {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+  }
+  .del {
+    border: none;
+    background: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 1rem;
+    padding: 0 0.2rem;
+    min-height: 24px;
+    opacity: 0;
+    border-radius: var(--radius-sm);
+  }
+  .note-list li:hover .del,
+  .note-list li:focus-within .del,
+  .del:focus-visible {
+    opacity: 1;
+  }
+  .del:hover {
+    color: var(--danger);
+    background: var(--danger-subtle);
+  }
+
+  /* Editor Workspace */
+  .editor-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: var(--bg-elevated);
+  }
+  .editor-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-4);
+    border-bottom: 1px solid var(--border-subtle);
+    background: var(--bg-elevated);
+    flex-wrap: wrap;
+  }
+  .editor-bar input.title {
+    flex: 1;
+    min-width: 140px;
+    font-size: var(--text-md);
+    font-weight: 650;
+    color: var(--text-primary);
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    padding: 0.35rem 0.5rem;
+    background: transparent;
+  }
+  .editor-bar input.title:focus {
+    outline: none;
+    border-color: var(--accent);
+    background: var(--bg-canvas);
+  }
+  .editor-bar .count {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+    background: var(--bg-subtle);
+    padding: 0.2rem 0.55rem;
+    border-radius: var(--radius-full);
+    white-space: nowrap;
+  }
+
+  .split {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+  }
+  textarea#editor {
+    flex: 1;
+    border: none;
+    border-radius: 0;
+    resize: none;
+    outline: none;
+    padding: var(--space-5);
+    background: var(--bg-canvas);
+    color: var(--text-primary);
+    min-width: 0;
+    font: 0.94rem/1.65 var(--font-mono);
+  }
+  textarea#editor:focus {
+    box-shadow: none;
+  }
+  .preview {
+    flex: 1;
+    overflow-y: auto;
+    padding: var(--space-5) var(--space-6);
+    border-left: 1px solid var(--border-subtle);
+    background: var(--bg-elevated);
+    min-width: 0;
+    word-wrap: break-word;
+    line-height: 1.65;
+  }
+  .preview h1, .preview h2, .preview h3 {
+    line-height: 1.25;
+    margin: 1rem 0 0.5rem;
+    letter-spacing: -0.02em;
+  }
+  .preview h1:first-child, .preview h2:first-child { margin-top: 0; }
+  .preview h1 { font-size: var(--text-xl); }
+  .preview h2 { font-size: var(--text-lg); }
+  .preview h3 { font-size: var(--text-md); }
+  .preview p { margin: 0.65rem 0; color: var(--text-primary); }
+  .preview ul, .preview ol { margin: 0.65rem 0 0.65rem 1.4rem; }
+  .preview li { margin: 0.25rem 0; }
+  .preview code {
+    font: 0.85em var(--font-mono);
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-subtle);
+    padding: 0.1em 0.35em;
+    border-radius: var(--radius-sm);
+  }
+  .preview pre {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-subtle);
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-md);
+    overflow-x: auto;
+    margin: 0.75rem 0;
+  }
+  .preview pre code {
+    background: none;
+    border: 0;
+    padding: 0;
+  }
+  .preview blockquote {
+    border-left: 3px solid var(--accent);
+    margin: 0.75rem 0;
+    padding: 0.25rem 0 0.25rem var(--space-4);
+    color: var(--text-secondary);
+    background: var(--accent-subtle);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  }
+  .preview a { color: var(--accent-text); }
+  .preview hr {
+    border: none;
+    border-top: 1px solid var(--border-subtle);
+    margin: 1.25rem 0;
+  }
+
+  footer {
+    margin-top: 0;
+    padding: var(--space-2) var(--space-4);
+    border-top: 1px solid var(--border-subtle);
+    background: var(--bg-elevated);
+    color: var(--text-muted);
+    font-size: var(--text-xs);
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  @media (max-width: 720px) {
+    body {
+      height: auto;
+      min-height: 100vh;
+      overflow: auto;
+    }
+    .main {
+      flex-direction: column;
+    }
+    .sidebar {
+      width: 100%;
+      max-height: 180px;
+      border-right: 0;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .split {
+      flex-direction: column;
+    }
+    textarea#editor {
+      min-height: 260px;
+    }
+    .preview {
+      border-left: 0;
+      border-top: 1px solid var(--border-subtle);
+    }
+  }
+</style>
+</head>
+<body>
+<header class="app-bar topbar notes-topbar">
+  <div class="app-bar-top">
+    <a class="back" href="index.html">← suite</a>
+    <div class="app-bar-title">
+      <h1>Notepad That Stays</h1>
+    </div>
+    <div class="app-bar-actions">
+      <button type="button" class="btn btn-sm" id="togglePreview" title="Show/hide preview" aria-pressed="true">Preview</button>
+      <button type="button" class="theme-btn icon-btn" id="themeBtn" title="Toggle light/dark theme" aria-label="Toggle light/dark theme">◐</button>
+    </div>
+  </div>
+  <div class="app-bar-meta">
+    <span class="saved" id="saved">saved ✓</span>
+    <div class="notes-actions">
+      <button type="button" class="btn btn-sm" id="exportMd">Export .md</button>
+      <button type="button" class="btn btn-sm" id="exportAll">Export all</button>
+      <button type="button" class="btn btn-sm" id="importBtn">Import</button>
+      <input type="file" id="importFile" accept="application/json,.json" hidden aria-label="Import notes JSON file">
+    </div>
+  </div>
+</header>
+
+<div class="main">
+  <aside class="sidebar" aria-label="Saved notes">
+    <div class="side-top">
+      <button type="button" class="btn btn-primary btn-sm" id="newNote">+ New note</button>
+    </div>
+    <ul class="note-list" id="noteList"></ul>
+  </aside>
+  <div class="editor-wrap">
+    <div class="editor-bar">
+      <input class="title" id="noteTitle" placeholder="Untitled note" spellcheck="false" aria-label="Note title">
+      <span class="count" id="wordCount">0 words</span>
+    </div>
+    <div class="split">
+      <textarea id="editor" placeholder="Write here. Markdown-ish: # heading, **bold**, *italic*, - list, > quote, `code`, [link](url)." spellcheck="true" aria-label="Note text"></textarea>
+      <div class="preview" id="preview"></div>
+    </div>
+  </div>
+</div>
+<footer>No network — your notes live only in this browser's localStorage (<code>suite.notes</code>). Export to back them up.</footer>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+
+Suite.theme.init();
+
+/* ---- storage ---- */
+const STORE = "suite.notes";
+let notes = [];      // {id, title, body, updated}
+let currentId = null;
+
+function load() {
+  const v = Suite.store.get(STORE);
+  notes = Array.isArray(v) ? v : [];
+  if (!notes.length) {
+    notes = [{ id: uid(), title: "Welcome", body: welcomeText(), updated: Date.now() }];
+  }
+  currentId = notes[0].id;
+}
+function save() {
+  const json = JSON.stringify(notes);
+  Suite.store.set(STORE, notes);
+  try {
+    if (localStorage.getItem(STORE) !== json) flag("⚠ storage full");
+  } catch (e) { flag("⚠ storage full"); }
+}
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function current() { return notes.find(n => n.id === currentId); }
+function welcomeText() {
+  return "# Welcome\n\nThis is your notepad. Everything you type is **saved automatically** to this browser — nothing is sent anywhere.\n\n## Markdown you can use\n\n- **bold**, *italic*, `inline code`\n- Headings with `#`, `##`, `###`\n- Lists (like this one) and numbered lists\n- > Block quotes\n- [Links](https://example.com)\n\n```\nfenced code blocks too\n```\n\nMake a new note with **+ New note** on the left.";
+}
+
+/* ---- safe markdown renderer (no raw innerHTML of user input) ---- */
+const esc = Suite.esc;
+function inlineMd(s) {
+  let t = esc(s);
+  const codes = [];
+  t = t.replace(/`([^`]+)`/g, (m, c) => { codes.push(c); return "" + (codes.length - 1) + ""; });
+  t = t.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, txt, url) => {
+    const safe = /^(https?:|mailto:)/i.test(url.replace(/&amp;/g, "&"));
+    if (!safe) return m;
+    return '<a href="' + url + '" target="_blank" rel="noopener noreferrer">' + txt + '</a>';
+  });
+  t = t.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  t = t.replace(/(^|[^*])\*([^*]+)\*/g, "$1<em>$2</em>");
+  t = t.replace(/__([^_]+)__/g, "<strong>$1</strong>");
+  t = t.replace(/(\d+)/g, (m, i) => "<code>" + codes[+i] + "</code>");
+  return t;
+}
+function renderMd(src) {
+  const lines = src.replace(/\r\n?/g, "\n").split("\n");
+  let html = "", i = 0;
+  while (i < lines.length) {
+    let line = lines[i];
+    if (/^```/.test(line)) {
+      const buf = [];
+      i++;
+      while (i < lines.length && !/^```/.test(lines[i])) { buf.push(lines[i]); i++; }
+      i++;
+      html += "<pre><code>" + esc(buf.join("\n")) + "</code></pre>";
+      continue;
+    }
+    let h = line.match(/^(#{1,3})\s+(.*)$/);
+    if (h) { const n = h[1].length; html += "<h" + n + ">" + inlineMd(h[2]) + "</h" + n + ">"; i++; continue; }
+    if (/^(\*\*\*+|---+|___+)\s*$/.test(line)) { html += "<hr>"; i++; continue; }
+    if (/^>\s?/.test(line)) {
+      const buf = [];
+      while (i < lines.length && /^>\s?/.test(lines[i])) { buf.push(lines[i].replace(/^>\s?/, "")); i++; }
+      html += "<blockquote>" + inlineMd(buf.join(" ")) + "</blockquote>";
+      continue;
+    }
+    if (/^\s*[-*+]\s+/.test(line)) {
+      html += "<ul>";
+      while (i < lines.length && /^\s*[-*+]\s+/.test(lines[i])) {
+        html += "<li>" + inlineMd(lines[i].replace(/^\s*[-*+]\s+/, "")) + "</li>"; i++;
+      }
+      html += "</ul>";
+      continue;
+    }
+    if (/^\s*\d+[.)]\s+/.test(line)) {
+      html += "<ol>";
+      while (i < lines.length && /^\s*\d+[.)]\s+/.test(lines[i])) {
+        html += "<li>" + inlineMd(lines[i].replace(/^\s*\d+[.)]\s+/, "")) + "</li>"; i++;
+      }
+      html += "</ol>";
+      continue;
+    }
+    if (/^\s*$/.test(line)) { i++; continue; }
+    const buf = [];
+    while (i < lines.length && !/^\s*$/.test(lines[i]) &&
+           !/^(#{1,3}\s|>|\s*[-*+]\s|\s*\d+[.)]\s|```)/.test(lines[i])) {
+      buf.push(lines[i]); i++;
+    }
+    html += "<p>" + inlineMd(buf.join("\n")).replace(/\n/g, "<br>") + "</p>";
+  }
+  return html;
+}
+
+/* ---- DOM ---- */
+const noteList = document.getElementById("noteList");
+const editor = document.getElementById("editor");
+const noteTitle = document.getElementById("noteTitle");
+const preview = document.getElementById("preview");
+const wordCount = document.getElementById("wordCount");
+const savedEl = Suite.liveRegion(document.getElementById("saved"));
+
+function renderList() {
+  noteList.textContent = "";
+  const sorted = notes.slice().sort((a, b) => b.updated - a.updated);
+  for (const n of sorted) {
+    const li = document.createElement("li");
+    li.className = n.id === currentId ? "on" : "";
+    li.tabIndex = 0;
+    const nm = document.createElement("span");
+    nm.className = "nm"; nm.textContent = n.title || "Untitled note";
+    const wc = document.createElement("span");
+    wc.className = "wc"; wc.textContent = countWords(n.body) + "w";
+    const del = document.createElement("button");
+    del.type = "button";
+    del.className = "del"; del.textContent = "×"; del.title = "Delete note";
+    del.setAttribute("aria-label", 'Delete note "' + (n.title || "Untitled note") + '"');
+    del.addEventListener("click", (e) => { e.stopPropagation(); deleteNote(n.id); });
+    li.append(nm, wc, del);
+    li.addEventListener("click", () => selectNote(n.id));
+    li.addEventListener("keydown", (e) => {
+      if ((e.key === "Enter" || e.key === " ") && e.target === li) { e.preventDefault(); selectNote(n.id); }
+    });
+    noteList.append(li);
+  }
+}
+function countWords(s) {
+  const w = (s.trim().match(/\S+/g) || []).length;
+  return w;
+}
+function selectNote(id) {
+  flushSave();
+  currentId = id;
+  const n = current();
+  editor.value = n.body;
+  noteTitle.value = n.title;
+  updateView();
+  renderList();
+  editor.focus();
+}
+function updateView() {
+  const n = current();
+  if (!n) return;
+  preview.innerHTML = renderMd(editor.value);
+  wordCount.textContent = countWords(editor.value) + " words · " + editor.value.length + " chars";
+}
+function deleteNote(id) {
+  const n = notes.find(x => x.id === id);
+  if (!confirm('Delete "' + (n.title || "Untitled note") + '"? This cannot be undone.')) return;
+  notes = notes.filter(x => x.id !== id);
+  if (!notes.length) notes = [{ id: uid(), title: "Untitled note", body: "", updated: Date.now() }];
+  if (currentId === id) currentId = notes[0].id;
+  save();
+  const c = current();
+  editor.value = c.body; noteTitle.value = c.title;
+  updateView(); renderList();
+}
+
+/* ---- autosave (debounced) ---- */
+let saveTimer = null, dirty = false;
+function flag(txt) { savedEl.textContent = txt; }
+function markDirty() {
+  dirty = true;
+  savedEl.textContent = "editing…"; savedEl.classList.add("dirty");
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(flushSave, 600);
+}
+function flushSave() {
+  if (!dirty) return;
+  const n = current();
+  if (n) {
+    n.body = editor.value;
+    n.title = noteTitle.value.trim() || firstLineTitle(editor.value);
+    noteTitle.placeholder = n.title;
+    n.updated = Date.now();
+  }
+  save();
+  dirty = false;
+  savedEl.textContent = "saved ✓"; savedEl.classList.remove("dirty");
+  renderList();
+}
+function firstLineTitle(body) {
+  const first = (body.split("\n").find(l => l.trim()) || "").replace(/^#+\s*/, "").trim();
+  return first ? first.slice(0, 40) : "Untitled note";
+}
+
+editor.addEventListener("input", () => { updateView(); markDirty(); });
+noteTitle.addEventListener("input", markDirty);
+window.addEventListener("beforeunload", flushSave);
+
+/* ---- toolbar actions ---- */
+document.getElementById("newNote").addEventListener("click", () => {
+  flushSave();
+  const n = { id: uid(), title: "Untitled note", body: "", updated: Date.now() };
+  notes.push(n); currentId = n.id;
+  editor.value = ""; noteTitle.value = "";
+  save(); updateView(); renderList(); editor.focus();
+});
+function download(name, text, type) {
+  const blob = new Blob([text], { type: type || "text/plain" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+document.getElementById("exportMd").addEventListener("click", () => {
+  flushSave();
+  const n = current();
+  const safe = (n.title || "note").replace(/[^\w \-]+/g, "").trim() || "note";
+  download(safe + ".md", n.body, "text/markdown");
+  Suite.ui.toast("Exported " + safe + ".md");
+});
+document.getElementById("exportAll").addEventListener("click", () => {
+  flushSave();
+  download("notes-" + new Date().toISOString().slice(0, 10) + ".json",
+    JSON.stringify(notes, null, 2), "application/json");
+  Suite.ui.toast("Exported all notes as JSON");
+});
+document.getElementById("importBtn").addEventListener("click", () => document.getElementById("importFile").click());
+document.getElementById("importFile").addEventListener("change", (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.addEventListener("load", () => {
+    try {
+      const data = JSON.parse(reader.result);
+      let imported = [];
+      if (Array.isArray(data)) imported = data;
+      else if (data && typeof data === "object" && "body" in data) imported = [data];
+      else throw new Error("unrecognized");
+      let added = 0;
+      for (const it of imported) {
+        if (it && typeof it.body === "string") {
+          notes.push({
+            id: uid(),
+            title: (typeof it.title === "string" ? it.title : "") || firstLineTitle(it.body),
+            body: it.body,
+            updated: typeof it.updated === "number" ? it.updated : Date.now(),
+          });
+          added++;
+        }
+      }
+      if (!added) { alert("No notes found in that file."); return; }
+      save(); renderList();
+      Suite.ui.toast("Imported " + added + " note" + (added === 1 ? "" : "s"));
+    } catch (err) {
+      alert("Could not read that file as notes JSON.");
+    }
+    e.target.value = "";
+  });
+  reader.readAsText(file);
+});
+
+/* preview toggle */
+let previewOn = true;
+document.getElementById("togglePreview").addEventListener("click", (e) => {
+  previewOn = !previewOn;
+  preview.style.display = previewOn ? "" : "none";
+  e.currentTarget.setAttribute("aria-pressed", String(previewOn));
+});
+
+/* keyboard: Ctrl/Cmd+S saves now */
+document.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); flushSave(); }
+});
+
+/* ---- init ---- */
+load();
+editor.value = current().body;
+noteTitle.value = current().title;
+updateView();
+renderList();
+savedEl.textContent = "saved ✓";
+</script>
+</body>
+</html>
