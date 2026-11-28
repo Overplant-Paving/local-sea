@@ -293,6 +293,15 @@ function renderAlerts(features, stampMs) {
   const loc = getLocation();
   updatedEl.textContent = stampMs ? "updated " + relTime(stampMs) : "";
   if (!features.length) {
+    if (Suite.summary) {
+      Suite.summary.write("alerts", {
+        title: "Alerts",
+        headline: "0 active alerts",
+        value: "0 active",
+        detail: loc ? loc.label : "All clear",
+        status: "ok"
+      });
+    }
     mainEl.innerHTML =
       `<div class="banner clear">
         <div class="count" style="background:var(--clear)">✓</div>
@@ -307,6 +316,15 @@ function renderAlerts(features, stampMs) {
     return new Date(b.properties.effective || 0) - new Date(a.properties.effective || 0);
   });
   const top = sevOf(sorted[0].properties);
+  if (Suite.summary) {
+    Suite.summary.write("alerts", {
+      title: "Alerts",
+      headline: sorted.length + " active · " + (sorted[0].properties.event || top.label),
+      value: sorted.length + " active",
+      detail: sorted[0].properties.event || top.label,
+      status: top.rank >= 4 ? "danger" : "warn"
+    });
+  }
   const banner =
     `<div class="banner" style="border-color:${top.col}">
       <div class="count" style="background:${top.col}">${sorted.length}</div>

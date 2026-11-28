@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4qzNF8oB47dxrPoIcHwej7/4zpxMhELjLZe8Q8OSe9U=' 'sha256-1/H603RIG3AO1h6dujEo/EsRO7WbN6OEwlJpObhLWso='; style-src 'unsafe-inline'; img-src 'self' data:; media-src 'none'; connect-src 'none'; worker-src 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DRqDbBn+COjf+tfXgn2CJgX0jFh+Iv+/gmqwjJPoxCI=' 'sha256-3jJWC93yeSKuvFI7XXaaa/tKce6SCZIZMJRF7Ix/kzc='; style-src 'unsafe-inline'; img-src 'self' data:; media-src 'none'; connect-src 'none'; worker-src 'self'; manifest-src 'self'">
 <meta name="theme-color" content="#00f5d4">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" sizes="192x192">
@@ -1279,6 +1279,170 @@ code {
   border-color: var(--info);
   color: var(--info);
 }
+.badge-resource {
+  background: var(--well-bg);
+  border-color: var(--dolphin-blue);
+  color: var(--dolphin-blue);
+}
+:root[data-theme="light"] .badge-resource {
+  background: #e1f5fe;
+  border-color: #005f99;
+  color: #005f99;
+}
+@media (prefers-color-scheme: light) {
+  :root[data-theme="system"] .badge-resource {
+    background: #e1f5fe;
+    border-color: #005f99;
+    color: #005f99;
+  }
+}
+:root[data-calm="on"] .badge-resource {
+  background: var(--surface-2);
+  border-color: var(--info);
+  color: var(--info);
+}
+
+/* ---- Local Sea v1.1 Command Palette & Hosted PWA Banner ---- */
+.cmd-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(1, 12, 17, 0.84);
+  backdrop-filter: blur(2px);
+  display: grid;
+  place-items: start center;
+  padding: min(10vh, 5rem) 1rem 1rem;
+  z-index: 90;
+}
+.cmd-backdrop[hidden] { display: none !important; }
+.cmd-modal {
+  width: min(640px, 100%);
+  background: var(--card);
+  border: 3px outset var(--bevel-light);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  max-height: min(74vh, 560px);
+}
+.cmd-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--titlebar-grad);
+  border-bottom: 2px solid var(--bevel-dark);
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+.cmd-head span {
+  background: var(--titlebar-plate-bg);
+  color: var(--titlebar-plate-fg);
+  border: 1px solid var(--titlebar-plate-border);
+  padding: 0.1rem 0.45rem;
+  border-radius: var(--radius-xs);
+}
+.cmd-input-wrap {
+  padding: 0.65rem 0.75rem;
+  background: var(--surface-2);
+  border-bottom: 2px solid var(--bevel-mid);
+}
+.cmd-input {
+  width: 100%;
+  background: var(--well-bg);
+  color: var(--ink);
+  border: 2px inset var(--bevel-mid);
+  border-radius: var(--radius-sm);
+  padding: 0.55rem 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.92rem;
+}
+.cmd-list {
+  overflow-y: auto;
+  padding: 0.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.cmd-item {
+  width: 100%;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.5rem 0.7rem;
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font: inherit;
+  text-decoration: none;
+}
+.cmd-item:hover, .cmd-item.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.cmd-item-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+.cmd-item-title {
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+.cmd-item-desc {
+  font-size: 0.76rem;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cmd-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.45rem 0.75rem;
+  background: var(--well-bg);
+  border-top: 1px solid var(--bevel-mid);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+.pwa-bar {
+  margin-top: var(--space-3);
+  padding: 0.55rem 0.85rem;
+  border: 2px outset var(--bevel-mid);
+  border-left: 4px solid var(--ok);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  color: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  box-shadow: var(--shadow-sm);
+}
+.pwa-bar[hidden] { display: none !important; }
+:root[data-calm="on"] .cmd-modal,
+:root[data-calm="on"] .pwa-bar {
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+@media print {
+  .cmd-backdrop, .pwa-bar { display: none !important; }
+}
 .dot {
   width: 0.52rem;
   height: 0.52rem;
@@ -1695,6 +1859,32 @@ textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
     box-shadow: 0 0 0 2px var(--accent-soft);
   }
   .tools .rows { color: var(--muted); font-family: var(--font-mono); font-size: .8rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .wb-drawer {
+    margin-bottom: .8rem; padding: .8rem .95rem; background: var(--surface-2);
+    border: 2px outset var(--bevel-mid); border-radius: var(--radius-sm);
+  }
+  .wb-drawer[hidden] { display: none !important; }
+  .wb-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .55rem; font-family: var(--font-mono); font-size: .78rem; font-weight: 700; text-transform: uppercase; color: var(--accent); }
+  .col-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: .45rem; }
+  .col-item {
+    display: flex; align-items: center; gap: .4rem; background: var(--card);
+    border: 1px solid var(--bevel-mid); border-radius: var(--radius-xs); padding: .35rem .5rem;
+    font-family: var(--font-mono); font-size: .78rem;
+  }
+  .col-item input[type="checkbox"] { accent-color: var(--accent); }
+  .col-item input[type="text"] {
+    flex: 1; min-width: 0; padding: .2rem .35rem; font-family: var(--font-mono); font-size: .78rem;
+    background: var(--well-bg); color: var(--ink); border: 1px inset var(--bevel-mid); border-radius: var(--radius-xs);
+  }
+  .grp-row { display: flex; flex-wrap: wrap; gap: .55rem; align-items: flex-end; }
+  .grp-field { display: flex; flex-direction: column; gap: .2rem; font-family: var(--font-mono); font-size: .72rem; color: var(--muted); text-transform: uppercase; }
+  .grp-field select {
+    padding: .36rem .55rem; font-family: var(--font-mono); font-size: .82rem;
+    background: var(--well-bg); color: var(--ink); border: 2px inset var(--bevel-mid); border-radius: var(--radius-xs);
+  }
+  .grp-out { margin-top: .7rem; max-height: 260px; overflow: auto; border: 1px solid var(--bevel-mid); border-radius: var(--radius-xs); background: var(--card); }
+  .tool-btn.on { background: var(--accent); border-color: var(--bevel-light); color: var(--on-accent); }
+  :root[data-calm="on"] .wb-drawer { border: 1px solid var(--border); box-shadow: none; }
   .tbl-scroll {
     overflow: auto; max-height: 70vh; border: 3px outset var(--bevel-mid);
     border-radius: var(--radius-md); background: var(--card);
@@ -1790,9 +1980,38 @@ textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
     <div class="tools">
       <input class="search" id="search" type="search" placeholder="Filter rows (matches any column)…" aria-label="Filter rows (matches any column)">
       <span class="rows" id="rowInfo"></span>
+      <button class="tool-btn" id="colsToggle" type="button" aria-expanded="false" title="Show, hide, or rename columns">Columns</button>
+      <button class="tool-btn" id="dedupeBtn" type="button" aria-pressed="false" title="Hide duplicate rows across visible columns">Dedupe</button>
+      <button class="tool-btn" id="groupToggle" type="button" aria-expanded="false" title="Group rows and compute count, sum, or average">Group By</button>
+      <button class="tool-btn" id="copyMd" type="button" title="Copy filtered table as Markdown">Copy MD</button>
       <button class="tool-btn" id="copyTsv" type="button" title="Copy filtered table as TSV">Copy TSV</button>
       <button class="tool-btn" id="exportCsv" type="button" title="Download filtered table as CSV">Export CSV</button>
       <button class="tool-btn" id="exportJson" type="button" title="Download filtered table as JSON">Export JSON</button>
+    </div>
+    <div class="wb-drawer" id="colsDrawer" hidden aria-label="Column manager">
+      <div class="wb-head">
+        <span>Visible Columns &amp; Aliases</span>
+        <button class="tool-btn" id="resetColsBtn" type="button">Reset columns</button>
+      </div>
+      <div class="col-list" id="colList"></div>
+    </div>
+    <div class="wb-drawer" id="groupDrawer" hidden aria-label="Group-by aggregator">
+      <div class="wb-head">
+        <span>Group-By Aggregator (on current filtered rows)</span>
+        <button class="tool-btn" id="copyGroupBtn" type="button">Copy summary TSV</button>
+      </div>
+      <div class="grp-row">
+        <label class="grp-field">Group by<select id="groupByCol"></select></label>
+        <label class="grp-field">Measure<select id="groupValCol"></select></label>
+        <label class="grp-field">Aggregate<select id="groupFn">
+          <option value="count">Count rows</option>
+          <option value="sum">Sum</option>
+          <option value="avg">Average</option>
+          <option value="min">Min</option>
+          <option value="max">Max</option>
+        </select></label>
+      </div>
+      <div class="grp-out" id="groupOut"></div>
     </div>
     <div class="tbl-scroll"><table id="table"><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
   </div>
@@ -1810,23 +2029,27 @@ textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
 </div>
 
 <script>
-/* Local Sea (v1.0.0) — core/suite.js
+/* Local Sea (v1.1.0) — core/suite.js
    One IIFE, one global (Suite). Zero external dependencies.
    Preserves 100% suite.* localStorage compatibility + adds Abyssal Seapunk default,
    Sunlit Reef 99 light toggle, Calm Mode (suite.calm), pure-CSS atmospheric layers,
-   inline Seapunk SVG sprite sheet, and hardware LED freshness badges. */
+   inline Seapunk SVG sprite sheet, hardware LED freshness badges, cross-tool summary
+   contract (Suite.summary), clipboard/download helpers, global prefs, and hosted PWA telemetry. */
 (() => {
 "use strict";
 
 /* Safe storage backend: memory fallback when localStorage is unavailable
    (private mode, file:// quirks). Persistence is polite, never fatal. */
+let persistentStorage = false;
 const backend = (() => {
   try {
     const k = "__suite_t";
     localStorage.setItem(k, "1");
     localStorage.removeItem(k);
+    persistentStorage = true;
     return localStorage;
   } catch (e) {
+    persistentStorage = false;
     const mem = new Map();
     return {
       getItem: k => (mem.has(k) ? mem.get(k) : null),
@@ -1845,6 +2068,18 @@ function assertNamespaced(key) {
 }
 
 const store = {
+  isPersistent() { return persistentStorage; },
+  keys(prefix = "suite.") {
+    const out = [];
+    const p = typeof prefix === "string" && prefix.startsWith("suite.") ? prefix : "suite.";
+    try {
+      for (let i = 0; i < backend.length; i++) {
+        const k = backend.key(i);
+        if (k && k.startsWith(p)) out.push(k);
+      }
+    } catch (e) {}
+    return out.sort();
+  },
   get(key, fallback = null) {
     assertNamespaced(key);
     const raw = backend.getItem(key);
@@ -2735,13 +2970,182 @@ const ui = {
   }
 };
 
-window.Suite = { theme, calm, fetchJSON, store, esc, liveRegion, location: loc, locations,
-  favorites, favs: favorites, recents, key, relay, ui };
-
-/* ---- PWA registration (PWA.md §1) — inert from file://, forever ---- */
-if (location.protocol.startsWith("http") && "serviceWorker" in navigator) {
-  navigator.serviceWorker.register("sw.js").catch(() => {});
+/* ---- Shared clipboard & download helpers (file://-safe) ---- */
+async function copyText(text, fallbackEl) {
+  const s = String(text == null ? "" : text);
+  if (!s) return false;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(s);
+      return true;
+    }
+  } catch (e) {}
+  try {
+    if (fallbackEl && typeof fallbackEl.select === "function") {
+      fallbackEl.focus();
+      fallbackEl.select();
+      return !!document.execCommand("copy");
+    }
+    const ta = document.createElement("textarea");
+    ta.value = s;
+    ta.setAttribute("readonly", "");
+    ta.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0";
+    document.body.append(ta);
+    ta.select();
+    const ok = !!document.execCommand("copy");
+    ta.remove();
+    return ok;
+  } catch (e) {
+    return false;
+  }
 }
+
+function downloadBlob(filename, blob) {
+  if (!blob) return false;
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = String(filename || "download.bin");
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  return true;
+}
+
+function downloadText(filename, text, mime = "text/plain;charset=utf-8") {
+  return downloadBlob(filename, new Blob([String(text == null ? "" : text)], { type: mime }));
+}
+
+/* ---- Cross-tool versioned summary contract (suite.summary.<tool>) ---- */
+const SUMMARY_PREFIX = "suite.summary.";
+const summary = {
+  write(id, payload) {
+    if (typeof id !== "string" || !/^[a-z][a-z0-9-]*$/.test(id)) return false;
+    if (!payload || typeof payload !== "object") return false;
+    const active = loc.get();
+    const rec = Object.assign({ schema: 1, t: Date.now(), status: "ok" }, payload);
+    if (!rec.loc && active) rec.loc = { lat: active.lat, lon: active.lon, label: active.label };
+    return store.set(SUMMARY_PREFIX + id, rec);
+  },
+  read(id) {
+    if (typeof id !== "string" || !id) return null;
+    const v = store.get(SUMMARY_PREFIX + id, null);
+    return (v && typeof v === "object" && v.schema === 1) ? v : null;
+  },
+  all() {
+    const out = {};
+    for (const k of store.keys(SUMMARY_PREFIX)) {
+      const id = k.slice(SUMMARY_PREFIX.length);
+      const v = store.get(k, null);
+      if (v && typeof v === "object" && v.schema === 1) out[id] = v;
+    }
+    return out;
+  },
+  clear(id) {
+    if (id) return store.remove(SUMMARY_PREFIX + id);
+    let n = 0;
+    for (const k of store.keys(SUMMARY_PREFIX)) { if (store.remove(k)) n++; }
+    return n;
+  }
+};
+
+/* ---- Global display preferences (opt-in per tool) ---- */
+const prefs = {
+  units() {
+    const p = store.get("suite.prefs.units", null);
+    if (p === "metric" || p === "us") return p;
+    return store.get("suite.units", null) === "C" ? "metric" : "us";
+  },
+  setUnits(v) {
+    const next = v === "metric" ? "metric" : "us";
+    return store.set("suite.prefs.units", next);
+  },
+  timeFormat() {
+    return store.get("suite.prefs.timeFormat", null) === "24" ? "24" : "12";
+  },
+  setTimeFormat(v) {
+    return store.set("suite.prefs.timeFormat", v === "24" ? "24" : "12");
+  },
+  reducedData() {
+    return store.get("suite.prefs.reducedData", null) === "on";
+  },
+  setReducedData(on) {
+    return on ? store.set("suite.prefs.reducedData", "on") : store.remove("suite.prefs.reducedData");
+  }
+};
+
+/* ---- Hosted-only PWA telemetry & registration (inert from file://, forever) ---- */
+const isHostedOrigin = location.protocol === "http:" || location.protocol === "https:";
+let pwaDeferredPrompt = null;
+let pwaUpdateReady = false;
+const pwaListeners = new Set();
+function notifyPwa() {
+  for (const fn of pwaListeners) { try { fn(pwa.state()); } catch (e) {} }
+}
+const pwa = {
+  isHosted() { return isHostedOrigin; },
+  isControlled() { return isHostedOrigin && "serviceWorker" in navigator && !!navigator.serviceWorker.controller; },
+  canInstall() { return isHostedOrigin && !!pwaDeferredPrompt; },
+  updateAvailable() { return isHostedOrigin && pwaUpdateReady; },
+  state() {
+    return {
+      hosted: isHostedOrigin,
+      controlled: pwa.isControlled(),
+      canInstall: pwa.canInstall(),
+      updateAvailable: pwa.updateAvailable()
+    };
+  },
+  onChange(fn) {
+    if (typeof fn === "function") pwaListeners.add(fn);
+    return () => pwaListeners.delete(fn);
+  },
+  async promptInstall() {
+    if (!pwaDeferredPrompt) return { outcome: "unavailable" };
+    const ev = pwaDeferredPrompt;
+    pwaDeferredPrompt = null;
+    ev.prompt();
+    const res = await ev.userChoice.catch(() => ({ outcome: "dismissed" }));
+    notifyPwa();
+    return res;
+  }
+};
+
+if (isHostedOrigin) {
+  window.addEventListener("beforeinstallprompt", e => {
+    e.preventDefault();
+    pwaDeferredPrompt = e;
+    notifyPwa();
+  });
+  window.addEventListener("appinstalled", () => {
+    pwaDeferredPrompt = null;
+    notifyPwa();
+  });
+  if ("serviceWorker" in navigator) {
+    const hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (hadController) pwaUpdateReady = true;
+      notifyPwa();
+    });
+    navigator.serviceWorker.register("sw.js").then(reg => {
+      notifyPwa();
+      reg.addEventListener("updatefound", () => {
+        const w = reg.installing;
+        if (!w) return;
+        w.addEventListener("statechange", () => {
+          if (w.state === "installed" && navigator.serviceWorker.controller) {
+            pwaUpdateReady = true;
+            notifyPwa();
+          }
+        });
+      });
+    }).catch(() => {});
+  }
+}
+
+window.Suite = { version: "1.1.0", theme, calm, fetchJSON, store, esc, liveRegion,
+  location: loc, locations, favorites, favs: favorites, recents, key, relay, ui,
+  copyText, downloadText, downloadBlob, summary, prefs, pwa };
 })();
 </script>
 <script>
@@ -2764,6 +3168,36 @@ Suite.liveRegion(document.getElementById("fmeta"));
 /* ---- state ---- */
 let dataset = null;    // { kind:'table'|'tree'|'both', columns, rows, json }
 let sortCol = null, sortDir = 1, filterText = "";
+let hiddenCols = new Set();
+let colAliases = {};
+let dedupeOn = false;
+let lastGroupTsv = "";
+
+function activeColumns() {
+  if (!dataset || !dataset.columns) return [];
+  const vis = dataset.columns.filter(c => !hiddenCols.has(c));
+  return vis.length ? vis : dataset.columns.slice(0, 1);
+}
+function colLabel(col) {
+  const a = colAliases[col];
+  return (typeof a === "string" && a.trim()) ? a.trim() : col;
+}
+function resetWorkbench() {
+  hiddenCols = new Set();
+  colAliases = {};
+  dedupeOn = false;
+  lastGroupTsv = "";
+  const db = document.getElementById("dedupeBtn");
+  if (db) { db.classList.remove("on"); db.setAttribute("aria-pressed", "false"); }
+  const cd = document.getElementById("colsDrawer");
+  if (cd) cd.hidden = true;
+  const ct = document.getElementById("colsToggle");
+  if (ct) ct.setAttribute("aria-expanded", "false");
+  const gd = document.getElementById("groupDrawer");
+  if (gd) gd.hidden = true;
+  const gt = document.getElementById("groupToggle");
+  if (gt) gt.setAttribute("aria-expanded", "false");
+}
 
 function notify(msg) {
   if (Suite.ui && Suite.ui.toast) Suite.ui.toast(msg);
@@ -2801,6 +3235,7 @@ document.getElementById("loadPasteBtn").addEventListener("click", () => {
 
 function reset() {
   dataset = null; sortCol = null; filterText = "";
+  resetWorkbench();
   filebar.classList.remove("on"); tableView.classList.remove("on"); treeView.classList.remove("on");
   noticeEl.innerHTML = ""; drop.style.display = ""; fileInput.value = "";
   document.getElementById("search").value = "";
@@ -2915,6 +3350,7 @@ function loadCsv(text, name, size) {
     rows.push(obj);
   }
   dataset = { kind: "table", columns: header, rows };
+  resetWorkbench();
   statCache = null; sortCol = null; filterText = ""; document.getElementById("search").value = "";
   const dn = delim === "\t" ? "tab" : delim === ";" ? "semicolon" : "comma";
   document.getElementById("fmeta").textContent =
@@ -2941,6 +3377,7 @@ function loadJson(json, name, size) {
   } else {
     dataset = { kind: "tree", json };
   }
+  resetWorkbench();
   statCache = null; sortCol = null; filterText = ""; document.getElementById("search").value = "";
   document.getElementById("fmeta").textContent =
     (tabular ? json.length.toLocaleString() + " records · " : "") +
@@ -2998,12 +3435,22 @@ let statCache = null;
 function getFilteredSortedRows() {
   if (!dataset || !dataset.rows) return [];
   if (!statCache) { statCache = {}; for (const c of dataset.columns) statCache[c] = computeStats(c); }
+  const cols = activeColumns();
   let rows = dataset.rows;
   if (filterText) {
     const q = filterText.toLowerCase();
-    rows = rows.filter(r => dataset.columns.some(c => {
+    rows = rows.filter(r => cols.some(c => {
       const v = r[c]; return v != null && String(typeof v === "object" ? JSON.stringify(v) : v).toLowerCase().includes(q);
     }));
+  }
+  if (dedupeOn) {
+    const seen = new Set();
+    rows = rows.filter(r => {
+      const sig = JSON.stringify(cols.map(c => r[c]));
+      if (seen.has(sig)) return false;
+      seen.add(sig);
+      return true;
+    });
   }
   if (sortCol) {
     const st = statCache[sortCol];
@@ -3017,19 +3464,119 @@ function getFilteredSortedRows() {
   return rows;
 }
 
+function renderColumnManager() {
+  const list = document.getElementById("colList");
+  if (!list || !dataset || !dataset.columns) return;
+  list.textContent = "";
+  for (const col of dataset.columns) {
+    const item = document.createElement("div"); item.className = "col-item";
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.checked = !hiddenCols.has(col);
+    cb.setAttribute("aria-label", "Toggle column " + col);
+    cb.addEventListener("change", () => {
+      if (cb.checked) hiddenCols.delete(col);
+      else {
+        if (activeColumns().length <= 1 && !hiddenCols.has(col)) { cb.checked = true; notify("At least one column must stay visible"); return; }
+        hiddenCols.add(col);
+      }
+      renderTable();
+    });
+    const inp = document.createElement("input");
+    inp.type = "text";
+    inp.value = colAliases[col] || col;
+    inp.setAttribute("aria-label", "Display name for column " + col);
+    inp.addEventListener("input", () => {
+      colAliases[col] = inp.value;
+      renderTable();
+    });
+    item.append(cb, inp);
+    list.append(item);
+  }
+}
+
+function populateGroupControls() {
+  const gBy = document.getElementById("groupByCol");
+  const gVal = document.getElementById("groupValCol");
+  if (!gBy || !gVal || !dataset || !dataset.columns) return;
+  const prevBy = gBy.value, prevVal = gVal.value;
+  gBy.textContent = ""; gVal.textContent = "";
+  for (const c of dataset.columns) {
+    const o1 = document.createElement("option"); o1.value = c; o1.textContent = colLabel(c); gBy.append(o1);
+    const o2 = document.createElement("option"); o2.value = c; o2.textContent = colLabel(c); gVal.append(o2);
+  }
+  if (dataset.columns.includes(prevBy)) gBy.value = prevBy;
+  if (dataset.columns.includes(prevVal)) gVal.value = prevVal;
+  else {
+    const numCol = dataset.columns.find(c => statCache && statCache[c] && statCache[c].isNum);
+    if (numCol) gVal.value = numCol;
+  }
+}
+
+function renderGroupSummary() {
+  const drawer = document.getElementById("groupDrawer");
+  const out = document.getElementById("groupOut");
+  if (!drawer || drawer.hidden || !out || !dataset || !dataset.rows) return;
+  const byCol = document.getElementById("groupByCol").value || dataset.columns[0];
+  const valCol = document.getElementById("groupValCol").value || dataset.columns[0];
+  const fn = document.getElementById("groupFn").value;
+  const rows = getFilteredSortedRows();
+  const buckets = new Map();
+  for (const r of rows) {
+    const k = r[byCol] == null || r[byCol] === "" ? "(empty)" : (typeof r[byCol] === "object" ? JSON.stringify(r[byCol]) : String(r[byCol]));
+    if (!buckets.has(k)) buckets.set(k, { key: k, count: 0, nums: [] });
+    const b = buckets.get(k);
+    b.count++;
+    const n = inferNumber(r[valCol]);
+    if (n !== null) b.nums.push(n);
+  }
+  const summary = [...buckets.values()].map(b => {
+    let metric = b.count;
+    if (fn === "sum") metric = b.nums.reduce((a, x) => a + x, 0);
+    else if (fn === "avg") metric = b.nums.length ? b.nums.reduce((a, x) => a + x, 0) / b.nums.length : NaN;
+    else if (fn === "min") metric = b.nums.length ? Math.min(...b.nums) : NaN;
+    else if (fn === "max") metric = b.nums.length ? Math.max(...b.nums) : NaN;
+    return { key: b.key, count: b.count, metric };
+  }).sort((a, b) => (isFinite(b.metric) ? b.metric : -Infinity) - (isFinite(a.metric) ? a.metric : -Infinity));
+
+  const fnLabel = fn === "count" ? "Rows" : fn.toUpperCase() + "(" + colLabel(valCol) + ")";
+  const tbl = document.createElement("table");
+  const thRow = document.createElement("tr");
+  [colLabel(byCol), "Rows", fnLabel].forEach(h => {
+    const th = document.createElement("th"); th.textContent = h; th.style.cursor = "default"; thRow.append(th);
+  });
+  const thead = document.createElement("thead"); thead.append(thRow);
+  const tbody = document.createElement("tbody");
+  const tsvLines = [[colLabel(byCol), "Rows", fnLabel].join("\t")];
+  for (const s of summary.slice(0, 200)) {
+    const mTxt = isFinite(s.metric) ? fmtNum(s.metric) : "—";
+    tsvLines.push([s.key, String(s.count), mTxt].join("\t"));
+    const tr = document.createElement("tr");
+    const td1 = document.createElement("td"); td1.textContent = s.key;
+    const td2 = document.createElement("td"); td2.className = "num"; td2.textContent = s.count.toLocaleString();
+    const td3 = document.createElement("td"); td3.className = "num"; td3.textContent = mTxt;
+    tr.append(td1, td2, td3);
+    tbody.append(tr);
+  }
+  lastGroupTsv = tsvLines.join("\n");
+  tbl.append(thead, tbody);
+  out.replaceChildren(tbl);
+}
+
 function renderTable() {
   const thead = document.getElementById("thead");
   const tbody = document.getElementById("tbody");
   thead.innerHTML = ""; tbody.innerHTML = "";
   if (!statCache) { statCache = {}; for (const c of dataset.columns) statCache[c] = computeStats(c); }
+  const cols = activeColumns();
 
   // header
   const tr = document.createElement("tr");
   const corner = document.createElement("th"); corner.textContent = "#"; corner.style.cursor = "default"; corner.setAttribute("scope", "col"); tr.append(corner);
-  for (const col of dataset.columns) {
+  for (const col of cols) {
     const th = document.createElement("th");
     const st = statCache[col];
-    th.append(document.createTextNode(col));
+    th.append(document.createTextNode(colLabel(col)));
     if (sortCol === col) { const a = document.createElement("span"); a.className = "arrow"; a.textContent = sortDir > 0 ? " ▲" : " ▼"; th.append(a); }
     const s = document.createElement("span"); s.className = "stat";
     s.textContent = st.isNum
@@ -3045,7 +3592,7 @@ function renderTable() {
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault(); doSort();
         // renderTable rebuilt the header — restore focus to this column
-        const idx = dataset.columns.indexOf(col);
+        const idx = cols.indexOf(col);
         const fresh = document.querySelectorAll("#thead th")[idx + 1];
         if (fresh) fresh.focus();
       }
@@ -3062,7 +3609,7 @@ function renderTable() {
     const r = rows[i];
     const trr = document.createElement("tr");
     const rn = document.createElement("td"); rn.className = "rownum"; rn.textContent = i + 1; trr.append(rn);
-    for (const col of dataset.columns) {
+    for (const col of cols) {
       const td = document.createElement("td");
       let v = r[col];
       if (v && typeof v === "object") v = JSON.stringify(v);
@@ -3079,9 +3626,49 @@ function renderTable() {
   document.getElementById("rowInfo").textContent =
     total.toLocaleString() + " row" + (total === 1 ? "" : "s") +
     (filterText ? " match" : "") +
+    (dedupeOn ? " · deduped" : "") +
+    (hiddenCols.size ? " · " + cols.length + "/" + dataset.columns.length + " cols" : "") +
     (capped < total ? " · showing first " + capped.toLocaleString() : "");
+
+  renderGroupSummary();
 }
 document.getElementById("search").addEventListener("input", e => { filterText = e.target.value.trim(); renderTable(); });
+
+document.getElementById("colsToggle").addEventListener("click", () => {
+  const drawer = document.getElementById("colsDrawer");
+  const open = drawer.hidden;
+  drawer.hidden = !open;
+  document.getElementById("colsToggle").setAttribute("aria-expanded", String(open));
+  if (open) renderColumnManager();
+});
+document.getElementById("resetColsBtn").addEventListener("click", () => {
+  hiddenCols.clear();
+  colAliases = {};
+  renderColumnManager();
+  renderTable();
+});
+document.getElementById("dedupeBtn").addEventListener("click", () => {
+  dedupeOn = !dedupeOn;
+  const btn = document.getElementById("dedupeBtn");
+  btn.classList.toggle("on", dedupeOn);
+  btn.setAttribute("aria-pressed", String(dedupeOn));
+  renderTable();
+});
+document.getElementById("groupToggle").addEventListener("click", () => {
+  const drawer = document.getElementById("groupDrawer");
+  const open = drawer.hidden;
+  drawer.hidden = !open;
+  document.getElementById("groupToggle").setAttribute("aria-expanded", String(open));
+  if (open) { populateGroupControls(); renderGroupSummary(); }
+});
+["groupByCol", "groupValCol", "groupFn"].forEach(id => {
+  document.getElementById(id).addEventListener("change", renderGroupSummary);
+});
+document.getElementById("copyGroupBtn").addEventListener("click", async () => {
+  if (!lastGroupTsv) return;
+  const ok = await Suite.copyText(lastGroupTsv);
+  notify(ok ? "Copied group summary TSV" : "Copy failed");
+});
 
 /* ---- table export / copy ---- */
 function csvCell(v, delim) {
@@ -3093,12 +3680,21 @@ function csvCell(v, delim) {
 }
 function serializeRows(delim) {
   const rows = getFilteredSortedRows();
-  const cols = dataset.columns;
-  const lines = [cols.map(c => csvCell(c, delim)).join(delim)];
+  const cols = activeColumns();
+  const lines = [cols.map(c => csvCell(colLabel(c), delim)).join(delim)];
   for (const r of rows) {
     lines.push(cols.map(c => csvCell(r[c], delim)).join(delim));
   }
   return lines.join("\n");
+}
+function serializeMarkdown() {
+  const rows = getFilteredSortedRows();
+  const cols = activeColumns();
+  const escMd = v => String(v == null ? "" : (typeof v === "object" ? JSON.stringify(v) : v)).replace(/\|/g, "\\|").replace(/\r?\n/g, " ");
+  const head = "| " + cols.map(c => escMd(colLabel(c))).join(" | ") + " |";
+  const sep = "| " + cols.map(c => (statCache && statCache[c] && statCache[c].isNum ? "---:" : "---")).join(" | ") + " |";
+  const body = rows.slice(0, MAX_ROWS).map(r => "| " + cols.map(c => escMd(r[c])).join(" | ") + " |");
+  return [head, sep, ...body].join("\n");
 }
 function downloadBlob(text, mime, ext) {
   const base = (document.getElementById("fname").textContent || "data").replace(/\.[^.]+$/, "");
@@ -3116,15 +3712,24 @@ document.getElementById("exportCsv").addEventListener("click", () => {
 });
 document.getElementById("exportJson").addEventListener("click", () => {
   if (!dataset || !dataset.rows) return;
-  downloadBlob(JSON.stringify(getFilteredSortedRows(), null, 2), "application/json;charset=utf-8", "json");
+  const cols = activeColumns();
+  const out = getFilteredSortedRows().map(r => {
+    const o = {};
+    for (const c of cols) o[colLabel(c)] = r[c];
+    return o;
+  });
+  downloadBlob(JSON.stringify(out, null, 2), "application/json;charset=utf-8", "json");
   notify("Exported JSON");
+});
+document.getElementById("copyMd").addEventListener("click", async () => {
+  if (!dataset || !dataset.rows) return;
+  const ok = await Suite.copyText(serializeMarkdown());
+  notify(ok ? "Copied Markdown table" : "Copy failed");
 });
 document.getElementById("copyTsv").addEventListener("click", async () => {
   if (!dataset || !dataset.rows) return;
-  try {
-    await navigator.clipboard.writeText(serializeRows("\t"));
-    notify("Copied TSV to clipboard");
-  } catch { notify("Copy failed"); }
+  const ok = await Suite.copyText(serializeRows("\t"));
+  notify(ok ? "Copied TSV to clipboard" : "Copy failed");
 });
 
 /* ---- TREE view (safe DOM building) ---- */

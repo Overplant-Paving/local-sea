@@ -1,8 +1,8 @@
 # Local Sea — development instructions
 
-**Local Sea (v1.0.0)** is the Seapunk × 90's Maximalist Retrofuturist evolution of Local Suite 5. It contains
-106 manifest tools plus a generated Bento OS hub and one bundled Arcade game (108 distributable HTML
-files). The source is in `tools/`; committed, self-contained output is in `dist/`.
+**Local Sea (v1.1.0)** is the Seapunk × 90's Maximalist Retrofuturist evolution of Local Suite 5. It contains
+122 manifest tools & curated offline guides plus a generated Bento OS hub and one bundled Arcade game (124
+distributable HTML files). The source is in `tools/`; committed, self-contained output is in `dist/`.
 
 ## Read first
 
@@ -30,8 +30,17 @@ checkout; do not claim otherwise. Existing migration evidence remains under `tes
 - API keys are user-owned local data. Never commit, print, or place them in URLs when a provider
   supports header authentication.
 
-## Current project state (Local Sea v1.0.0, 2026-11-26)
+## Current project state (Local Sea v1.1.0, 2026-11-27)
 
+- **Local Sea v1.1.0 (2026-11-27)** adds Wave 1 + Option C Hybrid Resource Architecture (**122 manifest tools**,
+  124 distributable HTML files): core runtime helpers (`Suite.summary`, `Suite.prefs`, `Suite.copyText`,
+  `Suite.downloadBlob`, hosted PWA telemetry), Hub `Ctrl+K` Command Palette + `📖 Guides & Resources` filter
+  + `GUIDE` badges, Settings AES-256-GCM encrypted backup + dry-run preview/merge/undo + storage diagnostics,
+  16 new tools/guides (`today`, `resources`, `fieldguide`, `cheatsheets`, `kitchenref`, `pdfkit`, `vault`,
+  `exif`, `debt`, `diy`, `markdown`, `puzzles`, `vin`, `foodscan`, `solar`, `consumercheck`), and 5 existing
+  tool upgrades (`dataviewer`, `text`, `airport`, `emergency`, `image`). Service-worker cache prefix advances
+  to `local-sea-v1.1-` (cleaning older `local-sea-v1-*` caches while preserving `suite-v3/v4/v5`). Release
+  evidence: `tests/evidence/local-sea-v1.1/` and `tests/evidence/v1.1-feasibility/`.
 - **Local Sea v1.0.0 (2026-11-26)** transforms Local Suite 5 v5.0.0 with the GoWave99-inspired Seapunk × 90's
   Maximalist Retrofuturism design system ([DESIGN-LOCAL-SEA.md](DESIGN-LOCAL-SEA.md)): Abyssal Seapunk dark default,
   Sunlit Reef 99 light mode (`#themeBtn`), Calm / Emergency High-Contrast Mode (`#calmBtn`, `suite.calm`),

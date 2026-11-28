@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Debt Payoff Planner · Local Sea</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  .app-bar { background: var(--bar-money) 0 0 / 100% 4px no-repeat, var(--chrome-bg); padding-top: calc(var(--space-3) + 4px); }
+  :root[data-calm="on"] .app-bar { background: var(--chrome-bg); padding-top: var(--space-3); }
+
+  .d-card {
+    background: var(--card); border: 3px outset var(--bevel-mid); border-top: 4px solid var(--accent);
+    border-radius: var(--radius-md); padding: var(--space-4); box-shadow: var(--shadow); margin-bottom: var(--space-4);
+  }
+  .d-card h2 { font-family: var(--font-display); font-size: 1.12rem; margin: 0 0 0.65rem; }
+  .add-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 0.6rem; align-items: end; }
+  .add-form label { display: flex; flex-direction: column; gap: 0.2rem; font-family: var(--font-mono); font-size: var(--text-xs); color: var(--muted); }
+  .add-form input {
+    background: var(--well-bg); color: var(--ink); border: 2px inset var(--bevel-mid);
+    border-radius: var(--radius-sm); padding: 0.45rem 0.6rem; font-family: var(--font-mono); font-size: var(--text-sm);
+  }
+  .cmp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0.85rem; }
+  .strat-box {
+    background: var(--surface-2); border: 2px outset var(--bevel-mid); border-radius: var(--radius-sm); padding: 0.9rem;
+  }
+  .strat-box.win { border-color: var(--ok); }
+  .strat-box h3 { font-family: var(--font-mono); font-size: 0.84rem; color: var(--accent); margin: 0 0 0.35rem; text-transform: uppercase; }
+  .strat-big { font-family: var(--font-display); font-size: 1.55rem; font-weight: 900; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .strat-meta { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--ink-2); margin-top: 0.3rem; line-height: 1.5; }
+
+  #chartSvg { width: 100%; height: 220px; background: var(--well-bg); border: 2px inset var(--bevel-mid); border-radius: var(--radius-sm); display: block; }
+  :root[data-calm="on"] .d-card, :root[data-calm="on"] .strat-box { border: 1px solid var(--border); box-shadow: none; }
+</style>
+</head>
+<body>
+<div class="tool-shell tool-shell--wide wrap">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← Local Sea</a>
+      <div class="app-bar-title">
+        <h1>Debt Payoff Snowball vs. Avalanche</h1>
+      </div>
+      <div class="app-bar-actions">
+        <a class="btn btn-sm" href="loan.html">🏦 Loan Workbench</a>
+        <button type="button" class="theme-btn icon-btn" id="themeBtn" title="Toggle Abyssal dark / Sunlit Reef light theme" aria-label="Toggle Abyssal dark / Sunlit Reef light theme">◐</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag">Compare Avalanche (highest APR first) vs. Snowball (smallest balance first) side-by-side with extra-payment modeling — stored privately on your device.</p>
+      <span class="badge badge-accent">100% OFFLINE</span>
+    </div>
+  </header>
+
+  <section class="d-card">
+    <h2>Your Accounts</h2>
+    <div class="add-form">
+      <label>Account Name<input type="text" id="dName" placeholder="Visa Card"></label>
+      <label>Balance ($)<input type="number" id="dBal" min="1" step="0.01" placeholder="4500"></label>
+      <label>APR (%)<input type="number" id="dApr" min="0" max="99" step="0.01" placeholder="21.99"></label>
+      <label>Min Payment ($/mo)<input type="number" id="dMin" min="1" step="0.01" placeholder="125"></label>
+      <button type="button" class="btn btn-primary" id="addDebtBtn">+ Add debt</button>
+    </div>
+    <div class="toolbar" style="margin-top:0.75rem">
+      <label style="font-family:var(--font-mono);font-size:var(--text-xs);display:inline-flex;align-items:center;gap:0.45rem">
+        Extra monthly budget ($):
+        <input type="number" id="extraPay" min="0" step="10" value="200" style="width:6.5rem;background:var(--well-bg);color:var(--ink);border:2px inset var(--bevel-mid);padding:0.35rem 0.5rem;font-family:var(--font-mono)">
+      </label>
+      <button type="button" class="btn btn-sm" id="sampleBtn">Load sample debts</button>
+      <button type="button" class="btn btn-sm" id="exportCsvBtn">Export Avalanche CSV</button>
+      <span id="debtMsg" style="font-family:var(--font-mono);font-size:var(--text-xs);color:var(--ok)" aria-live="polite"></span>
+    </div>
+    <div class="table-wrap" style="margin-top:0.85rem">
+      <table class="table" id="debtTable">
+        <thead><tr><th>Account</th><th>Balance</th><th>APR</th><th>Min/mo</th><th>Action</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="d-card" id="resultsCard" hidden>
+    <h2>Strategy Comparison</h2>
+    <div class="cmp-grid" id="cmpGrid" aria-live="polite"></div>
+    <div style="margin-top:var(--space-4)">
+      <div style="font-family:var(--font-mono);font-size:var(--text-xs);color:var(--muted);margin-bottom:0.35rem">
+        Total Remaining Debt Over Time — <span style="color:var(--ok)">■ Avalanche</span> · <span style="color:var(--info)">■ Snowball</span> · <span style="color:var(--danger)">■ Minimums Only</span>
+      </div>
+      <svg id="chartSvg" viewBox="0 0 700 220" role="img" aria-label="Debt payoff curve comparing Avalanche, Snowball, and minimum payments"></svg>
+    </div>
+  </section>
+
+  <footer>100% offline · Saved privately in <code>suite.debt.v1</code>. Monthly compounding approximation for household planning; verify exact payoff quotes with lenders.</footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+Suite.theme.init();
+
+const KEY = "suite.debt.v1";
+const msgEl = Suite.liveRegion(document.getElementById("debtMsg"));
+const fmt$ = (n) => "$" + Number(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+function loadState() {
+  const s = Suite.store.get(KEY, null);
+  if (s && Array.isArray(s.debts)) return s;
+  return { extra: 200, debts: [] };
+}
+function saveState(st) { Suite.store.set(KEY, st); }
+
+function simulate(debts, extra, strategy) {
+  if (!debts.length) return null;
+  let accts = debts.map(d => ({ name: d.name, bal: Math.round(d.bal * 100), apr: d.apr, min: Math.round(d.min * 100), paidMonth: null }));
+  const totalMin = accts.reduce((a, b) => a + b.min, 0);
+  const budget = strategy === "min" ? totalMin : totalMin + Math.round(extra * 100);
+  let month = 0, totalInt = 0;
+  const curve = [accts.reduce((a, b) => a + b.bal, 0) / 100];
+  const schedule = [];
+  const MAX_MONTHS = 600;
+
+  while (month < MAX_MONTHS && accts.some(a => a.bal > 0)) {
+    month++;
+    let mInt = 0, mPaid = 0;
+    // 1. Accrue monthly interest
+    for (const a of accts) {
+      if (a.bal <= 0) continue;
+      const interest = Math.round(a.bal * (a.apr / 100 / 12));
+      a.bal += interest;
+      mInt += interest;
+    }
+    // 2. Pay minimums first
+    let avail = budget;
+    for (const a of accts) {
+      if (a.bal <= 0) continue;
+      const pay = Math.min(a.bal, a.min, avail);
+      a.bal -= pay; avail -= pay; mPaid += pay;
+      if (a.bal === 0 && !a.paidMonth) a.paidMonth = month;
+    }
+    // 3. Apply remaining snowball/avalanche surplus
+    if (strategy !== "min" && avail > 0) {
+      const active = accts.filter(a => a.bal > 0).sort((a, b) =>
+        strategy === "avalanche" ? (b.apr - a.apr || a.bal - b.bal) : (a.bal - b.bal || b.apr - a.apr)
+      );
+      for (const a of active) {
+        if (avail <= 0) break;
+        const pay = Math.min(a.bal, avail);
+        a.bal -= pay; avail -= pay; mPaid += pay;
+        if (a.bal === 0 && !a.paidMonth) a.paidMonth = month;
+      }
+    }
+    totalInt += mInt;
+    const rem = accts.reduce((s, a) => s + a.bal, 0);
+    curve.push(rem / 100);
+    schedule.push({ month, paid: mPaid / 100, interest: mInt / 100, remaining: rem / 100 });
+  }
+  const done = !accts.some(a => a.bal > 0);
+  const d = new Date(); d.setMonth(d.getMonth() + month);
+  return {
+    months: month, done, totalInterest: totalInt / 100,
+    payoffDate: done ? d.toLocaleDateString([], { month: "short", year: "numeric" }) : "> 50 yrs",
+    order: accts.slice().sort((a, b) => (a.paidMonth || 999) - (b.paidMonth || 999)).map(a => `${a.name} (mo ${a.paidMonth || "—"})`),
+    curve, schedule
+  };
+}
+
+let lastAvalanche = null;
+
+function drawChart(av, sn, mn) {
+  const svg = document.getElementById("chartSvg");
+  svg.replaceChildren();
+  const maxM = Math.max(av.curve.length, sn.curve.length, Math.min(mn.curve.length, Math.max(av.curve.length, sn.curve.length) * 2)) - 1;
+  const maxY = Math.max(1, av.curve[0]);
+  const padL = 54, padR = 14, padT = 16, padB = 26, W = 700, H = 220;
+  const x = (i) => padL + (i / Math.max(1, maxM)) * (W - padL - padR);
+  const y = (v) => padT + (1 - v / maxY) * (H - padT - padB);
+  const NS = "http://www.w3.org/2000/svg";
+  const addEl = (tag, attrs, txt) => {
+    const el = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+    if (txt != null) el.textContent = txt;
+    svg.append(el);
+  };
+  for (let g = 0; g <= 4; g++) {
+    const yy = padT + (g / 4) * (H - padT - padB);
+    addEl("line", { x1: padL, y1: yy, x2: W - padR, y2: yy, stroke: "var(--bevel-mid)", "stroke-dasharray": "3 3", "stroke-width": "1" });
+    addEl("text", { x: padL - 6, y: yy + 4, "text-anchor": "end", fill: "var(--muted)", "font-size": "10", "font-family": "monospace" }, "$" + Math.round(maxY * (1 - g / 4)).toLocaleString());
+  }
+  const plot = (curve, col, dash) => {
+    const pts = curve.slice(0, maxM + 1).map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+    addEl("polyline", { points: pts, fill: "none", stroke: col, "stroke-width": "3", ...(dash ? { "stroke-dasharray": dash } : {}) });
+  };
+  plot(mn.curve, "var(--danger)", "5 4");
+  plot(sn.curve, "var(--info)");
+  plot(av.curve, "var(--ok)");
+  addEl("text", { x: W - padR, y: H - 6, "text-anchor": "end", fill: "var(--muted)", "font-size": "10", "font-family": "monospace" }, `Month ${maxM}`);
+}
+
+function render() {
+  const st = loadState();
+  document.getElementById("extraPay").value = st.extra;
+  const tb = document.querySelector("#debtTable tbody");
+  tb.replaceChildren();
+  if (!st.debts.length) {
+    const tr = document.createElement("tr");
+    const td = document.createElement("td"); td.colSpan = 5; td.textContent = "Add at least one debt above, or click “Load sample debts”.";
+    tr.append(td); tb.append(tr);
+    document.getElementById("resultsCard").hidden = true;
+    return;
+  }
+  st.debts.forEach((d, idx) => {
+    const tr = document.createElement("tr");
+    [d.name, fmt$(d.bal), d.apr.toFixed(2) + "%", fmt$(d.min)].forEach(c => { const td = document.createElement("td"); td.textContent = c; tr.append(td); });
+    const tdA = document.createElement("td");
+    const del = document.createElement("button"); del.type = "button"; del.className = "btn btn-sm"; del.textContent = "Remove";
+    del.addEventListener("click", () => { st.debts.splice(idx, 1); saveState(st); render(); });
+    tdA.append(del); tr.append(tdA); tb.append(tr);
+  });
+
+  const av = simulate(st.debts, st.extra, "avalanche");
+  const sn = simulate(st.debts, st.extra, "snowball");
+  const mn = simulate(st.debts, 0, "min");
+  lastAvalanche = av;
+
+  const cmp = document.getElementById("cmpGrid");
+  cmp.replaceChildren();
+  const cards = [
+    ["Avalanche (Highest APR)", av, av.totalInterest <= sn.totalInterest, `Saves ${fmt$(Math.max(0, mn.totalInterest - av.totalInterest))} vs minimums`],
+    ["Snowball (Smallest Balance)", sn, sn.totalInterest < av.totalInterest, `Costs ${fmt$(Math.max(0, sn.totalInterest - av.totalInterest))} more interest than Avalanche`],
+    ["Minimum Payments Only", mn, false, `No extra monthly payment applied`]
+  ];
+  for (const [title, res, win, note] of cards) {
+    const box = document.createElement("div"); box.className = "strat-box" + (win ? " win" : "");
+    const h = document.createElement("h3"); h.textContent = title;
+    const big = document.createElement("div"); big.className = "strat-big";
+    big.textContent = `${res.months} mo · ${res.payoffDate}`;
+    const meta = document.createElement("div"); meta.className = "strat-meta";
+    meta.textContent = `Total interest: ${fmt$(res.totalInterest)} · ${note}`;
+    const ord = document.createElement("div"); ord.className = "strat-meta";
+    ord.textContent = "Order: " + res.order.join(" → ");
+    box.append(h, big, meta, ord);
+    cmp.append(box);
+  }
+  drawChart(av, sn, mn);
+  document.getElementById("resultsCard").hidden = false;
+}
+
+document.getElementById("addDebtBtn").addEventListener("click", () => {
+  const name = document.getElementById("dName").value.trim() || "Account";
+  const bal = parseFloat(document.getElementById("dBal").value);
+  const apr = parseFloat(document.getElementById("dApr").value);
+  const min = parseFloat(document.getElementById("dMin").value);
+  if (!(bal > 0) || !(apr >= 0) || !(min > 0)) { msgEl.textContent = "Enter valid balance, APR (≥0), and minimum payment."; return; }
+  const st = loadState();
+  st.debts.push({ name, bal, apr, min });
+  saveState(st);
+  ["dName","dBal","dApr","dMin"].forEach(id => document.getElementById(id).value = "");
+  msgEl.textContent = "Added " + name + ".";
+  render();
+});
+document.getElementById("extraPay").addEventListener("input", (e) => {
+  const st = loadState();
+  st.extra = Math.max(0, parseFloat(e.target.value) || 0);
+  saveState(st);
+  render();
+});
+document.getElementById("sampleBtn").addEventListener("click", () => {
+  saveState({
+    extra: 250,
+    debts: [
+      { name: "Store Card", bal: 1400, apr: 26.99, min: 45 },
+      { name: "Rewards Visa", bal: 6200, apr: 21.49, min: 165 },
+      { name: "Auto Loan", bal: 11800, apr: 6.4, min: 290 },
+      { name: "Student Loan", bal: 8500, apr: 5.5, min: 110 }
+    ]
+  });
+  msgEl.textContent = "Loaded sample household debts.";
+  render();
+});
+document.getElementById("exportCsvBtn").addEventListener("click", () => {
+  if (!lastAvalanche) return;
+  const rows = ["Month,Paid,Interest,Remaining"].concat(lastAvalanche.schedule.map(r => `${r.month},${r.paid.toFixed(2)},${r.interest.toFixed(2)},${r.remaining.toFixed(2)}`));
+  Suite.downloadText("debt-avalanche-schedule.csv", rows.join("\n"), "text/csv;charset=utf-8");
+});
+
+render();
+</script>
+</body>
+</html>

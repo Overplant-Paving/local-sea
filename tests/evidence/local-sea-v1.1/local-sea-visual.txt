@@ -1,0 +1,119 @@
+ok   index.html: boots Abyssal Seapunk default + FX + sprites + Calm button
+ok   index.html: desktop (1440px) zero horizontal overflow
+ok   index.html: Abyssal dark contrast >= 4.5:1
+ok   index.html: Sunlit Reef light contrast >= 4.5:1
+ok   index.html: Calm Mode hides FX & keeps AA contrast
+ok   index.html: mobile (390px) zero horizontal overflow
+ok   settings.html: boots Abyssal Seapunk default + FX + sprites + Calm button
+ok   settings.html: desktop (1440px) zero horizontal overflow
+ok   settings.html: Abyssal dark contrast >= 4.5:1
+ok   settings.html: Sunlit Reef light contrast >= 4.5:1
+ok   settings.html: Calm Mode hides FX & keeps AA contrast
+ok   settings.html: mobile (390px) zero horizontal overflow
+ok   weather.html: boots Abyssal Seapunk default + FX + sprites + Calm button
+ok   weather.html: desktop (1440px) zero horizontal overflow
+ok   weather.html: Abyssal dark contrast >= 4.5:1
+ok   weather.html: Sunlit Reef light contrast >= 4.5:1
+ok   weather.html: Calm Mode hides FX & keeps AA contrast
+ok   weather.html: mobile (390px) zero horizontal overflow
+ok   tides.html: boots Abyssal Seapunk default + FX + sprites + Calm button
+ok   tides.html: desktop (1440px) zero horizontal overflow
+ok   tides.html: Abyssal dark contrast >= 4.5:1
+ok   tides.html: Sunlit Reef light contrast >= 4.5:1
+ok   tides.html: Calm Mode hides FX & keeps AA contrast
+ok   tides.html: mobile (390px) zero horizontal overflow
+ok   quakes.html: boots Abyssal Seapunk default + FX + sprites + Calm button
+ok   quakes.html: desktop (1440px) zero horizontal overflow
+ok   quakes.html: Abyssal dark contrast >= 4.5:1
+ok   quakes.html: Sunlit Reef light contrast >= 4.5:1
+ok   quakes.html: Calm Mode hides FX & keeps AA contrast
+ok   quakes.html: mobile (390px) zero horizontal overflow
+ok   iss.html: boots Abyssal Seapunk default + FX + sprites + Calm button
+ok   iss.html: desktop (1440px) zero horizontal overflow
+ok   iss.html: Abyssal dark contrast >= 4.5:1
+ok   iss.html: Sunlit Reef light contrast >= 4.5:1
+ok   iss.html: Calm Mode hides FX & keeps AA contrast
+ok   iss.html: mobile (390px) zero horizontal overflow
+ok   parks.html: boots Abyssal Seapunk default + FX + sprites + Calm button
+ok   parks.html: desktop (1440px) zero horizontal overflow
+ok   parks.html: Abyssal dark contrast >= 4.5:1
+ok   parks.html: Sunlit Reef light contrast >= 4.5:1
+ok   parks.html: Calm Mode hides FX & keeps AA contrast
+ok   parks.html: mobile (390px) zero horizontal overflow
+ok   treasury.html: boots Abyssal Seapunk default + FX + sprites + Calm button
+ok   treasury.html: desktop (1440px) zero horizontal overflow
+ok   treasury.html: Abyssal dark contrast >= 4.5:1
+ok   treasury.html: Sunlit Reef light contrast >= 4.5:1
+ok   treasury.html: Calm Mode hides FX & keeps AA contrast
+ok   treasury.html: mobile (390px) zero horizontal overflow
+ok   fedregister.html: boots Abyssal Seapunk default + FX + sprites + Calm button
+ok   fedregister.html: desktop (1440px) zero horizontal overflow
+ok   fedregister.html: Abyssal dark contrast >= 4.5:1
+ok   fedregister.html: Sunlit Reef light contrast >= 4.5:1
+ok   fedregister.html: Calm Mode hides FX & keeps AA contrast
+ok   fedregister.html: mobile (390px) zero horizontal overflow
+ok   emergency.html: boots Abyssal Seapunk default + FX + sprites + Calm button
+ok   emergency.html: desktop (1440px) zero horizontal overflow
+ok   emergency.html: Abyssal dark contrast >= 4.5:1
+ok   emergency.html: Sunlit Reef light contrast >= 4.5:1
+ok   emergency.html: Calm Mode hides FX & keeps AA contrast
+ok   emergency.html: mobile (390px) zero horizontal overflow
+ok   periodic.html: boots Abyssal Seapunk default + FX + sprites + Calm button
+ok   periodic.html: desktop (1440px) zero horizontal overflow
+ok   periodic.html: Abyssal dark contrast >= 4.5:1
+ok   periodic.html: Sunlit Reef light contrast >= 4.5:1
+ok   periodic.html: Calm Mode hides FX & keeps AA contrast
+ok   periodic.html: mobile (390px) zero horizontal overflow
+ok   notes.html: boots Abyssal Seapunk default + FX + sprites + Calm button
+ok   notes.html: desktop (1440px) zero horizontal overflow
+ok   notes.html: Abyssal dark contrast >= 4.5:1
+ok   notes.html: Sunlit Reef light contrast >= 4.5:1
+ok   notes.html: Calm Mode hides FX & keeps AA contrast
+ok   notes.html: mobile (390px) zero horizontal overflow
+ok   focus.html: boots Abyssal Seapunk default + FX + sprites + Calm button
+ok   focus.html: desktop (1440px) zero horizontal overflow
+ok   focus.html: Abyssal dark contrast >= 4.5:1
+ok   focus.html: Sunlit Reef light contrast >= 4.5:1
+ok   focus.html: Calm Mode hides FX & keeps AA contrast
+ok   focus.html: mobile (390px) zero horizontal overflow
+ok   color.html: boots Abyssal Seapunk default + FX + sprites + Calm button
+ok   color.html: desktop (1440px) zero horizontal overflow
+ok   color.html: Abyssal dark contrast >= 4.5:1
+ok   color.html: Sunlit Reef light contrast >= 4.5:1
+ok   color.html: Calm Mode hides FX & keeps AA contrast
+ok   color.html: mobile (390px) zero horizontal overflow
+ok   qr.html: boots Abyssal Seapunk default + FX + sprites + Calm button
+ok   qr.html: desktop (1440px) zero horizontal overflow
+ok   qr.html: Abyssal dark contrast >= 4.5:1
+ok   qr.html: Sunlit Reef light contrast >= 4.5:1
+ok   qr.html: Calm Mode hides FX & keeps AA contrast
+ok   qr.html: mobile (390px) zero horizontal overflow
+ok   arcade.html: boots Abyssal Seapunk default + FX + sprites + Calm button
+ok   arcade.html: desktop (1440px) zero horizontal overflow
+ok   arcade.html: Abyssal dark contrast >= 4.5:1
+ok   arcade.html: Sunlit Reef light contrast >= 4.5:1
+ok   arcade.html: Calm Mode hides FX & keeps AA contrast
+ok   arcade.html: mobile (390px) zero horizontal overflow
+ok   optical.html: boots Abyssal Seapunk default + FX + sprites + Calm button
+ok   optical.html: desktop (1440px) zero horizontal overflow
+ok   optical.html: Abyssal dark contrast >= 4.5:1
+ok   optical.html: Sunlit Reef light contrast >= 4.5:1
+ok   optical.html: Calm Mode hides FX & keeps AA contrast
+ok   optical.html: mobile (390px) zero horizontal overflow
+ok   chromalink.html: boots Abyssal Seapunk default + FX + sprites + Calm button
+ok   chromalink.html: desktop (1440px) zero horizontal overflow
+ok   chromalink.html: Abyssal dark contrast >= 4.5:1
+ok   chromalink.html: Sunlit Reef light contrast >= 4.5:1
+ok   chromalink.html: Calm Mode hides FX & keeps AA contrast
+ok   chromalink.html: mobile (390px) zero horizontal overflow
+shot tests/evidence/local-sea-v1/hub-desktop-abyssal.png
+shot tests/evidence/local-sea-v1/hub-desktop-sunlit.png
+shot tests/evidence/local-sea-v1/hub-desktop-calm.png
+shot tests/evidence/local-sea-v1/hub-mobile-abyssal.png
+shot tests/evidence/local-sea-v1/settings-desktop-abyssal.png
+shot tests/evidence/local-sea-v1/weather-desktop-abyssal.png
+shot tests/evidence/local-sea-v1/tides-desktop-abyssal.png
+shot tests/evidence/local-sea-v1/periodic-desktop-abyssal.png
+shot tests/evidence/local-sea-v1/arcade-desktop-abyssal.png
+
+local-sea-visual: ALL CHECKS PASSED

@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4qzNF8oB47dxrPoIcHwej7/4zpxMhELjLZe8Q8OSe9U=' 'sha256-Ub9a1mGf2fc1oF9xoGGKf9NrOhQrez1tEW0cWhvz2Tg='; style-src 'unsafe-inline'; img-src 'self' data:; media-src 'none'; connect-src 'none'; worker-src 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DRqDbBn+COjf+tfXgn2CJgX0jFh+Iv+/gmqwjJPoxCI=' 'sha256-70CUgslTc3OpWgSeoN0/tn6S0H5+QduYTaYbhYaaPto='; style-src 'unsafe-inline'; img-src 'self' data:; media-src 'none'; connect-src 'none'; worker-src 'self'; manifest-src 'self'">
 <meta name="theme-color" content="#00f5d4">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" sizes="192x192">
@@ -1279,6 +1279,170 @@ code {
   border-color: var(--info);
   color: var(--info);
 }
+.badge-resource {
+  background: var(--well-bg);
+  border-color: var(--dolphin-blue);
+  color: var(--dolphin-blue);
+}
+:root[data-theme="light"] .badge-resource {
+  background: #e1f5fe;
+  border-color: #005f99;
+  color: #005f99;
+}
+@media (prefers-color-scheme: light) {
+  :root[data-theme="system"] .badge-resource {
+    background: #e1f5fe;
+    border-color: #005f99;
+    color: #005f99;
+  }
+}
+:root[data-calm="on"] .badge-resource {
+  background: var(--surface-2);
+  border-color: var(--info);
+  color: var(--info);
+}
+
+/* ---- Local Sea v1.1 Command Palette & Hosted PWA Banner ---- */
+.cmd-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(1, 12, 17, 0.84);
+  backdrop-filter: blur(2px);
+  display: grid;
+  place-items: start center;
+  padding: min(10vh, 5rem) 1rem 1rem;
+  z-index: 90;
+}
+.cmd-backdrop[hidden] { display: none !important; }
+.cmd-modal {
+  width: min(640px, 100%);
+  background: var(--card);
+  border: 3px outset var(--bevel-light);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  max-height: min(74vh, 560px);
+}
+.cmd-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--titlebar-grad);
+  border-bottom: 2px solid var(--bevel-dark);
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+.cmd-head span {
+  background: var(--titlebar-plate-bg);
+  color: var(--titlebar-plate-fg);
+  border: 1px solid var(--titlebar-plate-border);
+  padding: 0.1rem 0.45rem;
+  border-radius: var(--radius-xs);
+}
+.cmd-input-wrap {
+  padding: 0.65rem 0.75rem;
+  background: var(--surface-2);
+  border-bottom: 2px solid var(--bevel-mid);
+}
+.cmd-input {
+  width: 100%;
+  background: var(--well-bg);
+  color: var(--ink);
+  border: 2px inset var(--bevel-mid);
+  border-radius: var(--radius-sm);
+  padding: 0.55rem 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.92rem;
+}
+.cmd-list {
+  overflow-y: auto;
+  padding: 0.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.cmd-item {
+  width: 100%;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.5rem 0.7rem;
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font: inherit;
+  text-decoration: none;
+}
+.cmd-item:hover, .cmd-item.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.cmd-item-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+.cmd-item-title {
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+.cmd-item-desc {
+  font-size: 0.76rem;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cmd-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.45rem 0.75rem;
+  background: var(--well-bg);
+  border-top: 1px solid var(--bevel-mid);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+.pwa-bar {
+  margin-top: var(--space-3);
+  padding: 0.55rem 0.85rem;
+  border: 2px outset var(--bevel-mid);
+  border-left: 4px solid var(--ok);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  color: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  box-shadow: var(--shadow-sm);
+}
+.pwa-bar[hidden] { display: none !important; }
+:root[data-calm="on"] .cmd-modal,
+:root[data-calm="on"] .pwa-bar {
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+@media print {
+  .cmd-backdrop, .pwa-bar { display: none !important; }
+}
 .dot {
   width: 0.52rem;
   height: 0.52rem;
@@ -1811,6 +1975,10 @@ textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
     margin-top: var(--space-3);
   }
   .btn.sm { padding: .3rem .65rem; font-size: var(--text-xs); }
+  .xform-row { display: flex; flex-wrap: wrap; gap: .45rem; align-items: center; }
+  .crop-grid { display: flex; flex-wrap: wrap; gap: .65rem; align-items: flex-end; margin-top: .7rem; }
+  .batch-list { margin-top: .65rem; display: flex; flex-direction: column; gap: .35rem; font-family: var(--font-mono); font-size: var(--text-xs); }
+  .batch-row { display: flex; justify-content: space-between; align-items: center; gap: .5rem; padding: .38rem .6rem; background: var(--surface-2); border: 1px solid var(--bevel-mid); border-radius: var(--radius-xs); }
   .hidden { display: none !important; }
   footer { margin-top: var(--space-8); }
 
@@ -1886,6 +2054,46 @@ textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
 
     <div class="card">
       <div class="card-head">
+        <h2>Transform &amp; crop</h2>
+        <button type="button" class="btn secondary sm" id="resetXform">Reset transform</button>
+      </div>
+      <div class="xform-row" role="group" aria-label="Rotate and flip controls">
+        <button type="button" class="preset-pill" id="rotL">↺ Rotate 90° L</button>
+        <button type="button" class="preset-pill" id="rotR">↻ Rotate 90° R</button>
+        <button type="button" class="preset-pill" id="flipH">⇄ Flip H</button>
+        <button type="button" class="preset-pill" id="flipV">⇅ Flip V</button>
+        <span class="readout" id="xformInfo" style="margin:0;margin-left:auto">Original orientation</span>
+      </div>
+      <div class="preset-row" id="cropRatioRow" aria-label="Crop aspect ratios">
+        <span class="preset-lbl">Crop ratio:</span>
+        <button type="button" class="preset-pill" data-crop="full">Full (No crop)</button>
+        <button type="button" class="preset-pill" data-crop="1:1">1:1 Square</button>
+        <button type="button" class="preset-pill" data-crop="4:3">4:3</button>
+        <button type="button" class="preset-pill" data-crop="16:9">16:9</button>
+        <button type="button" class="preset-pill" data-crop="3:2">3:2</button>
+      </div>
+      <div class="crop-grid">
+        <div class="field">
+          <label for="cropX">Crop X</label>
+          <input type="number" id="cropX" min="0" step="1" value="0" inputmode="numeric">
+        </div>
+        <div class="field">
+          <label for="cropY">Crop Y</label>
+          <input type="number" id="cropY" min="0" step="1" value="0" inputmode="numeric">
+        </div>
+        <div class="field">
+          <label for="cropW">Crop W</label>
+          <input type="number" id="cropW" min="1" step="1" value="0" inputmode="numeric">
+        </div>
+        <div class="field">
+          <label for="cropH">Crop H</label>
+          <input type="number" id="cropH" min="1" step="1" value="0" inputmode="numeric">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
         <h2>Resize</h2>
       </div>
       <div class="fields">
@@ -1948,27 +2156,68 @@ textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
     </div>
   </div>
 
+  <details class="card" id="batchCard">
+    <summary style="cursor:pointer;font-family:var(--font-display);font-size:var(--text-md);font-weight:800;color:var(--ink)">Batch Resize &amp; Convert (Multiple Images)</summary>
+    <p class="qnote" style="margin-top:.55rem">Pick multiple photos to fit within a max edge, strip EXIF, and download clean re-encoded copies — 100% locally in your browser.</p>
+    <div class="fields" style="margin-top:.65rem">
+      <div class="field">
+        <label for="batchMax">Max Edge (px)</label>
+        <select id="batchMax">
+          <option value="1920">1920 px (HD)</option>
+          <option value="1280" selected>1280 px (Web)</option>
+          <option value="800">800 px (Email)</option>
+          <option value="0">Keep Original</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="batchFmt">Format</label>
+        <select id="batchFmt">
+          <option value="image/jpeg">JPEG</option>
+          <option value="image/webp">WebP</option>
+          <option value="image/png">PNG</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="batchQ">Quality (%)</label>
+        <input type="number" id="batchQ" min="10" max="100" value="85" inputmode="numeric">
+      </div>
+      <div class="field">
+        <label for="batchFiles">Select Images</label>
+        <input type="file" id="batchFiles" accept="image/*" multiple style="font-family:var(--font-mono);font-size:var(--text-xs)">
+      </div>
+    </div>
+    <div class="export-actions">
+      <button class="btn primary sm" id="batchRunBtn" type="button" disabled>Convert &amp; Download All</button>
+      <span class="readout" id="batchStatus" style="margin:0" aria-live="polite"></span>
+    </div>
+    <div class="batch-list" id="batchList"></div>
+  </details>
+
   <footer>Fully offline — images never leave your machine, and nothing is stored. Encoding uses your browser’s built-in canvas codecs.</footer>
 </div>
 
 <script>
-/* Local Sea (v1.0.0) — core/suite.js
+/* Local Sea (v1.1.0) — core/suite.js
    One IIFE, one global (Suite). Zero external dependencies.
    Preserves 100% suite.* localStorage compatibility + adds Abyssal Seapunk default,
    Sunlit Reef 99 light toggle, Calm Mode (suite.calm), pure-CSS atmospheric layers,
-   inline Seapunk SVG sprite sheet, and hardware LED freshness badges. */
+   inline Seapunk SVG sprite sheet, hardware LED freshness badges, cross-tool summary
+   contract (Suite.summary), clipboard/download helpers, global prefs, and hosted PWA telemetry. */
 (() => {
 "use strict";
 
 /* Safe storage backend: memory fallback when localStorage is unavailable
    (private mode, file:// quirks). Persistence is polite, never fatal. */
+let persistentStorage = false;
 const backend = (() => {
   try {
     const k = "__suite_t";
     localStorage.setItem(k, "1");
     localStorage.removeItem(k);
+    persistentStorage = true;
     return localStorage;
   } catch (e) {
+    persistentStorage = false;
     const mem = new Map();
     return {
       getItem: k => (mem.has(k) ? mem.get(k) : null),
@@ -1987,6 +2236,18 @@ function assertNamespaced(key) {
 }
 
 const store = {
+  isPersistent() { return persistentStorage; },
+  keys(prefix = "suite.") {
+    const out = [];
+    const p = typeof prefix === "string" && prefix.startsWith("suite.") ? prefix : "suite.";
+    try {
+      for (let i = 0; i < backend.length; i++) {
+        const k = backend.key(i);
+        if (k && k.startsWith(p)) out.push(k);
+      }
+    } catch (e) {}
+    return out.sort();
+  },
   get(key, fallback = null) {
     assertNamespaced(key);
     const raw = backend.getItem(key);
@@ -2877,13 +3138,182 @@ const ui = {
   }
 };
 
-window.Suite = { theme, calm, fetchJSON, store, esc, liveRegion, location: loc, locations,
-  favorites, favs: favorites, recents, key, relay, ui };
-
-/* ---- PWA registration (PWA.md §1) — inert from file://, forever ---- */
-if (location.protocol.startsWith("http") && "serviceWorker" in navigator) {
-  navigator.serviceWorker.register("sw.js").catch(() => {});
+/* ---- Shared clipboard & download helpers (file://-safe) ---- */
+async function copyText(text, fallbackEl) {
+  const s = String(text == null ? "" : text);
+  if (!s) return false;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(s);
+      return true;
+    }
+  } catch (e) {}
+  try {
+    if (fallbackEl && typeof fallbackEl.select === "function") {
+      fallbackEl.focus();
+      fallbackEl.select();
+      return !!document.execCommand("copy");
+    }
+    const ta = document.createElement("textarea");
+    ta.value = s;
+    ta.setAttribute("readonly", "");
+    ta.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0";
+    document.body.append(ta);
+    ta.select();
+    const ok = !!document.execCommand("copy");
+    ta.remove();
+    return ok;
+  } catch (e) {
+    return false;
+  }
 }
+
+function downloadBlob(filename, blob) {
+  if (!blob) return false;
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = String(filename || "download.bin");
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  return true;
+}
+
+function downloadText(filename, text, mime = "text/plain;charset=utf-8") {
+  return downloadBlob(filename, new Blob([String(text == null ? "" : text)], { type: mime }));
+}
+
+/* ---- Cross-tool versioned summary contract (suite.summary.<tool>) ---- */
+const SUMMARY_PREFIX = "suite.summary.";
+const summary = {
+  write(id, payload) {
+    if (typeof id !== "string" || !/^[a-z][a-z0-9-]*$/.test(id)) return false;
+    if (!payload || typeof payload !== "object") return false;
+    const active = loc.get();
+    const rec = Object.assign({ schema: 1, t: Date.now(), status: "ok" }, payload);
+    if (!rec.loc && active) rec.loc = { lat: active.lat, lon: active.lon, label: active.label };
+    return store.set(SUMMARY_PREFIX + id, rec);
+  },
+  read(id) {
+    if (typeof id !== "string" || !id) return null;
+    const v = store.get(SUMMARY_PREFIX + id, null);
+    return (v && typeof v === "object" && v.schema === 1) ? v : null;
+  },
+  all() {
+    const out = {};
+    for (const k of store.keys(SUMMARY_PREFIX)) {
+      const id = k.slice(SUMMARY_PREFIX.length);
+      const v = store.get(k, null);
+      if (v && typeof v === "object" && v.schema === 1) out[id] = v;
+    }
+    return out;
+  },
+  clear(id) {
+    if (id) return store.remove(SUMMARY_PREFIX + id);
+    let n = 0;
+    for (const k of store.keys(SUMMARY_PREFIX)) { if (store.remove(k)) n++; }
+    return n;
+  }
+};
+
+/* ---- Global display preferences (opt-in per tool) ---- */
+const prefs = {
+  units() {
+    const p = store.get("suite.prefs.units", null);
+    if (p === "metric" || p === "us") return p;
+    return store.get("suite.units", null) === "C" ? "metric" : "us";
+  },
+  setUnits(v) {
+    const next = v === "metric" ? "metric" : "us";
+    return store.set("suite.prefs.units", next);
+  },
+  timeFormat() {
+    return store.get("suite.prefs.timeFormat", null) === "24" ? "24" : "12";
+  },
+  setTimeFormat(v) {
+    return store.set("suite.prefs.timeFormat", v === "24" ? "24" : "12");
+  },
+  reducedData() {
+    return store.get("suite.prefs.reducedData", null) === "on";
+  },
+  setReducedData(on) {
+    return on ? store.set("suite.prefs.reducedData", "on") : store.remove("suite.prefs.reducedData");
+  }
+};
+
+/* ---- Hosted-only PWA telemetry & registration (inert from file://, forever) ---- */
+const isHostedOrigin = location.protocol === "http:" || location.protocol === "https:";
+let pwaDeferredPrompt = null;
+let pwaUpdateReady = false;
+const pwaListeners = new Set();
+function notifyPwa() {
+  for (const fn of pwaListeners) { try { fn(pwa.state()); } catch (e) {} }
+}
+const pwa = {
+  isHosted() { return isHostedOrigin; },
+  isControlled() { return isHostedOrigin && "serviceWorker" in navigator && !!navigator.serviceWorker.controller; },
+  canInstall() { return isHostedOrigin && !!pwaDeferredPrompt; },
+  updateAvailable() { return isHostedOrigin && pwaUpdateReady; },
+  state() {
+    return {
+      hosted: isHostedOrigin,
+      controlled: pwa.isControlled(),
+      canInstall: pwa.canInstall(),
+      updateAvailable: pwa.updateAvailable()
+    };
+  },
+  onChange(fn) {
+    if (typeof fn === "function") pwaListeners.add(fn);
+    return () => pwaListeners.delete(fn);
+  },
+  async promptInstall() {
+    if (!pwaDeferredPrompt) return { outcome: "unavailable" };
+    const ev = pwaDeferredPrompt;
+    pwaDeferredPrompt = null;
+    ev.prompt();
+    const res = await ev.userChoice.catch(() => ({ outcome: "dismissed" }));
+    notifyPwa();
+    return res;
+  }
+};
+
+if (isHostedOrigin) {
+  window.addEventListener("beforeinstallprompt", e => {
+    e.preventDefault();
+    pwaDeferredPrompt = e;
+    notifyPwa();
+  });
+  window.addEventListener("appinstalled", () => {
+    pwaDeferredPrompt = null;
+    notifyPwa();
+  });
+  if ("serviceWorker" in navigator) {
+    const hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (hadController) pwaUpdateReady = true;
+      notifyPwa();
+    });
+    navigator.serviceWorker.register("sw.js").then(reg => {
+      notifyPwa();
+      reg.addEventListener("updatefound", () => {
+        const w = reg.installing;
+        if (!w) return;
+        w.addEventListener("statechange", () => {
+          if (w.state === "installed" && navigator.serviceWorker.controller) {
+            pwaUpdateReady = true;
+            notifyPwa();
+          }
+        });
+      });
+    }).catch(() => {});
+  }
+}
+
+window.Suite = { version: "1.1.0", theme, calm, fetchJSON, store, esc, liveRegion,
+  location: loc, locations, favorites, favs: favorites, recents, key, relay, ui,
+  copyText, downloadText, downloadBlob, summary, prefs, pwa };
 })();
 </script>
 <script>
@@ -2910,8 +3340,85 @@ const state = {
   type: "",       /* original MIME type */
   blob: null,     /* last successful encode */
   blobDims: null, /* dims of that encode */
+  rot: 0,         /* 0, 90, 180, 270 */
+  flipH: false,
+  flipV: false,
+  crop: null      /* null or { x, y, w, h } in oriented coordinates */
 };
+const cropX = $("cropX"), cropY = $("cropY"), cropW = $("cropW"), cropH = $("cropH");
+const xformInfo = $("xformInfo");
 let encodeSeq = 0, encodeTimer = 0;
+
+function orientedDims() {
+  if (!state.bitmap) return { w: 1, h: 1 };
+  return (state.rot % 180 !== 0)
+    ? { w: state.bitmap.height, h: state.bitmap.width }
+    : { w: state.bitmap.width, h: state.bitmap.height };
+}
+function activeSourceBox() {
+  const od = orientedDims();
+  if (!state.crop) return { x: 0, y: 0, w: od.w, h: od.h };
+  const x = Math.max(0, Math.min(od.w - 1, Math.round(state.crop.x)));
+  const y = Math.max(0, Math.min(od.h - 1, Math.round(state.crop.y)));
+  const w = Math.max(1, Math.min(od.w - x, Math.round(state.crop.w)));
+  const h = Math.max(1, Math.min(od.h - y, Math.round(state.crop.h)));
+  return { x, y, w, h };
+}
+function isCropped() {
+  if (!state.crop) return false;
+  const od = orientedDims(), b = activeSourceBox();
+  return b.x !== 0 || b.y !== 0 || b.w !== od.w || b.h !== od.h;
+}
+function syncCropInputs() {
+  const b = activeSourceBox();
+  cropX.value = b.x; cropY.value = b.y; cropW.value = b.w; cropH.value = b.h;
+  const parts = [];
+  if (state.rot) parts.push("Rotated " + state.rot + "°");
+  if (state.flipH) parts.push("Flip H");
+  if (state.flipV) parts.push("Flip V");
+  if (isCropped()) parts.push("Crop " + b.w + "×" + b.h);
+  xformInfo.textContent = parts.length ? parts.join(" · ") : "Original orientation";
+}
+function makeOrientedCanvas() {
+  const od = orientedDims();
+  const oc = document.createElement("canvas");
+  oc.width = od.w; oc.height = od.h;
+  const ctx = oc.getContext("2d");
+  ctx.translate(od.w / 2, od.h / 2);
+  if (state.rot) ctx.rotate((state.rot * Math.PI) / 180);
+  ctx.scale(state.flipH ? -1 : 1, state.flipV ? -1 : 1);
+  ctx.drawImage(state.bitmap, -state.bitmap.width / 2, -state.bitmap.height / 2);
+  return oc;
+}
+function drawPreview() {
+  if (!state.bitmap) return;
+  const od = orientedDims();
+  const s = Math.min(1, PREVIEW_MAX_W / od.w);
+  preview.width = Math.max(1, Math.round(od.w * s));
+  preview.height = Math.max(1, Math.round(od.h * s));
+  const ctx = preview.getContext("2d");
+  ctx.clearRect(0, 0, preview.width, preview.height);
+  if (state.rot || state.flipH || state.flipV) {
+    ctx.drawImage(makeOrientedCanvas(), 0, 0, preview.width, preview.height);
+  } else {
+    ctx.drawImage(state.bitmap, 0, 0, preview.width, preview.height);
+  }
+  if (isCropped()) {
+    const b = activeSourceBox();
+    const rx = b.x * s, ry = b.y * s, rw = b.w * s, rh = b.h * s;
+    ctx.save();
+    ctx.fillStyle = "rgba(0, 0, 0, 0.48)";
+    ctx.fillRect(0, 0, preview.width, ry);
+    ctx.fillRect(0, ry + rh, preview.width, preview.height - (ry + rh));
+    ctx.fillRect(0, ry, rx, rh);
+    ctx.fillRect(rx + rw, ry, preview.width - (rx + rw), rh);
+    ctx.strokeStyle = "#00f5d4";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 4]);
+    ctx.strokeRect(rx + 1, ry + 1, Math.max(1, rw - 2), Math.max(1, rh - 2));
+    ctx.restore();
+  }
+}
 
 function fmtBytes(n) {
   if (n < 1024) return n + " B";
@@ -2939,6 +3446,7 @@ function resetState() {
   clearTimeout(encodeTimer);
   if (state.bitmap) { state.bitmap.close(); state.bitmap = null; }
   state.blob = null; state.blobDims = null;
+  state.rot = 0; state.flipH = false; state.flipV = false; state.crop = null;
   dlBtn.disabled = true;
   copyDataUrlBtn.disabled = true;
 }
@@ -2966,11 +3474,8 @@ function handleFile(file) {
     $("factSize").textContent = fmtBytes(file.size);
     $("factType").textContent = file.type;
 
-    /* preview: capped backing store, drawn from the retained full-res bitmap */
-    const s = Math.min(1, PREVIEW_MAX_W / bmp.width);
-    preview.width = Math.max(1, Math.round(bmp.width * s));
-    preview.height = Math.max(1, Math.round(bmp.height * s));
-    preview.getContext("2d").drawImage(bmp, 0, 0, preview.width, preview.height);
+    syncCropInputs();
+    drawPreview();
 
     /* reset controls for the new image */
     outW.value = bmp.width; outH.value = bmp.height; outPct.value = 100;
@@ -2999,16 +3504,90 @@ drop.addEventListener("keydown", e => {
   if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInput.click(); }
 });
 
+/* ---------- transform & crop controls ---------- */
+function applyTransformUpdate(resetResize) {
+  if (!state.bitmap) return;
+  syncCropInputs();
+  drawPreview();
+  if (resetResize) {
+    const b = activeSourceBox();
+    outW.value = b.w; outH.value = b.h; outPct.value = 100;
+  }
+  updateReadout();
+  scheduleEncode();
+}
+$("rotL").addEventListener("click", () => {
+  if (!state.bitmap) return;
+  state.rot = (state.rot + 270) % 360;
+  state.crop = null;
+  applyTransformUpdate(true);
+});
+$("rotR").addEventListener("click", () => {
+  if (!state.bitmap) return;
+  state.rot = (state.rot + 90) % 360;
+  state.crop = null;
+  applyTransformUpdate(true);
+});
+$("flipH").addEventListener("click", () => {
+  if (!state.bitmap) return;
+  state.flipH = !state.flipH;
+  applyTransformUpdate(false);
+});
+$("flipV").addEventListener("click", () => {
+  if (!state.bitmap) return;
+  state.flipV = !state.flipV;
+  applyTransformUpdate(false);
+});
+$("resetXform").addEventListener("click", () => {
+  if (!state.bitmap) return;
+  state.rot = 0; state.flipH = false; state.flipV = false; state.crop = null;
+  applyTransformUpdate(true);
+});
+$("cropRatioRow").addEventListener("click", e => {
+  const btn = e.target.closest("button[data-crop]");
+  if (!btn || !state.bitmap) return;
+  const od = orientedDims();
+  if (btn.dataset.crop === "full") {
+    state.crop = null;
+  } else {
+    const [rw, rh] = btn.dataset.crop.split(":").map(Number);
+    const target = rw / rh;
+    let cw = od.w, ch = od.h;
+    if (od.w / od.h > target) { cw = Math.max(1, Math.round(od.h * target)); }
+    else { ch = Math.max(1, Math.round(od.w / target)); }
+    state.crop = { x: Math.floor((od.w - cw) / 2), y: Math.floor((od.h - ch) / 2), w: cw, h: ch };
+  }
+  applyTransformUpdate(true);
+});
+[cropX, cropY, cropW, cropH].forEach(inp => {
+  inp.addEventListener("input", () => {
+    if (!state.bitmap) return;
+    state.crop = {
+      x: Math.max(0, parseInt(cropX.value, 10) || 0),
+      y: Math.max(0, parseInt(cropY.value, 10) || 0),
+      w: Math.max(1, parseInt(cropW.value, 10) || 1),
+      h: Math.max(1, parseInt(cropH.value, 10) || 1)
+    };
+    const b = activeSourceBox();
+    outW.value = b.w; outH.value = b.h; outPct.value = 100;
+    drawPreview();
+    updateReadout();
+    scheduleEncode();
+  });
+});
+
 /* ---------- resize math ---------- */
 function currentDims() {
-  const w = clampDim(+outW.value || (state.bitmap ? state.bitmap.width : 1));
-  const h = clampDim(+outH.value || (state.bitmap ? state.bitmap.height : 1));
+  const src = activeSourceBox();
+  const w = clampDim(+outW.value || src.w);
+  const h = clampDim(+outH.value || src.h);
   return { w, h };
 }
 function updateReadout() {
   if (!state.bitmap) return;
   const { w, h } = currentDims();
-  const W = state.bitmap.width, H = state.bitmap.height;
+  const src = activeSourceBox();
+  const W = src.w, H = src.h;
   const uniform = Math.abs(w / W - h / H) < 0.005;
   const pct = uniform ? ` (${Math.round((w / W) * 1000) / 10}%)` : " (aspect changed)";
   dimOut.textContent = "";
@@ -3019,30 +3598,34 @@ function updateReadout() {
 function syncPct() {
   if (!state.bitmap) return;
   const { w, h } = currentDims();
-  const uniform = Math.abs(w / state.bitmap.width - h / state.bitmap.height) < 0.005;
-  outPct.value = uniform ? Math.round((w / state.bitmap.width) * 100) : "";
+  const src = activeSourceBox();
+  const uniform = Math.abs(w / src.w - h / src.h) < 0.005;
+  outPct.value = uniform ? Math.round((w / src.w) * 100) : "";
 }
 outW.addEventListener("input", () => {
   if (!state.bitmap || !(+outW.value > 0)) return;
-  if (lock.checked) outH.value = clampDim(+outW.value * state.bitmap.height / state.bitmap.width);
+  const src = activeSourceBox();
+  if (lock.checked) outH.value = clampDim(+outW.value * src.h / src.w);
   syncPct(); updateReadout(); scheduleEncode();
 });
 outH.addEventListener("input", () => {
   if (!state.bitmap || !(+outH.value > 0)) return;
-  if (lock.checked) outW.value = clampDim(+outH.value * state.bitmap.width / state.bitmap.height);
+  const src = activeSourceBox();
+  if (lock.checked) outW.value = clampDim(+outH.value * src.w / src.h);
   syncPct(); updateReadout(); scheduleEncode();
 });
 outPct.addEventListener("input", () => {
   if (!state.bitmap || !(+outPct.value > 0)) return;
-  const p = +outPct.value / 100;   /* percent always scales uniformly from the original */
-  outW.value = clampDim(state.bitmap.width * p);
-  outH.value = clampDim(state.bitmap.height * p);
+  const src = activeSourceBox();
+  const p = +outPct.value / 100;
+  outW.value = clampDim(src.w * p);
+  outH.value = clampDim(src.h * p);
   updateReadout(); scheduleEncode();
 });
 lock.addEventListener("change", () => {
-  /* re-locking snaps height back to the original aspect, keyed off width */
+  const src = activeSourceBox();
   if (lock.checked && state.bitmap && +outW.value > 0) {
-    outH.value = clampDim(+outW.value * state.bitmap.height / state.bitmap.width);
+    outH.value = clampDim(+outW.value * src.h / src.w);
     syncPct(); updateReadout(); scheduleEncode();
   }
 });
@@ -3050,20 +3633,21 @@ lock.addEventListener("change", () => {
 $("presetRow").addEventListener("click", e => {
   const btn = e.target.closest("button");
   if (!btn || !state.bitmap) return;
+  const src = activeSourceBox();
   if (btn.dataset.pct) {
     const pct = +btn.dataset.pct;
     outPct.value = pct;
     const p = pct / 100;
-    outW.value = clampDim(state.bitmap.width * p);
-    outH.value = clampDim(state.bitmap.height * p);
+    outW.value = clampDim(src.w * p);
+    outH.value = clampDim(src.h * p);
     lock.checked = true;
     updateReadout(); scheduleEncode();
   } else if (btn.dataset.max) {
     const maxEdge = +btn.dataset.max;
-    const longest = Math.max(state.bitmap.width, state.bitmap.height);
+    const longest = Math.max(src.w, src.h);
     const scale = longest > maxEdge ? maxEdge / longest : 1;
-    outW.value = clampDim(state.bitmap.width * scale);
-    outH.value = clampDim(state.bitmap.height * scale);
+    outW.value = clampDim(src.w * scale);
+    outH.value = clampDim(src.h * scale);
     lock.checked = true;
     syncPct(); updateReadout(); scheduleEncode();
   }
@@ -3091,6 +3675,7 @@ function encode() {
   if (!state.bitmap) return;
   const seq = ++encodeSeq;
   const { w, h } = currentDims();
+  const srcBox = activeSourceBox();
   dlBtn.disabled = true;
   copyDataUrlBtn.disabled = true;
   result.textContent = "Encoding…";
@@ -3099,7 +3684,8 @@ function encode() {
   const ctx = c.getContext("2d");
   if (format.value === "image/jpeg") { ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, w, h); }
   ctx.imageSmoothingQuality = "high";
-  ctx.drawImage(state.bitmap, 0, 0, w, h);
+  const srcDrawable = (state.rot || state.flipH || state.flipV) ? makeOrientedCanvas() : state.bitmap;
+  ctx.drawImage(srcDrawable, srcBox.x, srcBox.y, srcBox.w, srcBox.h, 0, 0, w, h);
   c.toBlob(blob => {
     if (seq !== encodeSeq) return;          /* superseded by a newer request */
     if (!blob) {
@@ -3128,6 +3714,55 @@ function encode() {
     copyDataUrlBtn.disabled = false;
   }, format.value, lossy() ? +quality.value / 100 : undefined);
 }
+
+/* ---------- batch resize ---------- */
+const batchFiles = $("batchFiles"), batchRunBtn = $("batchRunBtn"), batchList = $("batchList"), batchStatus = $("batchStatus");
+let queuedBatch = [];
+batchFiles.addEventListener("change", () => {
+  queuedBatch = Array.from(batchFiles.files || []).filter(f => f.type.startsWith("image/"));
+  batchList.textContent = "";
+  batchRunBtn.disabled = !queuedBatch.length;
+  batchStatus.textContent = queuedBatch.length ? queuedBatch.length + " image(s) queued" : "";
+  for (const f of queuedBatch) {
+    const row = document.createElement("div"); row.className = "batch-row";
+    const nm = document.createElement("span"); nm.textContent = f.name;
+    const sz = document.createElement("span"); sz.textContent = fmtBytes(f.size);
+    row.append(nm, sz);
+    batchList.append(row);
+  }
+});
+batchRunBtn.addEventListener("click", async () => {
+  if (!queuedBatch.length) return;
+  const maxEdge = parseInt($("batchMax").value, 10) || 0;
+  const fmt = $("batchFmt").value;
+  const q = Math.max(10, Math.min(100, parseInt($("batchQ").value, 10) || 85)) / 100;
+  batchRunBtn.disabled = true;
+  let done = 0;
+  for (const f of queuedBatch) {
+    try {
+      const bmp = await createImageBitmap(f);
+      const longest = Math.max(bmp.width, bmp.height);
+      const sc = (maxEdge > 0 && longest > maxEdge) ? maxEdge / longest : 1;
+      const w = clampDim(bmp.width * sc), h = clampDim(bmp.height * sc);
+      const c = document.createElement("canvas"); c.width = w; c.height = h;
+      const ctx = c.getContext("2d");
+      if (fmt === "image/jpeg") { ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, w, h); }
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(bmp, 0, 0, w, h);
+      bmp.close();
+      const blob = await new Promise(res => c.toBlob(res, fmt, fmt === "image/png" ? undefined : q));
+      if (blob) {
+        const base = f.name.replace(/\.[^.\/]+$/, "") || "image";
+        Suite.downloadBlob(`${base}-${w}x${h}.${extFor(blob.type) || "img"}`, blob);
+        done++;
+      }
+      batchStatus.textContent = `Processed ${done} / ${queuedBatch.length}…`;
+      await new Promise(r => setTimeout(r, 120));
+    } catch (e) {}
+  }
+  batchStatus.textContent = `Finished ${done} / ${queuedBatch.length} image(s) (EXIF stripped).`;
+  batchRunBtn.disabled = false;
+});
 
 /* ---------- download (object-URL download links are CSP-fine; only blob: IMG src is blocked) ---------- */
 dlBtn.addEventListener("click", () => {

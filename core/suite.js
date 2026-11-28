@@ -1,20 +1,24 @@
-/* Local Sea (v1.0.0) — core/suite.js
+/* Local Sea (v1.1.0) — core/suite.js
    One IIFE, one global (Suite). Zero external dependencies.
    Preserves 100% suite.* localStorage compatibility + adds Abyssal Seapunk default,
    Sunlit Reef 99 light toggle, Calm Mode (suite.calm), pure-CSS atmospheric layers,
-   inline Seapunk SVG sprite sheet, and hardware LED freshness badges. */
+   inline Seapunk SVG sprite sheet, hardware LED freshness badges, cross-tool summary
+   contract (Suite.summary), clipboard/download helpers, global prefs, and hosted PWA telemetry. */
 (() => {
 "use strict";
 
 /* Safe storage backend: memory fallback when localStorage is unavailable
    (private mode, file:// quirks). Persistence is polite, never fatal. */
+let persistentStorage = false;
 const backend = (() => {
   try {
     const k = "__suite_t";
     localStorage.setItem(k, "1");
     localStorage.removeItem(k);
+    persistentStorage = true;
     return localStorage;
   } catch (e) {
+    persistentStorage = false;
     const mem = new Map();
     return {
       getItem: k => (mem.has(k) ? mem.get(k) : null),
@@ -33,6 +37,18 @@ function assertNamespaced(key) {
 }
 
 const store = {
+  isPersistent() { return persistentStorage; },
+  keys(prefix = "suite.") {
+    const out = [];
+    const p = typeof prefix === "string" && prefix.startsWith("suite.") ? prefix : "suite.";
+    try {
+      for (let i = 0; i < backend.length; i++) {
+        const k = backend.key(i);
+        if (k && k.startsWith(p)) out.push(k);
+      }
+    } catch (e) {}
+    return out.sort();
+  },
   get(key, fallback = null) {
     assertNamespaced(key);
     const raw = backend.getItem(key);
@@ -923,11 +939,180 @@ const ui = {
   }
 };
 
-window.Suite = { theme, calm, fetchJSON, store, esc, liveRegion, location: loc, locations,
-  favorites, favs: favorites, recents, key, relay, ui };
-
-/* ---- PWA registration (PWA.md §1) — inert from file://, forever ---- */
-if (location.protocol.startsWith("http") && "serviceWorker" in navigator) {
-  navigator.serviceWorker.register("sw.js").catch(() => {});
+/* ---- Shared clipboard & download helpers (file://-safe) ---- */
+async function copyText(text, fallbackEl) {
+  const s = String(text == null ? "" : text);
+  if (!s) return false;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(s);
+      return true;
+    }
+  } catch (e) {}
+  try {
+    if (fallbackEl && typeof fallbackEl.select === "function") {
+      fallbackEl.focus();
+      fallbackEl.select();
+      return !!document.execCommand("copy");
+    }
+    const ta = document.createElement("textarea");
+    ta.value = s;
+    ta.setAttribute("readonly", "");
+    ta.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0";
+    document.body.append(ta);
+    ta.select();
+    const ok = !!document.execCommand("copy");
+    ta.remove();
+    return ok;
+  } catch (e) {
+    return false;
+  }
 }
+
+function downloadBlob(filename, blob) {
+  if (!blob) return false;
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = String(filename || "download.bin");
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  return true;
+}
+
+function downloadText(filename, text, mime = "text/plain;charset=utf-8") {
+  return downloadBlob(filename, new Blob([String(text == null ? "" : text)], { type: mime }));
+}
+
+/* ---- Cross-tool versioned summary contract (suite.summary.<tool>) ---- */
+const SUMMARY_PREFIX = "suite.summary.";
+const summary = {
+  write(id, payload) {
+    if (typeof id !== "string" || !/^[a-z][a-z0-9-]*$/.test(id)) return false;
+    if (!payload || typeof payload !== "object") return false;
+    const active = loc.get();
+    const rec = Object.assign({ schema: 1, t: Date.now(), status: "ok" }, payload);
+    if (!rec.loc && active) rec.loc = { lat: active.lat, lon: active.lon, label: active.label };
+    return store.set(SUMMARY_PREFIX + id, rec);
+  },
+  read(id) {
+    if (typeof id !== "string" || !id) return null;
+    const v = store.get(SUMMARY_PREFIX + id, null);
+    return (v && typeof v === "object" && v.schema === 1) ? v : null;
+  },
+  all() {
+    const out = {};
+    for (const k of store.keys(SUMMARY_PREFIX)) {
+      const id = k.slice(SUMMARY_PREFIX.length);
+      const v = store.get(k, null);
+      if (v && typeof v === "object" && v.schema === 1) out[id] = v;
+    }
+    return out;
+  },
+  clear(id) {
+    if (id) return store.remove(SUMMARY_PREFIX + id);
+    let n = 0;
+    for (const k of store.keys(SUMMARY_PREFIX)) { if (store.remove(k)) n++; }
+    return n;
+  }
+};
+
+/* ---- Global display preferences (opt-in per tool) ---- */
+const prefs = {
+  units() {
+    const p = store.get("suite.prefs.units", null);
+    if (p === "metric" || p === "us") return p;
+    return store.get("suite.units", null) === "C" ? "metric" : "us";
+  },
+  setUnits(v) {
+    const next = v === "metric" ? "metric" : "us";
+    return store.set("suite.prefs.units", next);
+  },
+  timeFormat() {
+    return store.get("suite.prefs.timeFormat", null) === "24" ? "24" : "12";
+  },
+  setTimeFormat(v) {
+    return store.set("suite.prefs.timeFormat", v === "24" ? "24" : "12");
+  },
+  reducedData() {
+    return store.get("suite.prefs.reducedData", null) === "on";
+  },
+  setReducedData(on) {
+    return on ? store.set("suite.prefs.reducedData", "on") : store.remove("suite.prefs.reducedData");
+  }
+};
+
+/* ---- Hosted-only PWA telemetry & registration (inert from file://, forever) ---- */
+const isHostedOrigin = location.protocol === "http:" || location.protocol === "https:";
+let pwaDeferredPrompt = null;
+let pwaUpdateReady = false;
+const pwaListeners = new Set();
+function notifyPwa() {
+  for (const fn of pwaListeners) { try { fn(pwa.state()); } catch (e) {} }
+}
+const pwa = {
+  isHosted() { return isHostedOrigin; },
+  isControlled() { return isHostedOrigin && "serviceWorker" in navigator && !!navigator.serviceWorker.controller; },
+  canInstall() { return isHostedOrigin && !!pwaDeferredPrompt; },
+  updateAvailable() { return isHostedOrigin && pwaUpdateReady; },
+  state() {
+    return {
+      hosted: isHostedOrigin,
+      controlled: pwa.isControlled(),
+      canInstall: pwa.canInstall(),
+      updateAvailable: pwa.updateAvailable()
+    };
+  },
+  onChange(fn) {
+    if (typeof fn === "function") pwaListeners.add(fn);
+    return () => pwaListeners.delete(fn);
+  },
+  async promptInstall() {
+    if (!pwaDeferredPrompt) return { outcome: "unavailable" };
+    const ev = pwaDeferredPrompt;
+    pwaDeferredPrompt = null;
+    ev.prompt();
+    const res = await ev.userChoice.catch(() => ({ outcome: "dismissed" }));
+    notifyPwa();
+    return res;
+  }
+};
+
+if (isHostedOrigin) {
+  window.addEventListener("beforeinstallprompt", e => {
+    e.preventDefault();
+    pwaDeferredPrompt = e;
+    notifyPwa();
+  });
+  window.addEventListener("appinstalled", () => {
+    pwaDeferredPrompt = null;
+    notifyPwa();
+  });
+  if ("serviceWorker" in navigator) {
+    const hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (hadController) pwaUpdateReady = true;
+      notifyPwa();
+    });
+    navigator.serviceWorker.register("sw.js").then(reg => {
+      notifyPwa();
+      reg.addEventListener("updatefound", () => {
+        const w = reg.installing;
+        if (!w) return;
+        w.addEventListener("statechange", () => {
+          if (w.state === "installed" && navigator.serviceWorker.controller) {
+            pwaUpdateReady = true;
+            notifyPwa();
+          }
+        });
+      });
+    }).catch(() => {});
+  }
+}
+
+window.Suite = { version: "1.1.0", theme, calm, fetchJSON, store, esc, liveRegion,
+  location: loc, locations, favorites, favs: favorites, recents, key, relay, ui,
+  copyText, downloadText, downloadBlob, summary, prefs, pwa };
 })();

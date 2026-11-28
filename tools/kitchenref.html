@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Culinary &amp; Food Safety Desk · Local Sea</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  .app-bar { background: var(--bar-work) 0 0 / 100% 4px no-repeat, var(--chrome-bg); padding-top: calc(var(--space-3) + 4px); }
+  :root[data-calm="on"] .app-bar { background: var(--chrome-bg); padding-top: var(--space-3); }
+
+  .tab-bar { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: var(--space-4); }
+  .search-row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-bottom: var(--space-4); }
+  .search-row input {
+    flex: 1 1 220px; background: var(--well-bg); color: var(--ink); border: 2px inset var(--bevel-mid);
+    border-radius: var(--radius-sm); padding: 0.48rem 0.75rem; font-family: var(--font-mono); font-size: var(--text-sm);
+  }
+  .k-card {
+    background: var(--card); border: 3px outset var(--bevel-mid); border-top: 4px solid var(--accent);
+    border-radius: var(--radius-md); padding: var(--space-4); box-shadow: var(--shadow); margin-bottom: var(--space-4);
+  }
+  .k-card h2 { font-family: var(--font-display); font-size: 1.15rem; margin: 0 0 0.6rem; color: var(--ink); }
+  .temp-big { font-family: var(--font-mono); font-weight: 800; color: var(--ok); white-space: nowrap; }
+  .pan-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.85rem; margin-bottom: 0.8rem; }
+  .pan-box {
+    background: var(--surface-2); border: 2px inset var(--bevel-mid); border-radius: var(--radius-sm); padding: 0.8rem;
+    display: flex; flex-direction: column; gap: 0.45rem;
+  }
+  .pan-box h3 { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--accent); margin: 0; text-transform: uppercase; }
+  .pan-box label { display: flex; flex-direction: column; gap: 0.2rem; font-family: var(--font-mono); font-size: var(--text-xs); color: var(--muted); }
+  .pan-box input, .pan-box select {
+    background: var(--well-bg); color: var(--ink); border: 2px inset var(--bevel-mid);
+    border-radius: var(--radius-xs); padding: 0.4rem 0.55rem; font-family: var(--font-mono); font-size: var(--text-sm);
+  }
+  .pan-out {
+    padding: 0.85rem 1rem; background: var(--well-bg); border: 2px solid var(--accent);
+    border-radius: var(--radius-sm); font-family: var(--font-mono); font-size: var(--text-sm);
+  }
+  .pan-out strong { color: var(--ok); font-size: 1.15rem; }
+  .tab-pane[hidden] { display: none !important; }
+  :root[data-calm="on"] .k-card,
+  :root[data-calm="on"] .pan-box,
+  :root[data-calm="on"] .pan-out { border: 1px solid var(--border); box-shadow: none; }
+</style>
+</head>
+<body>
+<div class="tool-shell tool-shell--wide wrap">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← Local Sea</a>
+      <div class="app-bar-title">
+        <h1>Culinary &amp; Food Safety Desk</h1>
+      </div>
+      <div class="app-bar-actions">
+        <a class="btn btn-sm" href="convert.html">⇄ Unit Converter</a>
+        <a class="btn btn-sm" href="recipes.html">🍲 Recipe Box</a>
+        <button type="button" class="theme-btn icon-btn" id="themeBtn" title="Toggle Abyssal dark / Sunlit Reef light theme" aria-label="Toggle Abyssal dark / Sunlit Reef light theme">◐</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag">Offline kitchen reference: USDA safe internal cooking temperatures, 28+ ingredient substitutions, pantry/fridge/freezer storage life, grain &amp; bean ratios, oil smoke points, and a baking pan-size scaler.</p>
+      <span class="badge badge-resource">GUIDE · 100% OFFLINE</span>
+    </div>
+  </header>
+
+  <div class="tab-bar" role="tablist" aria-label="Kitchen reference tabs">
+    <button type="button" class="pill on" data-tab="temps" aria-pressed="true">🌡️ Safe Temps</button>
+    <button type="button" class="pill" data-tab="subs" aria-pressed="false">🔄 Substitutions</button>
+    <button type="button" class="pill" data-tab="storage" aria-pressed="false">🧊 Storage Life</button>
+    <button type="button" class="pill" data-tab="ratios" aria-pressed="false">🍚 Grains &amp; Oils</button>
+    <button type="button" class="pill" data-tab="pans" aria-pressed="false">🥧 Pan Scaler &amp; Oven</button>
+  </div>
+
+  <div class="search-row">
+    <input type="search" id="kSearch" placeholder="Search (e.g. chicken, buttermilk, egg, quinoa, avocado oil, pork)…" aria-label="Filter kitchen reference" autocomplete="off">
+    <button type="button" class="pill" id="unitBtn" aria-pressed="false">Show °C / metric</button>
+  </div>
+
+  <!-- 1. Safe Temps -->
+  <section class="tab-pane" id="pane-temps">
+    <div class="k-card">
+      <h2>USDA Minimum Safe Internal Cooking Temperatures</h2>
+      <div class="table-wrap"><table class="table" id="tempsTable"><thead><tr><th>Food</th><th>Minimum Temp</th><th>Rest &amp; Notes</th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- 2. Substitutions -->
+  <section class="tab-pane" id="pane-subs" hidden>
+    <div class="k-card">
+      <h2>Kitchen Ingredient Substitutions</h2>
+      <div class="table-wrap"><table class="table" id="subsTable"><thead><tr><th>Need</th><th>Substitute</th><th>Best For / Notes</th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- 3. Storage Life -->
+  <section class="tab-pane" id="pane-storage" hidden>
+    <div class="k-card">
+      <h2>Food Storage &amp; Shelf-Life Guide (USDA FoodKeeper-Aligned)</h2>
+      <div class="table-wrap"><table class="table" id="storageTable"><thead><tr><th>Item</th><th>Pantry</th><th>Fridge (≤40°F)</th><th>Freezer (0°F)</th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- 4. Grains & Smoke Points -->
+  <section class="tab-pane" id="pane-ratios" hidden>
+    <div class="k-card">
+      <h2>Grain &amp; Legume Cooking Ratios (Per 1 Cup Dry)</h2>
+      <div class="table-wrap"><table class="table" id="grainTable"><thead><tr><th>Grain / Bean</th><th>Liquid</th><th>Simmer Time</th><th>Yield &amp; Notes</th></tr></thead><tbody></tbody></table></div>
+    </div>
+    <div class="k-card">
+      <h2>Cooking Oil Smoke Points</h2>
+      <div class="table-wrap"><table class="table" id="oilTable"><thead><tr><th>Oil / Fat</th><th>Smoke Point</th><th>Best Use</th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- 5. Pan Scaler & Convection -->
+  <section class="tab-pane" id="pane-pans" hidden>
+    <div class="k-card">
+      <h2>Baking Pan-Size Area Scaler</h2>
+      <p style="font-size:var(--text-sm);color:var(--ink-2);margin:0 0 0.75rem">Compare your recipe's original pan to the pan you actually have on hand to get the exact recipe multiplier (assuming similar batter depth).</p>
+      <div class="pan-grid">
+        <div class="pan-box">
+          <h3>Recipe Calls For (Pan A)</h3>
+          <label>Shape<select id="shapeA"><option value="rect">Rectangle / Square</option><option value="round">Round</option></select></label>
+          <label>Width or Diameter (in)<input type="number" id="wA" min="1" max="30" step="0.5" value="9"></label>
+          <label id="lenWrapA">Length (in)<input type="number" id="lA" min="1" max="30" step="0.5" value="13"></label>
+        </div>
+        <div class="pan-box">
+          <h3>Pan You Have (Pan B)</h3>
+          <label>Shape<select id="shapeB"><option value="rect">Rectangle / Square</option><option value="round">Round</option></select></label>
+          <label>Width or Diameter (in)<input type="number" id="wB" min="1" max="30" step="0.5" value="8"></label>
+          <label id="lenWrapB">Length (in)<input type="number" id="lB" min="1" max="30" step="0.5" value="8"></label>
+        </div>
+      </div>
+      <div class="pan-out" id="panOut" aria-live="polite"></div>
+    </div>
+    <div class="k-card">
+      <h2>Convection Oven Quick Rule</h2>
+      <p style="font-size:var(--text-sm);color:var(--ink-2);margin:0">For convection (fan) baking, lower the conventional oven temperature by <strong>25°F (15°C)</strong> OR keep the temperature and start checking doneness <strong>20–25% earlier</strong>. Avoid convection for delicate custards and soufflés.</p>
+    </div>
+  </section>
+
+  <footer>100% offline culinary reference · Safe temperatures follow USDA FSIS guidelines. Pair with <a href="convert.html">Unit &amp; Kitchen Converter</a> and <a href="recipes.html">Recipe Box</a>.</footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+Suite.theme.init();
+
+let metric = Suite.prefs.units() === "metric";
+const unitBtn = document.getElementById("unitBtn");
+function fmtT(f) { return metric ? Math.round((f - 32) * 5 / 9) + "°C" : f + "°F"; }
+
+const TEMPS = [
+  ["All Poultry (whole, breasts, thighs, ground, stuffing)", 165, "Check thickest part of thigh/breast; no rest required for safety."],
+  ["Ground Beef, Pork, Veal, Lamb", 160, "Color is not a reliable indicator — verify with instant-read thermometer."],
+  ["Whole Cuts: Beef, Pork, Veal, Lamb (steaks, roasts, chops)", 145, "Rest 3 minutes off heat before carving."],
+  ["Finfish & Shellfish", 145, "Or until flesh is opaque and separates easily with a fork."],
+  ["Egg Dishes (quiche, frittata, casseroles)", 160, "Cook whole eggs until both yolk and white are firm for high-risk groups."],
+  ["Leftovers & Casseroles (reheating)", 165, "Bring sauces, soups, and gravies to a rolling boil."],
+  ["Fresh / Raw Ham", 145, "Rest 3 minutes. Pre-cooked USDA ham: reheat to 140°F (60°C)."],
+  ["Danger Zone (bacterial growth)", 40, "Keep cold foods ≤40°F (4°C) and hot foods ≥140°F (60°C); 2 hr max (1 hr if >90°F ambient)."]
+];
+
+const SUBS = [
+  ["1 cup buttermilk","1 cup milk + 1 tbsp lemon juice or white vinegar","Let sit 5–10 min until lightly curdled."],
+  ["1 large egg (baking)","1 tbsp ground flaxseed + 3 tbsp water","Let gel 5 min; great for muffins/quick breads."],
+  ["1 large egg (binding/moisture)","¼ cup unsweetened applesauce or mashed banana","Adds subtle sweetness."],
+  ["1 tsp baking powder","¼ tsp baking soda + ½ tsp cream of tartar","Use batter promptly once mixed."],
+  ["1 cup cake flour","1 cup all-purpose flour minus 2 tbsp + 2 tbsp cornstarch","Sift twice for tender crumb."],
+  ["1 cup self-rising flour","1 cup all-purpose flour + 1½ tsp baking powder + ¼ tsp salt","Standard quick-bread ratio."],
+  ["1 cup packed brown sugar","1 cup white sugar + 1 tbsp molasses (2 tbsp for dark)","Mix thoroughly with a fork."],
+  ["1 cup heavy cream (cooking)","¾ cup milk + ¼ cup melted unsalted butter","Works for soups/sauces; will not whip."],
+  ["1 cup sour cream","1 cup plain full-fat Greek yogurt","1:1 in baking, dips, and toppings."],
+  ["1 tbsp cornstarch (thickener)","2 tbsp all-purpose flour OR 1 tbsp arrowroot/tapioca","Whisk into cold liquid before adding to hot pot."],
+  ["1 tbsp fresh herbs","1 tsp dried herbs","3:1 fresh-to-dried ratio (add dried earlier)."],
+  ["1 clove garlic","⅛ tsp garlic powder OR ½ tsp jarred minced garlic","Reduce added salt if using garlic salt."],
+  ["1 cup dry white wine (cooking)","1 cup broth + 1 tbsp lemon juice or white wine vinegar","Provides acidity without alcohol."],
+  ["1 cup tomato sauce","½ cup tomato paste + ½ cup water + pinch salt/sugar","Simmer 5 min to meld."],
+  ["1 cup honey","1¼ cups sugar + ¼ cup water (reduce recipe temp 25°F)","Maple syrup swaps 1:1 with honey."],
+  ["1 tbsp soy sauce","1 tbsp tamari (GF) OR ½ tbsp Worcestershire + ½ tbsp water","Adjust salt to taste."],
+  ["1 cup half-and-half","½ cup whole milk + ½ cup heavy cream","Direct 1:1 swap."],
+  ["1 oz unsweetened chocolate","3 tbsp unsweetened cocoa powder + 1 tbsp melted butter/oil","Ideal for brownies and cakes."],
+  ["1 cup ricotta cheese","1 cup cottage cheese (blended smooth or drained)","Great in lasagna and pancakes."],
+  ["1 tsp lemon zest","½ tsp lemon extract OR 2 tbsp lemon juice (reduce liquid)","Zest carries aromatic oils without extra acid."]
+];
+
+const STORAGE = [
+  ["Raw chicken / turkey","—","1–2 days","9–12 months"],
+  ["Raw ground beef / pork","—","1–2 days","3–4 months"],
+  ["Raw steaks / chops / roasts","—","3–5 days","4–12 months"],
+  ["Cooked leftovers / meats","—","3–4 days","2–6 months"],
+  ["Fresh eggs in shell","—","3–5 weeks","1 year (beaten out of shell)"],
+  ["Milk (opened)","—","5–7 days","3 months (cooking)"],
+  ["Hard cheese (opened)","—","3–4 weeks","6 months"],
+  ["Fresh berries","—","3–6 days (wash right before eating)","8–12 months"],
+  ["Leafy greens / bagged salad","—","3–7 days","—"],
+  ["Bread (commercial)","5–7 days","Not ideal (stales faster)","3 months"],
+  ["Dry white rice / pasta / oats","2+ years (sealed)","—","—"],
+  ["Brown rice / whole wheat flour","3–6 months","6–12 months","1 year"]
+];
+
+const GRAINS = [
+  ["White long-grain rice","1½ – 1¾ cups","15–18 min (covered)","~3 cups · rinse until water runs clear"],
+  ["Brown rice","2 – 2¼ cups","40–45 min","~3 cups · rest 10 min off heat"],
+  ["Basmati / Jasmine rice","1¼ – 1½ cups","12–15 min","~3 cups · soak basmati 20 min optional"],
+  ["Quinoa","1¾ – 2 cups","15 min","~3 cups · rinse well to remove bitter saponin"],
+  ["Rolled oats","2 cups","5–8 min","~2 cups · pinch of salt at start"],
+  ["Steel-cut oats","3½ – 4 cups","25–30 min","~3 cups · stir occasionally"],
+  ["Farro / Wheat berries","3 cups (cook like pasta)","25–35 min","~2½ cups · drain excess water"],
+  ["Red / Yellow lentils","2½ – 3 cups","15–20 min","~2½ cups · breaks down smoothly (soups/dal)"],
+  ["Brown / Green lentils","3 cups","25–30 min","~2½ cups · holds shape for salads"],
+  ["Dried black / pinto / chickpeas","4+ cups (after 8h soak)","60–90 min (25–35m pressure)","~2½–3 cups · salt in soak or simmering pot"]
+];
+
+const OILS = [
+  ["Avocado oil (refined)", 500, "Searing, wok stir-fry, high-heat roasting"],
+  ["Safflower / Refined sunflower", 450, "High-heat sautéing, frying, neutral flavor"],
+  ["Peanut / Canola / Corn oil", 450, "Deep frying, stir-fry, high-heat baking"],
+  ["Ghee (clarified butter)", 450, "High-heat searing with rich butter aroma"],
+  ["Light / Refined olive oil", 465, "Roasting, sautéing, everyday frying"],
+  ["Extra-virgin olive oil (EVOO)", 375, "Medium-heat sautéing, roasting, dressings, finishing"],
+  ["Coconut oil (unrefined)", 350, "Medium-heat baking and sautéing"],
+  ["Unsalted butter", 350, "Low-medium sautéing, sauces, baking"],
+  ["Toasted sesame / Flax / Walnut", 350, "Finishing & dressings (do not sear)"]
+];
+
+function renderTables() {
+  unitBtn.classList.toggle("on", metric);
+  unitBtn.setAttribute("aria-pressed", String(metric));
+  unitBtn.textContent = metric ? "Units: °C (click for °F)" : "Units: °F (click for °C)";
+
+  const fill = (id, rows, tempCol = -1) => {
+    const tb = document.querySelector("#" + id + " tbody");
+    tb.replaceChildren();
+    for (const r of rows) {
+      const tr = document.createElement("tr");
+      const textRow = r.map((v, i) => i === tempCol ? fmtT(v) : v);
+      tr.dataset.search = textRow.join(" ").toLowerCase();
+      textRow.forEach((v, i) => {
+        const td = document.createElement("td");
+        if (i === tempCol) td.className = "temp-big";
+        td.textContent = v;
+        tr.append(td);
+      });
+      tb.append(tr);
+    }
+  };
+  fill("tempsTable", TEMPS, 1);
+  fill("subsTable", SUBS);
+  fill("storageTable", STORAGE);
+  fill("grainTable", GRAINS);
+  fill("oilTable", OILS, 1);
+  applySearch();
+}
+
+/* ---- Pan Scaler ---- */
+const panOut = Suite.liveRegion(document.getElementById("panOut"));
+function panArea(shape, w, l) {
+  return shape === "round" ? Math.PI * (w / 2) * (w / 2) : w * l;
+}
+function updatePan() {
+  const sA = document.getElementById("shapeA").value, sB = document.getElementById("shapeB").value;
+  document.getElementById("lenWrapA").hidden = sA === "round";
+  document.getElementById("lenWrapB").hidden = sB === "round";
+  const wA = Math.max(1, parseFloat(document.getElementById("wA").value) || 9);
+  const lA = Math.max(1, parseFloat(document.getElementById("lA").value) || 13);
+  const wB = Math.max(1, parseFloat(document.getElementById("wB").value) || 8);
+  const lB = Math.max(1, parseFloat(document.getElementById("lB").value) || 8);
+  const aA = panArea(sA, wA, lA), aB = panArea(sB, wB, lB);
+  const ratio = aB / aA;
+  panOut.replaceChildren();
+  const s = document.createElement("div");
+  const b = document.createElement("strong");
+  b.textContent = `Multiply recipe by ${ratio.toFixed(2)}× (${Math.round(ratio * 100)}%)`;
+  s.append(b);
+  const d = document.createElement("div");
+  d.style.marginTop = "0.3rem";
+  d.textContent = `Pan A area: ${aA.toFixed(1)} sq in → Pan B area: ${aB.toFixed(1)} sq in. ` +
+    (ratio < 0.85 ? "Smaller/thinner bake: check 5–10 min earlier." : ratio > 1.15 ? "Larger/deeper pan: expect slightly longer bake time." : "Very close area — standard bake time should hold.");
+  panOut.append(s, d);
+}
+["shapeA","wA","lA","shapeB","wB","lB"].forEach(id => {
+  document.getElementById(id).addEventListener("input", updatePan);
+  document.getElementById(id).addEventListener("change", updatePan);
+});
+
+/* ---- Tabs & Search ---- */
+let activeTab = "temps";
+const tabBtns = [...document.querySelectorAll("[data-tab]")];
+function setTab(t) {
+  activeTab = t;
+  tabBtns.forEach(b => {
+    const on = b.dataset.tab === t;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", String(on));
+  });
+  document.querySelectorAll(".tab-pane").forEach(p => { p.hidden = p.id !== "pane-" + t; });
+  applySearch();
+}
+tabBtns.forEach(b => b.addEventListener("click", () => setTab(b.dataset.tab)));
+function applySearch() {
+  const q = document.getElementById("kSearch").value.trim().toLowerCase();
+  const pane = document.getElementById("pane-" + activeTab);
+  if (!pane) return;
+  pane.querySelectorAll("tr[data-search]").forEach(tr => { tr.hidden = !!(q && !tr.dataset.search.includes(q)); });
+}
+document.getElementById("kSearch").addEventListener("input", applySearch);
+unitBtn.addEventListener("click", () => { metric = !metric; renderTables(); });
+
+renderTables();
+updatePan();
+</script>
+</body>
+</html>

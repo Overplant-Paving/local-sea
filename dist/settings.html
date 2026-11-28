@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4qzNF8oB47dxrPoIcHwej7/4zpxMhELjLZe8Q8OSe9U=' 'sha256-qa+FIb2SLPpPqyRAhceaw5QHuhHHuyaVy3XXfsRvs3M='; style-src 'unsafe-inline'; img-src 'self' data: https://api.nasa.gov https://api.congress.gov https://api.nal.usda.gov https://api.eia.gov https://developer.nps.gov https://finnhub.io https://api.ebird.org https://api.bart.gov https://api.aviationstack.com; media-src https://api.nasa.gov https://api.congress.gov https://api.nal.usda.gov https://api.eia.gov https://developer.nps.gov https://finnhub.io https://api.ebird.org https://api.bart.gov https://api.aviationstack.com; connect-src https://api.nasa.gov https://api.congress.gov https://api.nal.usda.gov https://api.eia.gov https://developer.nps.gov https://finnhub.io https://api.ebird.org https://api.bart.gov https://api.aviationstack.com; worker-src 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DRqDbBn+COjf+tfXgn2CJgX0jFh+Iv+/gmqwjJPoxCI=' 'sha256-jU7H/TOhGP8Lvx4xqPAgzO7kVJ0tYpAK6S3SHqJL9Qw='; style-src 'unsafe-inline'; img-src 'self' data: https://api.nasa.gov https://api.congress.gov https://api.nal.usda.gov https://api.eia.gov https://developer.nps.gov https://finnhub.io https://api.ebird.org https://api.bart.gov https://api.aviationstack.com; media-src https://api.nasa.gov https://api.congress.gov https://api.nal.usda.gov https://api.eia.gov https://developer.nps.gov https://finnhub.io https://api.ebird.org https://api.bart.gov https://api.aviationstack.com; connect-src https://api.nasa.gov https://api.congress.gov https://api.nal.usda.gov https://api.eia.gov https://developer.nps.gov https://finnhub.io https://api.ebird.org https://api.bart.gov https://api.aviationstack.com; worker-src 'self'; manifest-src 'self'">
 <meta name="theme-color" content="#00f5d4">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" sizes="192x192">
@@ -1279,6 +1279,170 @@ code {
   border-color: var(--info);
   color: var(--info);
 }
+.badge-resource {
+  background: var(--well-bg);
+  border-color: var(--dolphin-blue);
+  color: var(--dolphin-blue);
+}
+:root[data-theme="light"] .badge-resource {
+  background: #e1f5fe;
+  border-color: #005f99;
+  color: #005f99;
+}
+@media (prefers-color-scheme: light) {
+  :root[data-theme="system"] .badge-resource {
+    background: #e1f5fe;
+    border-color: #005f99;
+    color: #005f99;
+  }
+}
+:root[data-calm="on"] .badge-resource {
+  background: var(--surface-2);
+  border-color: var(--info);
+  color: var(--info);
+}
+
+/* ---- Local Sea v1.1 Command Palette & Hosted PWA Banner ---- */
+.cmd-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(1, 12, 17, 0.84);
+  backdrop-filter: blur(2px);
+  display: grid;
+  place-items: start center;
+  padding: min(10vh, 5rem) 1rem 1rem;
+  z-index: 90;
+}
+.cmd-backdrop[hidden] { display: none !important; }
+.cmd-modal {
+  width: min(640px, 100%);
+  background: var(--card);
+  border: 3px outset var(--bevel-light);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  max-height: min(74vh, 560px);
+}
+.cmd-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--titlebar-grad);
+  border-bottom: 2px solid var(--bevel-dark);
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+.cmd-head span {
+  background: var(--titlebar-plate-bg);
+  color: var(--titlebar-plate-fg);
+  border: 1px solid var(--titlebar-plate-border);
+  padding: 0.1rem 0.45rem;
+  border-radius: var(--radius-xs);
+}
+.cmd-input-wrap {
+  padding: 0.65rem 0.75rem;
+  background: var(--surface-2);
+  border-bottom: 2px solid var(--bevel-mid);
+}
+.cmd-input {
+  width: 100%;
+  background: var(--well-bg);
+  color: var(--ink);
+  border: 2px inset var(--bevel-mid);
+  border-radius: var(--radius-sm);
+  padding: 0.55rem 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.92rem;
+}
+.cmd-list {
+  overflow-y: auto;
+  padding: 0.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.cmd-item {
+  width: 100%;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.5rem 0.7rem;
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font: inherit;
+  text-decoration: none;
+}
+.cmd-item:hover, .cmd-item.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.cmd-item-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+.cmd-item-title {
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+.cmd-item-desc {
+  font-size: 0.76rem;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cmd-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.45rem 0.75rem;
+  background: var(--well-bg);
+  border-top: 1px solid var(--bevel-mid);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+.pwa-bar {
+  margin-top: var(--space-3);
+  padding: 0.55rem 0.85rem;
+  border: 2px outset var(--bevel-mid);
+  border-left: 4px solid var(--ok);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  color: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  box-shadow: var(--shadow-sm);
+}
+.pwa-bar[hidden] { display: none !important; }
+:root[data-calm="on"] .cmd-modal,
+:root[data-calm="on"] .pwa-bar {
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+@media print {
+  .cmd-backdrop, .pwa-bar { display: none !important; }
+}
 .dot {
   width: 0.52rem;
   height: 0.52rem;
@@ -2107,11 +2271,24 @@ textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
   <!-- ============================ backup & restore ============================ -->
   <div class="card" id="backupCard">
     <h2>Backup &amp; restore</h2>
-    <p class="note">One JSON snapshot of every <code>suite.*</code> key, values byte-for-byte —
-      settings, histories, caches, <b>and your saved API keys</b>, so treat the file like a password
-      and don't publish it. This is also the sanctioned bridge between the double-click
-      (<code>file://</code>) copy and a hosted copy: browsers give them separate storage, so export
-      on one side and import on the other.</p>
+    <p class="note">One JSON snapshot of your <code>suite.*</code> keys — values byte-for-byte.
+      Choose whether to include cached API payloads or saved API keys, or encrypt the backup locally
+      with AES-256-GCM before sharing or storing. This is also the sanctioned bridge between the
+      double-click (<code>file://</code>) copy and a hosted copy.</p>
+    <div class="statline">Last downloaded backup: <span class="cur" id="lastBackupCur">not recorded yet</span></div>
+    <div class="row" style="gap:var(--space-3)">
+      <label class="autorow" for="expIncludePrefs"><input type="checkbox" id="expIncludePrefs" checked><span>Preferences &amp; content</span></label>
+      <label class="autorow" for="expIncludeCaches"><input type="checkbox" id="expIncludeCaches" checked><span>Include caches (<code>suite.cache.*</code>)</span></label>
+      <label class="autorow" for="expIncludeKeys"><input type="checkbox" id="expIncludeKeys" checked><span>Include API keys (<code>suite.key.*</code>)</span></label>
+      <button type="button" class="btn ghost" id="presetSafeBtn">Safe share preset</button>
+    </div>
+    <div class="row">
+      <label class="autorow" for="backupEncChk"><input type="checkbox" id="backupEncChk"><span>Encrypt backup with passphrase (WebCrypto AES-256-GCM)</span></label>
+    </div>
+    <div id="backupEncRow" hidden>
+      <label class="fldlab" for="backupPass">Backup passphrase (cannot be recovered if forgotten)</label>
+      <input type="password" id="backupPass" autocomplete="new-password" placeholder="Enter a strong passphrase…">
+    </div>
     <div class="row">
       <button class="btn" id="exportBtn">Create backup</button>
       <button class="btn ghost" id="downloadBtn" disabled>Download .json</button>
@@ -2121,16 +2298,27 @@ textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
     <label class="fldlab" for="backupText">Backup JSON</label>
     <textarea id="backupText" rows="5" readonly placeholder="Press “Create backup” to snapshot your suite.* data here."></textarea>
 
-    <label class="fldlab" for="restoreText">Restore — paste a backup</label>
+    <label class="fldlab" for="restoreText">Restore — paste a backup (plain or encrypted)</label>
     <textarea id="restoreText" rows="4" placeholder='{"format":"local-suite.backup.v2", …}'></textarea>
     <div class="row">
+      <label class="fldlab" for="restoreMode" style="margin:0">Mode</label>
+      <select id="restoreMode" aria-label="Restore mode" style="width:auto;background:var(--bg-canvas);color:var(--text-primary);border:1px solid var(--border-default);border-radius:var(--radius-md);padding:0.4rem 0.6rem;font-size:var(--text-xs)">
+        <option value="merge">Merge (overwrite matching keys)</option>
+        <option value="replace">Replace all suite.* keys</option>
+      </select>
+      <input type="password" id="restorePass" aria-label="Decryption passphrase for encrypted backup" autocomplete="off" placeholder="Passphrase (only if encrypted)" style="max-width:240px">
+    </div>
+    <div class="row">
       <button class="btn" id="restoreBtn">Restore</button>
+      <button class="btn ghost" id="restorePreviewBtn">Preview restore</button>
       <button class="btn ghost" id="restoreFileBtn">Restore from file…</button>
+      <button class="btn ghost" id="restoreUndoBtn" hidden>Undo last restore</button>
       <input type="file" id="restoreFile" accept="application/json,.json" hidden>
       <span class="msg" id="restoreMsg"></span>
     </div>
+    <div class="note" id="restorePreview" hidden></div>
     <p class="note">Restore writes only <code>suite.*</code> keys, verbatim; anything else in the
-      file is skipped. Existing keys with the same names are overwritten.</p>
+      file is skipped. Existing keys with the same names are overwritten in Merge mode.</p>
   </div>
 
   <!-- ============================ API keys ============================ -->
@@ -2221,13 +2409,36 @@ textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
         <div class="msg" id="themeMsg"></div>
 
         <div class="autoloc" style="margin-top:var(--space-4)">
-          <label class="autorow">
+          <label class="autorow" for="calmModeChk">
             <input type="checkbox" id="calmModeChk">
             <span><b>Calm / High-Contrast Mode</b> (<code>suite.calm</code>)<br>
               <small>Freezes all animations, hides underwater caustics, wireframe grid, and CRT scanlines, pauses marquee tickers, and flattens chrome into crisp high-contrast matte surfaces across every Local Sea tool. Also accessible via the <code>⚡</code> button in any header.</small></span>
           </label>
           <div class="msg" id="calmMsg"></div>
         </div>
+      </div>
+      <div>
+        <label class="fldlab" id="unitsSegLab">Preferred Units (<code>suite.prefs.units</code>)</label>
+        <div class="seg" role="group" aria-labelledby="unitsSegLab" id="unitsSeg">
+          <button type="button" data-u="us" aria-pressed="false">US (°F, mi, lb)</button>
+          <button type="button" data-u="metric" aria-pressed="false">Metric (°C, km, kg)</button>
+        </div>
+
+        <label class="fldlab" id="timeFmtSegLab">Time Format (<code>suite.prefs.timeFormat</code>)</label>
+        <div class="seg" role="group" aria-labelledby="timeFmtSegLab" id="timeFmtSeg">
+          <button type="button" data-tf="12" aria-pressed="false">12-hour</button>
+          <button type="button" data-tf="24" aria-pressed="false">24-hour</button>
+        </div>
+
+        <div class="autoloc" style="margin-top:var(--space-3)">
+          <label class="autorow" for="reducedDataChk">
+            <input type="checkbox" id="reducedDataChk">
+            <span><b>Reduced-data preference</b> (<code>suite.prefs.reducedData</code>)<br>
+              <small>Hints participating tools to favor compact text over large optional imagery.</small></span>
+          </label>
+        </div>
+        <div class="statline" style="margin-top:var(--space-3)">Build: <span class="cur" id="buildMetaCur">Local Sea v1.1.0</span></div>
+        <div class="msg" id="prefsMsg"></div>
       </div>
       <div class="locpane">
         <label class="fldlab" id="locLab">Saved locations</label>
@@ -2271,16 +2482,30 @@ textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
 
   <!-- ============================ storage viewer ============================ -->
   <div class="card" id="storageCard">
-    <h2>Storage</h2>
+    <h2>Storage &amp; cache health</h2>
     <p class="note">Everything the suite keeps in this browser. Deleting a key resets that bit of
       state; cached API responses (<code>suite.cache.*</code>) are always safe to purge — tools
       simply refetch.</p>
     <div class="row">
       <span class="statline" id="storageSummary">—</span>
       <span class="spacer"></span>
+      <button class="btn ghost" id="persistBtn" type="button" hidden>Protect offline data</button>
       <button class="btn danger" id="purgeBtn">Purge cached data</button>
     </div>
+    <div class="statline" id="storageHealth" style="font-size:var(--text-xs);color:var(--text-secondary)"></div>
     <div class="msg" id="storageMsg"></div>
+    <div id="cacheGroupsWrap" hidden>
+      <label class="fldlab">Cached data freshness by tool (<code>suite.cache.*</code>)</label>
+      <div class="tablebox">
+        <table id="cacheGroupsTable">
+          <thead><tr>
+            <th scope="col">Tool</th><th scope="col">Entries</th><th scope="col">Newest / Oldest</th>
+            <th scope="col">Size</th><th scope="col"><span class="sr-only">Purge tool</span></th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
     <div class="tablebox">
       <table id="storageTable">
         <thead><tr>
@@ -2299,23 +2524,27 @@ textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
 </div>
 
 <script>
-/* Local Sea (v1.0.0) — core/suite.js
+/* Local Sea (v1.1.0) — core/suite.js
    One IIFE, one global (Suite). Zero external dependencies.
    Preserves 100% suite.* localStorage compatibility + adds Abyssal Seapunk default,
    Sunlit Reef 99 light toggle, Calm Mode (suite.calm), pure-CSS atmospheric layers,
-   inline Seapunk SVG sprite sheet, and hardware LED freshness badges. */
+   inline Seapunk SVG sprite sheet, hardware LED freshness badges, cross-tool summary
+   contract (Suite.summary), clipboard/download helpers, global prefs, and hosted PWA telemetry. */
 (() => {
 "use strict";
 
 /* Safe storage backend: memory fallback when localStorage is unavailable
    (private mode, file:// quirks). Persistence is polite, never fatal. */
+let persistentStorage = false;
 const backend = (() => {
   try {
     const k = "__suite_t";
     localStorage.setItem(k, "1");
     localStorage.removeItem(k);
+    persistentStorage = true;
     return localStorage;
   } catch (e) {
+    persistentStorage = false;
     const mem = new Map();
     return {
       getItem: k => (mem.has(k) ? mem.get(k) : null),
@@ -2334,6 +2563,18 @@ function assertNamespaced(key) {
 }
 
 const store = {
+  isPersistent() { return persistentStorage; },
+  keys(prefix = "suite.") {
+    const out = [];
+    const p = typeof prefix === "string" && prefix.startsWith("suite.") ? prefix : "suite.";
+    try {
+      for (let i = 0; i < backend.length; i++) {
+        const k = backend.key(i);
+        if (k && k.startsWith(p)) out.push(k);
+      }
+    } catch (e) {}
+    return out.sort();
+  },
   get(key, fallback = null) {
     assertNamespaced(key);
     const raw = backend.getItem(key);
@@ -3224,13 +3465,182 @@ const ui = {
   }
 };
 
-window.Suite = { theme, calm, fetchJSON, store, esc, liveRegion, location: loc, locations,
-  favorites, favs: favorites, recents, key, relay, ui };
-
-/* ---- PWA registration (PWA.md §1) — inert from file://, forever ---- */
-if (location.protocol.startsWith("http") && "serviceWorker" in navigator) {
-  navigator.serviceWorker.register("sw.js").catch(() => {});
+/* ---- Shared clipboard & download helpers (file://-safe) ---- */
+async function copyText(text, fallbackEl) {
+  const s = String(text == null ? "" : text);
+  if (!s) return false;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(s);
+      return true;
+    }
+  } catch (e) {}
+  try {
+    if (fallbackEl && typeof fallbackEl.select === "function") {
+      fallbackEl.focus();
+      fallbackEl.select();
+      return !!document.execCommand("copy");
+    }
+    const ta = document.createElement("textarea");
+    ta.value = s;
+    ta.setAttribute("readonly", "");
+    ta.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0";
+    document.body.append(ta);
+    ta.select();
+    const ok = !!document.execCommand("copy");
+    ta.remove();
+    return ok;
+  } catch (e) {
+    return false;
+  }
 }
+
+function downloadBlob(filename, blob) {
+  if (!blob) return false;
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = String(filename || "download.bin");
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  return true;
+}
+
+function downloadText(filename, text, mime = "text/plain;charset=utf-8") {
+  return downloadBlob(filename, new Blob([String(text == null ? "" : text)], { type: mime }));
+}
+
+/* ---- Cross-tool versioned summary contract (suite.summary.<tool>) ---- */
+const SUMMARY_PREFIX = "suite.summary.";
+const summary = {
+  write(id, payload) {
+    if (typeof id !== "string" || !/^[a-z][a-z0-9-]*$/.test(id)) return false;
+    if (!payload || typeof payload !== "object") return false;
+    const active = loc.get();
+    const rec = Object.assign({ schema: 1, t: Date.now(), status: "ok" }, payload);
+    if (!rec.loc && active) rec.loc = { lat: active.lat, lon: active.lon, label: active.label };
+    return store.set(SUMMARY_PREFIX + id, rec);
+  },
+  read(id) {
+    if (typeof id !== "string" || !id) return null;
+    const v = store.get(SUMMARY_PREFIX + id, null);
+    return (v && typeof v === "object" && v.schema === 1) ? v : null;
+  },
+  all() {
+    const out = {};
+    for (const k of store.keys(SUMMARY_PREFIX)) {
+      const id = k.slice(SUMMARY_PREFIX.length);
+      const v = store.get(k, null);
+      if (v && typeof v === "object" && v.schema === 1) out[id] = v;
+    }
+    return out;
+  },
+  clear(id) {
+    if (id) return store.remove(SUMMARY_PREFIX + id);
+    let n = 0;
+    for (const k of store.keys(SUMMARY_PREFIX)) { if (store.remove(k)) n++; }
+    return n;
+  }
+};
+
+/* ---- Global display preferences (opt-in per tool) ---- */
+const prefs = {
+  units() {
+    const p = store.get("suite.prefs.units", null);
+    if (p === "metric" || p === "us") return p;
+    return store.get("suite.units", null) === "C" ? "metric" : "us";
+  },
+  setUnits(v) {
+    const next = v === "metric" ? "metric" : "us";
+    return store.set("suite.prefs.units", next);
+  },
+  timeFormat() {
+    return store.get("suite.prefs.timeFormat", null) === "24" ? "24" : "12";
+  },
+  setTimeFormat(v) {
+    return store.set("suite.prefs.timeFormat", v === "24" ? "24" : "12");
+  },
+  reducedData() {
+    return store.get("suite.prefs.reducedData", null) === "on";
+  },
+  setReducedData(on) {
+    return on ? store.set("suite.prefs.reducedData", "on") : store.remove("suite.prefs.reducedData");
+  }
+};
+
+/* ---- Hosted-only PWA telemetry & registration (inert from file://, forever) ---- */
+const isHostedOrigin = location.protocol === "http:" || location.protocol === "https:";
+let pwaDeferredPrompt = null;
+let pwaUpdateReady = false;
+const pwaListeners = new Set();
+function notifyPwa() {
+  for (const fn of pwaListeners) { try { fn(pwa.state()); } catch (e) {} }
+}
+const pwa = {
+  isHosted() { return isHostedOrigin; },
+  isControlled() { return isHostedOrigin && "serviceWorker" in navigator && !!navigator.serviceWorker.controller; },
+  canInstall() { return isHostedOrigin && !!pwaDeferredPrompt; },
+  updateAvailable() { return isHostedOrigin && pwaUpdateReady; },
+  state() {
+    return {
+      hosted: isHostedOrigin,
+      controlled: pwa.isControlled(),
+      canInstall: pwa.canInstall(),
+      updateAvailable: pwa.updateAvailable()
+    };
+  },
+  onChange(fn) {
+    if (typeof fn === "function") pwaListeners.add(fn);
+    return () => pwaListeners.delete(fn);
+  },
+  async promptInstall() {
+    if (!pwaDeferredPrompt) return { outcome: "unavailable" };
+    const ev = pwaDeferredPrompt;
+    pwaDeferredPrompt = null;
+    ev.prompt();
+    const res = await ev.userChoice.catch(() => ({ outcome: "dismissed" }));
+    notifyPwa();
+    return res;
+  }
+};
+
+if (isHostedOrigin) {
+  window.addEventListener("beforeinstallprompt", e => {
+    e.preventDefault();
+    pwaDeferredPrompt = e;
+    notifyPwa();
+  });
+  window.addEventListener("appinstalled", () => {
+    pwaDeferredPrompt = null;
+    notifyPwa();
+  });
+  if ("serviceWorker" in navigator) {
+    const hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (hadController) pwaUpdateReady = true;
+      notifyPwa();
+    });
+    navigator.serviceWorker.register("sw.js").then(reg => {
+      notifyPwa();
+      reg.addEventListener("updatefound", () => {
+        const w = reg.installing;
+        if (!w) return;
+        w.addEventListener("statechange", () => {
+          if (w.state === "installed" && navigator.serviceWorker.controller) {
+            pwaUpdateReady = true;
+            notifyPwa();
+          }
+        });
+      });
+    }).catch(() => {});
+  }
+}
+
+window.Suite = { version: "1.1.0", theme, calm, fetchJSON, store, esc, liveRegion,
+  location: loc, locations, favorites, favs: favorites, recents, key, relay, ui,
+  copyText, downloadText, downloadBlob, summary, prefs, pwa };
 })();
 </script>
 <script>
@@ -3274,54 +3684,194 @@ const storageMsg = Suite.liveRegion(document.getElementById("storageMsg"));
 
 /* ================= backup & restore (PWA.md §5: the file://<->hosted bridge) ================= */
 const FORMAT = "local-suite.backup.v2";
+const ENC_FORMAT = "local-sea.backup.encrypted.v1";
+const BUILD_META = /* @suite:build-meta */{"version": "1.1.0", "tools": 122, "schemaVersion": 2}/* /@suite:build-meta */;
+const MANIFEST_KEYS = /* @suite:manifest-keys */[{"id": "eia", "signup": "https://www.eia.gov/opendata/register.php", "demo": false, "tools": ["tripcost", "gas"]}, {"id": "ebird", "signup": "https://ebird.org/api/keygen", "demo": false, "tools": ["wildlife"]}, {"id": "nasa", "signup": "https://api.nasa.gov", "demo": true, "tools": ["asteroids", "apod"]}, {"id": "usda", "signup": "https://fdc.nal.usda.gov/api-key-signup", "demo": true, "tools": ["nutrition"]}, {"id": "congress", "signup": "https://api.congress.gov/sign-up/", "demo": false, "tools": ["congress"]}, {"id": "nps", "signup": "https://www.nps.gov/subjects/developer/get-started.htm", "demo": false, "tools": ["parks"]}, {"id": "finnhub", "signup": "https://finnhub.io/register", "demo": false, "tools": ["markets"]}, {"id": "aviationstack", "signup": "https://aviationstack.com/signup/free", "demo": false, "tools": ["flight"]}, {"id": "bart", "signup": "https://api.bart.gov/api/register.aspx", "demo": true, "tools": ["transit"]}]/* /@suite:manifest-keys */;
 const backupText = document.getElementById("backupText");
 const downloadBtn = document.getElementById("downloadBtn");
 const copyBtn = document.getElementById("copyBtn");
+const expIncludePrefs = document.getElementById("expIncludePrefs");
+const expIncludeCaches = document.getElementById("expIncludeCaches");
+const expIncludeKeys = document.getElementById("expIncludeKeys");
+const backupEncChk = document.getElementById("backupEncChk");
+const backupEncRow = document.getElementById("backupEncRow");
+const backupPass = document.getElementById("backupPass");
+const restoreMode = document.getElementById("restoreMode");
+const restorePass = document.getElementById("restorePass");
+const restorePreview = document.getElementById("restorePreview");
+const restoreUndoBtn = document.getElementById("restoreUndoBtn");
+let lastRollbackSnapshot = null;
 
-document.getElementById("exportBtn").addEventListener("click", () => {
+function b64FromBytes(bytes) {
+  let bin = "";
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+function bytesFromB64(b64) {
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+async function deriveAesKey(passphrase, salt, iterations) {
+  const km = await crypto.subtle.importKey("raw", new TextEncoder().encode(passphrase), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey(
+    { name: "PBKDF2", salt, iterations, hash: "SHA-256" },
+    km, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]
+  );
+}
+async function encryptPayload(plainJson, passphrase) {
+  if (!crypto.subtle) throw new Error("WebCrypto unavailable in this browser context.");
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const iterations = 310000;
+  const key = await deriveAesKey(passphrase, salt, iterations);
+  const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(plainJson));
+  return JSON.stringify({
+    format: ENC_FORMAT,
+    kdf: "PBKDF2-SHA256",
+    iterations,
+    cipher: "AES-256-GCM",
+    exported: new Date().toISOString(),
+    salt: b64FromBytes(salt),
+    iv: b64FromBytes(iv),
+    ciphertext: b64FromBytes(new Uint8Array(ct))
+  }, null, 2);
+}
+async function decryptPayload(env, passphrase) {
+  if (!crypto.subtle) throw new Error("WebCrypto unavailable in this browser context.");
+  if (!passphrase) throw new Error("Enter the backup passphrase to decrypt this file.");
+  const salt = bytesFromB64(env.salt || "");
+  const iv = bytesFromB64(env.iv || "");
+  const ct = bytesFromB64(env.ciphertext || "");
+  const iterations = Math.max(100000, Math.min(2000000, Number(env.iterations) || 310000));
+  const key = await deriveAesKey(passphrase, salt, iterations);
+  try {
+    const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, ct);
+    return new TextDecoder().decode(pt);
+  } catch (e) {
+    throw new Error("Incorrect passphrase or corrupted encrypted backup.");
+  }
+}
+
+function paintLastBackup() {
+  const el = document.getElementById("lastBackupCur");
+  if (!el) return;
+  const iso = rawGet("suite.backup.lastExport");
+  if (!iso) { el.textContent = "not recorded yet"; return; }
+  const ms = Date.parse(iso);
+  el.textContent = isFinite(ms) ? iso.slice(0, 10) + " (" + Suite.ui.relTime(ms) + ")" : iso;
+}
+
+backupEncChk.addEventListener("change", () => {
+  backupEncRow.hidden = !backupEncChk.checked;
+  if (backupEncChk.checked) backupPass.focus();
+});
+document.getElementById("presetSafeBtn").addEventListener("click", () => {
+  expIncludePrefs.checked = true;
+  expIncludeCaches.checked = false;
+  expIncludeKeys.checked = false;
+  setMsg(backupMsg, "Safe share preset selected — excludes API keys and caches.", "ok");
+});
+
+document.getElementById("exportBtn").addEventListener("click", async () => {
   const data = {};
-  for (const k of suiteKeys()) data[k] = rawGet(k); // raw values, verbatim
+  for (const k of suiteKeys()) {
+    const isKey = k.indexOf("suite.key.") === 0;
+    const isCache = k.indexOf("suite.cache.") === 0;
+    if (isKey && !expIncludeKeys.checked) continue;
+    if (isCache && !expIncludeCaches.checked) continue;
+    if (!isKey && !isCache && !expIncludePrefs.checked) continue;
+    data[k] = rawGet(k); // raw values, verbatim
+  }
   const n = Object.keys(data).length;
   const payload = { format: FORMAT, exported: new Date().toISOString(), keys: n, data };
-  const json = JSON.stringify(payload, null, 2);
+  let json = JSON.stringify(payload, null, 2);
+  if (backupEncChk.checked) {
+    const pass = backupPass.value;
+    if (!pass || pass.length < 4) {
+      setMsg(backupMsg, "Enter a passphrase (4+ characters) to encrypt the backup, or untick encryption.", "err");
+      return;
+    }
+    try {
+      setMsg(backupMsg, "Encrypting backup with AES-256-GCM…", "");
+      json = await encryptPayload(json, pass);
+    } catch (e) {
+      setMsg(backupMsg, "Encryption failed: " + e.message, "err");
+      return;
+    }
+  }
   backupText.value = json;
   downloadBtn.disabled = copyBtn.disabled = false;
-  setMsg(backupMsg, "Backup of " + n + " key(s) created (" + fmtBytes(bytesOf(json)) +
-    "). It includes your saved API keys — treat it like a password.", "ok");
+  const scopeNote = backupEncChk.checked
+    ? "Encrypted with AES-256-GCM — passphrase cannot be recovered."
+    : (expIncludeKeys.checked ? "It includes your saved API keys — treat it like a password." : "API keys excluded.");
+  setMsg(backupMsg, "Backup of " + n + " key(s) created (" + fmtBytes(bytesOf(json)) + "). " + scopeNote, "ok");
 });
 
 document.getElementById("downloadBtn").addEventListener("click", () => {
   if (!backupText.value) return;
-  const blob = new Blob([backupText.value], { type: "application/json" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "local-suite-backup-" + new Date().toISOString().slice(0, 10) + ".json";
-  document.body.append(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  const ext = backupEncChk.checked ? ".enc.json" : ".json";
+  Suite.downloadText("local-sea-backup-" + new Date().toISOString().slice(0, 10) + ext, backupText.value, "application/json");
+  Suite.store.set("suite.backup.lastExport", new Date().toISOString());
+  paintLastBackup();
+  renderStorage();
 });
 
 document.getElementById("copyBtn").addEventListener("click", async () => {
   if (!backupText.value) return;
+  const ok = await Suite.copyText(backupText.value, backupText);
+  setMsg(backupMsg, ok ? "Copied to clipboard." : "Clipboard unavailable here — the JSON is selected, press Ctrl/Cmd-C.", ok ? "ok" : "");
+});
+
+async function parseBackupEnvelope(text) {
+  let p;
+  try { p = JSON.parse(text); }
+  catch (e) { throw new Error("that isn't valid JSON."); }
+  if (p && typeof p === "object" && p.format === ENC_FORMAT) {
+    const decrypted = await decryptPayload(p, restorePass.value);
+    try { p = JSON.parse(decrypted); }
+    catch (e) { throw new Error("decrypted payload is not valid JSON."); }
+  }
+  if (!p || typeof p !== "object" || p.format !== FORMAT || !p.data || typeof p.data !== "object") {
+    throw new Error("not a Local Suite backup (expected format \"" + FORMAT + "\").");
+  }
+  return p;
+}
+
+document.getElementById("restorePreviewBtn").addEventListener("click", async () => {
+  const t = document.getElementById("restoreText").value.trim();
+  if (!t) { setMsg(restoreMsg, "Paste a backup first to preview it.", "err"); return; }
   try {
-    await navigator.clipboard.writeText(backupText.value);
-    setMsg(backupMsg, "Copied to clipboard.", "ok");
+    const p = await parseBackupEnvelope(t);
+    const validKeys = Object.keys(p.data).filter(k => k.indexOf("suite.") === 0 && typeof p.data[k] === "string");
+    const existing = new Set(suiteKeys());
+    const conflicts = validKeys.filter(k => existing.has(k) && rawGet(k) !== p.data[k]).length;
+    const tools = new Set(validKeys.map(k => k.split(".")[1] || "core"));
+    const estBytes = validKeys.reduce((acc, k) => acc + bytesOf(p.data[k]), 0);
+    restorePreview.hidden = false;
+    restorePreview.textContent = "Preview: " + validKeys.length + " valid suite.* key(s) (" + fmtBytes(estBytes) +
+      "), exported " + (p.exported || "unknown date") + ", touching " + tools.size + " group(s) (" +
+      [...tools].slice(0, 8).join(", ") + (tools.size > 8 ? "…" : "") + "), " + conflicts + " differing overwrite(s), mode: " + restoreMode.value + ".";
+    setMsg(restoreMsg, "Preview ready — click Restore to apply.", "ok");
   } catch (e) {
-    /* clipboard API can be denied on file:// — fall back to selecting the text */
-    backupText.focus();
-    backupText.select();
-    setMsg(backupMsg, "Clipboard unavailable here — the JSON is selected, press Ctrl/Cmd-C.", "");
+    restorePreview.hidden = true;
+    setMsg(restoreMsg, "Preview failed: " + e.message, "err");
   }
 });
 
-function restoreFromText(text) {
+async function restoreFromText(text) {
   let p;
-  try { p = JSON.parse(text); }
-  catch (e) { setMsg(restoreMsg, "Restore failed: that isn't valid JSON.", "err"); return; }
-  if (!p || typeof p !== "object" || p.format !== FORMAT || !p.data || typeof p.data !== "object") {
-    setMsg(restoreMsg, "Restore failed: not a Local Suite backup (expected format \"" + FORMAT + "\").", "err");
-    return;
+  try { p = await parseBackupEnvelope(text); }
+  catch (e) { setMsg(restoreMsg, "Restore failed: " + e.message, "err"); return; }
+  /* Save in-memory rollback snapshot before modifying localStorage */
+  const snap = {};
+  for (const k of suiteKeys()) snap[k] = rawGet(k);
+  lastRollbackSnapshot = snap;
+  restoreUndoBtn.hidden = false;
+
+  if (restoreMode.value === "replace") {
+    for (const k of suiteKeys()) Suite.store.remove(k);
   }
   /* A v2 backup has suite.location but no suite.locations. Remove any current
      v3 collection first so refreshAll() migrates the restored v2 location rather
@@ -3340,8 +3890,10 @@ function restoreFromText(text) {
   }
   /* apply a restored theme immediately so the page reflects the import */
   const th = rawGet("suite.theme");
-  if (th === "light" || th === "dark") document.documentElement.dataset.theme = th;
+  if (th === "light" || th === "dark" || th === "system") document.documentElement.dataset.theme = th;
   else if (th === null) delete document.documentElement.dataset.theme;
+  Suite.calm.init();
+  restorePreview.hidden = true;
   refreshAll();
   const parts = ["Restored " + written + " key(s)"];
   if (skipped) parts.push(skipped + " non-suite or non-string entr" + (skipped === 1 ? "y" : "ies") + " skipped");
@@ -3349,6 +3901,18 @@ function restoreFromText(text) {
   const when = typeof p.exported === "string" ? " Backup dated " + p.exported + "." : "";
   setMsg(restoreMsg, parts.join(" · ") + "." + when, failed ? "err" : "ok");
 }
+restoreUndoBtn.addEventListener("click", () => {
+  if (!lastRollbackSnapshot) return;
+  for (const k of suiteKeys()) Suite.store.remove(k);
+  let n = 0;
+  for (const [k, v] of Object.entries(lastRollbackSnapshot)) {
+    if (typeof v === "string") { Suite.store.set(k, v); n++; }
+  }
+  lastRollbackSnapshot = null;
+  restoreUndoBtn.hidden = true;
+  refreshAll();
+  setMsg(restoreMsg, "Rolled back to pre-restore snapshot (" + n + " key(s)).", "ok");
+});
 document.getElementById("restoreBtn").addEventListener("click", () => {
   const t = document.getElementById("restoreText").value.trim();
   if (!t) { setMsg(restoreMsg, "Paste a backup first (or use “Restore from file…”).", "err"); return; }
@@ -3414,6 +3978,12 @@ const KEY_REGISTRY = [
       encodeURIComponent(k), null] }
 ];
 const byId = id => KEY_REGISTRY.find(r => r.id === id);
+if (Array.isArray(MANIFEST_KEYS) && MANIFEST_KEYS.length) {
+  for (const mk of MANIFEST_KEYS) {
+    const row = byId(mk.id);
+    if (row && Array.isArray(mk.tools) && mk.tools.length) row.used = mk.tools.join(", ");
+  }
+}
 const keyEls = {}; // id -> {input, status, reveal, test}
 
 /* ---- live key check ------------------------------------------------------
@@ -4208,12 +4778,128 @@ window.addEventListener("storage", e => {
   if (e.key === "suite.location" || e.key === "suite.locations") paintLoc();
 });
 
-/* ================= storage viewer + cache purge ================= */
+/* ================= storage viewer + cache health + global prefs ================= */
+const prefsMsg = Suite.liveRegion(document.getElementById("prefsMsg"));
+function paintDisplayPrefs() {
+  const u = Suite.prefs.units();
+  document.querySelectorAll("#unitsSeg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.u === u)));
+  const tf = Suite.prefs.timeFormat();
+  document.querySelectorAll("#timeFmtSeg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tf === tf)));
+  const rd = document.getElementById("reducedDataChk");
+  if (rd) rd.checked = Suite.prefs.reducedData();
+  const bm = document.getElementById("buildMetaCur");
+  if (bm) bm.textContent = "Local Sea v" + (BUILD_META.version || Suite.version || "1.1.0") + " · " + (BUILD_META.tools || "—") + " tools · schema v" + (BUILD_META.schemaVersion || 2);
+}
+document.querySelectorAll("#unitsSeg button").forEach(b => {
+  b.addEventListener("click", () => {
+    Suite.prefs.setUnits(b.dataset.u);
+    paintDisplayPrefs(); renderStorage();
+    setMsg(prefsMsg, "Preferred units set to " + (b.dataset.u === "metric" ? "Metric" : "US") + ".", "ok");
+  });
+});
+document.querySelectorAll("#timeFmtSeg button").forEach(b => {
+  b.addEventListener("click", () => {
+    Suite.prefs.setTimeFormat(b.dataset.tf);
+    paintDisplayPrefs(); renderStorage();
+    setMsg(prefsMsg, "Time format set to " + b.dataset.tf + "-hour.", "ok");
+  });
+});
+document.getElementById("reducedDataChk").addEventListener("change", (e) => {
+  Suite.prefs.setReducedData(e.target.checked);
+  renderStorage();
+  setMsg(prefsMsg, e.target.checked ? "Reduced-data preference enabled." : "Reduced-data preference disabled.", "ok");
+});
+
+const storageHealth = document.getElementById("storageHealth");
+const persistBtn = document.getElementById("persistBtn");
+async function paintStorageHealth() {
+  if (!storageHealth) return;
+  const parts = [];
+  parts.push(Suite.store.isPersistent() ? "Storage backend: persistent localStorage" : "WARNING: memory-only fallback — data will not persist across reload");
+  if (navigator.storage && navigator.storage.estimate) {
+    try {
+      const est = await navigator.storage.estimate();
+      if (est && isFinite(est.usage) && isFinite(est.quota) && est.quota > 0) {
+        const mb = n => (n / (1024 * 1024)).toFixed(1) + " MB";
+        parts.push("Origin estimate: " + mb(est.usage) + " / " + mb(est.quota));
+      }
+    } catch (e) {}
+  }
+  if (navigator.storage && navigator.storage.persisted) {
+    try {
+      const p = await navigator.storage.persisted();
+      parts.push(p ? "Persistence: protected" : "Persistence: best-effort");
+      if (persistBtn) persistBtn.hidden = p || !navigator.storage.persist;
+    } catch (e) {}
+  }
+  storageHealth.textContent = parts.join(" · ");
+}
+if (persistBtn) {
+  persistBtn.addEventListener("click", async () => {
+    if (!navigator.storage || !navigator.storage.persist) return;
+    try {
+      const granted = await navigator.storage.persist();
+      setMsg(storageMsg, granted ? "Browser granted persistent offline storage." : "Browser declined persistence (often granted after installing as a PWA or bookmarking).", granted ? "ok" : "");
+      paintStorageHealth();
+    } catch (e) {
+      setMsg(storageMsg, "Persistence check unavailable here.", "");
+    }
+  });
+}
+
+function renderCacheGroups(keys) {
+  const wrap = document.getElementById("cacheGroupsWrap");
+  const tbody = document.querySelector("#cacheGroupsTable tbody");
+  if (!wrap || !tbody) return;
+  const groups = {};
+  for (const k of keys) {
+    if (k.indexOf("suite.cache.") !== 0) continue;
+    const tool = k.slice("suite.cache.".length).split(/[.:]/)[0] || "other";
+    const g = groups[tool] || (groups[tool] = { tool, keys: [], bytes: 0, minT: Infinity, maxT: 0 });
+    const raw = rawGet(k) || "";
+    g.keys.push(k);
+    g.bytes += bytesOf(raw);
+    try {
+      const parsed = JSON.parse(raw);
+      if (parsed && isFinite(parsed.t)) {
+        if (parsed.t < g.minT) g.minT = parsed.t;
+        if (parsed.t > g.maxT) g.maxT = parsed.t;
+      }
+    } catch (e) {}
+  }
+  const list = Object.values(groups).sort((a, b) => b.bytes - a.bytes);
+  tbody.replaceChildren();
+  wrap.hidden = !list.length;
+  for (const g of list) {
+    const tr = document.createElement("tr");
+    const tdT = document.createElement("td");
+    const c = document.createElement("code"); c.textContent = g.tool; tdT.append(c);
+    const tdN = document.createElement("td"); tdN.textContent = String(g.keys.length);
+    const tdF = document.createElement("td");
+    tdF.textContent = g.maxT ? (Suite.ui.relTime(g.maxT) + (g.minT < g.maxT ? " / " + Suite.ui.relTime(g.minT) : "")) : "—";
+    const tdS = document.createElement("td"); tdS.className = "size"; tdS.textContent = fmtBytes(g.bytes);
+    const tdA = document.createElement("td"); tdA.className = "act";
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.className = "btn ghost"; btn.style.padding = "0.2rem 0.5rem"; btn.style.fontSize = "var(--text-xs)";
+    btn.textContent = "Purge";
+    btn.setAttribute("aria-label", "Purge cached data for " + g.tool);
+    btn.addEventListener("click", () => {
+      for (const k of g.keys) Suite.store.remove(k);
+      renderStorage();
+      setMsg(storageMsg, "Purged " + g.keys.length + " cached entr" + (g.keys.length === 1 ? "y" : "ies") + " for " + g.tool + ".", "ok");
+    });
+    tdA.append(btn);
+    tr.append(tdT, tdN, tdF, tdS, tdA);
+    tbody.append(tr);
+  }
+}
+
 const PREVIEW_LEN = 80;
 function renderStorage() {
   const tbody = document.querySelector("#storageTable tbody");
   tbody.replaceChildren();
   const keys = suiteKeys();
+  renderCacheGroups(keys);
   let total = 0;
   for (const k of keys) {
     const v = rawGet(k) || "";
@@ -4270,11 +4956,15 @@ function paintEverythingButStorage() {
   paintWizard();
   paintRelay();
   paintThemeSeg();
+  paintCalmChk();
+  paintDisplayPrefs();
+  paintLastBackup();
   paintLoc();
 }
 function refreshAll() {
   paintEverythingButStorage();
   renderStorage();
+  paintStorageHealth();
 }
 buildKeyRows();
 refreshAll();

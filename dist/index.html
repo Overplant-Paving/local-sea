@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4qzNF8oB47dxrPoIcHwej7/4zpxMhELjLZe8Q8OSe9U=' 'sha256-/VoBBflMOuMOHc3zgShfcwr6x7MX2bgFBFkVOb0fIrE='; style-src 'unsafe-inline'; img-src 'self' data:; media-src 'none'; connect-src 'none'; worker-src 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DRqDbBn+COjf+tfXgn2CJgX0jFh+Iv+/gmqwjJPoxCI=' 'sha256-xfBTe82POCR4foisfNHa6VUqTfj8/8oU0E6GSTkz2yw='; style-src 'unsafe-inline'; img-src 'self' data:; media-src 'none'; connect-src 'none'; worker-src 'self'; manifest-src 'self'">
 <meta name="theme-color" content="#00f5d4">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" sizes="192x192">
@@ -1279,6 +1279,170 @@ code {
   border-color: var(--info);
   color: var(--info);
 }
+.badge-resource {
+  background: var(--well-bg);
+  border-color: var(--dolphin-blue);
+  color: var(--dolphin-blue);
+}
+:root[data-theme="light"] .badge-resource {
+  background: #e1f5fe;
+  border-color: #005f99;
+  color: #005f99;
+}
+@media (prefers-color-scheme: light) {
+  :root[data-theme="system"] .badge-resource {
+    background: #e1f5fe;
+    border-color: #005f99;
+    color: #005f99;
+  }
+}
+:root[data-calm="on"] .badge-resource {
+  background: var(--surface-2);
+  border-color: var(--info);
+  color: var(--info);
+}
+
+/* ---- Local Sea v1.1 Command Palette & Hosted PWA Banner ---- */
+.cmd-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(1, 12, 17, 0.84);
+  backdrop-filter: blur(2px);
+  display: grid;
+  place-items: start center;
+  padding: min(10vh, 5rem) 1rem 1rem;
+  z-index: 90;
+}
+.cmd-backdrop[hidden] { display: none !important; }
+.cmd-modal {
+  width: min(640px, 100%);
+  background: var(--card);
+  border: 3px outset var(--bevel-light);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  max-height: min(74vh, 560px);
+}
+.cmd-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--titlebar-grad);
+  border-bottom: 2px solid var(--bevel-dark);
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+.cmd-head span {
+  background: var(--titlebar-plate-bg);
+  color: var(--titlebar-plate-fg);
+  border: 1px solid var(--titlebar-plate-border);
+  padding: 0.1rem 0.45rem;
+  border-radius: var(--radius-xs);
+}
+.cmd-input-wrap {
+  padding: 0.65rem 0.75rem;
+  background: var(--surface-2);
+  border-bottom: 2px solid var(--bevel-mid);
+}
+.cmd-input {
+  width: 100%;
+  background: var(--well-bg);
+  color: var(--ink);
+  border: 2px inset var(--bevel-mid);
+  border-radius: var(--radius-sm);
+  padding: 0.55rem 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.92rem;
+}
+.cmd-list {
+  overflow-y: auto;
+  padding: 0.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.cmd-item {
+  width: 100%;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.5rem 0.7rem;
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font: inherit;
+  text-decoration: none;
+}
+.cmd-item:hover, .cmd-item.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.cmd-item-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+.cmd-item-title {
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+.cmd-item-desc {
+  font-size: 0.76rem;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cmd-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.45rem 0.75rem;
+  background: var(--well-bg);
+  border-top: 1px solid var(--bevel-mid);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+.pwa-bar {
+  margin-top: var(--space-3);
+  padding: 0.55rem 0.85rem;
+  border: 2px outset var(--bevel-mid);
+  border-left: 4px solid var(--ok);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  color: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  box-shadow: var(--shadow-sm);
+}
+.pwa-bar[hidden] { display: none !important; }
+:root[data-calm="on"] .cmd-modal,
+:root[data-calm="on"] .pwa-bar {
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+@media print {
+  .cmd-backdrop, .pwa-bar { display: none !important; }
+}
 .dot {
   width: 0.52rem;
   height: 0.52rem;
@@ -2368,7 +2532,7 @@ textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
 <body>
 <div class="ticker-bar" role="region" aria-label="Local Sea status ticker">
   <div class="ticker-track" id="seaTicker">
-    <span class="ticker-item"><span class="ticker-tag">SYS</span> LOCAL SEA v1.0.0 // BOOTING 106 SINGLE-FILE SEAPUNK TOOLS...</span>
+    <span class="ticker-item"><span class="ticker-tag">SYS</span> LOCAL SEA v1.1.0 // BOOTING SINGLE-FILE SEAPUNK SUITE...</span>
   </div>
 </div>
 
@@ -2382,13 +2546,14 @@ textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
         <div class="brand-text">
           <div class="brand-headline">
             <h1>LOCAL SEA</h1>
-            <span class="hub-version">v1.0.0</span>
+            <span class="hub-version" id="hubVersion">v1.1.0</span>
           </div>
-          <p class="hub-tagline">106 self-contained Seapunk single-file tools for weather, earth, space, civic data, writing, and daily work — running directly in your browser.</p>
+          <p class="hub-tagline" id="hubTagline">Self-contained Seapunk single-file tools and offline reference guides for weather, earth, space, civic data, writing, and daily work — running directly in your browser.</p>
         </div>
       </div>
 
       <div class="hub-actions">
+        <a class="loc-pill" id="todayLink" href="today.html" hidden title="Open Today's Local Briefing">☀ Today</a>
         <a class="loc-pill unset" id="locPill" href="settings.html#prefsCard" title="Set your default location in Settings">
           <span class="loc-dot" id="locDot" aria-hidden="true"></span>
           <span id="locPillText">Set location</span>
@@ -2414,14 +2579,24 @@ textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
     <button type="button" class="btn btn-sm" id="originHintDismiss">Dismiss</button>
   </aside>
 
+  <aside class="pwa-bar" id="pwaBar" hidden aria-live="polite">
+    <span id="pwaStatus"></span>
+    <div style="display:inline-flex;gap:.45rem;align-items:center">
+      <button type="button" class="btn btn-sm btn-primary" id="pwaInstallBtn" hidden>⬇ Install Local Sea</button>
+      <button type="button" class="btn btn-sm btn-primary" id="pwaReloadBtn" hidden>↻ Reload update</button>
+    </div>
+  </aside>
+
   <div class="hub-controls controls">
     <div class="search-toolbar">
       <div class="search-box">
         <span class="search-icon" aria-hidden="true">⌕</span>
-        <input id="q" type="search" placeholder="Search 106 tools by name, task, or topic…" autocomplete="off" aria-label="Filter tools">
-        <kbd class="search-kbd" aria-hidden="true">/ search</kbd>
+        <input id="q" type="search" placeholder="Search tools, guides, or topics…" autocomplete="off" aria-label="Filter tools">
+        <kbd class="search-kbd" aria-hidden="true">/ · Ctrl+K</kbd>
       </div>
       <div class="toolbar-right">
+        <button type="button" class="cat-pill" id="cmdBtn" title="Open quick-jump Command Palette (Ctrl+K or Cmd+K)">⌘K Jump</button>
+        <button type="button" class="cat-pill" id="fltResource" aria-pressed="false" title="Show only curated offline guides and reference resources">📖 Guides &amp; Resources</button>
         <button type="button" class="cat-pill" id="fltOffline" aria-pressed="false" title="Show only tools that make zero network requests">⚡ Offline only</button>
         <button type="button" class="cat-pill" id="fltKeyless" aria-pressed="false" title="Show only tools that need no API key">🔓 No API key</button>
         <div class="view-toggle" role="group" aria-label="Tool layout view">
@@ -2464,37 +2639,58 @@ textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
 
   <main id="cats"></main>
 
-  <footer>
-    LOCAL SEA (v1.0.0) // 106 self-contained Seapunk single-file tools · All preferences, locations &amp; caches remain on your device in <code>suite.*</code> localStorage.
+  <footer id="hubFooter">
+    LOCAL SEA (v1.1.0) // Self-contained Seapunk single-file tools &amp; offline guides · All preferences, locations &amp; caches remain on your device in <code>suite.*</code> localStorage.
   </footer>
+</div>
+
+<div class="cmd-backdrop" id="cmdBackdrop" hidden>
+  <div class="cmd-modal" role="dialog" aria-modal="true" aria-label="Local Sea Command Palette">
+    <div class="cmd-head">
+      <span>⌘K // QUICK_LAUNCH.EXE</span>
+      <button type="button" class="win-btn" id="cmdCloseBtn" aria-label="Close command palette">✕</button>
+    </div>
+    <div class="cmd-input-wrap">
+      <input type="search" class="cmd-input" id="cmdInput" placeholder="Jump to any tool, offline guide, or action (e.g. pdf, vin, bleach, calm, settings)…" autocomplete="off" aria-label="Command palette search">
+    </div>
+    <div class="cmd-list" id="cmdList" role="listbox" aria-label="Matching tools and actions"></div>
+    <div class="cmd-foot">
+      <span>↑↓ navigate · Enter open · Esc close</span>
+      <span id="cmdCount"></span>
+    </div>
+  </div>
 </div>
 
 <nav class="mobile-dock" aria-label="Mobile Quick Navigation">
   <button type="button" class="dock-btn active" data-dock="all">🌊 ALL</button>
   <button type="button" class="dock-btn" data-dock="favs">★ FAVS</button>
   <button type="button" class="dock-btn" data-dock="search">⌕ FIND</button>
-  <button type="button" class="dock-btn" data-dock="sky">⛅ SKY</button>
+  <button type="button" class="dock-btn" data-dock="guides">📖 GUIDE</button>
   <a class="dock-btn" href="settings.html">⚙ CFG</a>
 </nav>
 
 <script>
-/* Local Sea (v1.0.0) — core/suite.js
+/* Local Sea (v1.1.0) — core/suite.js
    One IIFE, one global (Suite). Zero external dependencies.
    Preserves 100% suite.* localStorage compatibility + adds Abyssal Seapunk default,
    Sunlit Reef 99 light toggle, Calm Mode (suite.calm), pure-CSS atmospheric layers,
-   inline Seapunk SVG sprite sheet, and hardware LED freshness badges. */
+   inline Seapunk SVG sprite sheet, hardware LED freshness badges, cross-tool summary
+   contract (Suite.summary), clipboard/download helpers, global prefs, and hosted PWA telemetry. */
 (() => {
 "use strict";
 
 /* Safe storage backend: memory fallback when localStorage is unavailable
    (private mode, file:// quirks). Persistence is polite, never fatal. */
+let persistentStorage = false;
 const backend = (() => {
   try {
     const k = "__suite_t";
     localStorage.setItem(k, "1");
     localStorage.removeItem(k);
+    persistentStorage = true;
     return localStorage;
   } catch (e) {
+    persistentStorage = false;
     const mem = new Map();
     return {
       getItem: k => (mem.has(k) ? mem.get(k) : null),
@@ -2513,6 +2709,18 @@ function assertNamespaced(key) {
 }
 
 const store = {
+  isPersistent() { return persistentStorage; },
+  keys(prefix = "suite.") {
+    const out = [];
+    const p = typeof prefix === "string" && prefix.startsWith("suite.") ? prefix : "suite.";
+    try {
+      for (let i = 0; i < backend.length; i++) {
+        const k = backend.key(i);
+        if (k && k.startsWith(p)) out.push(k);
+      }
+    } catch (e) {}
+    return out.sort();
+  },
   get(key, fallback = null) {
     assertNamespaced(key);
     const raw = backend.getItem(key);
@@ -3403,13 +3611,182 @@ const ui = {
   }
 };
 
-window.Suite = { theme, calm, fetchJSON, store, esc, liveRegion, location: loc, locations,
-  favorites, favs: favorites, recents, key, relay, ui };
-
-/* ---- PWA registration (PWA.md §1) — inert from file://, forever ---- */
-if (location.protocol.startsWith("http") && "serviceWorker" in navigator) {
-  navigator.serviceWorker.register("sw.js").catch(() => {});
+/* ---- Shared clipboard & download helpers (file://-safe) ---- */
+async function copyText(text, fallbackEl) {
+  const s = String(text == null ? "" : text);
+  if (!s) return false;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(s);
+      return true;
+    }
+  } catch (e) {}
+  try {
+    if (fallbackEl && typeof fallbackEl.select === "function") {
+      fallbackEl.focus();
+      fallbackEl.select();
+      return !!document.execCommand("copy");
+    }
+    const ta = document.createElement("textarea");
+    ta.value = s;
+    ta.setAttribute("readonly", "");
+    ta.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0";
+    document.body.append(ta);
+    ta.select();
+    const ok = !!document.execCommand("copy");
+    ta.remove();
+    return ok;
+  } catch (e) {
+    return false;
+  }
 }
+
+function downloadBlob(filename, blob) {
+  if (!blob) return false;
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = String(filename || "download.bin");
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  return true;
+}
+
+function downloadText(filename, text, mime = "text/plain;charset=utf-8") {
+  return downloadBlob(filename, new Blob([String(text == null ? "" : text)], { type: mime }));
+}
+
+/* ---- Cross-tool versioned summary contract (suite.summary.<tool>) ---- */
+const SUMMARY_PREFIX = "suite.summary.";
+const summary = {
+  write(id, payload) {
+    if (typeof id !== "string" || !/^[a-z][a-z0-9-]*$/.test(id)) return false;
+    if (!payload || typeof payload !== "object") return false;
+    const active = loc.get();
+    const rec = Object.assign({ schema: 1, t: Date.now(), status: "ok" }, payload);
+    if (!rec.loc && active) rec.loc = { lat: active.lat, lon: active.lon, label: active.label };
+    return store.set(SUMMARY_PREFIX + id, rec);
+  },
+  read(id) {
+    if (typeof id !== "string" || !id) return null;
+    const v = store.get(SUMMARY_PREFIX + id, null);
+    return (v && typeof v === "object" && v.schema === 1) ? v : null;
+  },
+  all() {
+    const out = {};
+    for (const k of store.keys(SUMMARY_PREFIX)) {
+      const id = k.slice(SUMMARY_PREFIX.length);
+      const v = store.get(k, null);
+      if (v && typeof v === "object" && v.schema === 1) out[id] = v;
+    }
+    return out;
+  },
+  clear(id) {
+    if (id) return store.remove(SUMMARY_PREFIX + id);
+    let n = 0;
+    for (const k of store.keys(SUMMARY_PREFIX)) { if (store.remove(k)) n++; }
+    return n;
+  }
+};
+
+/* ---- Global display preferences (opt-in per tool) ---- */
+const prefs = {
+  units() {
+    const p = store.get("suite.prefs.units", null);
+    if (p === "metric" || p === "us") return p;
+    return store.get("suite.units", null) === "C" ? "metric" : "us";
+  },
+  setUnits(v) {
+    const next = v === "metric" ? "metric" : "us";
+    return store.set("suite.prefs.units", next);
+  },
+  timeFormat() {
+    return store.get("suite.prefs.timeFormat", null) === "24" ? "24" : "12";
+  },
+  setTimeFormat(v) {
+    return store.set("suite.prefs.timeFormat", v === "24" ? "24" : "12");
+  },
+  reducedData() {
+    return store.get("suite.prefs.reducedData", null) === "on";
+  },
+  setReducedData(on) {
+    return on ? store.set("suite.prefs.reducedData", "on") : store.remove("suite.prefs.reducedData");
+  }
+};
+
+/* ---- Hosted-only PWA telemetry & registration (inert from file://, forever) ---- */
+const isHostedOrigin = location.protocol === "http:" || location.protocol === "https:";
+let pwaDeferredPrompt = null;
+let pwaUpdateReady = false;
+const pwaListeners = new Set();
+function notifyPwa() {
+  for (const fn of pwaListeners) { try { fn(pwa.state()); } catch (e) {} }
+}
+const pwa = {
+  isHosted() { return isHostedOrigin; },
+  isControlled() { return isHostedOrigin && "serviceWorker" in navigator && !!navigator.serviceWorker.controller; },
+  canInstall() { return isHostedOrigin && !!pwaDeferredPrompt; },
+  updateAvailable() { return isHostedOrigin && pwaUpdateReady; },
+  state() {
+    return {
+      hosted: isHostedOrigin,
+      controlled: pwa.isControlled(),
+      canInstall: pwa.canInstall(),
+      updateAvailable: pwa.updateAvailable()
+    };
+  },
+  onChange(fn) {
+    if (typeof fn === "function") pwaListeners.add(fn);
+    return () => pwaListeners.delete(fn);
+  },
+  async promptInstall() {
+    if (!pwaDeferredPrompt) return { outcome: "unavailable" };
+    const ev = pwaDeferredPrompt;
+    pwaDeferredPrompt = null;
+    ev.prompt();
+    const res = await ev.userChoice.catch(() => ({ outcome: "dismissed" }));
+    notifyPwa();
+    return res;
+  }
+};
+
+if (isHostedOrigin) {
+  window.addEventListener("beforeinstallprompt", e => {
+    e.preventDefault();
+    pwaDeferredPrompt = e;
+    notifyPwa();
+  });
+  window.addEventListener("appinstalled", () => {
+    pwaDeferredPrompt = null;
+    notifyPwa();
+  });
+  if ("serviceWorker" in navigator) {
+    const hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (hadController) pwaUpdateReady = true;
+      notifyPwa();
+    });
+    navigator.serviceWorker.register("sw.js").then(reg => {
+      notifyPwa();
+      reg.addEventListener("updatefound", () => {
+        const w = reg.installing;
+        if (!w) return;
+        w.addEventListener("statechange", () => {
+          if (w.state === "installed" && navigator.serviceWorker.controller) {
+            pwaUpdateReady = true;
+            notifyPwa();
+          }
+        });
+      });
+    }).catch(() => {});
+  }
+}
+
+window.Suite = { version: "1.1.0", theme, calm, fetchJSON, store, esc, liveRegion,
+  location: loc, locations, favorites, favs: favorites, recents, key, relay, ui,
+  copyText, downloadText, downloadBlob, summary, prefs, pwa };
 })();
 </script>
 <script>
@@ -3417,40 +3794,42 @@ if (location.protocol.startsWith("http") && "serviceWorker" in navigator) {
 Suite.theme.init();
 Suite.store.migrate([]);
 
-const TOOLS = /* @suite:tools */[{"id": "focus", "file": "focus.html", "name": "Focus Timer", "cat": "time", "cx": "S", "desc": "Pomodoro with gentle WebAudio chimes and a big calm clock.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.focus.settings", "suite.focus.log"], "cacheTtlMin": null, "since": "v1", "flags": ["xp"]}, {"id": "weather", "file": "weather.html", "name": "Weather Station", "cat": "sky", "cx": "M", "desc": "Current conditions, forecast and details for your saved location. The original.", "network": "cors-open", "key": null, "endpoints": ["https://api.weather.gov", "https://api.zippopotam.us", "https://radar.weather.gov"], "storage": ["suite.theme", "suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.units", "suite.cache.weather.*"], "cacheTtlMin": 10, "since": "v1", "flags": []}, {"id": "almanac", "file": "almanac.html", "name": "Sun & Moon Almanac", "cat": "sky", "cx": "M", "desc": "Sunrise, golden hour, moon phase, solstice countdowns — all computed in the file.", "network": "offline", "key": null, "endpoints": ["https://api.zippopotam.us"], "storage": ["suite.theme", "suite.location", "suite.location.auto", "suite.location.autoDenied"], "cacheTtlMin": null, "since": "v1", "flags": []}, {"id": "holidays", "file": "holidays.html", "name": "Holiday & Observance Calendar", "cat": "time", "cx": "S", "desc": "Federal holidays, DST changes, long-weekend countdowns.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme"], "cacheTtlMin": null, "since": "v1", "flags": []}, {"id": "voting", "file": "voting.html", "name": "Election & Voting Info", "cat": "civic", "cx": "S", "desc": "Registration deadlines and lookup links for your state, refreshed each cycle.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.voting.state", "suite.location"], "cacheTtlMin": null, "since": "v1", "flags": ["static-curated"]}, {"id": "emergency", "file": "emergency.html", "name": "Emergency Quick-Reference", "cat": "health", "cx": "S", "desc": "Printable family emergency card, 110 BPM CPR metronome with cycle counter, searchable first-aid reference, and persisted readiness checklists.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.emergency.card"], "cacheTtlMin": null, "since": "v1", "flags": []}, {"id": "convert", "file": "convert.html", "name": "Unit & Kitchen Converter", "cat": "work", "cx": "S", "desc": "Cooking volumes and weights, temperatures, \"half this recipe.\"", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme"], "cacheTtlMin": null, "since": "v1", "flags": []}, {"id": "worldclock", "file": "worldclock.html", "name": "World Clock & Meeting Planner", "cat": "time", "cx": "S", "desc": "Your people's time zones as clocks, plus a civil-hour meeting slider.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.worldclock.zones"], "cacheTtlMin": null, "since": "v1", "flags": []}, {"id": "dates", "file": "dates.html", "name": "Countdown & Date Calculator", "cat": "time", "cx": "S", "desc": "Days until anything, business-day math, age calculator.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.dates.countdowns"], "cacheTtlMin": null, "since": "v1", "flags": []}, {"id": "daylight", "file": "daylight.html", "name": "Daylight Planner", "cat": "time", "cx": "M", "desc": "Year-at-a-glance sunrise/sunset curves for your latitude.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.location", "suite.location.auto", "suite.location.autoDenied"], "cacheTtlMin": null, "since": "v1", "flags": []}, {"id": "printables", "file": "printables.html", "name": "Printable Calendar & Planner", "cat": "time", "cx": "S", "desc": "Clean monthly calendars, weekly planners, habit trackers — print CSS.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme"], "cacheTtlMin": null, "since": "v1", "flags": ["print-css"]}, {"id": "tripcost", "file": "tripcost.html", "name": "Trip Cost Estimator", "cat": "travel", "cx": "S", "desc": "Distance + MPG + gas price = what the road trip costs.", "network": "offline", "key": {"name": "eia", "signup": "https://www.eia.gov/opendata/register.php", "demo": false}, "endpoints": ["https://api.eia.gov", "https://router.project-osrm.org"], "storage": ["suite.theme", "suite.tripcost.current", "suite.tripcost.vehicles", "suite.key.eia"], "cacheTtlMin": null, "since": "v1", "flags": []}, {"id": "qr", "file": "qr.html", "name": "QR Code Maker", "cat": "util", "cx": "S", "desc": "Text, URL, or wifi credentials → QR on canvas. Print a sheet.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme"], "cacheTtlMin": null, "since": "v1", "flags": []}, {"id": "text", "file": "text.html", "name": "Text Toolbox", "cat": "util", "cx": "S", "desc": "Counts, case, sort/dedupe, diff, SHA-256, URL/Base64.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme"], "cacheTtlMin": null, "since": "v1", "flags": []}, {"id": "color", "file": "color.html", "name": "Color Studio", "cat": "media", "cx": "M", "desc": "Picker, palettes, WCAG contrast, colors from a photo.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.color.palettes"], "cacheTtlMin": null, "since": "v1", "flags": []}, {"id": "random", "file": "random.html", "name": "Decision Maker", "cat": "work", "cx": "S", "desc": "Dice, coins, spinners, pick-from-list — fair, crypto-random.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme"], "cacheTtlMin": null, "since": "v1", "flags": []}, {"id": "notes", "file": "notes.html", "name": "Notepad That Stays", "cat": "work", "cx": "M", "desc": "Autosaving markdown-ish notes that never leave the machine.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.notes"], "cacheTtlMin": null, "since": "v1", "flags": ["xp"]}, {"id": "dataviewer", "file": "dataviewer.html", "name": "Data Viewer", "cat": "util", "cx": "M", "desc": "Drop a JSON/CSV file → collapsible, searchable table.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme"], "cacheTtlMin": null, "since": "v1", "flags": []}, {"id": "sound", "file": "sound.html", "name": "Sound Machine", "cat": "media", "cx": "M", "desc": "White/pink/brown noise and rain-ish synthesis, sleep timer.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.sound"], "cacheTtlMin": null, "since": "v1", "flags": []}, {"id": "paper", "file": "paper.html", "name": "Paper Generator", "cat": "media", "cx": "S", "desc": "Print-perfect graph, lined, dot-grid, and staff paper.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme"], "cacheTtlMin": null, "since": "v1", "flags": ["print-css"]}, {"id": "timers", "file": "timers.html", "name": "Stopwatch & Kitchen Timers", "cat": "time", "cx": "S", "desc": "Multiple named timers, laps, chimes, big type.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.timers.v1"], "cacheTtlMin": null, "since": "v1", "flags": []}, {"id": "loan", "file": "loan.html", "name": "Mortgage & Loan Workbench", "cat": "money", "cx": "M", "desc": "Amortization, extra-payment what-ifs, refinance compare — all local.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.loan.v1"], "cacheTtlMin": null, "since": "v1", "flags": []}, {"id": "flashcards", "file": "flashcards.html", "name": "Flashcards", "cat": "ref", "cx": "M", "desc": "Spaced-repetition-lite cards in localStorage, JSON/CSV import-export.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.flashcards.v1"], "cacheTtlMin": null, "since": "v1", "flags": ["xp"]}, {"id": "alerts", "file": "alerts.html", "name": "Severe Weather Alert Board", "cat": "sky", "cx": "S", "desc": "Watches and warnings for your area, sorted by severity — turns red when it matters.", "network": "cors-open", "key": null, "endpoints": ["https://api.weather.gov", "https://api.zippopotam.us"], "storage": ["suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.cache.alerts", "suite.alerts.notify", "suite.alerts.seen"], "cacheTtlMin": 5, "since": "v1", "flags": []}, {"id": "radar", "file": "radar.html", "name": "Radar & Satellite Viewer", "cat": "sky", "cx": "S", "desc": "Animated radar loop and GOES satellite imagery for your region.", "network": "cors-open", "key": null, "endpoints": ["https://radar.weather.gov", "https://cdn.star.nesdis.noaa.gov", "https://api.zippopotam.us"], "storage": ["suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.radar.station", "suite.radar.sector", "suite.radar.product"], "cacheTtlMin": null, "since": "v1", "flags": []}, {"id": "air", "file": "air.html", "name": "Air Quality & UV Panel", "cat": "sky", "cx": "S", "desc": "AQI with pollutant breakdown on the EPA color scale, plus today's UV index.", "network": "cors-open", "key": null, "endpoints": ["https://air-quality-api.open-meteo.com", "https://api.zippopotam.us"], "storage": ["suite.theme", "suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.cache.air"], "cacheTtlMin": 10, "since": "v1", "flags": []}, {"id": "spaceweather", "file": "spaceweather.html", "name": "Space Weather & Aurora", "cat": "sky", "cx": "M", "desc": "Kp index, solar wind, flares, and “can I see the aurora tonight?”", "network": "cors-open", "key": null, "endpoints": ["https://services.swpc.noaa.gov", "https://api.zippopotam.us"], "storage": ["suite.theme", "suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.cache.spaceweather", "suite.cache.spaceweather.*"], "cacheTtlMin": 10, "since": "v1", "flags": []}, {"id": "tides", "file": "tides.html", "name": "Tides & Currents Board", "cat": "sky", "cx": "M", "desc": "Next high/low tides, today's tide curve, and water temperature.", "network": "cors-open", "key": null, "endpoints": ["https://api.tidesandcurrents.noaa.gov"], "storage": ["suite.theme", "suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.tides.station", "suite.cache.tides.*"], "cacheTtlMin": 60, "since": "v1", "flags": []}, {"id": "marine", "file": "marine.html", "name": "Buoy & Marine Conditions", "cat": "sky", "cx": "M", "desc": "Wave height, period, wind and water temp near you.", "network": "cors-open", "key": null, "endpoints": ["https://marine-api.open-meteo.com", "https://api.open-meteo.com", "https://api.zippopotam.us"], "storage": ["suite.theme", "suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.cache.marine.*"], "cacheTtlMin": 30, "since": "v1", "flags": []}, {"id": "normals", "file": "normals.html", "name": "Climate Normals Comparator", "cat": "sky", "cx": "L", "desc": "Today vs. 30-year normals and records: is this month actually unusual?", "network": "cors-open", "key": null, "endpoints": ["https://www.ncei.noaa.gov", "https://api.open-meteo.com", "https://archive-api.open-meteo.com"], "storage": ["suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.normals.station", "suite.cache.normals.*"], "cacheTtlMin": 10080, "since": "v1", "flags": []}, {"id": "quakes", "file": "quakes.html", "name": "Earthquake Monitor", "cat": "earth", "cx": "S", "desc": "Live quake list and map, filterable by magnitude and distance from you.", "network": "cors-open", "key": null, "endpoints": ["https://earthquake.usgs.gov", "https://api.zippopotam.us"], "storage": ["suite.theme", "suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.quakes.feed", "suite.quakes.minMag", "suite.quakes.maxDist", "suite.quakes.seen", "suite.cache.quakes.*"], "cacheTtlMin": 5, "since": "v1", "flags": []}, {"id": "rivers", "file": "rivers.html", "name": "River & Streamflow Gauges", "cat": "earth", "cx": "M", "desc": "Gauge height and flow for your rivers, with flood-stage context.", "network": "cors-open", "key": null, "endpoints": ["https://api.waterdata.usgs.gov", "https://api.zippopotam.us"], "storage": ["suite.theme", "suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.rivers.favs", "suite.cache.rivers.*"], "cacheTtlMin": 15, "since": "v1", "flags": []}, {"id": "flood", "file": "flood.html", "name": "Flood Risk & Conditions", "cat": "earth", "cx": "L", "desc": "FEMA flood-zone screening for one exact U.S. point, with active flood alerts and nearby forecast gauges.", "network": "cors-open", "key": null, "endpoints": ["https://hazards.fema.gov", "https://api.weather.gov", "https://api.water.noaa.gov", "https://geocoding.geo.census.gov"], "scriptEndpoints": ["https://geocoding.geo.census.gov"], "storage": ["suite.theme", "suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.flood.target", "suite.cache.flood.*"], "cacheTtlMin": 5, "since": "v4.1", "flags": []}, {"id": "wildfire", "file": "wildfire.html", "name": "Wildfire Watchboard", "cat": "earth", "cx": "M", "desc": "Active large fires near you: size, containment, distance.", "network": "cors-open", "key": null, "endpoints": ["https://services3.arcgis.com", "https://api.zippopotam.us"], "storage": ["suite.theme", "suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.wildfire.radius", "suite.wildfire.sort", "suite.cache.wildfire.*"], "cacheTtlMin": 30, "since": "v1", "flags": []}, {"id": "drought", "file": "drought.html", "name": "Drought Monitor", "cat": "earth", "cx": "S", "desc": "Your county's drought category and its trend over the year.", "network": "cors-open", "key": null, "endpoints": ["https://services9.arcgis.com", "https://geo.fcc.gov", "https://api.zippopotam.us"], "storage": ["suite.theme", "suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.cache.drought.*"], "cacheTtlMin": 1440, "since": "v1", "flags": []}, {"id": "volcano", "file": "volcano.html", "name": "Volcano Status Board", "cat": "earth", "cx": "S", "desc": "US volcanoes at elevated alert. Quietly reassuring, most days.", "network": "cors-open", "key": null, "endpoints": ["https://volcanoes.usgs.gov", "https://api.zippopotam.us"], "storage": ["suite.theme", "suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.cache.volcano.*"], "cacheTtlMin": 60, "since": "v1", "flags": []}, {"id": "snow", "file": "snow.html", "name": "Snowpack & SNOTEL", "cat": "earth", "cx": "M", "desc": "Mountain snow depth and snow-water equivalent from SNOTEL stations.", "network": "cors-open", "key": null, "endpoints": ["https://wcc.sc.egov.usda.gov", "https://api.zippopotam.us"], "storage": ["suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.pref.snow.fav", "suite.cache.snow.*"], "cacheTtlMin": 60, "since": "v1", "flags": []}, {"id": "wildlife", "file": "wildlife.html", "name": "Wildlife Sightings Nearby", "cat": "earth", "cx": "S", "desc": "Recent bird and wildlife observations around you.", "network": "cors-open", "key": {"name": "ebird", "signup": "https://ebird.org/api/keygen", "demo": false}, "endpoints": ["https://api.inaturalist.org", "https://inaturalist-open-data.s3.amazonaws.com", "https://static.inaturalist.org", "https://api.ebird.org", "https://api.zippopotam.us"], "storage": ["suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.key.ebird", "suite.cache.wildlife.*"], "cacheTtlMin": 30, "since": "v1", "flags": []}, {"id": "iss", "file": "iss.html", "name": "ISS Tracker", "cat": "space", "cx": "S", "desc": "Where the Space Station is right now, and when it passes over you.", "network": "cors-open", "key": null, "endpoints": ["https://api.wheretheiss.at", "https://api.zippopotam.us"], "storage": ["suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.cache.iss.*", "suite.theme"], "cacheTtlMin": 0, "since": "v1", "flags": []}, {"id": "asteroids", "file": "asteroids.html", "name": "Near-Earth Asteroid Watch", "cat": "space", "cx": "S", "desc": "Today's close approaches in lunar distances. Perspective with breakfast.", "network": "keyed", "key": {"name": "nasa", "signup": "https://api.nasa.gov", "demo": true}, "endpoints": ["https://api.nasa.gov"], "storage": ["suite.theme", "suite.key.nasa", "suite.cache.asteroids.*"], "cacheTtlMin": 1440, "since": "v1", "flags": ["rl"]}, {"id": "fedregister", "file": "fedregister.html", "name": "Federal Register Daily", "cat": "civic", "cx": "S", "desc": "What the federal government published today, filterable by agency.", "network": "cors-open", "key": null, "endpoints": ["https://www.federalregister.gov"], "storage": ["suite.theme", "suite.cache.fedregister.*"], "cacheTtlMin": 60, "since": "v1", "flags": []}, {"id": "recalls", "file": "recalls.html", "name": "Recall Radar", "cat": "civic", "cx": "M", "desc": "Food, vehicle, and product recalls that reach your household — one board.", "network": "cors-open", "key": null, "endpoints": ["https://api.fda.gov", "https://api.nhtsa.gov", "https://www.saferproducts.gov"], "storage": ["suite.theme", "suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.state", "suite.cars", "suite.cache.recalls.*"], "cacheTtlMin": 360, "since": "v1", "flags": []}, {"id": "treasury", "file": "treasury.html", "name": "Treasury & Debt Dashboard", "cat": "civic", "cx": "S", "desc": "Debt to the penny and the country's balance sheet at a glance.", "network": "cors-open", "key": null, "endpoints": ["https://api.fiscaldata.treasury.gov"], "storage": ["suite.theme", "suite.cache.treasury.latest", "suite.cache.treasury.series", "suite.cache.treasury.rates", "suite.cache.treasury.auctions"], "cacheTtlMin": 1440, "since": "v1", "flags": []}, {"id": "yields", "file": "yields.html", "name": "Treasury Yields & Savings", "cat": "money", "cx": "M", "desc": "The yield curve today vs. last quarter — the “move my savings?” glance.", "network": "cors-open", "key": null, "endpoints": ["https://api.fiscaldata.treasury.gov"], "storage": ["suite.theme", "suite.cache.yields.auctions", "suite.cache.yields.compare"], "cacheTtlMin": 1440, "since": "v1", "flags": []}, {"id": "currency", "file": "currency.html", "name": "Exchange Rate Board", "cat": "money", "cx": "S", "desc": "Currency board and converter with 30-day trend.", "network": "cors-open", "key": null, "endpoints": ["https://api.frankfurter.dev", "https://open.er-api.com"], "storage": ["suite.theme", "suite.cache.currency.latest", "suite.cache.currency.trend.*"], "cacheTtlMin": 1440, "since": "v1", "flags": []}, {"id": "illness", "file": "illness.html", "name": "Illness Activity Tracker", "cat": "health", "cx": "M", "desc": "Flu activity and COVID wastewater trend for your state.", "network": "cors-open", "key": null, "endpoints": ["https://data.cdc.gov"], "storage": ["suite.theme", "suite.state", "suite.location", "suite.cache.illness.ww.*", "suite.cache.illness.adm.*"], "cacheTtlMin": 1440, "since": "v1", "flags": []}, {"id": "medicine", "file": "medicine.html", "name": "Medicine Cabinet Lookup", "cat": "health", "cx": "M", "desc": "Drug label info in plain language: uses, warnings, recalls.", "network": "cors-open", "key": null, "endpoints": ["https://api.fda.gov"], "storage": ["suite.theme", "suite.medicine.history", "suite.cache.medicine.*"], "cacheTtlMin": 1440, "since": "v1", "flags": []}, {"id": "foodrecalls", "file": "foodrecalls.html", "name": "Food Recall Alerts", "cat": "health", "cx": "S", "desc": "Slim food-only recall board filtered to your state.", "network": "cors-open", "key": null, "endpoints": ["https://api.fda.gov"], "storage": ["suite.location", "suite.state", "suite.cache.foodrecalls.*"], "cacheTtlMin": 720, "since": "v1", "flags": []}, {"id": "dictionary", "file": "dictionary.html", "name": "Dictionary & Thesaurus", "cat": "ref", "cx": "S", "desc": "Instant definitions and synonyms — the no-ads dictionary.", "network": "cors-open", "key": null, "endpoints": ["https://api.dictionaryapi.dev", "https://en.wiktionary.org"], "storage": ["suite.dictionary.history", "suite.cache.dictionary.*"], "cacheTtlMin": 10080, "since": "v1", "flags": ["ea"]}, {"id": "wiki", "file": "wiki.html", "name": "Wikipedia Reader", "cat": "ref", "cx": "M", "desc": "Clean reader for summaries and articles; random button; on-this-day.", "network": "cors-open", "key": null, "endpoints": ["https://en.wikipedia.org", "https://upload.wikimedia.org", "https://thumb.wikimedia.org"], "storage": ["suite.theme", "suite.wiki.readlist", "suite.cache.wiki.*"], "cacheTtlMin": 1440, "since": "v1", "flags": ["ea"]}, {"id": "zip", "file": "zip.html", "name": "ZIP & Area Code Lookup", "cat": "ref", "cx": "S", "desc": "ZIP ↔ city/coordinates; area code → region.", "network": "cors-open", "key": null, "endpoints": ["https://api.zippopotam.us"], "storage": ["suite.theme", "suite.location", "suite.cache.zip.*"], "cacheTtlMin": 10080, "since": "v1", "flags": []}, {"id": "factbook", "file": "factbook.html", "name": "Country & State Factbook", "cat": "ref", "cx": "S", "desc": "Flags, capitals, populations, currencies; Census facts for states.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme"], "cacheTtlMin": null, "since": "v1", "flags": ["ea"]}, {"id": "books", "file": "books.html", "name": "Book & Library Lookup", "cat": "ref", "cx": "S", "desc": "Search books and editions, covers, ISBN lookup, read-next list.", "network": "cors-open", "key": null, "endpoints": ["https://openlibrary.org", "https://covers.openlibrary.org", "https://www.googleapis.com", "https://books.google.com"], "storage": ["suite.theme", "suite.books.readnext", "suite.cache.books.*"], "cacheTtlMin": 10080, "since": "v1", "flags": []}, {"id": "art", "file": "art.html", "name": "Museum Postcard", "cat": "media", "cx": "S", "desc": "A daily open-access artwork. APOD for art. (Met JSON blocks fetch — images don't.)", "network": "cors-open", "key": null, "endpoints": ["https://api.artic.edu", "https://www.artic.edu", "https://images.metmuseum.org"], "storage": ["suite.theme", "suite.art.favorites", "suite.cache.art.pool:*", "suite.cache.art.search:*"], "cacheTtlMin": 1440, "since": "v1", "flags": ["ea"]}, {"id": "geo", "file": "geo.html", "name": "Geocoder & Coordinate Toolbox", "cat": "travel", "cx": "S", "desc": "Address ↔ coordinates, distance/bearing, DMS conversions.", "network": "cors-open", "key": null, "endpoints": ["https://geocoding-api.open-meteo.com", "https://nominatim.openstreetmap.org", "https://geocoding.geo.census.gov"], "storage": ["suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.cache.geo.*"], "cacheTtlMin": 10080, "since": "v1", "flags": [], "scriptEndpoints": ["https://geocoding.geo.census.gov"]}, {"id": "elevation", "file": "elevation.html", "name": "Elevation Profiler", "cat": "travel", "cx": "S", "desc": "Elevation for any point; profile between two points.", "network": "cors-open", "key": null, "endpoints": ["https://epqs.nationalmap.gov", "https://api.open-elevation.com"], "storage": ["suite.theme", "suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.cache.elevation.*"], "cacheTtlMin": 10080, "since": "v1", "flags": []}, {"id": "network", "file": "network.html", "name": "What's My Network", "cat": "util", "cx": "S", "desc": "Public IP, ISP, and a latency sparkline — \"is it my wifi or the site?\"", "network": "cors-open", "key": null, "endpoints": ["https://api.ipify.org", "https://ipapi.co", "https://cloudflare.com", "https://www.google.com", "https://api.weather.gov", "https://en.wikipedia.org"], "storage": ["suite.theme", "suite.cache.network.geo", "suite.cache.network.ip"], "cacheTtlMin": 60, "since": "v1", "flags": []}, {"id": "apod", "file": "apod.html", "name": "Astronomy Picture of the Day", "cat": "space", "cx": "S", "desc": "NASA’s APOD with its explanation — a serene new-tab page.", "network": "keyed", "key": {"name": "nasa", "signup": "https://api.nasa.gov", "demo": true}, "endpoints": ["https://api.nasa.gov", "https://apod.nasa.gov", "https://img.youtube.com", "https://i.vimeocdn.com", "https://science.nasa.gov"], "storage": ["suite.theme", "suite.key.nasa", "suite.cache.apod.*"], "cacheTtlMin": 1440, "since": "v1", "flags": ["rl"]}, {"id": "nutrition", "file": "nutrition.html", "name": "Nutrition Lookup", "cat": "health", "cx": "M", "desc": "Search a food, get calories and nutrients; compare two foods.", "network": "keyed", "key": {"name": "usda", "signup": "https://fdc.nal.usda.gov/api-key-signup", "demo": true}, "endpoints": ["https://api.nal.usda.gov"], "storage": ["suite.theme", "suite.key.usda", "suite.cache.nutrition.*"], "cacheTtlMin": 10080, "since": "v1", "flags": ["rl"]}, {"id": "congress", "file": "congress.html", "name": "Congress Tracker", "cat": "civic", "cx": "M", "desc": "Recent bills, what passed this week, your delegation's activity.", "network": "keyed", "key": {"name": "congress", "signup": "https://api.congress.gov/sign-up/", "demo": false}, "endpoints": ["https://api.congress.gov"], "storage": ["suite.theme", "suite.key.congress", "suite.state", "suite.cache.congress.*"], "cacheTtlMin": 360, "since": "v1", "flags": []}, {"id": "gas", "file": "gas.html", "name": "Gas Price Tracker", "cat": "money", "cx": "S", "desc": "National and regional gas/diesel averages with trend lines.", "network": "keyed", "key": {"name": "eia", "signup": "https://www.eia.gov/opendata/register.php", "demo": false}, "endpoints": ["https://api.eia.gov"], "storage": ["suite.theme", "suite.key.eia", "suite.cache.gas.*"], "cacheTtlMin": 1440, "since": "v1", "flags": []}, {"id": "parks", "file": "parks.html", "name": "National Parks Explorer", "cat": "travel", "cx": "S", "desc": "Complete NPS explorer: alerts, trip planning, activities, learning, media, maps, and reference data.", "network": "keyed", "key": {"name": "nps", "signup": "https://www.nps.gov/subjects/developer/get-started.htm", "demo": false}, "endpoints": ["https://developer.nps.gov", "https://www.nps.gov"], "storage": ["suite.theme", "suite.key.nps", "suite.parks", "suite.cache.parks.*"], "cacheTtlMin": 120, "since": "v1", "flags": []}, {"id": "markets", "file": "markets.html", "name": "Market Snapshot", "cat": "money", "cx": "M", "desc": "Index levels once a day. Honest caveat: free keyless stock data doesn't exist.", "network": "keyed", "key": {"name": "finnhub", "signup": "https://finnhub.io/register", "demo": false}, "endpoints": ["https://api.coingecko.com", "https://finnhub.io"], "storage": ["suite.theme", "suite.key.finnhub", "suite.markets.tickers", "suite.cache.markets.crypto", "suite.cache.markets.stock.*", "suite.cache.markets.throttle"], "cacheTtlMin": 1440, "since": "v1", "flags": ["rl"]}, {"id": "launches", "file": "launches.html", "name": "Rocket Launch Schedule", "cat": "space", "cx": "S", "desc": "Upcoming launches worldwide with countdowns and mission blurbs.", "network": "cors-open", "key": null, "endpoints": ["https://ll.thespacedevs.com"], "storage": ["suite.theme", "suite.cache.launches.upcoming", "suite.launches.backoffUntil"], "cacheTtlMin": 60, "since": "v1", "flags": ["rl"]}, {"id": "nearby", "file": "nearby.html", "name": "Nearby Finder", "cat": "travel", "cx": "L", "desc": "Nearest pharmacy, EV charger, playground, library — from OpenStreetMap.", "network": "cors-open", "key": null, "endpoints": ["https://overpass-api.de", "https://overpass.kumi.systems", "https://tile.openstreetmap.org", "https://api.zippopotam.us"], "storage": ["suite.theme", "suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.cache.nearby.*"], "cacheTtlMin": 60, "since": "v1", "flags": ["rl"]}, {"id": "airport", "file": "airport.html", "name": "Airport & Flight-Weather Board", "cat": "travel", "cx": "M", "desc": "METARs/TAFs decoded to plain English, plus FAA delay status.", "network": "blocked", "key": null, "endpoints": [], "storage": ["suite.airports", "suite.cache.airport.metars", "suite.relay.url", "suite.relay"], "cacheTtlMin": null, "since": "v1", "flags": []}, {"id": "flight", "file": "flight.html", "name": "Flight Tracker", "cat": "travel", "cx": "M", "desc": "Track one dated flight's status, last-known position, and estimated arrival.", "network": "keyed", "key": {"name": "aviationstack", "signup": "https://aviationstack.com/signup/free", "demo": false}, "endpoints": ["https://api.aviationstack.com", "https://api.airplanes.live", "https://api.weather.gov", "https://api.open-meteo.com"], "storage": ["suite.theme", "suite.key.aviationstack", "suite.flight.refresh", "suite.flight.usage", "suite.cache.flight.*"], "cacheTtlMin": 1, "since": "v3", "flags": ["rl"]}, {"id": "jobs", "file": "jobs.html", "name": "Jobs & Unemployment Snapshot", "cat": "money", "cx": "S", "desc": "Unemployment rate and the latest jobs-report numbers.", "network": "blocked", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.data.jobs", "suite.relay.url", "suite.relay"], "cacheTtlMin": null, "since": "v1", "flags": ["embedded-data"]}, {"id": "inflation", "file": "inflation.html", "name": "Cost-of-Living Tracker (CPI)", "cat": "money", "cx": "M", "desc": "Headline and core inflation, plus the categories that hit home.", "network": "blocked", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.data.cpi", "suite.relay.url", "suite.relay"], "cacheTtlMin": null, "since": "v1", "flags": ["embedded-data"]}, {"id": "transit", "file": "transit.html", "name": "Transit Departure Board", "cat": "travel", "cx": "L", "desc": "Next departures for your stop, big-type. Scope per city — GTFS varies wildly.", "network": "keyed", "key": {"name": "bart", "signup": "https://api.bart.gov/api/register.aspx", "demo": true}, "endpoints": ["https://api.bart.gov"], "storage": ["suite.theme", "suite.transit.bartStation", "suite.transit.customUrl", "suite.transit.agencyLink", "suite.cache.transit.bartstations", "suite.cache.transit.etd.*", "suite.key.bart", "suite.relay.url"], "cacheTtlMin": 1, "since": "v1", "flags": []}, {"id": "password", "file": "password.html", "name": "Password & Passphrase Generator", "cat": "util", "cx": "S", "desc": "crypto.getRandomValues + embedded EFF wordlist. Sayable passphrases.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme"], "cacheTtlMin": null, "since": "v1", "flags": ["embedded-data"]}, {"id": "word", "file": "word.html", "name": "Word of the Day", "cat": "ref", "cx": "S", "desc": "A daily word with origin; keeps a “words I’ve met” list.", "network": "cors-open", "key": null, "endpoints": ["https://api.dictionaryapi.dev"], "storage": ["suite.word.met", "suite.cache.word.*"], "cacheTtlMin": 1440, "since": "v1", "flags": ["embedded-data", "ea"]}, {"id": "passes", "file": "passes.html", "name": "Satellite Pass Predictor", "cat": "space", "cx": "L", "desc": "When bright satellites cross your backyard sky tonight.", "network": "cors-open", "key": null, "endpoints": ["https://celestrak.org", "https://api.zippopotam.us"], "storage": ["suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.cache.passes.visual", "suite.theme"], "cacheTtlMin": 1440, "since": "v1", "flags": ["embedded-data"]}, {"id": "settings", "file": "settings.html", "name": "Suite Settings", "cat": "util", "cx": "M", "desc": "Backup and restore, guided API-key setup, relay, and storage — the suite's controls.", "network": "keyed", "key": null, "endpoints": ["https://api.nasa.gov", "https://api.congress.gov", "https://api.nal.usda.gov", "https://api.eia.gov", "https://developer.nps.gov", "https://finnhub.io", "https://api.ebird.org", "https://api.bart.gov", "https://api.aviationstack.com"], "storage": ["suite.* (reads/writes all suite keys by design)", "suite.profile.email", "suite.profile.first", "suite.profile.last", "suite.location.auto", "suite.location.autoDenied"], "cacheTtlMin": null, "since": "v2", "flags": []}, {"id": "arcade", "file": "arcade.html", "name": "The Arcade", "cat": "games", "cx": "S", "desc": "Eight playable browser games from the suite's workshop — one bundled locally for offline play plus seven live GitHub Pages cards with inlined art.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.arcade.pins", "suite.arcade.recent"], "cacheTtlMin": null, "since": "v4", "flags": ["embedded-data"]}, {"id": "calc", "file": "calc.html", "name": "Calculator & Percentage Workbench", "cat": "work", "cx": "M", "desc": "An editable calculation tape with percent, tip and split, unit-price, number-base, and duration math — no eval.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.calc.tape", "suite.calc.mode"], "cacheTtlMin": null, "since": "v4", "flags": []}, {"id": "hash", "file": "hash.html", "name": "File Integrity & Hash Desk", "cat": "util", "cx": "S", "desc": "SHA-256/SHA-1/MD5-free checksums for dropped files, computed locally; paste an expected digest to compare.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme"], "cacheTtlMin": null, "since": "v4", "flags": []}, {"id": "checklists", "file": "checklists.html", "name": "Checklist & Routine Tracker", "cat": "work", "cx": "M", "desc": "Reusable lists that reset — packing, groceries, opening/closing routines — with progress that stays local.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.checklists.v1"], "cacheTtlMin": null, "since": "v4", "flags": []}, {"id": "image", "file": "image.html", "name": "Image Toolbox", "cat": "media", "cx": "M", "desc": "Resize, convert, and re-encode photos entirely in the browser; re-encoding drops EXIF metadata.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme"], "cacheTtlMin": null, "since": "v4", "flags": []}, {"id": "ics", "file": "ics.html", "name": "Calendar Event & ICS Maker", "cat": "time", "cx": "M", "desc": "Build events — one-off or recurring — and download a standards-correct .ics file any calendar app can import.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.ics.draft"], "cacheTtlMin": null, "since": "v4", "flags": []}, {"id": "typing", "file": "typing.html", "name": "Typing Speed Trainer", "cat": "ref", "cx": "M", "desc": "Timed typing tests with live WPM and accuracy, a local best-score history, and no words sent anywhere.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.typing.stats"], "cacheTtlMin": null, "since": "v4", "flags": ["embedded-data"]}, {"id": "metronome", "file": "metronome.html", "name": "Metronome & Practice Tones", "cat": "media", "cx": "S", "desc": "A WebAudio metronome with accents and tap-tempo, plus reference tones for tuning by ear.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.metronome.v1"], "cacheTtlMin": null, "since": "v4", "flags": []}, {"id": "periodic", "file": "periodic.html", "name": "Periodic Table", "cat": "ref", "cx": "M", "desc": "All 118 elements with properties, categories, and search — embedded, so it works with zero network.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme"], "cacheTtlMin": null, "since": "v4", "flags": ["embedded-data"]}, {"id": "body", "file": "body.html", "name": "Body Metrics Calculator", "cat": "health", "cx": "S", "desc": "BMI with visual WHO spectrum, Mifflin-St Jeor BMR/TDEE, daily energy/protein references, and Karvonen heart-rate training zones.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.body.v1"], "cacheTtlMin": null, "since": "v4", "flags": []}, {"id": "savings", "file": "savings.html", "name": "Savings & Compound Interest Planner", "cat": "money", "cx": "M", "desc": "Compound growth with monthly contributions, inflation-adjusted balances, and \"when do I reach my goal?\"", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.savings.v1"], "cacheTtlMin": null, "since": "v4", "flags": []}, {"id": "budget", "file": "budget.html", "name": "Household Budget Planner", "cat": "money", "cx": "M", "desc": "Plan monthly income against categorized spending, see the 50/30/20 split, and keep it all on this machine.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.budget.v1"], "cacheTtlMin": null, "since": "v4", "flags": []}, {"id": "recipes", "file": "recipes.html", "name": "Recipe Box", "cat": "work", "cx": "M", "desc": "Your recipes in local storage: scale servings with fraction-aware math, print a clean card, import/export JSON.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.recipes.v1"], "cacheTtlMin": null, "since": "v4", "flags": ["print-css"]}, {"id": "fuellog", "file": "fuellog.html", "name": "Fuel & Mileage Log", "cat": "travel", "cx": "M", "desc": "Log fill-ups, get real MPG and cost-per-mile trends per vehicle — the truth behind the trip estimator.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.fuellog.v1"], "cacheTtlMin": null, "since": "v4", "flags": []}, {"id": "healthlog", "file": "healthlog.html", "name": "Personal Health Log", "cat": "health", "cx": "M", "desc": "Log blood pressure (with 2017 ACC/AHA bands, PP, and MAP), weight, sleep, and notes with 7-day averages, sparklines, clinician summary copy, and CSV export.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.healthlog.v1"], "cacheTtlMin": null, "since": "v4", "flags": []}, {"id": "skyevents", "file": "skyevents.html", "name": "Eclipses & Meteor Showers", "cat": "space", "cx": "S", "desc": "Upcoming solar and lunar eclipses and the year's meteor showers, with dates, peaks, and viewing notes.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme"], "cacheTtlMin": null, "since": "v4", "flags": ["embedded-data", "static-curated"]}, {"id": "dns", "file": "dns.html", "name": "DNS Lookup", "cat": "util", "cx": "S", "desc": "Query any record type over DNS-over-HTTPS and compare Google vs Cloudflare answers side by side.", "network": "cors-open", "key": null, "endpoints": ["https://dns.google", "https://cloudflare-dns.com"], "storage": ["suite.theme", "suite.dns.history", "suite.cache.dns.*"], "cacheTtlMin": 10, "since": "v4", "flags": []}, {"id": "overhead", "file": "overhead.html", "name": "Aircraft Overhead", "cat": "travel", "cx": "M", "desc": "Live ADS-B aircraft near you, sorted by distance, with altitude, heading, and \"what plane is that?\"", "network": "cors-open", "key": null, "endpoints": ["https://api.airplanes.live", "https://api.zippopotam.us"], "storage": ["suite.theme", "suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.cache.overhead.*"], "cacheTtlMin": 1, "since": "v4", "flags": ["rl"]}, {"id": "spending", "file": "spending.html", "name": "Federal Spending Explorer", "cat": "civic", "cx": "M", "desc": "Where federal money goes: top agencies by budgetary resources and award spending in your state, from USAspending.", "network": "cors-open", "key": null, "endpoints": ["https://api.usaspending.gov"], "storage": ["suite.theme", "suite.state", "suite.cache.spending.*"], "cacheTtlMin": 1440, "since": "v4", "flags": []}, {"id": "rhymes", "file": "rhymes.html", "name": "Rhyme & Word Finder", "cat": "ref", "cx": "S", "desc": "Rhymes, near-rhymes, sounds-like, means-like, and \"describes it\" word hunting for writers and lyricists.", "network": "cors-open", "key": null, "endpoints": ["https://api.datamuse.com"], "storage": ["suite.theme", "suite.cache.rhymes.*"], "cacheTtlMin": 10080, "since": "v4", "flags": []}, {"id": "cite", "file": "cite.html", "name": "Citation Builder", "cat": "ref", "cx": "M", "desc": "Paste a DOI or search a title — get APA, MLA, and BibTeX citations with a local reading list.", "network": "cors-open", "key": null, "endpoints": ["https://api.crossref.org"], "storage": ["suite.theme", "suite.cite.list", "suite.cache.cite.*"], "cacheTtlMin": 10080, "since": "v4", "flags": []}, {"id": "weatherhistory", "file": "weatherhistory.html", "name": "Weather Time Machine", "cat": "sky", "cx": "M", "desc": "What the weather actually was on any date since 1940, anywhere — reanalysis history for the day you're curious about.", "network": "cors-open", "key": null, "endpoints": ["https://archive-api.open-meteo.com", "https://geocoding-api.open-meteo.com"], "storage": ["suite.theme", "suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.cache.weatherhistory.*"], "cacheTtlMin": 1440, "since": "v4", "flags": []}, {"id": "tropical", "file": "tropical.html", "name": "Tropical Cyclone Outlook", "cat": "sky", "cx": "M", "desc": "The National Hurricane Center's Atlantic and Pacific outlooks plus any active tropical alerts for your area.", "network": "cors-open", "key": null, "endpoints": ["https://api.weather.gov"], "storage": ["suite.theme", "suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.cache.tropical.*"], "cacheTtlMin": 60, "since": "v4", "flags": []}, {"id": "discussion", "file": "discussion.html", "name": "Forecast Discussion Reader", "cat": "sky", "cx": "S", "desc": "Your local forecast office's Area Forecast Discussion — the meteorologist's own narrative, readable and archived hourly.", "network": "cors-open", "key": null, "endpoints": ["https://api.weather.gov", "https://api.zippopotam.us"], "storage": ["suite.theme", "suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.cache.discussion.*"], "cacheTtlMin": 60, "since": "v4", "flags": []}, {"id": "nasaimages", "file": "nasaimages.html", "name": "NASA Image Library", "cat": "space", "cx": "M", "desc": "Search 140,000+ NASA photos — missions, planets, launches — keyless, with full-size views and honest credits.", "network": "cors-open", "key": null, "endpoints": ["https://images-api.nasa.gov", "https://images-assets.nasa.gov"], "storage": ["suite.theme", "suite.cache.nasaimages.*"], "cacheTtlMin": 1440, "since": "v4", "flags": []}, {"id": "worldbank", "file": "worldbank.html", "name": "Country Indicator Trends", "cat": "ref", "cx": "M", "desc": "GDP, population, life expectancy, and more for any country as sparkline trends from World Bank open data.", "network": "cors-open", "key": null, "endpoints": ["https://api.worldbank.org"], "storage": ["suite.theme", "suite.cache.worldbank.*"], "cacheTtlMin": 10080, "since": "v4", "flags": []}, {"id": "wayback", "file": "wayback.html", "name": "Wayback Machine Lookup", "cat": "util", "cx": "S", "desc": "Check whether a page is archived, find the capture closest to a date, and jump to it on web.archive.org.", "network": "cors-open", "key": null, "endpoints": ["https://archive.org"], "storage": ["suite.theme", "suite.wayback.history", "suite.cache.wayback.*"], "cacheTtlMin": 1440, "since": "v4", "flags": []}, {"id": "optical", "file": "optical.html", "name": "Optical Transfer", "cat": "util", "cx": "L", "desc": "Send files or text screen-to-camera as an endless fountain-coded QR stream, with verified recovery and no network path.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme"], "cacheTtlMin": null, "since": "v4.2", "flags": ["camera-secure-context", "large-inline-asset"], "cspExtra": {"scriptSrc": ["'wasm-unsafe-eval'"], "connectSrc": ["data:"], "imgSrc": ["blob:"], "mediaSrc": ["blob:", "mediastream:"], "workerSrc": ["blob:"]}}, {"id": "audio", "file": "audio.html", "name": "Audio Transfer", "cat": "beta", "cx": "L", "desc": "Send files speaker-to-microphone with C0/R1 audible OFDM, BPSK fountain data, and SHA-256 verified recovery.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme"], "cacheTtlMin": null, "since": "v4.3.2", "flags": ["microphone-secure-context", "audible-output", "large-inline-asset"], "cspExtra": {"scriptSrc": ["data:"], "mediaSrc": ["mediastream:"], "workerSrc": ["blob:"]}}, {"id": "chromalink", "file": "chromalink.html", "name": "ChromaLink", "cat": "beta", "cx": "L", "desc": "Send a file phone-to-phone as animated 8-color frames read by the camera, with RaptorQ fountain recovery and SHA-256 verification.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme"], "cacheTtlMin": null, "since": "v4.3.3", "flags": ["camera-secure-context", "large-inline-asset"], "cspExtra": {"scriptSrc": ["'wasm-unsafe-eval'"], "mediaSrc": ["mediastream:", "blob:"], "workerSrc": ["blob:"]}}, {"id": "optical-beta", "file": "optical-beta.html", "name": "Optical Transfer Beta", "cat": "beta", "cx": "L", "desc": "Test 90/120 FPS camera requests for fountain-coded QR transfer while retaining the stable Optical Transfer tool.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme"], "cacheTtlMin": null, "since": "v4.3.4", "flags": ["camera-secure-context", "large-inline-asset"], "cspExtra": {"scriptSrc": ["'wasm-unsafe-eval'"], "connectSrc": ["data:"], "imgSrc": ["blob:"], "mediaSrc": ["blob:", "mediastream:"], "workerSrc": ["blob:"]}}, {"id": "optical-beta-test-1", "file": "optical-beta-test-1.html", "name": "Optical Transfer Beta Test 1", "cat": "beta", "cx": "L", "desc": "Run the selected H66-R2 faster optical-transfer package with QR V37/2,563-byte frames, ECC L mask 4, 30 presentations/s, processor capture, and adaptive H40 residual recovery.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme"], "cacheTtlMin": null, "since": "v4.3.5", "flags": ["camera-secure-context", "large-inline-asset"], "cspExtra": {"scriptSrc": ["'wasm-unsafe-eval'"], "connectSrc": ["data:"], "imgSrc": ["blob:"], "mediaSrc": ["blob:", "mediastream:"], "workerSrc": ["blob:"]}}]/* /@suite:tools */;
+const TOOLS = /* @suite:tools */[{"id": "focus", "file": "focus.html", "name": "Focus Timer", "cat": "time", "cx": "S", "desc": "Pomodoro with gentle WebAudio chimes and a big calm clock.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.focus.settings", "suite.focus.log"], "cacheTtlMin": null, "since": "v1", "flags": ["xp"]}, {"id": "weather", "file": "weather.html", "name": "Weather Station", "cat": "sky", "cx": "M", "desc": "Current conditions, forecast and details for your saved location. The original.", "network": "cors-open", "key": null, "endpoints": ["https://api.weather.gov", "https://api.zippopotam.us", "https://radar.weather.gov"], "storage": ["suite.theme", "suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.units", "suite.cache.weather.*"], "cacheTtlMin": 10, "since": "v1", "flags": [], "keywords": ["forecast", "temperature", "rain", "nws", "radar"]}, {"id": "almanac", "file": "almanac.html", "name": "Sun & Moon Almanac", "cat": "sky", "cx": "M", "desc": "Sunrise, golden hour, moon phase, solstice countdowns — all computed in the file.", "network": "offline", "key": null, "endpoints": ["https://api.zippopotam.us"], "storage": ["suite.theme", "suite.location", "suite.location.auto", "suite.location.autoDenied"], "cacheTtlMin": null, "since": "v1", "flags": []}, {"id": "holidays", "file": "holidays.html", "name": "Holiday & Observance Calendar", "cat": "time", "cx": "S", "desc": "Federal holidays, DST changes, long-weekend countdowns.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme"], "cacheTtlMin": null, "since": "v1", "flags": []}, {"id": "voting", "file": "voting.html", "name": "Election & Voting Info", "cat": "civic", "cx": "S", "desc": "Registration deadlines and lookup links for your state, refreshed each cycle.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.voting.state", "suite.location"], "cacheTtlMin": null, "since": "v1", "flags": ["static-curated", "resource"]}, {"id": "emergency", "file": "emergency.html", "name": "Emergency Quick-Reference", "cat": "health", "cx": "S", "desc": "Printable family emergency card + wallet preview, 110 BPM CPR metronome, searchable first-aid & pet toxin reference.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.emergency.card"], "cacheTtlMin": null, "since": "v1", "flags": ["resource"], "keywords": ["cpr", "first aid", "911", "poison", "pets", "ice", "choking", "burns"]}, {"id": "convert", "file": "convert.html", "name": "Unit & Kitchen Converter", "cat": "work", "cx": "S", "desc": "Cooking volumes and weights, temperatures, \"half this recipe.\"", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme"], "cacheTtlMin": null, "since": "v1", "flags": []}, {"id": "worldclock", "file": "worldclock.html", "name": "World Clock & Meeting Planner", "cat": "time", "cx": "S", "desc": "Your people's time zones as clocks, plus a civil-hour meeting slider.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.worldclock.zones"], "cacheTtlMin": null, "since": "v1", "flags": []}, {"id": "dates", "file": "dates.html", "name": "Countdown & Date Calculator", "cat": "time", "cx": "S", "desc": "Days until anything, business-day math, age calculator.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.dates.countdowns"], "cacheTtlMin": null, "since": "v1", "flags": []}, {"id": "daylight", "file": "daylight.html", "name": "Daylight Planner", "cat": "time", "cx": "M", "desc": "Year-at-a-glance sunrise/sunset curves for your latitude.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.location", "suite.location.auto", "suite.location.autoDenied"], "cacheTtlMin": null, "since": "v1", "flags": []}, {"id": "printables", "file": "printables.html", "name": "Printable Calendar & Planner", "cat": "time", "cx": "S", "desc": "Clean monthly calendars, weekly planners, habit trackers — print CSS.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme"], "cacheTtlMin": null, "since": "v1", "flags": ["print-css"]}, {"id": "tripcost", "file": "tripcost.html", "name": "Trip Cost Estimator", "cat": "travel", "cx": "S", "desc": "Distance + MPG + gas price = what the road trip costs.", "network": "offline", "key": {"name": "eia", "signup": "https://www.eia.gov/opendata/register.php", "demo": false}, "endpoints": ["https://api.eia.gov", "https://router.project-osrm.org"], "storage": ["suite.theme", "suite.tripcost.current", "suite.tripcost.vehicles", "suite.key.eia"], "cacheTtlMin": null, "since": "v1", "flags": []}, {"id": "qr", "file": "qr.html", "name": "QR Code Maker", "cat": "util", "cx": "S", "desc": "Text, URL, or wifi credentials → QR on canvas. Print a sheet.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme"], "cacheTtlMin": null, "since": "v1", "flags": []}, {"id": "text", "file": "text.html", "name": "Text Toolbox", "cat": "util", "cx": "S", "desc": "Counts, case transforms, line sorting/dedupe, diff, WebCrypto hashes, Base64/URL/Hex, and live Regex Lab.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme"], "cacheTtlMin": null, "since": "v1", "flags": [], "keywords": ["regex", "diff", "sha256", "base64", "case", "word count"]}, {"id": "color", "file": "color.html", "name": "Color Studio", "cat": "media", "cx": "M", "desc": "Picker, palettes, WCAG contrast, colors from a photo.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.color.palettes"], "cacheTtlMin": null, "since": "v1", "flags": []}, {"id": "random", "file": "random.html", "name": "Decision Maker", "cat": "work", "cx": "S", "desc": "Dice, coins, spinners, pick-from-list — fair, crypto-random.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme"], "cacheTtlMin": null, "since": "v1", "flags": []}, {"id": "notes", "file": "notes.html", "name": "Notepad That Stays", "cat": "work", "cx": "M", "desc": "Autosaving markdown-ish notes that never leave the machine.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.notes"], "cacheTtlMin": null, "since": "v1", "flags": ["xp"]}, {"id": "dataviewer", "file": "dataviewer.html", "name": "Data Viewer", "cat": "util", "cx": "M", "desc": "CSV/JSON workbench: filter, sort, column manager, dedupe, group-by aggregates, and CSV/JSON/TSV/Markdown export.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme"], "cacheTtlMin": null, "since": "v1", "flags": [], "keywords": ["csv", "json", "table", "spreadsheet", "pivot", "group", "dedupe"]}, {"id": "sound", "file": "sound.html", "name": "Sound Machine", "cat": "media", "cx": "M", "desc": "White/pink/brown noise and rain-ish synthesis, sleep timer.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.sound"], "cacheTtlMin": null, "since": "v1", "flags": []}, {"id": "paper", "file": "paper.html", "name": "Paper Generator", "cat": "media", "cx": "S", "desc": "Print-perfect graph, lined, dot-grid, and staff paper.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme"], "cacheTtlMin": null, "since": "v1", "flags": ["print-css"]}, {"id": "timers", "file": "timers.html", "name": "Stopwatch & Kitchen Timers", "cat": "time", "cx": "S", "desc": "Multiple named timers, laps, chimes, big type.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.timers.v1"], "cacheTtlMin": null, "since": "v1", "flags": []}, {"id": "loan", "file": "loan.html", "name": "Mortgage & Loan Workbench", "cat": "money", "cx": "M", "desc": "Amortization, extra-payment what-ifs, refinance compare — all local.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.loan.v1"], "cacheTtlMin": null, "since": "v1", "flags": []}, {"id": "flashcards", "file": "flashcards.html", "name": "Flashcards", "cat": "ref", "cx": "M", "desc": "Spaced-repetition-lite cards in localStorage, JSON/CSV import-export.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.flashcards.v1"], "cacheTtlMin": null, "since": "v1", "flags": ["xp"]}, {"id": "alerts", "file": "alerts.html", "name": "Severe Weather Alert Board", "cat": "sky", "cx": "S", "desc": "Watches and warnings for your area, sorted by severity — turns red when it matters.", "network": "cors-open", "key": null, "endpoints": ["https://api.weather.gov", "https://api.zippopotam.us"], "storage": ["suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.cache.alerts", "suite.alerts.notify", "suite.alerts.seen"], "cacheTtlMin": 5, "since": "v1", "flags": [], "keywords": ["warnings", "watches", "storm", "tornado", "severe"]}, {"id": "radar", "file": "radar.html", "name": "Radar & Satellite Viewer", "cat": "sky", "cx": "S", "desc": "Animated radar loop and GOES satellite imagery for your region.", "network": "cors-open", "key": null, "endpoints": ["https://radar.weather.gov", "https://cdn.star.nesdis.noaa.gov", "https://api.zippopotam.us"], "storage": ["suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.radar.station", "suite.radar.sector", "suite.radar.product"], "cacheTtlMin": null, "since": "v1", "flags": []}, {"id": "air", "file": "air.html", "name": "Air Quality & UV Panel", "cat": "sky", "cx": "S", "desc": "AQI with pollutant breakdown on the EPA color scale, plus today's UV index.", "network": "cors-open", "key": null, "endpoints": ["https://air-quality-api.open-meteo.com", "https://api.zippopotam.us"], "storage": ["suite.theme", "suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.cache.air"], "cacheTtlMin": 10, "since": "v1", "flags": [], "keywords": ["aqi", "smoke", "pm25", "uv", "pollution"]}, {"id": "spaceweather", "file": "spaceweather.html", "name": "Space Weather & Aurora", "cat": "sky", "cx": "M", "desc": "Kp index, solar wind, flares, and “can I see the aurora tonight?”", "network": "cors-open", "key": null, "endpoints": ["https://services.swpc.noaa.gov", "https://api.zippopotam.us"], "storage": ["suite.theme", "suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.cache.spaceweather", "suite.cache.spaceweather.*"], "cacheTtlMin": 10, "since": "v1", "flags": []}, {"id": "tides", "file": "tides.html", "name": "Tides & Currents Board", "cat": "sky", "cx": "M", "desc": "Next high/low tides, today's tide curve, and water temperature.", "network": "cors-open", "key": null, "endpoints": ["https://api.tidesandcurrents.noaa.gov"], "storage": ["suite.theme", "suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.tides.station", "suite.cache.tides.*"], "cacheTtlMin": 60, "since": "v1", "flags": []}, {"id": "marine", "file": "marine.html", "name": "Buoy & Marine Conditions", "cat": "sky", "cx": "M", "desc": "Wave height, period, wind and water temp near you.", "network": "cors-open", "key": null, "endpoints": ["https://marine-api.open-meteo.com", "https://api.open-meteo.com", "https://api.zippopotam.us"], "storage": ["suite.theme", "suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.cache.marine.*"], "cacheTtlMin": 30, "since": "v1", "flags": []}, {"id": "normals", "file": "normals.html", "name": "Climate Normals Comparator", "cat": "sky", "cx": "L", "desc": "Today vs. 30-year normals and records: is this month actually unusual?", "network": "cors-open", "key": null, "endpoints": ["https://www.ncei.noaa.gov", "https://api.open-meteo.com", "https://archive-api.open-meteo.com"], "storage": ["suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.normals.station", "suite.cache.normals.*"], "cacheTtlMin": 10080, "since": "v1", "flags": []}, {"id": "quakes", "file": "quakes.html", "name": "Earthquake Monitor", "cat": "earth", "cx": "S", "desc": "Live quake list and map, filterable by magnitude and distance from you.", "network": "cors-open", "key": null, "endpoints": ["https://earthquake.usgs.gov", "https://api.zippopotam.us"], "storage": ["suite.theme", "suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.quakes.feed", "suite.quakes.minMag", "suite.quakes.maxDist", "suite.quakes.seen", "suite.cache.quakes.*"], "cacheTtlMin": 5, "since": "v1", "flags": []}, {"id": "rivers", "file": "rivers.html", "name": "River & Streamflow Gauges", "cat": "earth", "cx": "M", "desc": "Gauge height and flow for your rivers, with flood-stage context.", "network": "cors-open", "key": null, "endpoints": ["https://api.waterdata.usgs.gov", "https://api.zippopotam.us"], "storage": ["suite.theme", "suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.rivers.favs", "suite.cache.rivers.*"], "cacheTtlMin": 15, "since": "v1", "flags": []}, {"id": "flood", "file": "flood.html", "name": "Flood Risk & Conditions", "cat": "earth", "cx": "L", "desc": "FEMA flood-zone screening for one exact U.S. point, with active flood alerts and nearby forecast gauges.", "network": "cors-open", "key": null, "endpoints": ["https://hazards.fema.gov", "https://api.weather.gov", "https://api.water.noaa.gov", "https://geocoding.geo.census.gov"], "scriptEndpoints": ["https://geocoding.geo.census.gov"], "storage": ["suite.theme", "suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.flood.target", "suite.cache.flood.*"], "cacheTtlMin": 5, "since": "v4.1", "flags": []}, {"id": "wildfire", "file": "wildfire.html", "name": "Wildfire Watchboard", "cat": "earth", "cx": "M", "desc": "Active large fires near you: size, containment, distance.", "network": "cors-open", "key": null, "endpoints": ["https://services3.arcgis.com", "https://api.zippopotam.us"], "storage": ["suite.theme", "suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.wildfire.radius", "suite.wildfire.sort", "suite.cache.wildfire.*"], "cacheTtlMin": 30, "since": "v1", "flags": []}, {"id": "drought", "file": "drought.html", "name": "Drought Monitor", "cat": "earth", "cx": "S", "desc": "Your county's drought category and its trend over the year.", "network": "cors-open", "key": null, "endpoints": ["https://services9.arcgis.com", "https://geo.fcc.gov", "https://api.zippopotam.us"], "storage": ["suite.theme", "suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.cache.drought.*"], "cacheTtlMin": 1440, "since": "v1", "flags": []}, {"id": "volcano", "file": "volcano.html", "name": "Volcano Status Board", "cat": "earth", "cx": "S", "desc": "US volcanoes at elevated alert. Quietly reassuring, most days.", "network": "cors-open", "key": null, "endpoints": ["https://volcanoes.usgs.gov", "https://api.zippopotam.us"], "storage": ["suite.theme", "suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.cache.volcano.*"], "cacheTtlMin": 60, "since": "v1", "flags": []}, {"id": "snow", "file": "snow.html", "name": "Snowpack & SNOTEL", "cat": "earth", "cx": "M", "desc": "Mountain snow depth and snow-water equivalent from SNOTEL stations.", "network": "cors-open", "key": null, "endpoints": ["https://wcc.sc.egov.usda.gov", "https://api.zippopotam.us"], "storage": ["suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.pref.snow.fav", "suite.cache.snow.*"], "cacheTtlMin": 60, "since": "v1", "flags": []}, {"id": "wildlife", "file": "wildlife.html", "name": "Wildlife Sightings Nearby", "cat": "earth", "cx": "S", "desc": "Recent bird and wildlife observations around you.", "network": "cors-open", "key": {"name": "ebird", "signup": "https://ebird.org/api/keygen", "demo": false}, "endpoints": ["https://api.inaturalist.org", "https://inaturalist-open-data.s3.amazonaws.com", "https://static.inaturalist.org", "https://api.ebird.org", "https://api.zippopotam.us"], "storage": ["suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.key.ebird", "suite.cache.wildlife.*"], "cacheTtlMin": 30, "since": "v1", "flags": []}, {"id": "iss", "file": "iss.html", "name": "ISS Tracker", "cat": "space", "cx": "S", "desc": "Where the Space Station is right now, and when it passes over you.", "network": "cors-open", "key": null, "endpoints": ["https://api.wheretheiss.at", "https://api.zippopotam.us"], "storage": ["suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.cache.iss.*", "suite.theme"], "cacheTtlMin": 0, "since": "v1", "flags": []}, {"id": "asteroids", "file": "asteroids.html", "name": "Near-Earth Asteroid Watch", "cat": "space", "cx": "S", "desc": "Today's close approaches in lunar distances. Perspective with breakfast.", "network": "keyed", "key": {"name": "nasa", "signup": "https://api.nasa.gov", "demo": true}, "endpoints": ["https://api.nasa.gov"], "storage": ["suite.theme", "suite.key.nasa", "suite.cache.asteroids.*"], "cacheTtlMin": 1440, "since": "v1", "flags": ["rl"]}, {"id": "fedregister", "file": "fedregister.html", "name": "Federal Register Daily", "cat": "civic", "cx": "S", "desc": "What the federal government published today, filterable by agency.", "network": "cors-open", "key": null, "endpoints": ["https://www.federalregister.gov"], "storage": ["suite.theme", "suite.cache.fedregister.*"], "cacheTtlMin": 60, "since": "v1", "flags": []}, {"id": "recalls", "file": "recalls.html", "name": "Recall Radar", "cat": "civic", "cx": "M", "desc": "Food, vehicle, and product recalls that reach your household — one board.", "network": "cors-open", "key": null, "endpoints": ["https://api.fda.gov", "https://api.nhtsa.gov", "https://www.saferproducts.gov"], "storage": ["suite.theme", "suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.state", "suite.cars", "suite.cache.recalls.*"], "cacheTtlMin": 360, "since": "v1", "flags": []}, {"id": "treasury", "file": "treasury.html", "name": "Treasury & Debt Dashboard", "cat": "civic", "cx": "S", "desc": "Debt to the penny and the country's balance sheet at a glance.", "network": "cors-open", "key": null, "endpoints": ["https://api.fiscaldata.treasury.gov"], "storage": ["suite.theme", "suite.cache.treasury.latest", "suite.cache.treasury.series", "suite.cache.treasury.rates", "suite.cache.treasury.auctions"], "cacheTtlMin": 1440, "since": "v1", "flags": []}, {"id": "yields", "file": "yields.html", "name": "Treasury Yields & Savings", "cat": "money", "cx": "M", "desc": "The yield curve today vs. last quarter — the “move my savings?” glance.", "network": "cors-open", "key": null, "endpoints": ["https://api.fiscaldata.treasury.gov"], "storage": ["suite.theme", "suite.cache.yields.auctions", "suite.cache.yields.compare"], "cacheTtlMin": 1440, "since": "v1", "flags": []}, {"id": "currency", "file": "currency.html", "name": "Exchange Rate Board", "cat": "money", "cx": "S", "desc": "Currency board and converter with 30-day trend.", "network": "cors-open", "key": null, "endpoints": ["https://api.frankfurter.dev", "https://open.er-api.com"], "storage": ["suite.theme", "suite.cache.currency.latest", "suite.cache.currency.trend.*"], "cacheTtlMin": 1440, "since": "v1", "flags": []}, {"id": "illness", "file": "illness.html", "name": "Illness Activity Tracker", "cat": "health", "cx": "M", "desc": "Flu activity and COVID wastewater trend for your state.", "network": "cors-open", "key": null, "endpoints": ["https://data.cdc.gov"], "storage": ["suite.theme", "suite.state", "suite.location", "suite.cache.illness.ww.*", "suite.cache.illness.adm.*"], "cacheTtlMin": 1440, "since": "v1", "flags": []}, {"id": "medicine", "file": "medicine.html", "name": "Medicine Cabinet Lookup", "cat": "health", "cx": "M", "desc": "Drug label info in plain language: uses, warnings, recalls.", "network": "cors-open", "key": null, "endpoints": ["https://api.fda.gov"], "storage": ["suite.theme", "suite.medicine.history", "suite.cache.medicine.*"], "cacheTtlMin": 1440, "since": "v1", "flags": []}, {"id": "foodrecalls", "file": "foodrecalls.html", "name": "Food Recall Alerts", "cat": "health", "cx": "S", "desc": "Slim food-only recall board filtered to your state.", "network": "cors-open", "key": null, "endpoints": ["https://api.fda.gov"], "storage": ["suite.location", "suite.state", "suite.cache.foodrecalls.*"], "cacheTtlMin": 720, "since": "v1", "flags": []}, {"id": "dictionary", "file": "dictionary.html", "name": "Dictionary & Thesaurus", "cat": "ref", "cx": "S", "desc": "Instant definitions and synonyms — the no-ads dictionary.", "network": "cors-open", "key": null, "endpoints": ["https://api.dictionaryapi.dev", "https://en.wiktionary.org"], "storage": ["suite.dictionary.history", "suite.cache.dictionary.*"], "cacheTtlMin": 10080, "since": "v1", "flags": ["ea"]}, {"id": "wiki", "file": "wiki.html", "name": "Wikipedia Reader", "cat": "ref", "cx": "M", "desc": "Clean reader for summaries and articles; random button; on-this-day.", "network": "cors-open", "key": null, "endpoints": ["https://en.wikipedia.org", "https://upload.wikimedia.org", "https://thumb.wikimedia.org"], "storage": ["suite.theme", "suite.wiki.readlist", "suite.cache.wiki.*"], "cacheTtlMin": 1440, "since": "v1", "flags": ["ea"]}, {"id": "zip", "file": "zip.html", "name": "ZIP & Area Code Lookup", "cat": "ref", "cx": "S", "desc": "ZIP ↔ city/coordinates; area code → region.", "network": "cors-open", "key": null, "endpoints": ["https://api.zippopotam.us"], "storage": ["suite.theme", "suite.location", "suite.cache.zip.*"], "cacheTtlMin": 10080, "since": "v1", "flags": []}, {"id": "factbook", "file": "factbook.html", "name": "Country & State Factbook", "cat": "ref", "cx": "S", "desc": "Flags, capitals, populations, currencies; Census facts for states.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme"], "cacheTtlMin": null, "since": "v1", "flags": ["ea", "resource"]}, {"id": "books", "file": "books.html", "name": "Book & Library Lookup", "cat": "ref", "cx": "S", "desc": "Search books and editions, covers, ISBN lookup, read-next list.", "network": "cors-open", "key": null, "endpoints": ["https://openlibrary.org", "https://covers.openlibrary.org", "https://www.googleapis.com", "https://books.google.com"], "storage": ["suite.theme", "suite.books.readnext", "suite.cache.books.*"], "cacheTtlMin": 10080, "since": "v1", "flags": []}, {"id": "art", "file": "art.html", "name": "Museum Postcard", "cat": "media", "cx": "S", "desc": "A daily open-access artwork. APOD for art. (Met JSON blocks fetch — images don't.)", "network": "cors-open", "key": null, "endpoints": ["https://api.artic.edu", "https://www.artic.edu", "https://images.metmuseum.org"], "storage": ["suite.theme", "suite.art.favorites", "suite.cache.art.pool:*", "suite.cache.art.search:*"], "cacheTtlMin": 1440, "since": "v1", "flags": ["ea"]}, {"id": "geo", "file": "geo.html", "name": "Geocoder & Coordinate Toolbox", "cat": "travel", "cx": "S", "desc": "Address ↔ coordinates, distance/bearing, DMS conversions.", "network": "cors-open", "key": null, "endpoints": ["https://geocoding-api.open-meteo.com", "https://nominatim.openstreetmap.org", "https://geocoding.geo.census.gov"], "storage": ["suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.cache.geo.*"], "cacheTtlMin": 10080, "since": "v1", "flags": [], "scriptEndpoints": ["https://geocoding.geo.census.gov"]}, {"id": "elevation", "file": "elevation.html", "name": "Elevation Profiler", "cat": "travel", "cx": "S", "desc": "Elevation for any point; profile between two points.", "network": "cors-open", "key": null, "endpoints": ["https://epqs.nationalmap.gov", "https://api.open-elevation.com"], "storage": ["suite.theme", "suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.cache.elevation.*"], "cacheTtlMin": 10080, "since": "v1", "flags": []}, {"id": "network", "file": "network.html", "name": "What's My Network", "cat": "util", "cx": "S", "desc": "Public IP, ISP, and a latency sparkline — \"is it my wifi or the site?\"", "network": "cors-open", "key": null, "endpoints": ["https://api.ipify.org", "https://ipapi.co", "https://cloudflare.com", "https://www.google.com", "https://api.weather.gov", "https://en.wikipedia.org"], "storage": ["suite.theme", "suite.cache.network.geo", "suite.cache.network.ip"], "cacheTtlMin": 60, "since": "v1", "flags": []}, {"id": "apod", "file": "apod.html", "name": "Astronomy Picture of the Day", "cat": "space", "cx": "S", "desc": "NASA’s APOD with its explanation — a serene new-tab page.", "network": "keyed", "key": {"name": "nasa", "signup": "https://api.nasa.gov", "demo": true}, "endpoints": ["https://api.nasa.gov", "https://apod.nasa.gov", "https://img.youtube.com", "https://i.vimeocdn.com", "https://science.nasa.gov"], "storage": ["suite.theme", "suite.key.nasa", "suite.cache.apod.*"], "cacheTtlMin": 1440, "since": "v1", "flags": ["rl"]}, {"id": "nutrition", "file": "nutrition.html", "name": "Nutrition Lookup", "cat": "health", "cx": "M", "desc": "Search a food, get calories and nutrients; compare two foods.", "network": "keyed", "key": {"name": "usda", "signup": "https://fdc.nal.usda.gov/api-key-signup", "demo": true}, "endpoints": ["https://api.nal.usda.gov"], "storage": ["suite.theme", "suite.key.usda", "suite.cache.nutrition.*"], "cacheTtlMin": 10080, "since": "v1", "flags": ["rl"]}, {"id": "congress", "file": "congress.html", "name": "Congress Tracker", "cat": "civic", "cx": "M", "desc": "Recent bills, what passed this week, your delegation's activity.", "network": "keyed", "key": {"name": "congress", "signup": "https://api.congress.gov/sign-up/", "demo": false}, "endpoints": ["https://api.congress.gov"], "storage": ["suite.theme", "suite.key.congress", "suite.state", "suite.cache.congress.*"], "cacheTtlMin": 360, "since": "v1", "flags": []}, {"id": "gas", "file": "gas.html", "name": "Gas Price Tracker", "cat": "money", "cx": "S", "desc": "National and regional gas/diesel averages with trend lines.", "network": "keyed", "key": {"name": "eia", "signup": "https://www.eia.gov/opendata/register.php", "demo": false}, "endpoints": ["https://api.eia.gov"], "storage": ["suite.theme", "suite.key.eia", "suite.cache.gas.*"], "cacheTtlMin": 1440, "since": "v1", "flags": []}, {"id": "parks", "file": "parks.html", "name": "National Parks Explorer", "cat": "travel", "cx": "S", "desc": "Complete NPS explorer: alerts, trip planning, activities, learning, media, maps, and reference data.", "network": "keyed", "key": {"name": "nps", "signup": "https://www.nps.gov/subjects/developer/get-started.htm", "demo": false}, "endpoints": ["https://developer.nps.gov", "https://www.nps.gov"], "storage": ["suite.theme", "suite.key.nps", "suite.parks", "suite.cache.parks.*"], "cacheTtlMin": 120, "since": "v1", "flags": []}, {"id": "markets", "file": "markets.html", "name": "Market Snapshot", "cat": "money", "cx": "M", "desc": "Index levels once a day. Honest caveat: free keyless stock data doesn't exist.", "network": "keyed", "key": {"name": "finnhub", "signup": "https://finnhub.io/register", "demo": false}, "endpoints": ["https://api.coingecko.com", "https://finnhub.io"], "storage": ["suite.theme", "suite.key.finnhub", "suite.markets.tickers", "suite.cache.markets.crypto", "suite.cache.markets.stock.*", "suite.cache.markets.throttle"], "cacheTtlMin": 1440, "since": "v1", "flags": ["rl"]}, {"id": "launches", "file": "launches.html", "name": "Rocket Launch Schedule", "cat": "space", "cx": "S", "desc": "Upcoming launches worldwide with countdowns and mission blurbs.", "network": "cors-open", "key": null, "endpoints": ["https://ll.thespacedevs.com"], "storage": ["suite.theme", "suite.cache.launches.upcoming", "suite.launches.backoffUntil"], "cacheTtlMin": 60, "since": "v1", "flags": ["rl"]}, {"id": "nearby", "file": "nearby.html", "name": "Nearby Finder", "cat": "travel", "cx": "L", "desc": "Nearest pharmacy, EV charger, playground, library — from OpenStreetMap.", "network": "cors-open", "key": null, "endpoints": ["https://overpass-api.de", "https://overpass.kumi.systems", "https://tile.openstreetmap.org", "https://api.zippopotam.us"], "storage": ["suite.theme", "suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.cache.nearby.*"], "cacheTtlMin": 60, "since": "v1", "flags": ["rl"]}, {"id": "airport", "file": "airport.html", "name": "Airport & Flight-Weather Board", "cat": "travel", "cx": "M", "desc": "Live U.S. METARs via NWS, offline plain-English METAR decoder, and official aviationweather/FAA link-out cards.", "network": "cors-open", "key": null, "endpoints": ["https://api.weather.gov"], "storage": ["suite.airports", "suite.cache.airport.metars", "suite.relay.url", "suite.relay", "suite.cache.airport.nws.*"], "cacheTtlMin": 10, "since": "v1", "flags": [], "keywords": ["metar", "taf", "faa", "aviation", "flight weather"]}, {"id": "flight", "file": "flight.html", "name": "Flight Tracker", "cat": "travel", "cx": "M", "desc": "Track one dated flight's status, last-known position, and estimated arrival.", "network": "keyed", "key": {"name": "aviationstack", "signup": "https://aviationstack.com/signup/free", "demo": false}, "endpoints": ["https://api.aviationstack.com", "https://api.airplanes.live", "https://api.weather.gov", "https://api.open-meteo.com"], "storage": ["suite.theme", "suite.key.aviationstack", "suite.flight.refresh", "suite.flight.usage", "suite.cache.flight.*"], "cacheTtlMin": 1, "since": "v3", "flags": ["rl"]}, {"id": "jobs", "file": "jobs.html", "name": "Jobs & Unemployment Snapshot", "cat": "money", "cx": "S", "desc": "Unemployment rate and the latest jobs-report numbers.", "network": "blocked", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.data.jobs", "suite.relay.url", "suite.relay"], "cacheTtlMin": null, "since": "v1", "flags": ["embedded-data"]}, {"id": "inflation", "file": "inflation.html", "name": "Cost-of-Living Tracker (CPI)", "cat": "money", "cx": "M", "desc": "Headline and core inflation, plus the categories that hit home.", "network": "blocked", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.data.cpi", "suite.relay.url", "suite.relay"], "cacheTtlMin": null, "since": "v1", "flags": ["embedded-data"]}, {"id": "transit", "file": "transit.html", "name": "Transit Departure Board", "cat": "travel", "cx": "L", "desc": "Next departures for your stop, big-type. Scope per city — GTFS varies wildly.", "network": "keyed", "key": {"name": "bart", "signup": "https://api.bart.gov/api/register.aspx", "demo": true}, "endpoints": ["https://api.bart.gov"], "storage": ["suite.theme", "suite.transit.bartStation", "suite.transit.customUrl", "suite.transit.agencyLink", "suite.cache.transit.bartstations", "suite.cache.transit.etd.*", "suite.key.bart", "suite.relay.url"], "cacheTtlMin": 1, "since": "v1", "flags": []}, {"id": "password", "file": "password.html", "name": "Password & Passphrase Generator", "cat": "util", "cx": "S", "desc": "crypto.getRandomValues + embedded EFF wordlist. Sayable passphrases.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme"], "cacheTtlMin": null, "since": "v1", "flags": ["embedded-data"]}, {"id": "word", "file": "word.html", "name": "Word of the Day", "cat": "ref", "cx": "S", "desc": "A daily word with origin; keeps a “words I’ve met” list.", "network": "cors-open", "key": null, "endpoints": ["https://api.dictionaryapi.dev"], "storage": ["suite.word.met", "suite.cache.word.*"], "cacheTtlMin": 1440, "since": "v1", "flags": ["embedded-data", "ea"]}, {"id": "passes", "file": "passes.html", "name": "Satellite Pass Predictor", "cat": "space", "cx": "L", "desc": "When bright satellites cross your backyard sky tonight.", "network": "cors-open", "key": null, "endpoints": ["https://celestrak.org", "https://api.zippopotam.us"], "storage": ["suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.cache.passes.visual", "suite.theme"], "cacheTtlMin": 1440, "since": "v1", "flags": ["embedded-data"]}, {"id": "settings", "file": "settings.html", "name": "Suite Settings", "cat": "util", "cx": "M", "desc": "Backup and restore, guided API-key setup, relay, and storage — the suite's controls.", "network": "keyed", "key": null, "endpoints": ["https://api.nasa.gov", "https://api.congress.gov", "https://api.nal.usda.gov", "https://api.eia.gov", "https://developer.nps.gov", "https://finnhub.io", "https://api.ebird.org", "https://api.bart.gov", "https://api.aviationstack.com"], "storage": ["suite.* (reads/writes all suite keys by design)", "suite.profile.email", "suite.profile.first", "suite.profile.last", "suite.location.auto", "suite.location.autoDenied"], "cacheTtlMin": null, "since": "v2", "flags": [], "keywords": ["backup", "restore", "encrypt", "api key", "location", "storage", "cache", "export"]}, {"id": "arcade", "file": "arcade.html", "name": "The Arcade", "cat": "games", "cx": "S", "desc": "Eight playable browser games from the suite's workshop — one bundled locally for offline play plus seven live GitHub Pages cards with inlined art.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.arcade.pins", "suite.arcade.recent"], "cacheTtlMin": null, "since": "v4", "flags": ["embedded-data"]}, {"id": "calc", "file": "calc.html", "name": "Calculator & Percentage Workbench", "cat": "work", "cx": "M", "desc": "An editable calculation tape with percent, tip and split, unit-price, number-base, and duration math — no eval.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.calc.tape", "suite.calc.mode"], "cacheTtlMin": null, "since": "v4", "flags": []}, {"id": "hash", "file": "hash.html", "name": "File Integrity & Hash Desk", "cat": "util", "cx": "S", "desc": "SHA-256/SHA-1/MD5-free checksums for dropped files, computed locally; paste an expected digest to compare.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme"], "cacheTtlMin": null, "since": "v4", "flags": []}, {"id": "checklists", "file": "checklists.html", "name": "Checklist & Routine Tracker", "cat": "work", "cx": "M", "desc": "Reusable lists that reset — packing, groceries, opening/closing routines — with progress that stays local.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.checklists.v1"], "cacheTtlMin": null, "since": "v4", "flags": []}, {"id": "image", "file": "image.html", "name": "Image Toolbox", "cat": "media", "cx": "M", "desc": "Resize, rotate/flip, crop, batch-convert, and re-encode photos locally — strips EXIF metadata.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme"], "cacheTtlMin": null, "since": "v4", "flags": [], "keywords": ["resize", "crop", "rotate", "webp", "jpeg", "png", "compress", "batch"]}, {"id": "ics", "file": "ics.html", "name": "Calendar Event & ICS Maker", "cat": "time", "cx": "M", "desc": "Build events — one-off or recurring — and download a standards-correct .ics file any calendar app can import.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.ics.draft"], "cacheTtlMin": null, "since": "v4", "flags": []}, {"id": "typing", "file": "typing.html", "name": "Typing Speed Trainer", "cat": "ref", "cx": "M", "desc": "Timed typing tests with live WPM and accuracy, a local best-score history, and no words sent anywhere.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.typing.stats"], "cacheTtlMin": null, "since": "v4", "flags": ["embedded-data"]}, {"id": "metronome", "file": "metronome.html", "name": "Metronome & Practice Tones", "cat": "media", "cx": "S", "desc": "A WebAudio metronome with accents and tap-tempo, plus reference tones for tuning by ear.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.metronome.v1"], "cacheTtlMin": null, "since": "v4", "flags": []}, {"id": "periodic", "file": "periodic.html", "name": "Periodic Table", "cat": "ref", "cx": "M", "desc": "All 118 elements with properties, categories, and search — embedded, so it works with zero network.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme"], "cacheTtlMin": null, "since": "v4", "flags": ["embedded-data", "resource"]}, {"id": "body", "file": "body.html", "name": "Body Metrics Calculator", "cat": "health", "cx": "S", "desc": "BMI with visual WHO spectrum, Mifflin-St Jeor BMR/TDEE, daily energy/protein references, and Karvonen heart-rate training zones.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.body.v1"], "cacheTtlMin": null, "since": "v4", "flags": []}, {"id": "savings", "file": "savings.html", "name": "Savings & Compound Interest Planner", "cat": "money", "cx": "M", "desc": "Compound growth with monthly contributions, inflation-adjusted balances, and \"when do I reach my goal?\"", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.savings.v1"], "cacheTtlMin": null, "since": "v4", "flags": []}, {"id": "budget", "file": "budget.html", "name": "Household Budget Planner", "cat": "money", "cx": "M", "desc": "Plan monthly income against categorized spending, see the 50/30/20 split, and keep it all on this machine.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.budget.v1"], "cacheTtlMin": null, "since": "v4", "flags": []}, {"id": "recipes", "file": "recipes.html", "name": "Recipe Box", "cat": "work", "cx": "M", "desc": "Your recipes in local storage: scale servings with fraction-aware math, print a clean card, import/export JSON.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.recipes.v1"], "cacheTtlMin": null, "since": "v4", "flags": ["print-css"]}, {"id": "fuellog", "file": "fuellog.html", "name": "Fuel & Mileage Log", "cat": "travel", "cx": "M", "desc": "Log fill-ups, get real MPG and cost-per-mile trends per vehicle — the truth behind the trip estimator.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.fuellog.v1"], "cacheTtlMin": null, "since": "v4", "flags": []}, {"id": "healthlog", "file": "healthlog.html", "name": "Personal Health Log", "cat": "health", "cx": "M", "desc": "Log blood pressure (with 2017 ACC/AHA bands, PP, and MAP), weight, sleep, and notes with 7-day averages, sparklines, clinician summary copy, and CSV export.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.healthlog.v1"], "cacheTtlMin": null, "since": "v4", "flags": []}, {"id": "skyevents", "file": "skyevents.html", "name": "Eclipses & Meteor Showers", "cat": "space", "cx": "S", "desc": "Upcoming solar and lunar eclipses and the year's meteor showers, with dates, peaks, and viewing notes.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme"], "cacheTtlMin": null, "since": "v4", "flags": ["embedded-data", "static-curated"]}, {"id": "dns", "file": "dns.html", "name": "DNS Lookup", "cat": "util", "cx": "S", "desc": "Query any record type over DNS-over-HTTPS and compare Google vs Cloudflare answers side by side.", "network": "cors-open", "key": null, "endpoints": ["https://dns.google", "https://cloudflare-dns.com"], "storage": ["suite.theme", "suite.dns.history", "suite.cache.dns.*"], "cacheTtlMin": 10, "since": "v4", "flags": []}, {"id": "overhead", "file": "overhead.html", "name": "Aircraft Overhead", "cat": "travel", "cx": "M", "desc": "Live ADS-B aircraft near you, sorted by distance, with altitude, heading, and \"what plane is that?\"", "network": "cors-open", "key": null, "endpoints": ["https://api.airplanes.live", "https://api.zippopotam.us"], "storage": ["suite.theme", "suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.cache.overhead.*"], "cacheTtlMin": 1, "since": "v4", "flags": ["rl"]}, {"id": "spending", "file": "spending.html", "name": "Federal Spending Explorer", "cat": "civic", "cx": "M", "desc": "Where federal money goes: top agencies by budgetary resources and award spending in your state, from USAspending.", "network": "cors-open", "key": null, "endpoints": ["https://api.usaspending.gov"], "storage": ["suite.theme", "suite.state", "suite.cache.spending.*"], "cacheTtlMin": 1440, "since": "v4", "flags": []}, {"id": "rhymes", "file": "rhymes.html", "name": "Rhyme & Word Finder", "cat": "ref", "cx": "S", "desc": "Rhymes, near-rhymes, sounds-like, means-like, and \"describes it\" word hunting for writers and lyricists.", "network": "cors-open", "key": null, "endpoints": ["https://api.datamuse.com"], "storage": ["suite.theme", "suite.cache.rhymes.*"], "cacheTtlMin": 10080, "since": "v4", "flags": []}, {"id": "cite", "file": "cite.html", "name": "Citation Builder", "cat": "ref", "cx": "M", "desc": "Paste a DOI or search a title — get APA, MLA, and BibTeX citations with a local reading list.", "network": "cors-open", "key": null, "endpoints": ["https://api.crossref.org"], "storage": ["suite.theme", "suite.cite.list", "suite.cache.cite.*"], "cacheTtlMin": 10080, "since": "v4", "flags": []}, {"id": "weatherhistory", "file": "weatherhistory.html", "name": "Weather Time Machine", "cat": "sky", "cx": "M", "desc": "What the weather actually was on any date since 1940, anywhere — reanalysis history for the day you're curious about.", "network": "cors-open", "key": null, "endpoints": ["https://archive-api.open-meteo.com", "https://geocoding-api.open-meteo.com"], "storage": ["suite.theme", "suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.cache.weatherhistory.*"], "cacheTtlMin": 1440, "since": "v4", "flags": []}, {"id": "tropical", "file": "tropical.html", "name": "Tropical Cyclone Outlook", "cat": "sky", "cx": "M", "desc": "The National Hurricane Center's Atlantic and Pacific outlooks plus any active tropical alerts for your area.", "network": "cors-open", "key": null, "endpoints": ["https://api.weather.gov"], "storage": ["suite.theme", "suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.cache.tropical.*"], "cacheTtlMin": 60, "since": "v4", "flags": []}, {"id": "discussion", "file": "discussion.html", "name": "Forecast Discussion Reader", "cat": "sky", "cx": "S", "desc": "Your local forecast office's Area Forecast Discussion — the meteorologist's own narrative, readable and archived hourly.", "network": "cors-open", "key": null, "endpoints": ["https://api.weather.gov", "https://api.zippopotam.us"], "storage": ["suite.theme", "suite.location", "suite.location.auto", "suite.location.autoDenied", "suite.cache.discussion.*"], "cacheTtlMin": 60, "since": "v4", "flags": []}, {"id": "nasaimages", "file": "nasaimages.html", "name": "NASA Image Library", "cat": "space", "cx": "M", "desc": "Search 140,000+ NASA photos — missions, planets, launches — keyless, with full-size views and honest credits.", "network": "cors-open", "key": null, "endpoints": ["https://images-api.nasa.gov", "https://images-assets.nasa.gov"], "storage": ["suite.theme", "suite.cache.nasaimages.*"], "cacheTtlMin": 1440, "since": "v4", "flags": []}, {"id": "worldbank", "file": "worldbank.html", "name": "Country Indicator Trends", "cat": "ref", "cx": "M", "desc": "GDP, population, life expectancy, and more for any country as sparkline trends from World Bank open data.", "network": "cors-open", "key": null, "endpoints": ["https://api.worldbank.org"], "storage": ["suite.theme", "suite.cache.worldbank.*"], "cacheTtlMin": 10080, "since": "v4", "flags": []}, {"id": "wayback", "file": "wayback.html", "name": "Wayback Machine Lookup", "cat": "util", "cx": "S", "desc": "Check whether a page is archived, find the capture closest to a date, and jump to it on web.archive.org.", "network": "cors-open", "key": null, "endpoints": ["https://archive.org"], "storage": ["suite.theme", "suite.wayback.history", "suite.cache.wayback.*"], "cacheTtlMin": 1440, "since": "v4", "flags": []}, {"id": "optical", "file": "optical.html", "name": "Optical Transfer", "cat": "util", "cx": "L", "desc": "Send files or text screen-to-camera as an endless fountain-coded QR stream, with verified recovery and no network path.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme"], "cacheTtlMin": null, "since": "v4.2", "flags": ["camera-secure-context", "large-inline-asset"], "cspExtra": {"scriptSrc": ["'wasm-unsafe-eval'"], "connectSrc": ["data:"], "imgSrc": ["blob:"], "mediaSrc": ["blob:", "mediastream:"], "workerSrc": ["blob:"]}}, {"id": "audio", "file": "audio.html", "name": "Audio Transfer", "cat": "beta", "cx": "L", "desc": "Send files speaker-to-microphone with C0/R1 audible OFDM, BPSK fountain data, and SHA-256 verified recovery.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme"], "cacheTtlMin": null, "since": "v4.3.2", "flags": ["microphone-secure-context", "audible-output", "large-inline-asset"], "cspExtra": {"scriptSrc": ["data:"], "mediaSrc": ["mediastream:"], "workerSrc": ["blob:"]}}, {"id": "chromalink", "file": "chromalink.html", "name": "ChromaLink", "cat": "beta", "cx": "L", "desc": "Send a file phone-to-phone as animated 8-color frames read by the camera, with RaptorQ fountain recovery and SHA-256 verification.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme"], "cacheTtlMin": null, "since": "v4.3.3", "flags": ["camera-secure-context", "large-inline-asset"], "cspExtra": {"scriptSrc": ["'wasm-unsafe-eval'"], "mediaSrc": ["mediastream:", "blob:"], "workerSrc": ["blob:"]}}, {"id": "optical-beta", "file": "optical-beta.html", "name": "Optical Transfer Beta", "cat": "beta", "cx": "L", "desc": "Test 90/120 FPS camera requests for fountain-coded QR transfer while retaining the stable Optical Transfer tool.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme"], "cacheTtlMin": null, "since": "v4.3.4", "flags": ["camera-secure-context", "large-inline-asset"], "cspExtra": {"scriptSrc": ["'wasm-unsafe-eval'"], "connectSrc": ["data:"], "imgSrc": ["blob:"], "mediaSrc": ["blob:", "mediastream:"], "workerSrc": ["blob:"]}}, {"id": "optical-beta-test-1", "file": "optical-beta-test-1.html", "name": "Optical Transfer Beta Test 1", "cat": "beta", "cx": "L", "desc": "Run the selected H66-R2 faster optical-transfer package with QR V37/2,563-byte frames, ECC L mask 4, 30 presentations/s, processor capture, and adaptive H40 residual recovery.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme"], "cacheTtlMin": null, "since": "v4.3.5", "flags": ["camera-secure-context", "large-inline-asset"], "cspExtra": {"scriptSrc": ["'wasm-unsafe-eval'"], "connectSrc": ["data:"], "imgSrc": ["blob:"], "mediaSrc": ["blob:", "mediastream:"], "workerSrc": ["blob:"]}}, {"id": "today", "file": "today.html", "name": "Today Briefing", "cat": "sky", "cx": "M", "desc": "Calm morning command center for your saved location: weather, active alerts, AQI/UV, offline sun & moon, nearby quakes, and local lists.", "network": "cors-open", "key": null, "endpoints": ["https://api.weather.gov", "https://air-quality-api.open-meteo.com", "https://earthquake.usgs.gov"], "storage": ["suite.theme", "suite.location", "suite.today.widgets", "suite.cache.today.*"], "cacheTtlMin": 10, "since": "v1.1", "flags": [], "keywords": ["briefing", "morning", "dashboard", "daily", "summary", "home"]}, {"id": "resources", "file": "resources.html", "name": "Local Sea Resource Atlas", "cat": "ref", "cx": "S", "desc": "Curated offline directory of built-in Local Sea guides plus 49 vetted public-interest civic, emergency, consumer, health, and open-knowledge portals.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.resources.pins", "suite.resources.custom"], "cacheTtlMin": null, "since": "v1.1", "flags": ["resource", "static-curated"], "keywords": ["directory", "atlas", "links", "guides", "gov", "civic", "help", "bookmarks"]}, {"id": "fieldguide", "file": "fieldguide.html", "name": "Offline Survival & Field Guide", "cat": "health", "cx": "M", "desc": "Power-outage & emergency handbook: EPA bleach/boiling water calculator, USDA food safety, shelter cards, SVG knot diagrams, radio frequencies, and printable shutoff worksheet.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.fieldguide.plan"], "cacheTtlMin": null, "since": "v1.1", "flags": ["resource", "print-css", "embedded-data"], "keywords": ["survival", "outage", "water", "bleach", "knots", "radio", "noaa", "frs", "gmrs", "shutoff", "preparedness"]}, {"id": "cheatsheets", "file": "cheatsheets.html", "name": "Developer & Everyday Cheat Sheets", "cat": "ref", "cx": "M", "desc": "Click-to-copy Unicode/box-drawing symbols, interactive chmod calculator, HTTP/Git/CLI/regex refs, CODATA constants, SI/IEC prefixes, paper DPI, AWG wire, and resistor bands.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme"], "cacheTtlMin": null, "since": "v1.1", "flags": ["resource", "embedded-data"], "keywords": ["unicode", "symbols", "chmod", "http", "git", "cli", "regex", "awg", "resistor", "paper", "dpi", "constants"]}, {"id": "kitchenref", "file": "kitchenref.html", "name": "Kitchen Safety & Substitutions", "cat": "work", "cx": "S", "desc": "Offline kitchen reference: USDA safe internal temps (°F/°C), 20 ingredient swaps, FoodKeeper fridge/freezer storage life, grain/bean ratios, oil smoke points, and baking pan scaler.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme"], "cacheTtlMin": null, "since": "v1.1", "flags": ["resource", "embedded-data"], "keywords": ["cooking", "usda", "meat", "temperatures", "substitutions", "smoke point", "baking", "pan", "storage", "grains"]}, {"id": "pdfkit", "file": "pdfkit.html", "name": "Image-to-PDF Maker", "cat": "media", "cx": "M", "desc": "Pack photos, receipts, or scans into a clean multi-page PDF 1.4 entirely in your browser — Letter/A4, 1-up/2-up/4-up contact sheets, rotate & reorder, zero uploads.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme"], "cacheTtlMin": null, "since": "v1.1", "flags": [], "keywords": ["pdf", "images to pdf", "scan", "receipts", "contact sheet", "print", "document"]}, {"id": "vault", "file": "vault.html", "name": "Local Text & File Encryptor", "cat": "util", "cx": "M", "desc": "Encrypt and decrypt sensitive text notes or binary files (up to 32 MiB) locally with WebCrypto PBKDF2-SHA256 (600k iterations) + AES-256-GCM.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme"], "cacheTtlMin": null, "since": "v1.1", "flags": [], "keywords": ["encrypt", "decrypt", "aes", "gcm", "pbkdf2", "crypto", "secret", "password", "lock", "file"]}, {"id": "exif", "file": "exif.html", "name": "EXIF & Photo Metadata Stripper", "cat": "util", "cx": "M", "desc": "Inspect hidden camera, timestamp, XMP, and GPS coordinates inside JPEG/PNG/WebP photos — and download a clean metadata-stripped copy locally.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme"], "cacheTtlMin": null, "since": "v1.1", "flags": [], "keywords": ["metadata", "gps", "privacy", "photo", "strip", "camera", "jpeg", "png", "webp", "location"]}, {"id": "debt", "file": "debt.html", "name": "Debt Payoff Planner", "cat": "money", "cx": "M", "desc": "Compare Avalanche vs. Snowball vs. Minimums side by side with cent-accurate amortization, extra-payment savings, SVG payoff curve, and CSV export.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.debt.v1"], "cacheTtlMin": null, "since": "v1.1", "flags": [], "keywords": ["avalanche", "snowball", "credit card", "loan", "interest", "payoff", "budget"]}, {"id": "diy", "file": "diy.html", "name": "Home & DIY Calculators", "cat": "work", "cx": "M", "desc": "Paint gallon estimator, flooring & tile box calculator, fractional-inch tape-measure math, concrete/mulch bags, and Ohm’s Law + 15A/20A circuit load checker.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme"], "cacheTtlMin": null, "since": "v1.1", "flags": [], "keywords": ["paint", "flooring", "tile", "fractions", "tape measure", "concrete", "mulch", "ohm", "watts", "amps", "circuit", "woodworking"]}, {"id": "markdown", "file": "markdown.html", "name": "Markdown Writer & Preview", "cat": "work", "cx": "M", "desc": "Multi-document split-pane GFM Markdown studio with XSS-safe live preview, print-to-PDF layout, and .md/.html export — autosaved locally.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.markdown.docs"], "cacheTtlMin": null, "since": "v1.1", "flags": ["print-css"], "keywords": ["md", "editor", "preview", "writer", "notes", "document", "gfm", "html", "pdf"]}, {"id": "puzzles", "file": "puzzles.html", "name": "Offline Puzzle Pack", "cat": "games", "cx": "M", "desc": "Four classic zero-network logic games: Minesweeper 99, guaranteed-solvable Lights Out 99, 5×5/7×7 Nonograms, and Sudoku with hints & local win stats.", "network": "offline", "key": null, "endpoints": [], "storage": ["suite.theme", "suite.puzzles.stats"], "cacheTtlMin": null, "since": "v1.1", "flags": [], "keywords": ["minesweeper", "sudoku", "nonogram", "picross", "lights out", "logic", "brain", "puzzle"]}, {"id": "vin", "file": "vin.html", "name": "VIN & Vehicle Safety", "cat": "travel", "cx": "M", "desc": "Decode any 17-character VIN for factory specs, NHTSA safety recalls, owner complaints, and 5-Star crash ratings — keyless, with a saved family garage.", "network": "cors-open", "key": null, "endpoints": ["https://vpic.nhtsa.dot.gov", "https://api.nhtsa.gov"], "storage": ["suite.theme", "suite.vin.garage", "suite.cache.vin.*"], "cacheTtlMin": 360, "since": "v1.1", "flags": [], "keywords": ["car", "vehicle", "decode", "nhtsa", "recalls", "complaints", "crash", "safety", "garage"]}, {"id": "foodscan", "file": "foodscan.html", "name": "Food & Barcode Scanner", "cat": "health", "cx": "M", "desc": "Look up packaged food UPC/EAN barcodes for Nutri-Score, NOVA ultra-processing group, allergens, additives, and per-100g nutrition via Open Food Facts API v2.", "network": "cors-open", "key": null, "endpoints": ["https://world.openfoodfacts.org"], "storage": ["suite.theme", "suite.foodscan.history", "suite.cache.foodscan.*"], "cacheTtlMin": 1440, "since": "v1.1", "flags": [], "cspExtra": {"mediaSrc": ["mediastream:"]}, "keywords": ["barcode", "upc", "ean", "nutriscore", "nova", "allergens", "additives", "nutrition", "grocery", "ingredients"]}, {"id": "solar", "file": "solar.html", "name": "Solar & PV Planner", "cat": "sky", "cx": "M", "desc": "Solar panel kWh yield, portable power-station recharge time, optimal tilt angles, and garden sun-hours — offline clear-sky physics + live Open-Meteo cloud irradiance.", "network": "cors-open", "key": null, "endpoints": ["https://api.open-meteo.com", "https://api.zippopotam.us"], "storage": ["suite.theme", "suite.location", "suite.solar.panels", "suite.cache.solar.*"], "cacheTtlMin": 30, "since": "v1.1", "flags": [], "keywords": ["pv", "panels", "kwh", "sun", "tilt", "battery", "offgrid", "garden", "irradiance", "power"]}, {"id": "consumercheck", "file": "consumercheck.html", "name": "Bank & Consumer Check", "cat": "civic", "cx": "M", "desc": "Verify FDIC-insured U.S. banks, quarterly assets & capital ratios, branch directories, and bank failures — plus offline FDIC deposit coverage math & official CFPB links.", "network": "cors-open", "key": null, "endpoints": ["https://banks.data.fdic.gov"], "storage": ["suite.theme", "suite.consumercheck.watchlist", "suite.cache.fdic.*"], "cacheTtlMin": 720, "since": "v1.1", "flags": [], "keywords": ["bank", "fdic", "cfpb", "complaints", "failures", "insured", "deposits", "finance", "credit union"]}]/* /@suite:tools */;
+const BUILD_META = /* @suite:build-meta */{"version": "1.1.0", "tools": 122, "schemaVersion": 2}/* /@suite:build-meta */;
 
 const CATS = [
-  ["sky",    "Weather & Sky",             "⛅", "NOAA_SKY.EXE",     "Local forecasts, severe alerts, radar, air & water quality, tides, and solar & lunar cycles."],
+  ["sky",    "Weather & Sky",             "⛅", "NOAA_SKY.EXE",     "Local forecasts, severe alerts, radar, air & water quality, tides, solar power, and daily briefing."],
   ["earth",  "Earth & Hazards",           "🌋", "EARTH_NET.EXE",    "Earthquakes, volcanoes, wildfires, drought, flood risk, and geological layers."],
   ["space",  "Space & Astronomy",         "🛰️", "SPACE_LAB.EXE",    "NASA imagery, ISS pass predictions, near-Earth asteroids, sky events, and launches."],
-  ["travel", "Outdoors, Travel & Transit","🧭", "TRAVEL_NAV.SYS",   "National parks, live flights, airports, transit departures, elevation, and wildlife."],
-  ["money",  "Money & Economy",           "📈", "TREASURY_99.XLS",  "Inflation, jobs, Treasury debt, exchange rates, yields, loans, and budgeting."],
-  ["health", "Health, Food & Safety",     "🩺", "HEALTH_RX.SYS",    "Nutrition facts, FDA recalls, emergency reference, body metrics, and health logs."],
-  ["civic",  "Civic, Law & Places",       "🏛️", "CIVIC_WIRE.EXE",   "Federal Register, Congress, spending, recalls, and voting info."],
-  ["ref",    "Culture & Reference",       "📚", "ARCHIVE_REF.DIR",  "Wikipedia, dictionary, books, periodic table, citations, factbook, and flashcards."],
-  ["work",   "Writing, Math & Documents", "✍️", "WORKBENCH.EXE",    "Scratchpad notes, calculator workbench, unit converter, checklists, and recipes."],
+  ["travel", "Outdoors, Travel & Transit","🧭", "TRAVEL_NAV.SYS",   "National parks, live flights, airports, transit departures, vehicle VIN safety, elevation, and wildlife."],
+  ["money",  "Money & Economy",           "📈", "TREASURY_99.XLS",  "Inflation, jobs, Treasury debt, exchange rates, yields, loans, debt payoff, and budgeting."],
+  ["health", "Health, Food & Safety",     "🩺", "HEALTH_RX.SYS",    "Nutrition, barcode food inspector, FDA recalls, emergency & preparedness guides, body metrics, and health logs."],
+  ["civic",  "Civic, Law & Places",       "🏛️", "CIVIC_WIRE.EXE",   "Federal Register, Congress, spending, bank safety watchdog, recalls, and voting info."],
+  ["ref",    "Culture & Reference",       "📚", "ARCHIVE_REF.DIR",  "Resource Atlas, cheat sheets, Wikipedia, dictionary, books, periodic table, citations, factbook, and flashcards."],
+  ["work",   "Writing, Math & Documents", "✍️", "WORKBENCH.EXE",    "Markdown studio, scratchpad notes, calculator, unit & kitchen guides, DIY shop math, checklists, and recipes."],
   ["time",   "Time, Planning & Routines", "⏱️", "CHRONO_99.SYS",    "Focus timer, world clock, daylight, dates, holidays, printables, and calendar ICS."],
-  ["media",  "Audio, Color & Media",      "🎨", "MEDIA_SYNTH.EXE",  "Metronome, ambient sound, color studio, art explorer, paper templates, and image toolbox."],
-  ["util",   "Device, Files & Utilities", "🧰", "SYSTEM_UTIL.CFG",  "Settings, QR codes, passwords, hashes, data viewer, DNS, network, and Optical Transfer."],
-  ["games",  "Games & Decisions",         "🎲", "ARCADE_99.ROM",    "The Arcade — eight curated browser games including bundled offline Mushroom Death Garden."],
+  ["media",  "Audio, Color & Media",      "🎨", "MEDIA_SYNTH.EXE",  "Image-to-PDF composer, image toolbox, metronome, ambient sound, color studio, art explorer, and paper templates."],
+  ["util",   "Device, Files & Utilities", "🧰", "SYSTEM_UTIL.CFG",  "Settings, AES-256 vault, EXIF inspector, QR codes, passwords, hashes, data workbench, DNS, network, and Optical Transfer."],
+  ["games",  "Games & Decisions",         "🎲", "ARCADE_99.ROM",    "The Arcade and Offline Logic Puzzles 99 — Minesweeper, Nonograms, Sudoku, Lights Out, and bundled offline games."],
   ["beta",   "Experimental & Labs",       "🧪", "BETA_LABS.BIN",    "Experimental acoustic and optical device-to-device file transfer protocols with explicit claim boundaries."]
 ];
 
 const TOOL_ICONS = {
+  "today": "🌅", "solar": "☀️",
   "weather": "⛅", "alerts": "⚠️", "radar": "📡", "air": "🌬️", "tides": "🌊", "marine": "⚓",
   "almanac": "🌗", "normals": "🌡️", "weatherhistory": "🗓️", "tropical": "🌀", "discussion": "📋", "spaceweather": "⚡",
   "quakes": "📉", "volcano": "🌋", "wildfire": "🔥", "drought": "🏜️", "flood": "🌊", "elevation": "⛰️", "rivers": "🏞️", "snow": "❄️", "wildlife": "🦅",
   "apod": "🔭", "iss": "🛰️", "asteroids": "☄️", "launches": "🚀", "passes": "📡", "skyevents": "🌌", "nasaimages": "🪐",
-  "parks": "🌲", "flight": "🛫", "airport": "✈️", "transit": "🚇", "overhead": "🛩️", "tripcost": "🚗", "geo": "📍", "nearby": "🧭", "fuellog": "⛽",
-  "currency": "💱", "markets": "📊", "inflation": "🏷️", "treasury": "🏛️", "jobs": "👷", "yields": "📈", "loan": "🏦", "savings": "🪙", "budget": "🧾", "gas": "⛽",
-  "nutrition": "🍎", "recalls": "🚨", "foodrecalls": "🥫", "medicine": "💊", "illness": "🩺", "emergency": "🚑", "body": "⚖️", "healthlog": "📓",
-  "congress": "🏛️", "fedregister": "📜", "voting": "🗳️", "spending": "💰", "zip": "📮", "holidays": "📅", "factbook": "🌐", "worldbank": "🌍",
-  "wiki": "📖", "dictionary": "🔤", "books": "📚", "word": "🧩", "typing": "⌨️", "periodic": "⚛️", "rhymes": "🪶", "cite": "📑", "flashcards": "🗂️",
-  "notes": "📝", "calc": "🧮", "convert": "⇄", "random": "🎲", "checklists": "✅", "recipes": "🍲",
+  "parks": "🌲", "flight": "🛫", "airport": "✈️", "transit": "🚇", "overhead": "🛩️", "tripcost": "🚗", "geo": "📍", "nearby": "🧭", "fuellog": "⛽", "vin": "🚘",
+  "currency": "💱", "markets": "📊", "inflation": "🏷️", "treasury": "🏛️", "jobs": "👷", "yields": "📈", "loan": "🏦", "savings": "🪙", "budget": "🧾", "gas": "⛽", "debt": "💳",
+  "nutrition": "🍎", "foodscan": "🏷️", "recalls": "🚨", "foodrecalls": "🥫", "medicine": "💊", "illness": "🩺", "emergency": "🚑", "fieldguide": "⛺", "body": "⚖️", "healthlog": "📓",
+  "congress": "🏛️", "fedregister": "📜", "voting": "🗳️", "spending": "💰", "consumercheck": "🏦", "zip": "📮", "holidays": "📅", "factbook": "🌐", "worldbank": "🌍",
+  "resources": "🧭", "cheatsheets": "📐", "wiki": "📖", "dictionary": "🔤", "books": "📚", "word": "🧩", "typing": "⌨️", "periodic": "⚛️", "rhymes": "🪶", "cite": "📑", "flashcards": "🗂️",
+  "notes": "📝", "markdown": "📄", "calc": "🧮", "convert": "⇄", "kitchenref": "🍳", "diy": "🔨", "random": "🎲", "checklists": "✅", "recipes": "🍲",
   "focus": "🍅", "worldclock": "🕒", "dates": "📆", "daylight": "☀️", "timers": "⏱️", "ics": "📅", "printables": "🖨️",
-  "metronome": "🎵", "sound": "🌊", "color": "🎨", "art": "🖼️", "paper": "📄", "image": "📷",
-  "settings": "⚙️", "qr": "▣", "password": "🔑", "hash": "#️⃣", "text": "✍️", "dataviewer": "{}", "dns": "🧭", "network": "🌐", "wayback": "🕰️", "optical": "📲",
-  "arcade": "🕹️", "audio": "🔊", "chromalink": "🌈", "optical-beta": "📲", "optical-beta-test-1": "⚡"
+  "metronome": "🎵", "sound": "🌊", "color": "🎨", "art": "🖼️", "paper": "📄", "image": "📷", "pdfkit": "📑",
+  "settings": "⚙️", "vault": "🔐", "exif": "🔍", "qr": "▣", "password": "🔑", "hash": "#️⃣", "text": "✍️", "dataviewer": "{}", "dns": "🧭", "network": "🌐", "wayback": "🕰️", "optical": "📲",
+  "arcade": "🕹️", "puzzles": "🧩", "audio": "🔊", "chromalink": "🌈", "optical-beta": "📲", "optical-beta-test-1": "⚡"
 };
 
 const esc = Suite.esc;
@@ -3461,6 +3840,11 @@ const COLLAPSE_KEY = "suite.hub.collapsed";
 let activeCat = "all";
 let onlyOffline = false;
 let onlyKeyless = false;
+let onlyResource = false;
+
+function isResource(t) {
+  return Array.isArray(t.flags) && t.flags.includes("resource");
+}
 
 function getCollapsed() {
   const v = Suite.store.get(COLLAPSE_KEY, []);
@@ -3478,6 +3862,9 @@ function iconFor(t) {
 
 function badgesHtml(t) {
   const out = [];
+  if (isResource(t)) {
+    out.push('<span class="badge badge-resource">GUIDE</span>');
+  }
   if (t.cat === "beta" || (t.flags && t.flags.includes("beta"))) {
     out.push('<span class="badge badge-warn">BETA</span>');
   }
@@ -3514,8 +3901,8 @@ function cardHtml(t, favSet) {
   </article>`;
 }
 
-function fuzzyTokenMatch(token, nameLc, descLc, idLc, catLc) {
-  if (nameLc.includes(token) || descLc.includes(token) || idLc.includes(token) || catLc.includes(token)) {
+function fuzzyTokenMatch(token, nameLc, descLc, idLc, catLc, kwLc) {
+  if (nameLc.includes(token) || descLc.includes(token) || idLc.includes(token) || catLc.includes(token) || kwLc.includes(token)) {
     return true;
   }
   if (token.length >= 2 && token.length <= 7) {
@@ -3535,8 +3922,14 @@ function matchesQuery(t, rawQuery) {
   const descLc = t.desc.toLowerCase();
   const idLc = t.id.toLowerCase();
   const catLc = (catMeta[t.cat] ? catMeta[t.cat][1] : "").toLowerCase();
+  const kwLc = Array.isArray(t.keywords) ? t.keywords.join(" ").toLowerCase() : "";
   const tokens = q.split(/\s+/).filter(Boolean);
-  return tokens.every((tok) => fuzzyTokenMatch(tok, nameLc, descLc, idLc, catLc));
+  return tokens.every((tok) => fuzzyTokenMatch(tok, nameLc, descLc, idLc, catLc, kwLc));
+}
+
+function summaryMatchesActiveLoc(rec, loc) {
+  if (!rec || !rec.loc || !loc) return true;
+  return Math.abs(rec.loc.lat - loc.lat) < 0.08 && Math.abs(rec.loc.lon - loc.lon) < 0.08;
 }
 
 function renderTicker() {
@@ -3544,19 +3937,35 @@ function renderTicker() {
   if (!track) return;
   const total = TOOLS.length;
   const offlineCount = TOOLS.filter((t) => t.network === "offline").length;
-  const noKeyCount = TOOLS.filter((t) => !t.key).length;
+  const guideCount = TOOLS.filter(isResource).length;
   const favCount = Suite.favorites.all().filter((id) => byId[id]).length;
   const loc = Suite.locations.active();
   const locText = loc ? (loc.label || `${Number(loc.lat).toFixed(2)}, ${Number(loc.lon).toFixed(2)}`) : "UNSET (SET IN SETTINGS)";
   const nowStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  const ver = (BUILD_META && BUILD_META.version) || Suite.version || "1.1.0";
   const items = [
-    ["SYS", `LOCAL SEA v1.0.0 // ${total} SINGLE-FILE TOOLS ONLINE`],
-    ["OFFLINE", `${offlineCount} ZERO-NETWORK UTILITIES READY`],
-    ["KEYLESS", `${noKeyCount} TOOLS REQUIRE NO API KEY`],
-    ["LOC", locText.toUpperCase()],
+    ["SYS", `LOCAL SEA v${ver} // ${total} SINGLE-FILE TOOLS ONLINE`],
+    ["OFFLINE", `${offlineCount} ZERO-NETWORK UTILITIES · ${guideCount} GUIDES`],
+    ["LOC", locText.toUpperCase()]
+  ];
+  const sums = Suite.summary ? Suite.summary.all() : {};
+  const sumText = (rec) => rec && (rec.headline || [rec.value, rec.detail].filter(Boolean).join(" · "));
+  if (sums.weather && summaryMatchesActiveLoc(sums.weather, loc) && sumText(sums.weather)) {
+    items.push(["WX", String(sumText(sums.weather)).toUpperCase()]);
+  }
+  if (sums.alerts && summaryMatchesActiveLoc(sums.alerts, loc) && sumText(sums.alerts)) {
+    items.push(["ALERTS", String(sumText(sums.alerts)).toUpperCase()]);
+  }
+  if (sums.air && summaryMatchesActiveLoc(sums.air, loc) && sumText(sums.air)) {
+    items.push(["AIR", String(sumText(sums.air)).toUpperCase()]);
+  }
+  if (sums.solar && summaryMatchesActiveLoc(sums.solar, loc) && sumText(sums.solar)) {
+    items.push(["SOLAR", String(sumText(sums.solar)).toUpperCase()]);
+  }
+  items.push(
     ["FAVS", `${favCount} PINNED TOOL${favCount === 1 ? "" : "S"}`],
     ["CLK", `LOCAL ${nowStr}`]
-  ];
+  );
   track.replaceChildren();
   items.forEach(([tag, text], idx) => {
     const span = document.createElement("span");
@@ -3580,9 +3989,26 @@ function renderSummary() {
   const total = TOOLS.length;
   const offlineCount = TOOLS.filter((t) => t.network === "offline").length;
   const noKeyCount = TOOLS.filter((t) => !t.key).length;
+  const guideCount = TOOLS.filter(isResource).length;
+  const ver = (BUILD_META && BUILD_META.version) || Suite.version || "1.1.0";
+  const vEl = document.getElementById("hubVersion");
+  if (vEl) vEl.textContent = "v" + ver;
+  const qEl = document.getElementById("q");
+  if (qEl && total) qEl.placeholder = `Search ${total} tools & guides by name, task, or keyword…`;
+  const tagEl = document.getElementById("hubTagline");
+  if (tagEl && total) {
+    tagEl.textContent = `${total} self-contained Seapunk single-file tools and ${guideCount} offline guides for weather, earth, space, civic data, writing, and daily work — running directly in your browser.`;
+  }
+  const foot = document.getElementById("hubFooter");
+  if (foot && total) {
+    foot.innerHTML = `LOCAL SEA (v${esc(ver)}) // ${esc(total)} self-contained Seapunk single-file tools &amp; guides · All preferences, locations &amp; caches remain on your device in <code>suite.*</code> localStorage.`;
+  }
+  const todayLink = document.getElementById("todayLink");
+  if (todayLink) todayLink.hidden = !byId["today"];
   document.getElementById("summary").innerHTML =
     `<span class="hub-stat-pill"><strong>${esc(total)}</strong> TOOLS</span>` +
     `<span class="hub-stat-pill"><strong>${esc(offlineCount)}</strong> 100% OFFLINE</span>` +
+    `<span class="hub-stat-pill"><strong>${esc(guideCount)}</strong> GUIDES</span>` +
     `<span class="hub-stat-pill"><strong>${esc(noKeyCount)}</strong> NO API KEY</span>`;
 }
 
@@ -3646,7 +4072,7 @@ function renderCats() {
 
 function isFilterActive() {
   const rawQ = document.getElementById("q").value;
-  return rawQ.trim() !== "" || activeCat !== "all" || onlyOffline || onlyKeyless;
+  return rawQ.trim() !== "" || activeCat !== "all" || onlyOffline || onlyKeyless || onlyResource;
 }
 
 function renderQuickAccess() {
@@ -3706,6 +4132,7 @@ function applyFilters() {
       let ok = catMatch && matchesQuery(t, rawQ);
       if (ok && onlyOffline && t.network !== "offline") ok = false;
       if (ok && onlyKeyless && t.key) ok = false;
+      if (ok && onlyResource && !isResource(t)) ok = false;
       card.hidden = !ok;
       if (ok) visInSec++;
     });
@@ -3914,24 +4341,80 @@ document.addEventListener("click", (e) => {
       const qEl = document.getElementById("q");
       qEl.scrollIntoView({ behavior: "smooth", block: "center" });
       qEl.focus();
-    } else if (act === "sky") {
-      setActiveCategory("sky");
-      const skySec = document.querySelector('section.cat-sec[data-cat-sec="sky"]');
-      if (skySec) skySec.scrollIntoView({ behavior: "smooth" });
+    } else if (act === "guides") {
+      onlyResource = !onlyResource;
+      const rBtn = document.getElementById("fltResource");
+      if (rBtn) rBtn.setAttribute("aria-pressed", onlyResource ? "true" : "false");
+      applyFilters();
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
   }
+});
+
+function syncHashFromFilters() {
+  const parts = [];
+  if (activeCat !== "all") parts.push("cat=" + encodeURIComponent(activeCat));
+  if (onlyOffline) parts.push("offline");
+  if (onlyKeyless) parts.push("keyless");
+  if (onlyResource) parts.push("resource");
+  const qv = document.getElementById("q").value.trim();
+  if (qv) parts.push("q=" + encodeURIComponent(qv));
+  const next = parts.length ? "#" + parts.join("&") : "";
+  try {
+    if (location.hash !== next) history.replaceState(null, "", next || location.pathname + location.search);
+  } catch (_) {}
+}
+
+function hydrateFiltersFromHash() {
+  const raw = (location.hash || "").replace(/^#/, "");
+  if (!raw) return;
+  let changed = false;
+  for (const seg of raw.split("&")) {
+    const [k, v] = seg.split("=");
+    if (k === "cat" && v && catMeta[decodeURIComponent(v)]) {
+      activeCat = decodeURIComponent(v);
+      changed = true;
+    } else if (k === "offline") {
+      onlyOffline = true;
+      changed = true;
+    } else if (k === "keyless") {
+      onlyKeyless = true;
+      changed = true;
+    } else if (k === "resource" || k === "guides") {
+      onlyResource = true;
+      changed = true;
+    } else if (k === "q" && v) {
+      document.getElementById("q").value = decodeURIComponent(v);
+      changed = true;
+    }
+  }
+  if (changed) {
+    document.getElementById("fltOffline").setAttribute("aria-pressed", String(onlyOffline));
+    document.getElementById("fltKeyless").setAttribute("aria-pressed", String(onlyKeyless));
+    document.getElementById("fltResource").setAttribute("aria-pressed", String(onlyResource));
+    setActiveCategory(activeCat);
+  }
+}
+
+document.getElementById("fltResource").addEventListener("click", (e) => {
+  onlyResource = !onlyResource;
+  e.currentTarget.setAttribute("aria-pressed", onlyResource ? "true" : "false");
+  applyFilters();
+  syncHashFromFilters();
 });
 
 document.getElementById("fltOffline").addEventListener("click", (e) => {
   onlyOffline = !onlyOffline;
   e.currentTarget.setAttribute("aria-pressed", onlyOffline ? "true" : "false");
   applyFilters();
+  syncHashFromFilters();
 });
 
 document.getElementById("fltKeyless").addEventListener("click", (e) => {
   onlyKeyless = !onlyKeyless;
   e.currentTarget.setAttribute("aria-pressed", onlyKeyless ? "true" : "false");
   applyFilters();
+  syncHashFromFilters();
 });
 
 document.getElementById("recClear").addEventListener("click", () => {
@@ -3947,6 +4430,9 @@ window.addEventListener("storage", (e) => {
   if (!e.key || e.key === "suite.location" || e.key === "suite.locations") {
     paintLocationSwitch();
   }
+  if (e.key && e.key.startsWith("suite.summary.")) {
+    renderTicker();
+  }
 });
 
 window.addEventListener("pageshow", () => {
@@ -3955,10 +4441,132 @@ window.addEventListener("pageshow", () => {
   updateCatNavFade();
 });
 
+/* ---- Command Palette (Ctrl+K / Cmd+K) ---- */
+const cmdBackdrop = document.getElementById("cmdBackdrop");
+const cmdInput = document.getElementById("cmdInput");
+const cmdList = document.getElementById("cmdList");
+const cmdCount = document.getElementById("cmdCount");
+let cmdResults = [];
+let cmdIdx = 0;
+
+const CMD_ACTIONS = [
+  { kind: "act", icon: "📖", title: "Filter: Guides & Resources", desc: "Show all curated offline guides and reference hubs", run: () => {
+    onlyResource = true; document.getElementById("fltResource").setAttribute("aria-pressed", "true"); applyFilters(); syncHashFromFilters();
+  }},
+  { kind: "act", icon: "⚡", title: "Toggle Calm / High-Contrast Mode", desc: "Freeze Seapunk FX and switch to matte high-contrast panels", run: () => Suite.calm.toggle() },
+  { kind: "act", icon: "◐", title: "Toggle Abyssal Dark / Sunlit Reef Light", desc: "Switch Local Sea palette", run: () => Suite.theme.toggle() },
+  { kind: "act", icon: "⚙️", title: "Open Local Sea Settings", desc: "Locations, API keys, encrypted backup & storage health", href: "settings.html" }
+];
+
+function renderCmdList() {
+  const qv = cmdInput.value.trim();
+  const qLc = qv.toLowerCase();
+  const toolHits = TOOLS.filter((t) => matchesQuery(t, qv)).slice(0, 14).map((t) => ({
+    kind: "tool",
+    icon: iconFor(t),
+    title: t.name,
+    desc: t.desc,
+    badge: isResource(t) ? "GUIDE" : (t.network === "offline" ? "OFFLINE" : "LIVE"),
+    href: t.file
+  }));
+  const actHits = CMD_ACTIONS.filter((a) => !qLc || a.title.toLowerCase().includes(qLc) || a.desc.toLowerCase().includes(qLc));
+  cmdResults = toolHits.concat(actHits);
+  if (cmdIdx >= cmdResults.length) cmdIdx = 0;
+  cmdList.replaceChildren();
+  cmdCount.textContent = `${cmdResults.length} match${cmdResults.length === 1 ? "" : "es"}`;
+  if (!cmdResults.length) {
+    const empty = document.createElement("div");
+    empty.className = "cmd-item";
+    empty.textContent = "No matching tools or actions.";
+    cmdList.append(empty);
+    return;
+  }
+  cmdResults.forEach((item, i) => {
+    const el = document.createElement(item.href ? "a" : "button");
+    el.className = "cmd-item" + (i === cmdIdx ? " active" : "");
+    el.setAttribute("role", "option");
+    el.setAttribute("aria-selected", String(i === cmdIdx));
+    if (item.href) el.href = item.href;
+    else el.type = "button";
+    const main = document.createElement("span");
+    main.className = "cmd-item-main";
+    const t = document.createElement("span");
+    t.className = "cmd-item-title";
+    t.textContent = item.icon + " " + item.title;
+    const d = document.createElement("span");
+    d.className = "cmd-item-desc";
+    d.textContent = item.desc;
+    main.append(t, d);
+    el.append(main);
+    if (item.badge) {
+      const b = document.createElement("span");
+      b.className = "badge " + (item.badge === "GUIDE" ? "badge-resource" : item.badge === "OFFLINE" ? "badge-accent" : "badge-ok");
+      b.textContent = item.badge;
+      el.append(b);
+    }
+    el.addEventListener("mouseenter", () => {
+      cmdIdx = i;
+      cmdList.querySelectorAll(".cmd-item").forEach((n, j) => {
+        n.classList.toggle("active", j === cmdIdx);
+        n.setAttribute("aria-selected", String(j === cmdIdx));
+      });
+    });
+    el.addEventListener("click", () => {
+      if (item.run) { closeCmd(); item.run(); }
+    });
+    cmdList.append(el);
+  });
+}
+
+function openCmd() {
+  cmdBackdrop.hidden = false;
+  cmdInput.value = "";
+  cmdIdx = 0;
+  renderCmdList();
+  cmdInput.focus();
+}
+function closeCmd() {
+  cmdBackdrop.hidden = true;
+}
+
+document.getElementById("cmdBtn").addEventListener("click", openCmd);
+document.getElementById("cmdCloseBtn").addEventListener("click", closeCmd);
+cmdBackdrop.addEventListener("click", (e) => { if (e.target === cmdBackdrop) closeCmd(); });
+cmdInput.addEventListener("input", () => { cmdIdx = 0; renderCmdList(); });
+cmdInput.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowDown") {
+    e.preventDefault();
+    if (cmdResults.length) { cmdIdx = (cmdIdx + 1) % cmdResults.length; renderCmdList(); }
+  } else if (e.key === "ArrowUp") {
+    e.preventDefault();
+    if (cmdResults.length) { cmdIdx = (cmdIdx - 1 + cmdResults.length) % cmdResults.length; renderCmdList(); }
+  } else if (e.key === "Enter") {
+    const hit = cmdResults[cmdIdx];
+    if (hit) {
+      e.preventDefault();
+      if (hit.href) location.href = hit.href;
+      else if (hit.run) { closeCmd(); hit.run(); }
+    }
+  } else if (e.key === "Escape") {
+    e.preventDefault();
+    closeCmd();
+  }
+});
+
 const q = document.getElementById("q");
-q.addEventListener("input", applyFilters);
+q.addEventListener("input", () => { applyFilters(); syncHashFromFilters(); });
 
 document.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+    e.preventDefault();
+    if (cmdBackdrop.hidden) openCmd(); else closeCmd();
+    return;
+  }
+  if (!cmdBackdrop.hidden && e.key === "Escape") {
+    e.preventDefault();
+    closeCmd();
+    return;
+  }
   if (e.key === "/" && document.activeElement !== q && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) {
     e.preventDefault();
     q.focus();
@@ -3966,8 +4574,36 @@ document.addEventListener("keydown", (e) => {
     q.value = "";
     q.blur();
     applyFilters();
+    syncHashFromFilters();
   }
 });
+
+hydrateFiltersFromHash();
+
+/* ---- Hosted-only PWA status banner (strictly absent on file://) ---- */
+if (Suite.pwa && Suite.pwa.isHosted()) {
+  const pwaBar = document.getElementById("pwaBar");
+  const pwaStatus = document.getElementById("pwaStatus");
+  const pwaInstallBtn = document.getElementById("pwaInstallBtn");
+  const pwaReloadBtn = document.getElementById("pwaReloadBtn");
+  const paintPwa = (st) => {
+    if (!st.controlled && !st.canInstall && !st.updateAvailable) { pwaBar.hidden = true; return; }
+    pwaBar.hidden = false;
+    pwaInstallBtn.hidden = !st.canInstall;
+    pwaReloadBtn.hidden = !st.updateAvailable;
+    if (st.updateAvailable) {
+      pwaStatus.textContent = "UPDATE READY // A newer Local Sea build is cached — reload to switch.";
+    } else if (st.controlled) {
+      pwaStatus.textContent = `OFFLINE COPY READY // Local Sea v${BUILD_META.version || "1.1.0"} is precached for offline launch.`;
+    } else {
+      pwaStatus.textContent = "INSTALLABLE PWA // Add Local Sea to your home screen or desktop for offline access.";
+    }
+  };
+  Suite.pwa.onChange(paintPwa);
+  paintPwa(Suite.pwa.state());
+  pwaInstallBtn.addEventListener("click", () => Suite.pwa.promptInstall());
+  pwaReloadBtn.addEventListener("click", () => location.reload());
+}
 
 try {
   if ((location.protocol === "http:" || location.protocol === "https:") &&

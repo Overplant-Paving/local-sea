@@ -1,0 +1,53 @@
+ok   Hub: renders 122 tools, 8 guides, and #todayLink visible
+ok   Hub: live Suite.summary item appears in marquee ticker
+ok   Hub Option C: Guides & Resources filter shows 8 curated guides with GUIDE badge
+ok   Hub: Ctrl+K Command Palette opens & matches manifest keyword 'bleach' -> Field Guide
+ok   Hub: zero pageerrors & CSP violations
+ok   Hub: mobile 390px zero horizontal overflow
+ok   Settings: Global Display Prefs persist units & timeFormat
+ok   Settings: Encrypted export uses local-sea.backup.encrypted.v1 AES-GCM format
+ok   Settings: Encrypted backup dry-run preview decrypts & summarizes keys
+ok   Settings: Encrypted restore recovers suite.notes verbatim
+ok   Settings: Undo last restore rolls back suite.notes cleanly
+ok   Settings: zero pageerrors
+ok   today.html: renders Denver weather (64°F), AQI (28), offline sun/moon
+ok   resources.html: renders built-in Local Sea guides shelf & filters curated portals
+ok   fieldguide.html: water disinfection calculator & 8 inline SVG knot diagrams render
+ok   cheatsheets.html: chmod calculator & Unicode/dev reference render cleanly
+ok   kitchenref.html: USDA safe temperatures (165°F) & substitutions render
+ok   pdfkit.html: generates real binary PDF 1.4 (%PDF-1.4 ... %%EOF) offline
+ok   vault.html: PBKDF2-600k + AES-256-GCM text encrypt -> decrypt round-trip matches
+ok   exif.html: synthetic GPS sample detected with GPS warning & camera metadata
+ok   exif.html: Strip & Download outputs clean JPEG without Exif segment
+ok   debt.html: compares Avalanche vs Snowball with SVG payoff curve
+ok   diy.html: paint, flooring, fraction, concrete, and Ohm's law tabs render
+ok   markdown.html: renders GFM live preview & blocks raw <script> XSS
+ok   puzzles.html: Minesweeper/Lights Out/Nonograms/Sudoku render interactively
+ok   vin.html: ISO 3779 check-digit valid + decodes vPIC specs, recalls & 5-Star rating
+ok   foodscan.html: GTIN check-digit + OFF API v2 Nutri-Score A, NOVA 3, allergens & Nutrition Facts
+ok   solar.html: full offline clear-sky physics, hourly SVG chart & 12-month table work without network
+ok   consumercheck.html: FDIC BankFind lookup formats $192.00B assets & CFPB official link-out
+ok   consumercheck.html: offline FDIC deposit coverage calculator computes insured total
+ok   dataviewer.html: Dedupe (3->2 rows) & Group-By Sum aggregator work
+ok   text.html: Regex Lab highlights ISO date match & extracts capture groups
+ok   airport.html: fetches live NWS METAR for U.S. KSFO (VFR) & keeps link-out for EGLL
+ok   emergency.html: Pet toxin filter narrows to Xylitol & Wallet preview renders
+ok   image.html: Rotate 90° swaps 300×200->200×300 & 1:1 crop produces 200×200
+ok   Mobile 390px + Seapunk default (today.html)
+ok   Mobile 390px + Seapunk default (resources.html)
+ok   Mobile 390px + Seapunk default (fieldguide.html)
+ok   Mobile 390px + Seapunk default (cheatsheets.html)
+ok   Mobile 390px + Seapunk default (kitchenref.html)
+ok   Mobile 390px + Seapunk default (pdfkit.html)
+ok   Mobile 390px + Seapunk default (vault.html)
+ok   Mobile 390px + Seapunk default (exif.html)
+ok   Mobile 390px + Seapunk default (debt.html)
+ok   Mobile 390px + Seapunk default (diy.html)
+ok   Mobile 390px + Seapunk default (markdown.html)
+ok   Mobile 390px + Seapunk default (puzzles.html)
+ok   Mobile 390px + Seapunk default (vin.html)
+ok   Mobile 390px + Seapunk default (foodscan.html)
+ok   Mobile 390px + Seapunk default (solar.html)
+ok   Mobile 390px + Seapunk default (consumercheck.html)
+
+v1.1-wave1: 51 passed, 0 failed

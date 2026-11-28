@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preparedness Field Guide · Local Sea</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  .app-bar { background: var(--bar-health) 0 0 / 100% 4px no-repeat, var(--chrome-bg); padding-top: calc(var(--space-3) + 4px); }
+  :root[data-calm="on"] .app-bar { background: var(--chrome-bg); padding-top: var(--space-3); }
+
+  .fg-toolbar { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-bottom: var(--space-4); }
+  .fg-toolbar input[type="search"] {
+    flex: 1 1 220px; background: var(--well-bg); color: var(--ink);
+    border: 2px inset var(--bevel-mid); border-radius: var(--radius-sm);
+    padding: 0.48rem 0.75rem; font-family: var(--font-mono); font-size: var(--text-sm);
+  }
+  .jump-bar { display: flex; flex-wrap: wrap; gap: 0.38rem; margin-bottom: var(--space-4); }
+  .jump-bar a {
+    padding: 0.32rem 0.72rem; background: var(--surface-2); border: 2px outset var(--bevel-mid);
+    border-radius: var(--radius-sm); color: var(--accent); text-decoration: none;
+    font-family: var(--font-mono); font-size: var(--text-xs); font-weight: 700;
+  }
+  .jump-bar a:hover { border-color: var(--accent); background: var(--surface-3); }
+
+  section.fg-sec {
+    background: var(--card); border: 3px outset var(--bevel-mid); border-top: 4px solid var(--accent);
+    border-radius: var(--radius-md); padding: var(--space-4); box-shadow: var(--shadow);
+    margin-bottom: var(--space-4); scroll-margin-top: 1rem;
+  }
+  section.fg-sec > h2 { font-family: var(--font-display); font-size: 1.2rem; margin: 0 0 0.65rem; color: var(--ink); }
+  .calc-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.65rem; margin-bottom: 0.75rem; }
+  .calc-row label { display: flex; flex-direction: column; gap: 0.25rem; font-family: var(--font-mono); font-size: var(--text-xs); color: var(--muted); }
+  .calc-row input, .calc-row select {
+    background: var(--well-bg); color: var(--ink); border: 2px inset var(--bevel-mid);
+    border-radius: var(--radius-sm); padding: 0.45rem 0.6rem; font-family: var(--font-mono); font-size: var(--text-sm);
+  }
+  .dose-out {
+    padding: 0.8rem 1rem; background: var(--well-bg); border: 2px solid var(--ok);
+    border-radius: var(--radius-sm); font-family: var(--font-mono); font-size: var(--text-sm);
+  }
+  .dose-out strong { color: var(--ok); font-size: 1.1rem; }
+
+  .knot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 0.85rem; }
+  .knot-card {
+    background: var(--surface-2); border: 2px outset var(--bevel-mid); border-radius: var(--radius-sm);
+    padding: 0.8rem; display: flex; flex-direction: column; gap: 0.4rem;
+  }
+  .knot-card svg {
+    width: 100%; height: 92px; background: var(--well-bg); border: 1px solid var(--bevel-mid);
+    border-radius: var(--radius-xs); display: block;
+  }
+  .knot-card h3 { font-family: var(--font-display); font-size: 0.98rem; margin: 0; color: var(--accent); }
+  .knot-card p { font-size: var(--text-xs); color: var(--ink-2); margin: 0; line-height: 1.45; }
+
+  .hazard-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 0.75rem; }
+  .hz-card { background: var(--surface-2); border: 1px solid var(--bevel-mid); border-left: 4px solid var(--warn); border-radius: var(--radius-sm); padding: 0.8rem; }
+  .hz-card h3 { font-family: var(--font-display); font-size: 0.96rem; margin: 0 0 0.35rem; color: var(--ink); }
+  .hz-card ul { margin: 0 0 0 1.15rem; padding: 0; font-size: var(--text-xs); color: var(--ink-2); line-height: 1.48; }
+
+  .shutoff-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.7rem; }
+  .shutoff-grid label { display: flex; flex-direction: column; gap: 0.25rem; font-family: var(--font-mono); font-size: var(--text-xs); color: var(--muted); }
+  .shutoff-grid input, .shutoff-grid textarea {
+    background: var(--well-bg); color: var(--ink); border: 2px inset var(--bevel-mid);
+    border-radius: var(--radius-sm); padding: 0.45rem 0.65rem; font-size: var(--text-sm);
+  }
+  .shutoff-grid textarea { min-height: 3.4rem; resize: vertical; }
+
+  :root[data-calm="on"] section.fg-sec,
+  :root[data-calm="on"] .knot-card,
+  :root[data-calm="on"] .jump-bar a { border: 1px solid var(--border); box-shadow: none; }
+
+  @media print {
+    .app-bar, .fg-toolbar, .jump-bar, .no-print, footer { display: none !important; }
+    section.fg-sec { border: 1px solid #000 !important; background: #fff !important; color: #000 !important; box-shadow: none !important; page-break-inside: avoid; }
+    .knot-card, .hz-card, .dose-out { background: #fff !important; color: #000 !important; border: 1px solid #000 !important; }
+  }
+</style>
+</head>
+<body>
+<div class="tool-shell tool-shell--wide wrap">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← Local Sea</a>
+      <div class="app-bar-title">
+        <h1>Preparedness Field Guide</h1>
+      </div>
+      <div class="app-bar-actions">
+        <a class="btn btn-sm" href="emergency.html">🚑 First Aid &amp; CPR</a>
+        <button type="button" class="theme-btn icon-btn" id="themeBtn" title="Toggle Abyssal dark / Sunlit Reef light theme" aria-label="Toggle Abyssal dark / Sunlit Reef light theme">◐</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag">100% offline resilience reference: water purification calculator, outage food safety, hazard shelter matrix, 8 essential knot diagrams, NOAA/FRS/GMRS radio channels, and printable utility shutoff card.</p>
+      <span class="badge badge-resource">GUIDE · 100% OFFLINE</span>
+    </div>
+  </header>
+
+  <div class="fg-toolbar">
+    <input type="search" id="fgSearch" placeholder="Filter guide (e.g. bleach, NOAA, GMRS, freezer, bowline, tornado, boiling)…" aria-label="Filter preparedness guide" autocomplete="off">
+    <button type="button" class="btn btn-sm" id="printGuideBtn">🖨 Print guide</button>
+    <span id="fgMatchCount" style="font-family:var(--font-mono);font-size:var(--text-xs);color:var(--muted)" aria-live="polite"></span>
+  </div>
+
+  <nav class="jump-bar" aria-label="Field guide sections">
+    <a href="#water">💧 Water Purification</a>
+    <a href="#outage">🧊 Outage Food Safety</a>
+    <a href="#shelter">🌪️ Hazard Shelter</a>
+    <a href="#knots">🪢 Essential Knots</a>
+    <a href="#radio">📻 Radio Frequencies</a>
+    <a href="#shutoff">🔧 Household Shutoffs</a>
+  </nav>
+
+  <!-- 1. Water purification -->
+  <section class="fg-sec" id="water">
+    <h2>💧 Emergency Water Purification Calculator</h2>
+    <p style="font-size:var(--text-sm);color:var(--ink-2);margin:0 0 0.75rem">EPA &amp; CDC emergency disinfection dosing using plain, unscented liquid chlorine bleach (sodium hypochlorite — no splashless, color-safe, or added cleaners). Filter cloudy water through clean cloth first.</p>
+    <div class="calc-row">
+      <label>Volume
+        <input type="number" id="wVol" min="0.25" max="1000" step="0.25" value="1">
+      </label>
+      <label>Unit
+        <select id="wUnit">
+          <option value="gal">U.S. Gallons</option>
+          <option value="qt">U.S. Quarts</option>
+          <option value="l">Liters</option>
+        </select>
+      </label>
+      <label>Bleach Strength (% NaOCl)
+        <select id="wPct">
+          <option value="6">5% – 6% (standard)</option>
+          <option value="8.25" selected>7.5% – 8.25% (concentrated)</option>
+        </select>
+      </label>
+      <label>Water Clarity
+        <select id="wClear">
+          <option value="1">Clear</option>
+          <option value="2">Cloudy / Very Cold (2× dose)</option>
+        </select>
+      </label>
+      <label>Your Elevation (ft)
+        <input type="number" id="wElev" min="0" max="20000" step="500" value="500">
+      </label>
+    </div>
+    <div class="dose-out" id="wOut" aria-live="polite"></div>
+  </section>
+
+  <!-- 2. Outage food safety -->
+  <section class="fg-sec" id="outage">
+    <h2>🧊 Power Outage Food Safety Timelines (USDA / FDA)</h2>
+    <div class="callout callout-warn" style="margin-bottom:0.8rem">
+      <strong>Key Windows (doors kept closed):</strong> Refrigerator holds safe cold (&le;40°F / 4°C) for <strong>~4 hours</strong> · Half-full freezer holds for <strong>~24 hours</strong> · Full freezer holds for <strong>~48 hours</strong>.
+    </div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Food Category</th><th>Above 40°F &gt; 2 hrs</th><th>Refreeze if Thawed?</th></tr></thead>
+        <tbody>
+          <tr><td>Meat, poultry, fish, seafood, eggs, deli meats</td><td><strong>Discard</strong></td><td>Safe only if ice crystals remain or &le;40°F</td></tr>
+          <tr><td>Milk, cream, yogurt, soft cheeses (brie, cottage, shredded)</td><td><strong>Discard</strong></td><td>Safe if &le;40°F (texture may change)</td></tr>
+          <tr><td>Hard cheeses (cheddar, Swiss, Parmesan), butter, margarine</td><td>Safe</td><td>Safe</td></tr>
+          <tr><td>Cut fruits/vegetables, cooked pasta/rice, salads, opened mayo</td><td><strong>Discard</strong></td><td>Discard if &gt;40°F for &gt;2 hrs</td></tr>
+          <tr><td>Whole uncut raw fruits &amp; vegetables, breads, peanut butter, vinegar/mustard</td><td>Safe</td><td>Safe</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 3. Hazard shelter matrix -->
+  <section class="fg-sec" id="shelter">
+    <h2>🌪️ Severe Hazard Shelter Matrix</h2>
+    <div class="hazard-grid">
+      <div class="hz-card">
+        <h3>🌪️ Tornado Warning</h3>
+        <ul>
+          <li>Lowest floor, interior small room (bathroom, closet, under stairs), away from windows.</li>
+          <li>Put as many walls as possible between you and outside; wear sturdy shoes &amp; helmet if available.</li>
+          <li>Never shelter under highway overpasses; abandon mobile homes for sturdy shelter early.</li>
+        </ul>
+      </div>
+      <div class="hz-card">
+        <h3>🌊 Flash Flood</h3>
+        <ul>
+          <li><strong>Turn Around, Don't Drown:</strong> 6 inches of moving water knocks down an adult; 12 inches sweeps most cars.</li>
+          <li>Move to higher ground immediately; avoid basements/rooms with submerged outlets.</li>
+          <li>Do not climb into a closed attic without a way onto the roof.</li>
+        </ul>
+      </div>
+      <div class="hz-card">
+        <h3>🔥 Wildfire &amp; Heavy Smoke</h3>
+        <ul>
+          <li>Evacuate immediately when ordered — leave early if smoke/traffic threaten your only exit route.</li>
+          <li>Indoors: close windows, run HVAC on recirculate with MERV-13 filter or DIY Corsi-Rosenthal box, wear N95 outside.</li>
+          <li>Keep shoes, headlamp, N95s, and copies of ID/insurance in your go-bag.</li>
+        </ul>
+      </div>
+      <div class="hz-card">
+        <h3>📉 Earthquake</h3>
+        <ul>
+          <li><strong>Drop, Cover, and Hold On</strong> under a sturdy table or against an interior wall — do NOT run outside during shaking.</li>
+          <li>Stay away from glass, bookshelves, chimneys, and exterior facades.</li>
+          <li>Near coast? Long or strong shaking = tsunami warning: move inland/uphill immediately once shaking stops.</li>
+        </ul>
+      </div>
+      <div class="hz-card">
+        <h3>❄️ Winter Blackout &amp; Extreme Cold</h3>
+        <ul>
+          <li>Close off unused rooms, seal drafts with towels, pitch a tent indoors to trap body heat.</li>
+          <li><strong>CO Danger:</strong> NEVER run generators, grills, camp stoves, or car engines indoors or in attached garages.</li>
+          <li>Open cabinet doors under sinks on exterior walls and let faucets drip slightly to protect pipes.</li>
+        </ul>
+      </div>
+      <div class="hz-card">
+        <h3>🌡️ Extreme Heat &amp; Outage</h3>
+        <ul>
+          <li>Move to lowest shady floor; wet cloth on neck/wrists/armpits accelerates evaporative cooling.</li>
+          <li>Drink water + electrolytes steadily; check elderly neighbors and pets frequently.</li>
+          <li>Confusion, hot dry skin, or fainting = medical emergency (heat stroke): call 911 and cool aggressively.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Essential knots with inline SVGs -->
+  <section class="fg-sec" id="knots">
+    <h2>🪢 8 Essential Knots (Vector Diagrams)</h2>
+    <div class="knot-grid" id="knotGrid"></div>
+  </section>
+
+  <!-- 5. Radio frequencies -->
+  <section class="fg-sec" id="radio">
+    <h2>📻 Emergency Radio &amp; License-Free Frequencies (U.S.)</h2>
+    <div class="grid-2">
+      <div>
+        <h3 style="font-family:var(--font-mono);font-size:0.8rem;color:var(--accent);margin:0 0 0.45rem">NOAA Weather Radio (VHF All-Hazards)</h3>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>Channel</th><th>Frequency</th><th>Notes</th></tr></thead>
+            <tbody>
+              <tr><td>WX1</td><td><code>162.400 MHz</code></td><td>Continuous NWS forecast &amp; SAME alerts</td></tr>
+              <tr><td>WX2</td><td><code>162.425 MHz</code></td><td>Alternate regional transmitter</td></tr>
+              <tr><td>WX3</td><td><code>162.450 MHz</code></td><td>Alternate regional transmitter</td></tr>
+              <tr><td>WX4</td><td><code>162.475 MHz</code></td><td>Alternate regional transmitter</td></tr>
+              <tr><td>WX5</td><td><code>162.500 MHz</code></td><td>Alternate regional transmitter</td></tr>
+              <tr><td>WX6</td><td><code>162.525 MHz</code></td><td>Alternate regional transmitter</td></tr>
+              <tr><td>WX7</td><td><code>162.550 MHz</code></td><td>Primary in many metro areas</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <h3 style="font-family:var(--font-mono);font-size:0.8rem;color:var(--accent);margin:0 0 0.45rem">Calling, Marine, CB &amp; FRS/GMRS Reference</h3>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>Service</th><th>Channel / Freq</th><th>Purpose</th></tr></thead>
+            <tbody>
+              <tr><td>Marine VHF</td><td>Ch 16 (<code>156.800 MHz</code>)</td><td>International distress, safety &amp; calling</td></tr>
+              <tr><td>CB Radio</td><td>Ch 9 (<code>27.065 MHz</code>)</td><td>Emergency &amp; traveler assistance (Ch 19 highway)</td></tr>
+              <tr><td>FRS / GMRS</td><td>Ch 1–7 (<code>462.5625–462.7125</code>)</td><td>Shared 2W FRS / 5W GMRS (Ch 1 &amp; 20 common hail)</td></tr>
+              <tr><td>FRS / GMRS</td><td>Ch 8–14 (<code>467.5625–467.7125</code>)</td><td>0.5W low-power handhelds only</td></tr>
+              <tr><td>FRS / GMRS</td><td>Ch 15–22 (<code>462.5500–462.7250</code>)</td><td>2W FRS / up to 50W licensed GMRS</td></tr>
+              <tr><td>MURS</td><td><code>151.820–154.600 MHz</code></td><td>5 VHF license-free channels (2W max)</td></tr>
+              <tr><td>Amateur (Ham)</td><td><code>146.520 / 446.000 MHz</code></td><td>2m / 70cm national simplex calling (license req. except life-safety)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Household shutoffs & 72-hr notes -->
+  <section class="fg-sec" id="shutoff">
+    <h2>🔧 Household Utility Shutoffs &amp; Rally Plan (Saved Locally)</h2>
+    <p style="font-size:var(--text-sm);color:var(--ink-2);margin:0 0 0.75rem">Record where your shutoffs and gear live so any household member can act calmly in the dark. Saved in <code>suite.fieldguide.kit</code>.</p>
+    <div class="shutoff-grid">
+      <label>Main Water Valve Location<input type="text" id="k_water" placeholder="Basement front wall / street curb key"></label>
+      <label>Gas Shutoff &amp; Wrench Location<input type="text" id="k_gas" placeholder="East exterior meter · wrench hung on pipe"></label>
+      <label>Electrical Breaker Panel<input type="text" id="k_elec" placeholder="Garage north wall · main 200A top switch"></label>
+      <label>Neighborhood &amp; Out-of-Area Rally Points<input type="text" id="k_rally" placeholder="Corner park bench / Aunt Maria (out-of-state)"></label>
+      <label>72-Hr Water &amp; Power Kit Notes<textarea id="k_kit" placeholder="1 gal/person/day × 3 days · headlamp batteries · battery bank charged…"></textarea></label>
+      <label>Local Emergency Radio Stations (AM/FM/WX)<textarea id="k_radio" placeholder="WX7 162.550 MHz · Local AM news 880 kHz…"></textarea></label>
+    </div>
+    <div class="toolbar no-print" style="margin-top:0.8rem">
+      <button type="button" class="btn btn-primary btn-sm" id="saveKitBtn">Save locally</button>
+      <button type="button" class="btn btn-sm" id="copyKitBtn">Copy summary</button>
+      <span id="kitMsg" style="font-family:var(--font-mono);font-size:var(--text-xs);color:var(--ok)" aria-live="polite"></span>
+    </div>
+  </section>
+
+  <footer>100% offline preparedness guide · Dosing follows EPA/CDC emergency disinfection tables; food timelines follow USDA FSIS guidance. Pair with <a href="emergency.html">Emergency Quick-Reference</a>.</footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+Suite.theme.init();
+
+/* ---- Water Purification Calculator ---- */
+const wOut = Suite.liveRegion(document.getElementById("wOut"));
+function calcWater() {
+  const vol = Math.max(0.1, parseFloat(document.getElementById("wVol").value) || 1);
+  const unit = document.getElementById("wUnit").value;
+  const pct = document.getElementById("wPct").value;
+  const mult = Number(document.getElementById("wClear").value) || 1;
+  const elev = Math.max(0, parseFloat(document.getElementById("wElev").value) || 0);
+  const gallons = unit === "gal" ? vol : unit === "qt" ? vol / 4 : vol / 3.78541;
+  // EPA standard: 6% = 8 drops/gal (0.5 mL), 8.25% = 6 drops/gal (0.375 mL)
+  const dropsPerGal = pct === "6" ? 8 : 6;
+  const drops = Math.ceil(gallons * dropsPerGal * mult);
+  const ml = (drops * 0.05).toFixed(2);
+  const tsp = (drops / 96).toFixed(2);
+  const boilMin = elev >= 6500 ? 3 : 1;
+  wOut.replaceChildren();
+  const s1 = document.createElement("div");
+  const b = document.createElement("strong");
+  b.textContent = `Add ${drops} drop${drops === 1 ? "" : "s"} (~${ml} mL / ${tsp} tsp) of ${pct}% unscented bleach`;
+  s1.append(b);
+  const s2 = document.createElement("div");
+  s2.style.marginTop = "0.3rem";
+  s2.textContent = `Stir well and let stand 30 minutes (water should have a slight chlorine odor; if not, repeat dose and wait 15 min). Boiling alternative at ${elev.toLocaleString()} ft: rolling boil for ${boilMin} full minute${boilMin > 1 ? "s" : ""}.`;
+  wOut.append(s1, s2);
+}
+["wVol", "wUnit", "wPct", "wClear", "wElev"].forEach(id => {
+  document.getElementById(id).addEventListener("input", calcWater);
+  document.getElementById(id).addEventListener("change", calcWater);
+});
+calcWater();
+
+/* ---- 8 Essential Knots (Clean Inline Vector Diagrams) ---- */
+const KNOTS = [
+  { name: "Bowline", use: "Strong, non-slipping end loop that stays easy to untie after heavy load.",
+    steps: "Form a small loop (rabbit hole) with working end on top → pass end UP through hole → AROUND behind standing line → DOWN back into hole → tighten.",
+    svg: '<path d="M18 74 L18 32 C18 14 54 14 54 36 C54 56 28 56 28 40 C28 24 84 18 118 28 C154 38 154 70 112 72 C76 74 52 60 44 46" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/><circle cx="38" cy="36" r="5" fill="var(--warn)"/>' },
+  { name: "Clove Hitch", use: "Quick temporary hitch to secure a rope to a post, tree, or spar.",
+    steps: "Wrap rope once around post → cross over standing line to form an X → wrap around post a second time → tuck working end under the diagonal cross.",
+    svg: '<rect x="70" y="10" width="40" height="72" rx="6" fill="none" stroke="var(--muted)" stroke-width="2"/><path d="M22 30 L118 30 M118 30 C130 30 130 50 112 52 L66 56 M66 56 C52 58 54 70 72 70 L158 70" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/><path d="M64 38 L116 62" stroke="var(--ok)" stroke-width="4" stroke-linecap="round"/>' },
+  { name: "Taut-Line Hitch", use: "Adjustable friction loop for tent guylines, tarps, and cargo tie-downs.",
+    steps: "Wrap working end around anchor → make 2 wraps INSIDE loop around standing line → make 1 wrap OUTSIDE toward anchor → snug tight; slides to adjust tension.",
+    svg: '<line x1="18" y1="46" x2="150" y2="46" stroke="var(--muted)" stroke-width="3"/><path d="M148 46 C170 46 170 74 134 74 L98 74 C86 74 84 26 76 26 C68 26 66 66 58 66 C50 66 48 26 40 26 L36 68" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/>' },
+  { name: "Figure-Eight Loop", use: "Ultra-secure rescue/climbing loop that resists slipping in slick synthetic rope.",
+    steps: "Double the rope into a bight → twist loop once past standing side → bring bight around back and down through the eye → dress flat and tighten.",
+    svg: '<path d="M20 50 C44 16 84 16 96 46 C108 76 148 76 160 46 C148 18 110 22 96 46 C82 70 44 74 20 42" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/>' },
+  { name: "Square (Reef) Knot", use: "Binding packages, bandages, or tying two ends of the SAME rope around an object (never critical loads).",
+    steps: "Right over left and tuck under → then left over right and tuck under → both loops should lie flat and symmetrical (not a granny knot).",
+    svg: '<path d="M20 34 L72 34 C94 34 94 58 72 58 L20 58" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/><path d="M160 34 L108 34 C86 34 86 58 108 58 L160 58" fill="none" stroke="var(--ok)" stroke-width="4" stroke-linecap="round"/>' },
+  { name: "Sheet Bend", use: "Joining two ropes of UNEQUAL diameter or tying a rope to a tarp grommet.",
+    steps: "Make a U-bight in the thicker rope → pass thinner rope UP through bight → wrap AROUND behind both legs → tuck under itself (not inside the bight).",
+    svg: '<path d="M20 30 L82 30 C104 30 104 64 82 64 L20 64" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="round"/><path d="M160 46 L94 46 C76 46 72 20 90 20 C108 20 112 72 86 72 L64 46" fill="none" stroke="var(--warn)" stroke-width="3.5" stroke-linecap="round"/>' },
+  { name: "Trucker's Hitch", use: "High-leverage 2:1 / 3:1 pulley system for cinching roof cargo or ridgelines.",
+    steps: "Tie an inline slip-loop partway down standing line → pass working end around anchor → thread back through loop → pull down hard to tension → lock with two half hitches.",
+    svg: '<line x1="18" y1="26" x2="154" y2="26" stroke="var(--accent)" stroke-width="4"/><circle cx="76" cy="46" r="14" fill="none" stroke="var(--ok)" stroke-width="3.5"/><path d="M154 26 C168 26 168 68 150 68 L76 60 L24 72" fill="none" stroke="var(--warn)" stroke-width="3.5" stroke-linecap="round"/>' },
+  { name: "Alpine Butterfly", use: "Reliable mid-line loop that takes load in any direction without jamming.",
+    steps: "Wrap rope 3 times around your hand → pull middle wrap over left wrap → pass it under both remaining wraps and up through the center → pull sides to set.",
+    svg: '<path d="M16 64 L64 64 C78 64 78 18 90 18 C102 18 102 64 116 64 L164 64" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/><ellipse cx="90" cy="54" rx="22" ry="12" fill="none" stroke="var(--ok)" stroke-width="3"/>' }
+];
+const knotGrid = document.getElementById("knotGrid");
+for (const k of KNOTS) {
+  const card = document.createElement("div"); card.className = "knot-card";
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 180 90");
+  svg.setAttribute("aria-hidden", "true");
+  svg.innerHTML = k.svg;
+  const h = document.createElement("h3"); h.textContent = k.name;
+  const u = document.createElement("p"); const b = document.createElement("b"); b.textContent = "Use: "; u.append(b, k.use);
+  const st = document.createElement("p"); st.textContent = k.steps;
+  card.append(svg, h, u, st);
+  knotGrid.append(card);
+}
+
+/* ---- Local household shutoffs worksheet ---- */
+const KIT_KEY = "suite.fieldguide.kit";
+const KIT_IDS = ["water", "gas", "elec", "rally", "kit", "radio"];
+const kitMsg = Suite.liveRegion(document.getElementById("kitMsg"));
+function loadKit() {
+  const data = Suite.store.get(KIT_KEY, {}) || {};
+  for (const id of KIT_IDS) {
+    const el = document.getElementById("k_" + id);
+    if (el && typeof data[id] === "string") el.value = data[id];
+  }
+}
+function saveKit() {
+  const data = {};
+  for (const id of KIT_IDS) data[id] = document.getElementById("k_" + id).value;
+  const ok = Suite.store.set(KIT_KEY, data);
+  kitMsg.textContent = ok ? "Saved to this device ✓" : "Couldn't save (storage full or blocked).";
+}
+document.getElementById("saveKitBtn").addEventListener("click", saveKit);
+KIT_IDS.forEach(id => document.getElementById("k_" + id).addEventListener("change", saveKit));
+document.getElementById("copyKitBtn").addEventListener("click", async () => {
+  const lines = ["HOUSEHOLD SHUTOFF & RALLY PLAN"];
+  KIT_IDS.forEach(id => {
+    const v = document.getElementById("k_" + id).value.trim();
+    if (v) lines.push(id.toUpperCase() + ": " + v);
+  });
+  const ok = await Suite.copyText(lines.join("\n"));
+  kitMsg.textContent = ok ? "Copied summary to clipboard." : "Clipboard unavailable.";
+});
+loadKit();
+
+/* ---- Filter sections ---- */
+const sections = [...document.querySelectorAll("section.fg-sec")];
+const fgCount = document.getElementById("fgMatchCount");
+document.getElementById("fgSearch").addEventListener("input", (e) => {
+  const q = e.target.value.trim().toLowerCase();
+  let shown = 0;
+  for (const sec of sections) {
+    const ok = !q || sec.textContent.toLowerCase().includes(q);
+    sec.hidden = !ok;
+    if (ok) shown++;
+  }
+  fgCount.textContent = q ? `${shown} of ${sections.length} sections match` : "";
+});
+document.getElementById("printGuideBtn").addEventListener("click", () => { saveKit(); window.print(); });
+</script>
+</body>
+</html>

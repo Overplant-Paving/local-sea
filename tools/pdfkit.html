@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Image-to-PDF Composer · Local Sea</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  .app-bar { background: var(--bar-media) 0 0 / 100% 4px no-repeat, var(--chrome-bg); padding-top: calc(var(--space-3) + 4px); }
+  :root[data-calm="on"] .app-bar { background: var(--chrome-bg); padding-top: var(--space-3); }
+
+  .drop {
+    display: block; border: 2px dashed var(--bevel-mid); border-radius: var(--radius-md);
+    padding: 1.8rem 1.2rem; text-align: center; background: var(--card); box-shadow: var(--shadow); cursor: pointer;
+  }
+  .drop:hover, .drop.over { border-color: var(--accent); background: var(--accent-soft); }
+  .drop input { display: none; }
+
+  .opts-card {
+    margin-top: var(--space-4); background: var(--card); border: 3px outset var(--bevel-mid);
+    border-top: 4px solid var(--accent); border-radius: var(--radius-md); padding: var(--space-4); box-shadow: var(--shadow);
+  }
+  .opts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 0.75rem; }
+  .opts-grid label { display: flex; flex-direction: column; gap: 0.25rem; font-family: var(--font-mono); font-size: var(--text-xs); color: var(--muted); }
+  .opts-grid select, .opts-grid input {
+    background: var(--well-bg); color: var(--ink); border: 2px inset var(--bevel-mid);
+    border-radius: var(--radius-sm); padding: 0.42rem 0.55rem; font-family: var(--font-mono); font-size: var(--text-sm);
+  }
+
+  .page-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 0.8rem; margin-top: var(--space-4); }
+  .pg-card {
+    background: var(--surface-2); border: 2px outset var(--bevel-mid); border-radius: var(--radius-sm);
+    padding: 0.65rem; display: flex; flex-direction: column; gap: 0.45rem;
+  }
+  .pg-card canvas { width: 100%; height: 140px; object-fit: contain; background: var(--well-bg); border: 1px solid var(--bevel-mid); border-radius: var(--radius-xs); display: block; }
+  .pg-meta { font-family: var(--font-mono); font-size: 0.72rem; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pg-acts { display: flex; gap: 0.28rem; flex-wrap: wrap; }
+  .pg-acts button { padding: 0.2rem 0.48rem; font-size: 0.74rem; }
+
+  .build-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem; margin-top: var(--space-4); }
+  :root[data-calm="on"] .drop,
+  :root[data-calm="on"] .opts-card,
+  :root[data-calm="on"] .pg-card { border: 1px solid var(--border); box-shadow: none; }
+</style>
+</head>
+<body>
+<div class="tool-shell tool-shell--wide wrap">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← Local Sea</a>
+      <div class="app-bar-title">
+        <h1>Image-to-PDF Composer</h1>
+      </div>
+      <div class="app-bar-actions">
+        <button type="button" class="theme-btn icon-btn" id="themeBtn" title="Toggle Abyssal dark / Sunlit Reef light theme" aria-label="Toggle Abyssal dark / Sunlit Reef light theme">◐</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag">Combine local photos, receipts, or document scans into a clean multi-page PDF 1.4 entirely in your browser — zero uploads, EXIF stripped on re-encode.</p>
+      <span class="badge badge-accent">100% OFFLINE</span>
+    </div>
+  </header>
+
+  <label class="drop" id="drop" role="button" tabindex="0" aria-label="Add image files to compose into a PDF">
+    <input type="file" id="fileIn" accept="image/*" multiple>
+    <div><strong>Drop images here</strong> or click to add photos / scans (multiple files supported)</div>
+    <div style="font-size:var(--text-xs);color:var(--muted);margin-top:.3rem">Decoded via <code>createImageBitmap</code> + canvas (CSP-safe). Nothing leaves this device.</div>
+  </label>
+
+  <section class="opts-card" aria-label="PDF layout options">
+    <div class="opts-grid">
+      <label>Page Size
+        <select id="pageSize">
+          <option value="letter">US Letter (8.5 × 11 in)</option>
+          <option value="a4">ISO A4 (210 × 297 mm)</option>
+        </select>
+      </label>
+      <label>Orientation
+        <select id="orient">
+          <option value="auto">Auto (match each photo)</option>
+          <option value="portrait">Portrait</option>
+          <option value="landscape">Landscape</option>
+        </select>
+      </label>
+      <label>Pages Layout
+        <select id="layout">
+          <option value="1">1 image per page</option>
+          <option value="2">2-up (2 per page)</option>
+          <option value="4">4-up contact sheet</option>
+        </select>
+      </label>
+      <label>Margin (pt)
+        <select id="margin">
+          <option value="0">0 pt (full bleed)</option>
+          <option value="24">24 pt (0.33 in)</option>
+          <option value="36" selected>36 pt (0.5 in)</option>
+          <option value="54">54 pt (0.75 in)</option>
+        </select>
+      </label>
+      <label>JPEG Quality (<span id="qVal">85</span>%)
+        <input type="range" id="jpegQ" min="40" max="98" value="85">
+      </label>
+      <label>Max Edge (px)
+        <select id="maxEdge">
+          <option value="1600">1600 px (compact)</option>
+          <option value="2200" selected>2200 px (sharp print)</option>
+          <option value="3200">3200 px (high detail)</option>
+        </select>
+      </label>
+      <label>Output Filename
+        <input type="text" id="outName" value="local-sea-document.pdf" aria-label="Output PDF filename">
+      </label>
+    </div>
+    <div class="build-bar">
+      <button type="button" class="btn btn-primary" id="buildBtn" disabled>Build &amp; Download PDF</button>
+      <button type="button" class="btn" id="addSampleBtn">Add sample test card</button>
+      <button type="button" class="btn" id="clearAllBtn" disabled>Clear all</button>
+      <span id="pdfStatus" style="font-family:var(--font-mono);font-size:var(--text-xs);color:var(--ok)" aria-live="polite"></span>
+    </div>
+  </section>
+
+  <div class="page-list" id="pageList" aria-live="polite"></div>
+
+  <footer>100% offline pure-JS PDF 1.4 composer · Uses <code>createImageBitmap</code> + JPEG DCTDecode streams. No external libraries or servers.</footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+Suite.theme.init();
+
+const items = []; // { id, name, bitmap, w, h, rot: 0|90|180|270 }
+let seq = 1;
+const statusEl = Suite.liveRegion(document.getElementById("pdfStatus"));
+const pageList = document.getElementById("pageList");
+const buildBtn = document.getElementById("buildBtn");
+const clearAllBtn = document.getElementById("clearAllBtn");
+const fileIn = document.getElementById("fileIn");
+const drop = document.getElementById("drop");
+
+document.getElementById("jpegQ").addEventListener("input", (e) => {
+  document.getElementById("qVal").textContent = e.target.value;
+});
+
+function renderList() {
+  pageList.replaceChildren();
+  buildBtn.disabled = clearAllBtn.disabled = items.length === 0;
+  items.forEach((it, idx) => {
+    const card = document.createElement("div"); card.className = "pg-card";
+    const cv = document.createElement("canvas");
+    const rw = (it.rot % 180 === 0) ? it.w : it.h;
+    const rh = (it.rot % 180 === 0) ? it.h : it.w;
+    const sc = Math.min(240 / rw, 140 / rh, 1);
+    cv.width = Math.max(1, Math.round(rw * sc));
+    cv.height = Math.max(1, Math.round(rh * sc));
+    const ctx = cv.getContext("2d");
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.translate(cv.width / 2, cv.height / 2);
+    ctx.rotate(it.rot * Math.PI / 180);
+    const dw = (it.rot % 180 === 0) ? cv.width : cv.height;
+    const dh = (it.rot % 180 === 0) ? cv.height : cv.width;
+    ctx.drawImage(it.bitmap, -dw / 2, -dh / 2, dw, dh);
+
+    const meta = document.createElement("div"); meta.className = "pg-meta";
+    meta.textContent = `#${idx + 1} · ${it.name} (${rw}×${rh})`;
+
+    const acts = document.createElement("div"); acts.className = "pg-acts";
+    const mk = (lbl, aria, fn, dis = false) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "btn btn-sm"; b.textContent = lbl;
+      b.setAttribute("aria-label", aria); b.disabled = dis;
+      b.addEventListener("click", fn);
+      return b;
+    };
+    acts.append(
+      mk("←", "Move earlier", () => { [items[idx - 1], items[idx]] = [items[idx], items[idx - 1]]; renderList(); }, idx === 0),
+      mk("→", "Move later", () => { [items[idx + 1], items[idx]] = [items[idx], items[idx + 1]]; renderList(); }, idx === items.length - 1),
+      mk("↻ 90°", "Rotate 90 degrees", () => { it.rot = (it.rot + 90) % 360; renderList(); }),
+      mk("×", "Remove image", () => { it.bitmap.close(); items.splice(idx, 1); renderList(); })
+    );
+    card.append(cv, meta, acts);
+    pageList.append(card);
+  });
+  const perPage = Number(document.getElementById("layout").value) || 1;
+  const pages = Math.ceil(items.length / perPage);
+  if (items.length) statusEl.textContent = `${items.length} image(s) queued → ${pages} PDF page(s).`;
+}
+
+async function addFiles(fileList) {
+  let added = 0, skipped = 0;
+  for (const f of fileList) {
+    if (!f.type.startsWith("image/")) { skipped++; continue; }
+    try {
+      const bmp = await createImageBitmap(f);
+      items.push({ id: seq++, name: f.name, bitmap: bmp, w: bmp.width, h: bmp.height, rot: 0 });
+      added++;
+    } catch (e) { skipped++; }
+  }
+  renderList();
+  if (skipped) statusEl.textContent = `Added ${added} image(s); skipped ${skipped} unreadable file(s).`;
+}
+
+fileIn.addEventListener("change", () => { if (fileIn.files.length) addFiles(fileIn.files); fileIn.value = ""; });
+drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("over"); });
+drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+drop.addEventListener("drop", e => { e.preventDefault(); drop.classList.remove("over"); if (e.dataTransfer.files.length) addFiles(e.dataTransfer.files); });
+drop.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileIn.click(); } });
+document.getElementById("layout").addEventListener("change", renderList);
+
+document.getElementById("clearAllBtn").addEventListener("click", () => {
+  items.forEach(it => it.bitmap.close());
+  items.length = 0;
+  statusEl.textContent = "Cleared.";
+  renderList();
+});
+
+document.getElementById("addSampleBtn").addEventListener("click", async () => {
+  const cv = document.createElement("canvas");
+  cv.width = 900; cv.height = 640;
+  const ctx = cv.getContext("2d");
+  ctx.fillStyle = "#021820"; ctx.fillRect(0, 0, 900, 640);
+  ctx.strokeStyle = "#00f5d4"; ctx.lineWidth = 10; ctx.strokeRect(24, 24, 852, 592);
+  ctx.fillStyle = "#00f5d4"; ctx.font = "bold 46px monospace"; ctx.fillText("LOCAL SEA // PDF SAMPLE", 120, 290);
+  ctx.fillStyle = "#ebffff"; ctx.font = "28px sans-serif"; ctx.fillText("Generated 100% offline · Page #" + (items.length + 1), 120, 360);
+  const bmp = await createImageBitmap(cv);
+  items.push({ id: seq++, name: "sample-" + (items.length + 1) + ".png", bitmap: bmp, w: bmp.width, h: bmp.height, rot: 0 });
+  renderList();
+});
+
+/* ---- Pure-JS Binary PDF 1.4 Writer (DCTDecode JPEG image streams) ---- */
+async function itemToJpegBytes(it, maxEdge, quality) {
+  const rw = (it.rot % 180 === 0) ? it.w : it.h;
+  const rh = (it.rot % 180 === 0) ? it.h : it.w;
+  const scale = Math.min(1, maxEdge / Math.max(rw, rh));
+  const cw = Math.max(1, Math.round(rw * scale));
+  const ch = Math.max(1, Math.round(rh * scale));
+  const cv = document.createElement("canvas");
+  cv.width = cw; cv.height = ch;
+  const ctx = cv.getContext("2d");
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, cw, ch);
+  ctx.translate(cw / 2, ch / 2);
+  ctx.rotate(it.rot * Math.PI / 180);
+  const dw = (it.rot % 180 === 0) ? cw : ch;
+  const dh = (it.rot % 180 === 0) ? ch : cw;
+  ctx.drawImage(it.bitmap, -dw / 2, -dh / 2, dw, dh);
+  const blob = await new Promise((res, rej) => cv.toBlob(b => b ? res(b) : rej(new Error("JPEG encode failed")), "image/jpeg", quality));
+  return { bytes: new Uint8Array(await blob.arrayBuffer()), w: cw, h: ch };
+}
+
+function buildPdfBinary(pagesSpec) {
+  const enc = new TextEncoder();
+  const chunks = [];
+  let offset = 0;
+  const pushStr = (s) => { const b = enc.encode(s); chunks.push(b); offset += b.length; };
+  const pushBytes = (b) => { chunks.push(b); offset += b.length; };
+
+  pushStr("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
+  const offsets = [0]; // 1-indexed object byte offsets
+  let nextObjId = 3; // 1 = Catalog, 2 = Pages
+
+  // Pre-assign object IDs for every page (pageObj, contentObj, imageObjs[])
+  const pageEntries = pagesSpec.map(pg => {
+    const pageObjId = nextObjId++;
+    const contentObjId = nextObjId++;
+    const imgObjs = pg.images.map((im, i) => ({ objId: nextObjId++, name: "Im" + i, im }));
+    return { pg, pageObjId, contentObjId, imgObjs };
+  });
+
+  // Obj 1: Catalog
+  offsets[1] = offset;
+  pushStr("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+
+  // Obj 2: Pages
+  offsets[2] = offset;
+  const kids = pageEntries.map(e => `${e.pageObjId} 0 R`).join(" ");
+  pushStr(`2 0 obj\n<< /Type /Pages /Kids [${kids}] /Count ${pageEntries.length} >>\nendobj\n`);
+
+  for (const e of pageEntries) {
+    const xobjMap = e.imgObjs.map(o => `/${o.name} ${o.objId} 0 R`).join(" ");
+    offsets[e.pageObjId] = offset;
+    pushStr(`${e.pageObjId} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${e.pg.pw.toFixed(2)} ${e.pg.ph.toFixed(2)}] /Resources << /XObject << ${xobjMap} >> >> /Contents ${e.contentObjId} 0 R >>\nendobj\n`);
+
+    const cmds = e.imgObjs.map(o =>
+      `q ${o.im.drawW.toFixed(2)} 0 0 ${o.im.drawH.toFixed(2)} ${o.im.drawX.toFixed(2)} ${o.im.drawY.toFixed(2)} cm /${o.name} Do Q`
+    ).join("\n");
+    const cmdBytes = enc.encode(cmds);
+    offsets[e.contentObjId] = offset;
+    pushStr(`${e.contentObjId} 0 obj\n<< /Length ${cmdBytes.length} >>\nstream\n`);
+    pushBytes(cmdBytes);
+    pushStr("\nendstream\nendobj\n");
+
+    for (const o of e.imgObjs) {
+      offsets[o.objId] = offset;
+      pushStr(`${o.objId} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${o.im.w} /Height ${o.im.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${o.im.bytes.length} >>\nstream\n`);
+      pushBytes(o.im.bytes);
+      pushStr("\nendstream\nendobj\n");
+    }
+  }
+
+  const xrefPos = offset;
+  const count = nextObjId;
+  pushStr(`xref\n0 ${count}\n0000000000 65535 f \n`);
+  for (let i = 1; i < count; i++) {
+    pushStr(String(offsets[i]).padStart(10, "0") + " 00000 n \n");
+  }
+  pushStr(`trailer\n<< /Size ${count} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF\n`);
+  return new Blob(chunks, { type: "application/pdf" });
+}
+
+function fitInBox(iw, ih, bx, by, bw, bh) {
+  const sc = Math.min(bw / iw, bh / ih);
+  const drawW = iw * sc, drawH = ih * sc;
+  return { drawX: bx + (bw - drawW) / 2, drawY: by + (bh - drawH) / 2, drawW, drawH };
+}
+
+document.getElementById("buildBtn").addEventListener("click", async () => {
+  if (!items.length) return;
+  buildBtn.disabled = true;
+  statusEl.textContent = "Encoding images & assembling PDF…";
+  try {
+    const sizeKey = document.getElementById("pageSize").value;
+    const baseW = sizeKey === "a4" ? 595.28 : 612;
+    const baseH = sizeKey === "a4" ? 841.89 : 792;
+    const orient = document.getElementById("orient").value;
+    const perPage = Number(document.getElementById("layout").value) || 1;
+    const margin = Number(document.getElementById("margin").value) || 0;
+    const maxEdge = Number(document.getElementById("maxEdge").value) || 2200;
+    const quality = Math.max(0.4, Math.min(0.98, Number(document.getElementById("jpegQ").value) / 100));
+
+    const encoded = [];
+    for (const it of items) encoded.push(await itemToJpegBytes(it, maxEdge, quality));
+
+    const pagesSpec = [];
+    for (let i = 0; i < encoded.length; i += perPage) {
+      const slice = encoded.slice(i, i + perPage);
+      let pw = baseW, ph = baseH;
+      if (orient === "landscape" || (orient === "auto" && perPage === 1 && slice[0].w > slice[0].h)) {
+        pw = baseH; ph = baseW;
+      }
+      const uw = pw - margin * 2, uh = ph - margin * 2;
+      const gap = perPage > 1 ? 12 : 0;
+      const placed = [];
+      if (perPage === 1) {
+        const b = fitInBox(slice[0].w, slice[0].h, margin, margin, uw, uh);
+        placed.push(Object.assign({}, slice[0], b));
+      } else if (perPage === 2) {
+        const cellH = (uh - gap) / 2;
+        slice.forEach((im, idx) => {
+          const by = idx === 0 ? margin + cellH + gap : margin;
+          placed.push(Object.assign({}, im, fitInBox(im.w, im.h, margin, by, uw, cellH)));
+        });
+      } else {
+        const cellW = (uw - gap) / 2, cellH = (uh - gap) / 2;
+        slice.forEach((im, idx) => {
+          const col = idx % 2, row = Math.floor(idx / 2);
+          const bx = margin + col * (cellW + gap);
+          const by = row === 0 ? margin + cellH + gap : margin;
+          placed.push(Object.assign({}, im, fitInBox(im.w, im.h, bx, by, cellW, cellH)));
+        });
+      }
+      pagesSpec.push({ pw, ph, images: placed });
+    }
+
+    const pdfBlob = buildPdfBinary(pagesSpec);
+    let fname = (document.getElementById("outName").value || "local-sea-document.pdf").trim();
+    if (!/\.pdf$/i.test(fname)) fname += ".pdf";
+    Suite.downloadBlob(fname, pdfBlob);
+    const kb = (pdfBlob.size / 1024).toFixed(1);
+    statusEl.textContent = `Built ${fname} (${pagesSpec.length} page${pagesSpec.length === 1 ? "" : "s"}, ${kb} KB).`;
+  } catch (e) {
+    statusEl.textContent = "PDF build failed: " + e.message;
+  } finally {
+    buildBtn.disabled = items.length === 0;
+  }
+});
+</script>
+</body>
+</html>

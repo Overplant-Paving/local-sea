@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "version": "5.0.0",
+  "version": "1.1.0",
   "categories": [
     {
       "id": "sky",
@@ -133,7 +133,14 @@
       ],
       "cacheTtlMin": 10,
       "since": "v1",
-      "flags": []
+      "flags": [],
+      "keywords": [
+        "forecast",
+        "temperature",
+        "rain",
+        "nws",
+        "radar"
+      ]
     },
     {
       "id": "almanac",
@@ -192,7 +199,8 @@
       "cacheTtlMin": null,
       "since": "v1",
       "flags": [
-        "static-curated"
+        "static-curated",
+        "resource"
       ]
     },
     {
@@ -201,7 +209,7 @@
       "name": "Emergency Quick-Reference",
       "cat": "health",
       "cx": "S",
-      "desc": "Printable family emergency card, 110 BPM CPR metronome with cycle counter, searchable first-aid reference, and persisted readiness checklists.",
+      "desc": "Printable family emergency card + wallet preview, 110 BPM CPR metronome, searchable first-aid & pet toxin reference.",
       "network": "offline",
       "key": null,
       "endpoints": [],
@@ -211,7 +219,19 @@
       ],
       "cacheTtlMin": null,
       "since": "v1",
-      "flags": []
+      "flags": [
+        "resource"
+      ],
+      "keywords": [
+        "cpr",
+        "first aid",
+        "911",
+        "poison",
+        "pets",
+        "ice",
+        "choking",
+        "burns"
+      ]
     },
     {
       "id": "convert",
@@ -354,7 +374,7 @@
       "name": "Text Toolbox",
       "cat": "util",
       "cx": "S",
-      "desc": "Counts, case, sort/dedupe, diff, SHA-256, URL/Base64.",
+      "desc": "Counts, case transforms, line sorting/dedupe, diff, WebCrypto hashes, Base64/URL/Hex, and live Regex Lab.",
       "network": "offline",
       "key": null,
       "endpoints": [],
@@ -363,7 +383,15 @@
       ],
       "cacheTtlMin": null,
       "since": "v1",
-      "flags": []
+      "flags": [],
+      "keywords": [
+        "regex",
+        "diff",
+        "sha256",
+        "base64",
+        "case",
+        "word count"
+      ]
     },
     {
       "id": "color",
@@ -426,7 +454,7 @@
       "name": "Data Viewer",
       "cat": "util",
       "cx": "M",
-      "desc": "Drop a JSON/CSV file → collapsible, searchable table.",
+      "desc": "CSV/JSON workbench: filter, sort, column manager, dedupe, group-by aggregates, and CSV/JSON/TSV/Markdown export.",
       "network": "offline",
       "key": null,
       "endpoints": [],
@@ -435,7 +463,16 @@
       ],
       "cacheTtlMin": null,
       "since": "v1",
-      "flags": []
+      "flags": [],
+      "keywords": [
+        "csv",
+        "json",
+        "table",
+        "spreadsheet",
+        "pivot",
+        "group",
+        "dedupe"
+      ]
     },
     {
       "id": "sound",
@@ -553,7 +590,14 @@
       ],
       "cacheTtlMin": 5,
       "since": "v1",
-      "flags": []
+      "flags": [],
+      "keywords": [
+        "warnings",
+        "watches",
+        "storm",
+        "tornado",
+        "severe"
+      ]
     },
     {
       "id": "radar",
@@ -603,7 +647,14 @@
       ],
       "cacheTtlMin": 10,
       "since": "v1",
-      "flags": []
+      "flags": [],
+      "keywords": [
+        "aqi",
+        "smoke",
+        "pm25",
+        "uv",
+        "pollution"
+      ]
     },
     {
       "id": "spaceweather",
@@ -1231,7 +1282,8 @@
       "cacheTtlMin": null,
       "since": "v1",
       "flags": [
-        "ea"
+        "ea",
+        "resource"
       ]
     },
     {
@@ -1585,19 +1637,29 @@
       "name": "Airport & Flight-Weather Board",
       "cat": "travel",
       "cx": "M",
-      "desc": "METARs/TAFs decoded to plain English, plus FAA delay status.",
-      "network": "blocked",
+      "desc": "Live U.S. METARs via NWS, offline plain-English METAR decoder, and official aviationweather/FAA link-out cards.",
+      "network": "cors-open",
       "key": null,
-      "endpoints": [],
+      "endpoints": [
+        "https://api.weather.gov"
+      ],
       "storage": [
         "suite.airports",
         "suite.cache.airport.metars",
         "suite.relay.url",
-        "suite.relay"
+        "suite.relay",
+        "suite.cache.airport.nws.*"
       ],
-      "cacheTtlMin": null,
+      "cacheTtlMin": 10,
       "since": "v1",
-      "flags": []
+      "flags": [],
+      "keywords": [
+        "metar",
+        "taf",
+        "faa",
+        "aviation",
+        "flight weather"
+      ]
     },
     {
       "id": "flight",
@@ -1803,7 +1865,17 @@
       ],
       "cacheTtlMin": null,
       "since": "v2",
-      "flags": []
+      "flags": [],
+      "keywords": [
+        "backup",
+        "restore",
+        "encrypt",
+        "api key",
+        "location",
+        "storage",
+        "cache",
+        "export"
+      ]
     },
     {
       "id": "arcade",
@@ -1886,7 +1958,7 @@
       "name": "Image Toolbox",
       "cat": "media",
       "cx": "M",
-      "desc": "Resize, convert, and re-encode photos entirely in the browser; re-encoding drops EXIF metadata.",
+      "desc": "Resize, rotate/flip, crop, batch-convert, and re-encode photos locally — strips EXIF metadata.",
       "network": "offline",
       "key": null,
       "endpoints": [],
@@ -1895,7 +1967,17 @@
       ],
       "cacheTtlMin": null,
       "since": "v4",
-      "flags": []
+      "flags": [],
+      "keywords": [
+        "resize",
+        "crop",
+        "rotate",
+        "webp",
+        "jpeg",
+        "png",
+        "compress",
+        "batch"
+      ]
     },
     {
       "id": "ics",
@@ -1969,7 +2051,8 @@
       "cacheTtlMin": null,
       "since": "v4",
       "flags": [
-        "embedded-data"
+        "embedded-data",
+        "resource"
       ]
     },
     {
@@ -2522,6 +2605,510 @@
           "blob:"
         ]
       }
+    },
+    {
+      "id": "today",
+      "file": "today.html",
+      "name": "Today Briefing",
+      "cat": "sky",
+      "cx": "M",
+      "desc": "Calm morning command center for your saved location: weather, active alerts, AQI/UV, offline sun & moon, nearby quakes, and local lists.",
+      "network": "cors-open",
+      "key": null,
+      "endpoints": [
+        "https://api.weather.gov",
+        "https://air-quality-api.open-meteo.com",
+        "https://earthquake.usgs.gov"
+      ],
+      "storage": [
+        "suite.theme",
+        "suite.location",
+        "suite.today.widgets",
+        "suite.cache.today.*"
+      ],
+      "cacheTtlMin": 10,
+      "since": "v1.1",
+      "flags": [],
+      "keywords": [
+        "briefing",
+        "morning",
+        "dashboard",
+        "daily",
+        "summary",
+        "home"
+      ]
+    },
+    {
+      "id": "resources",
+      "file": "resources.html",
+      "name": "Local Sea Resource Atlas",
+      "cat": "ref",
+      "cx": "S",
+      "desc": "Curated offline directory of built-in Local Sea guides plus 49 vetted public-interest civic, emergency, consumer, health, and open-knowledge portals.",
+      "network": "offline",
+      "key": null,
+      "endpoints": [],
+      "storage": [
+        "suite.theme",
+        "suite.resources.pins",
+        "suite.resources.custom"
+      ],
+      "cacheTtlMin": null,
+      "since": "v1.1",
+      "flags": [
+        "resource",
+        "static-curated"
+      ],
+      "keywords": [
+        "directory",
+        "atlas",
+        "links",
+        "guides",
+        "gov",
+        "civic",
+        "help",
+        "bookmarks"
+      ]
+    },
+    {
+      "id": "fieldguide",
+      "file": "fieldguide.html",
+      "name": "Offline Survival & Field Guide",
+      "cat": "health",
+      "cx": "M",
+      "desc": "Power-outage & emergency handbook: EPA bleach/boiling water calculator, USDA food safety, shelter cards, SVG knot diagrams, radio frequencies, and printable shutoff worksheet.",
+      "network": "offline",
+      "key": null,
+      "endpoints": [],
+      "storage": [
+        "suite.theme",
+        "suite.fieldguide.plan"
+      ],
+      "cacheTtlMin": null,
+      "since": "v1.1",
+      "flags": [
+        "resource",
+        "print-css",
+        "embedded-data"
+      ],
+      "keywords": [
+        "survival",
+        "outage",
+        "water",
+        "bleach",
+        "knots",
+        "radio",
+        "noaa",
+        "frs",
+        "gmrs",
+        "shutoff",
+        "preparedness"
+      ]
+    },
+    {
+      "id": "cheatsheets",
+      "file": "cheatsheets.html",
+      "name": "Developer & Everyday Cheat Sheets",
+      "cat": "ref",
+      "cx": "M",
+      "desc": "Click-to-copy Unicode/box-drawing symbols, interactive chmod calculator, HTTP/Git/CLI/regex refs, CODATA constants, SI/IEC prefixes, paper DPI, AWG wire, and resistor bands.",
+      "network": "offline",
+      "key": null,
+      "endpoints": [],
+      "storage": [
+        "suite.theme"
+      ],
+      "cacheTtlMin": null,
+      "since": "v1.1",
+      "flags": [
+        "resource",
+        "embedded-data"
+      ],
+      "keywords": [
+        "unicode",
+        "symbols",
+        "chmod",
+        "http",
+        "git",
+        "cli",
+        "regex",
+        "awg",
+        "resistor",
+        "paper",
+        "dpi",
+        "constants"
+      ]
+    },
+    {
+      "id": "kitchenref",
+      "file": "kitchenref.html",
+      "name": "Kitchen Safety & Substitutions",
+      "cat": "work",
+      "cx": "S",
+      "desc": "Offline kitchen reference: USDA safe internal temps (°F/°C), 20 ingredient swaps, FoodKeeper fridge/freezer storage life, grain/bean ratios, oil smoke points, and baking pan scaler.",
+      "network": "offline",
+      "key": null,
+      "endpoints": [],
+      "storage": [
+        "suite.theme"
+      ],
+      "cacheTtlMin": null,
+      "since": "v1.1",
+      "flags": [
+        "resource",
+        "embedded-data"
+      ],
+      "keywords": [
+        "cooking",
+        "usda",
+        "meat",
+        "temperatures",
+        "substitutions",
+        "smoke point",
+        "baking",
+        "pan",
+        "storage",
+        "grains"
+      ]
+    },
+    {
+      "id": "pdfkit",
+      "file": "pdfkit.html",
+      "name": "Image-to-PDF Maker",
+      "cat": "media",
+      "cx": "M",
+      "desc": "Pack photos, receipts, or scans into a clean multi-page PDF 1.4 entirely in your browser — Letter/A4, 1-up/2-up/4-up contact sheets, rotate & reorder, zero uploads.",
+      "network": "offline",
+      "key": null,
+      "endpoints": [],
+      "storage": [
+        "suite.theme"
+      ],
+      "cacheTtlMin": null,
+      "since": "v1.1",
+      "flags": [],
+      "keywords": [
+        "pdf",
+        "images to pdf",
+        "scan",
+        "receipts",
+        "contact sheet",
+        "print",
+        "document"
+      ]
+    },
+    {
+      "id": "vault",
+      "file": "vault.html",
+      "name": "Local Text & File Encryptor",
+      "cat": "util",
+      "cx": "M",
+      "desc": "Encrypt and decrypt sensitive text notes or binary files (up to 32 MiB) locally with WebCrypto PBKDF2-SHA256 (600k iterations) + AES-256-GCM.",
+      "network": "offline",
+      "key": null,
+      "endpoints": [],
+      "storage": [
+        "suite.theme"
+      ],
+      "cacheTtlMin": null,
+      "since": "v1.1",
+      "flags": [],
+      "keywords": [
+        "encrypt",
+        "decrypt",
+        "aes",
+        "gcm",
+        "pbkdf2",
+        "crypto",
+        "secret",
+        "password",
+        "lock",
+        "file"
+      ]
+    },
+    {
+      "id": "exif",
+      "file": "exif.html",
+      "name": "EXIF & Photo Metadata Stripper",
+      "cat": "util",
+      "cx": "M",
+      "desc": "Inspect hidden camera, timestamp, XMP, and GPS coordinates inside JPEG/PNG/WebP photos — and download a clean metadata-stripped copy locally.",
+      "network": "offline",
+      "key": null,
+      "endpoints": [],
+      "storage": [
+        "suite.theme"
+      ],
+      "cacheTtlMin": null,
+      "since": "v1.1",
+      "flags": [],
+      "keywords": [
+        "metadata",
+        "gps",
+        "privacy",
+        "photo",
+        "strip",
+        "camera",
+        "jpeg",
+        "png",
+        "webp",
+        "location"
+      ]
+    },
+    {
+      "id": "debt",
+      "file": "debt.html",
+      "name": "Debt Payoff Planner",
+      "cat": "money",
+      "cx": "M",
+      "desc": "Compare Avalanche vs. Snowball vs. Minimums side by side with cent-accurate amortization, extra-payment savings, SVG payoff curve, and CSV export.",
+      "network": "offline",
+      "key": null,
+      "endpoints": [],
+      "storage": [
+        "suite.theme",
+        "suite.debt.v1"
+      ],
+      "cacheTtlMin": null,
+      "since": "v1.1",
+      "flags": [],
+      "keywords": [
+        "avalanche",
+        "snowball",
+        "credit card",
+        "loan",
+        "interest",
+        "payoff",
+        "budget"
+      ]
+    },
+    {
+      "id": "diy",
+      "file": "diy.html",
+      "name": "Home & DIY Calculators",
+      "cat": "work",
+      "cx": "M",
+      "desc": "Paint gallon estimator, flooring & tile box calculator, fractional-inch tape-measure math, concrete/mulch bags, and Ohm’s Law + 15A/20A circuit load checker.",
+      "network": "offline",
+      "key": null,
+      "endpoints": [],
+      "storage": [
+        "suite.theme"
+      ],
+      "cacheTtlMin": null,
+      "since": "v1.1",
+      "flags": [],
+      "keywords": [
+        "paint",
+        "flooring",
+        "tile",
+        "fractions",
+        "tape measure",
+        "concrete",
+        "mulch",
+        "ohm",
+        "watts",
+        "amps",
+        "circuit",
+        "woodworking"
+      ]
+    },
+    {
+      "id": "markdown",
+      "file": "markdown.html",
+      "name": "Markdown Writer & Preview",
+      "cat": "work",
+      "cx": "M",
+      "desc": "Multi-document split-pane GFM Markdown studio with XSS-safe live preview, print-to-PDF layout, and .md/.html export — autosaved locally.",
+      "network": "offline",
+      "key": null,
+      "endpoints": [],
+      "storage": [
+        "suite.theme",
+        "suite.markdown.docs"
+      ],
+      "cacheTtlMin": null,
+      "since": "v1.1",
+      "flags": [
+        "print-css"
+      ],
+      "keywords": [
+        "md",
+        "editor",
+        "preview",
+        "writer",
+        "notes",
+        "document",
+        "gfm",
+        "html",
+        "pdf"
+      ]
+    },
+    {
+      "id": "puzzles",
+      "file": "puzzles.html",
+      "name": "Offline Puzzle Pack",
+      "cat": "games",
+      "cx": "M",
+      "desc": "Four classic zero-network logic games: Minesweeper 99, guaranteed-solvable Lights Out 99, 5×5/7×7 Nonograms, and Sudoku with hints & local win stats.",
+      "network": "offline",
+      "key": null,
+      "endpoints": [],
+      "storage": [
+        "suite.theme",
+        "suite.puzzles.stats"
+      ],
+      "cacheTtlMin": null,
+      "since": "v1.1",
+      "flags": [],
+      "keywords": [
+        "minesweeper",
+        "sudoku",
+        "nonogram",
+        "picross",
+        "lights out",
+        "logic",
+        "brain",
+        "puzzle"
+      ]
+    },
+    {
+      "id": "vin",
+      "file": "vin.html",
+      "name": "VIN & Vehicle Safety",
+      "cat": "travel",
+      "cx": "M",
+      "desc": "Decode any 17-character VIN for factory specs, NHTSA safety recalls, owner complaints, and 5-Star crash ratings — keyless, with a saved family garage.",
+      "network": "cors-open",
+      "key": null,
+      "endpoints": [
+        "https://vpic.nhtsa.dot.gov",
+        "https://api.nhtsa.gov"
+      ],
+      "storage": [
+        "suite.theme",
+        "suite.vin.garage",
+        "suite.cache.vin.*"
+      ],
+      "cacheTtlMin": 360,
+      "since": "v1.1",
+      "flags": [],
+      "keywords": [
+        "car",
+        "vehicle",
+        "decode",
+        "nhtsa",
+        "recalls",
+        "complaints",
+        "crash",
+        "safety",
+        "garage"
+      ]
+    },
+    {
+      "id": "foodscan",
+      "file": "foodscan.html",
+      "name": "Food & Barcode Scanner",
+      "cat": "health",
+      "cx": "M",
+      "desc": "Look up packaged food UPC/EAN barcodes for Nutri-Score, NOVA ultra-processing group, allergens, additives, and per-100g nutrition via Open Food Facts API v2.",
+      "network": "cors-open",
+      "key": null,
+      "endpoints": [
+        "https://world.openfoodfacts.org"
+      ],
+      "storage": [
+        "suite.theme",
+        "suite.foodscan.history",
+        "suite.cache.foodscan.*"
+      ],
+      "cacheTtlMin": 1440,
+      "since": "v1.1",
+      "flags": [],
+      "cspExtra": {
+        "mediaSrc": [
+          "mediastream:"
+        ]
+      },
+      "keywords": [
+        "barcode",
+        "upc",
+        "ean",
+        "nutriscore",
+        "nova",
+        "allergens",
+        "additives",
+        "nutrition",
+        "grocery",
+        "ingredients"
+      ]
+    },
+    {
+      "id": "solar",
+      "file": "solar.html",
+      "name": "Solar & PV Planner",
+      "cat": "sky",
+      "cx": "M",
+      "desc": "Solar panel kWh yield, portable power-station recharge time, optimal tilt angles, and garden sun-hours — offline clear-sky physics + live Open-Meteo cloud irradiance.",
+      "network": "cors-open",
+      "key": null,
+      "endpoints": [
+        "https://api.open-meteo.com",
+        "https://api.zippopotam.us"
+      ],
+      "storage": [
+        "suite.theme",
+        "suite.location",
+        "suite.solar.panels",
+        "suite.cache.solar.*"
+      ],
+      "cacheTtlMin": 30,
+      "since": "v1.1",
+      "flags": [],
+      "keywords": [
+        "pv",
+        "panels",
+        "kwh",
+        "sun",
+        "tilt",
+        "battery",
+        "offgrid",
+        "garden",
+        "irradiance",
+        "power"
+      ]
+    },
+    {
+      "id": "consumercheck",
+      "file": "consumercheck.html",
+      "name": "Bank & Consumer Check",
+      "cat": "civic",
+      "cx": "M",
+      "desc": "Verify FDIC-insured U.S. banks, quarterly assets & capital ratios, branch directories, and bank failures — plus offline FDIC deposit coverage math & official CFPB links.",
+      "network": "cors-open",
+      "key": null,
+      "endpoints": [
+        "https://banks.data.fdic.gov"
+      ],
+      "storage": [
+        "suite.theme",
+        "suite.consumercheck.watchlist",
+        "suite.cache.fdic.*"
+      ],
+      "cacheTtlMin": 720,
+      "since": "v1.1",
+      "flags": [],
+      "keywords": [
+        "bank",
+        "fdic",
+        "cfpb",
+        "complaints",
+        "failures",
+        "insured",
+        "deposits",
+        "finance",
+        "credit union"
+      ]
     }
   ]
 }

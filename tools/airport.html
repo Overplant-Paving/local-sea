@@ -270,7 +270,7 @@
       </div>
     </div>
     <div class="app-bar-meta">
-      <p class="tag sub">Decode any METAR to plain English — fully offline. Add a small relay of your own and the board can also pull live observations for the airports you follow.</p>
+      <p class="tag sub">Decode any METAR to plain English offline, fetch live U.S. airport METARs directly via NWS (no key or relay needed), or add an optional relay for global airports.</p>
       <p class="note" style="margin:0"><a href="flight.html">Track an individual flight's position and estimated arrival →</a></p>
     </div>
   </header>
@@ -353,7 +353,7 @@
     </div>
   </section>
 
-  <footer>Data: NOAA/NWS Aviation Weather Center (aviationweather.gov) · FAA status: <a href="https://nasstatus.faa.gov/" target="_blank" rel="noopener">nasstatus.faa.gov</a> · Decoder runs on your machine.</footer>
+  <footer>Data: Live U.S. METARs via National Weather Service (api.weather.gov) · Global METAR/TAF link-outs via NOAA/NWS Aviation Weather Center (aviationweather.gov) · FAA status: <a href="https://nasstatus.faa.gov/" target="_blank" rel="noopener">nasstatus.faa.gov</a> · Decoder runs on your machine.</footer>
 </div>
 
 <script src="../core/suite.js" data-suite-inline></script>
@@ -638,7 +638,8 @@ function getAirports() { const v = Suite.store.get("suite.airports", []); return
 function setAirports(a) { Suite.store.set("suite.airports", a); }
 
 const UPSTREAM = "https://aviationweather.gov/api/data/metar?format=json&ids=";
-const TTL = 8 * 60000; // METARs update ~hourly; 8 min is gentle (v1 value; relay path only)
+const TTL = 10 * 60000; // METARs update ~hourly; 10 min is gentle
+const isUsNwsStation = code => /^[KP][A-Z0-9]{3}$/.test(code) || /^T(?:JSJ|JBQ|IST|ISX)$/.test(code);
 
 const chipsEl = document.getElementById("airportChips");
 const boardEl = Suite.liveRegion(document.getElementById("board"));
@@ -767,21 +768,79 @@ function toMap(v) {
   return (v && typeof v === "object") ? v : {};
 }
 
+async function fetchNwsStation(code, force) {
+  const url = "https://api.weather.gov/stations/" + encodeURIComponent(code) + "/observations/latest";
+  const r = await Suite.fetchJSON(url, {
+    cacheKey: "airport.nws." + code,
+    ttl: force ? 0 : TTL,
+    accept: "application/geo+json",
+    timeout: 9000
+  });
+  const p = r.v && r.v.properties ? r.v.properties : null;
+  const raw = p && typeof p.rawMessage === "string" ? p.rawMessage.trim() : "";
+  if (!raw) throw new Error("No raw METAR in NWS observation");
+  return {
+    raw,
+    name: p.stationName || "",
+    obsTime: p.timestamp || "",
+    t: r.t,
+    stale: r.stale,
+    fromCache: r.fromCache
+  };
+}
+
 async function renderBoard(force) {
   const airports = getAirports();
   const liveUrl = Suite.relay(UPSTREAM + encodeURIComponent(airports.join(",")));
   boardEl.innerHTML = "";
   boardStamp.textContent = "";
 
-  /* v1 always showed the mode line, airports or not — keep that */
   boardMode.textContent = liveUrl
     ? "Live mode — fetching through your relay."
-    : "Link-out mode — aviationweather.gov blocks browser scripts (no CORS), so each card links straight to the official pages. The decoder above works fully offline.";
+    : "Live U.S. NWS mode — fetching current U.S. METARs directly from api.weather.gov (non-U.S. stations & TAFs open official aviationweather.gov link-out cards).";
 
   if (!airports.length) return;
 
   if (!liveUrl) {
-    airports.forEach(code => boardEl.append(linkoutCard(code)));
+    const usCodes = airports.filter(isUsNwsStation);
+    if (!usCodes.length) {
+      airports.forEach(code => boardEl.append(linkoutCard(code)));
+      boardStamp.textContent = "Showing official aviationweather.gov link-out cards for international stations.";
+      return;
+    }
+    boardStamp.textContent = "Loading live U.S. METARs via NWS…";
+    const results = await Promise.all(airports.map(async code => {
+      if (!isUsNwsStation(code)) return { code, kind: "linkout" };
+      try {
+        const obs = await fetchNwsStation(code, force);
+        return { code, kind: "nws", obs };
+      } catch (e) {
+        return { code, kind: "linkout", err: e.message };
+      }
+    }));
+    boardEl.innerHTML = "";
+    let liveN = 0, staleN = 0, latestT = 0;
+    for (const item of results) {
+      if (item.kind === "nws") {
+        liveN++;
+        if (item.obs.stale) staleN++;
+        if (item.obs.t > latestT) latestT = item.obs.t;
+        const dec = decodeMetar(item.obs.raw);
+        const obsStr = item.obs.obsTime
+          ? new Date(item.obs.obsTime).toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })
+          : null;
+        boardEl.append(stationCard(item.code, dec, item.obs.name || "NWS Live METAR", obsStr));
+      } else {
+        boardEl.append(linkoutCard(item.code));
+      }
+    }
+    if (liveN > 0) {
+      boardStamp.textContent = staleN > 0
+        ? "Offline — showing cached NWS METARs (" + ago(latestT) + ")."
+        : "Updated " + ago(latestT || Date.now()) + " via NWS (api.weather.gov).";
+    } else {
+      boardStamp.textContent = "NWS unreachable — showing official aviationweather.gov link-out cards.";
+    }
     return;
   }
   try {

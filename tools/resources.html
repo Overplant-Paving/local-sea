@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open Resource Atlas · Local Sea</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  .app-bar { background: var(--bar-ref) 0 0 / 100% 4px no-repeat, var(--chrome-bg); padding-top: calc(var(--space-3) + 4px); }
+  :root[data-calm="on"] .app-bar { background: var(--chrome-bg); padding-top: var(--space-3); }
+
+  .guides-shelf {
+    background: var(--card); border: 3px outset var(--bevel-mid); border-radius: var(--radius-md);
+    box-shadow: var(--shadow); overflow: hidden; margin-bottom: var(--space-5);
+  }
+  .shelf-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap;
+    padding: 0.52rem 0.9rem; background: var(--bar-ref); border-bottom: 2px solid var(--bevel-dark);
+    font-family: var(--font-mono); font-size: 0.8rem; font-weight: 800; color: #fff; text-shadow: 1px 1px 0 #011017;
+  }
+  .shelf-body { padding: var(--space-4); }
+  .local-guides-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 0.7rem;
+  }
+  .lg-card {
+    display: flex; flex-direction: column; gap: 0.3rem; padding: 0.75rem 0.85rem;
+    background: var(--surface-2); border: 2px outset var(--bevel-mid); border-radius: var(--radius-sm);
+    text-decoration: none; color: var(--ink); box-shadow: var(--shadow-sm);
+  }
+  .lg-card:hover { border-color: var(--accent); background: var(--surface-3); }
+  .lg-card strong { font-family: var(--font-display); font-size: 0.95rem; color: var(--accent); }
+  .lg-card span { font-size: var(--text-xs); color: var(--ink-2); line-height: 1.4; }
+
+  .filter-bar {
+    display: flex; flex-wrap: wrap; gap: 0.55rem; align-items: center;
+    padding: var(--space-3); background: var(--card); border: 2px outset var(--bevel-mid);
+    border-radius: var(--radius-md); box-shadow: var(--shadow-sm); margin-bottom: var(--space-4);
+  }
+  .filter-bar input[type="search"] {
+    flex: 1 1 240px; background: var(--well-bg); color: var(--ink);
+    border: 2px inset var(--bevel-mid); border-radius: var(--radius-sm);
+    padding: 0.48rem 0.75rem; font-family: var(--font-mono); font-size: var(--text-sm);
+  }
+  .cat-pills { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: var(--space-4); }
+
+  .res-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr)); gap: 0.8rem;
+  }
+  .res-card {
+    display: flex; flex-direction: column; gap: 0.45rem; padding: 0.85rem 0.95rem;
+    background: var(--card); border: 2px outset var(--bevel-mid); border-left: 4px solid var(--accent);
+    border-radius: var(--radius-sm); box-shadow: var(--shadow-sm);
+  }
+  .res-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.4rem; }
+  .res-card a.res-title { font-family: var(--font-display); font-weight: 800; font-size: 0.98rem; color: var(--accent); text-decoration: none; }
+  .res-card a.res-title:hover { text-decoration: underline; }
+  .res-desc { font-size: var(--text-xs); color: var(--ink-2); line-height: 1.48; flex: 1; }
+  .res-meta { display: flex; align-items: center; justify-content: space-between; gap: 0.4rem; flex-wrap: wrap; font-family: var(--font-mono); font-size: 0.7rem; color: var(--muted); }
+  .pin-btn {
+    border: 1px solid var(--bevel-mid); background: var(--surface-2); color: var(--muted);
+    border-radius: var(--radius-xs); padding: 0.12rem 0.42rem; cursor: pointer; font-size: 0.85rem;
+  }
+  .pin-btn[aria-pressed="true"] { color: var(--warn); border-color: var(--warn); }
+
+  .custom-box {
+    margin-top: var(--space-5); background: var(--card); border: 3px outset var(--bevel-mid);
+    border-radius: var(--radius-md); padding: var(--space-4); box-shadow: var(--shadow);
+  }
+  .custom-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.6rem; margin: 0.75rem 0; }
+  .custom-form input, .custom-form select {
+    background: var(--well-bg); color: var(--ink); border: 2px inset var(--bevel-mid);
+    border-radius: var(--radius-sm); padding: 0.45rem 0.65rem; font-size: var(--text-sm);
+  }
+  .sec-title { font-family: var(--font-mono); font-size: 0.82rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); margin: 1.25rem 0 0.55rem; }
+
+  :root[data-calm="on"] .guides-shelf,
+  :root[data-calm="on"] .filter-bar,
+  :root[data-calm="on"] .res-card,
+  :root[data-calm="on"] .lg-card,
+  :root[data-calm="on"] .custom-box { border: 1px solid var(--border); box-shadow: none; }
+  :root[data-calm="on"] .shelf-bar { background: var(--surface-2); color: var(--ink); text-shadow: none; border-bottom: 1px solid var(--border); }
+</style>
+</head>
+<body>
+<div class="tool-shell tool-shell--wide wrap">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← Local Sea</a>
+      <div class="app-bar-title">
+        <h1>Open Resource Atlas</h1>
+      </div>
+      <div class="app-bar-actions">
+        <button type="button" class="theme-btn icon-btn" id="themeBtn" title="Toggle Abyssal dark / Sunlit Reef light theme" aria-label="Toggle Abyssal dark / Sunlit Reef light theme">◐</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag">Every built-in Local Sea offline guide plus a curated, ad-free directory of trustworthy government, civic, health, open-book, science, and repair resources — plus your own private household bookmarks.</p>
+      <span class="badge badge-resource">GUIDE · 100% OFFLINE</span>
+    </div>
+  </header>
+
+  <section class="guides-shelf" aria-labelledby="localGuidesHead">
+    <div class="shelf-bar">
+      <span id="localGuidesHead">📖 BUILT-IN LOCAL SEA OFFLINE GUIDES (ZERO NETWORK)</span>
+      <span class="led live">8 LOCAL GUIDES</span>
+    </div>
+    <div class="shelf-body">
+      <div class="local-guides-grid">
+        <a class="lg-card" href="fieldguide.html"><strong>⛺ Preparedness Field Guide</strong><span>Water purification calculator, knots SVG, NOAA/FRS/GMRS radio channels &amp; outage food safety.</span></a>
+        <a class="lg-card" href="emergency.html"><strong>🚑 Emergency Quick-Reference</strong><span>911/988/Poison Control, 110 BPM CPR metronome, first-aid steps, pet toxins &amp; printable ICE card.</span></a>
+        <a class="lg-card" href="kitchenref.html"><strong>🍳 Culinary &amp; Food Safety Desk</strong><span>USDA safe temps, 30+ ingredient substitutions, food shelf life, grain ratios &amp; pan-size scaler.</span></a>
+        <a class="lg-card" href="cheatsheets.html"><strong>📐 Tech, Math &amp; Maker Deck</strong><span>SI/CODATA constants, ASCII/Unicode picker, HTTP/Git/CLI/chmod, paper sizes &amp; bolt/AWG tables.</span></a>
+        <a class="lg-card" href="periodic.html"><strong>⚛️ Periodic Table</strong><span>All 118 chemical elements with atomic properties, blocks &amp; categories offline.</span></a>
+        <a class="lg-card" href="factbook.html"><strong>🌐 Country &amp; State Factbook</strong><span>~190 countries &amp; 50 US states embedded for zero-network lookup.</span></a>
+        <a class="lg-card" href="voting.html"><strong>🗳️ Election &amp; Voting Info</strong><span>State registration deadlines and official non-partisan voter portals.</span></a>
+        <a class="lg-card" href="today.html"><strong>🌅 Today Briefing</strong><span>Daily local dashboard uniting weather, alerts, air quality, sun/moon &amp; checklists.</span></a>
+      </div>
+    </div>
+  </section>
+
+  <div class="filter-bar">
+    <input type="search" id="resSearch" placeholder="Search 48+ curated resources (e.g. FOIA, credit freeze, textbooks, repair, hazard, medical)…" aria-label="Search resources" autocomplete="off">
+    <button type="button" class="pill" id="onlyPinnedBtn" aria-pressed="false">★ Pinned only</button>
+    <span id="resCount" style="font-family:var(--font-mono);font-size:var(--text-xs);color:var(--muted)" aria-live="polite"></span>
+  </div>
+
+  <div class="cat-pills" id="catPills" role="group" aria-label="Resource categories"></div>
+
+  <main id="resMount" aria-live="polite"></main>
+
+  <section class="custom-box" aria-labelledby="customHead">
+    <h2 id="customHead" style="font-family:var(--font-display);font-size:1.1rem;margin:0">My Local Household Bookmarks</h2>
+    <p style="font-size:var(--text-sm);color:var(--ink-2);margin:0.35rem 0 0">Save your own city 311, electric utility outage map, county library, vet, or school portal. Stored locally in <code>suite.resources.custom</code> and included in Settings backups.</p>
+    <div class="custom-form">
+      <input type="text" id="custTitle" placeholder="Title (e.g. City Water Utility)" aria-label="Bookmark title">
+      <input type="url" id="custUrl" placeholder="https://..." aria-label="Bookmark URL">
+      <input type="text" id="custDesc" placeholder="Short note (optional)" aria-label="Bookmark note">
+      <select id="custCat" aria-label="Bookmark category">
+        <option value="local">My Local</option>
+        <option value="emergency">Emergency &amp; Hazards</option>
+        <option value="civic">Civic &amp; Legal</option>
+        <option value="consumer">Consumer &amp; Money</option>
+        <option value="health">Health &amp; Care</option>
+        <option value="culture">Books &amp; Learning</option>
+        <option value="data">Open Data &amp; Tech</option>
+      </select>
+    </div>
+    <div class="toolbar">
+      <button type="button" class="btn btn-primary btn-sm" id="addCustomBtn">+ Add local bookmark</button>
+      <button type="button" class="btn btn-sm" id="exportCustomBtn">Export bookmarks JSON</button>
+      <span id="custMsg" style="font-family:var(--font-mono);font-size:var(--text-xs);color:var(--ok)" aria-live="polite"></span>
+    </div>
+  </section>
+
+  <footer>100% offline directory — zero tracking, zero affiliate links. External sites open in a new tab with <code>noopener noreferrer</code>.</footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+Suite.theme.init();
+
+const CATS = [
+  ["all", "All Shelves"],
+  ["local", "🏠 My Local"],
+  ["emergency", "🚨 Emergency & Hazards"],
+  ["civic", "🏛️ Civic & Legal Aid"],
+  ["consumer", "🛡️ Consumer & Financial"],
+  ["health", "🩺 Health & Crisis"],
+  ["culture", "📚 Free Books & Courses"],
+  ["data", "📊 Open Data & Science"],
+  ["tech", "🔧 Privacy, Docs & Repair"]
+];
+
+const CURATED = [
+  // Emergency & Hazards
+  { id: "ready-gov", cat: "emergency", name: "Ready.gov", url: "https://www.ready.gov/", org: "FEMA", desc: "Official U.S. disaster preparedness kits, evacuation plans, and hazard checklists." },
+  { id: "fema-msc", cat: "emergency", name: "FEMA Flood Map Service Center", url: "https://msc.fema.gov/portal/home", org: "FEMA", desc: "Official legal Flood Insurance Rate Maps (FIRM) and Letter of Map Change archive." },
+  { id: "spc-noaa", cat: "emergency", name: "Storm Prediction Center (SPC)", url: "https://www.spc.noaa.gov/", org: "NOAA / NWS", desc: "Convective severe thunderstorm, tornado, and fire-weather outlooks across the U.S." },
+  { id: "nhc-noaa", cat: "emergency", name: "National Hurricane Center", url: "https://www.nhc.noaa.gov/", org: "NOAA", desc: "Official Atlantic and Eastern Pacific tropical cyclone forecasts and advisories." },
+  { id: "airnow-fire", cat: "emergency", name: "AirNow Fire & Smoke Map", url: "https://fire.airnow.gov/", org: "EPA / USFS", desc: "Live wildfire smoke plumes and hyper-local low-cost + regulatory PM2.5 sensors." },
+  { id: "usgs-hazards", cat: "emergency", name: "USGS Natural Hazards Portal", url: "https://www.usgs.gov/mission-areas/natural-hazards", org: "USGS", desc: "Earthquake, volcano, landslide, coastal erosion, and geomagnetic science portals." },
+  { id: "poison-org", cat: "emergency", name: "Poison Control WebPOISONCONTROL", url: "https://www.poison.org/", org: "NCPC", desc: "Free confidential 24/7 poison guidance online or by calling 1-800-222-1222." },
+  // Civic & Legal Aid
+  { id: "usa-gov", cat: "civic", name: "USA.gov Official Guide", url: "https://www.usa.gov/", org: "GSA", desc: "Official directory of U.S. federal, state, and local government agencies and benefits." },
+  { id: "congress-gov", cat: "civic", name: "Congress.gov", url: "https://www.congress.gov/", org: "Library of Congress", desc: "Full text of federal bills, roll-call votes, hearings, and Congressional Record." },
+  { id: "regulations-gov", cat: "civic", name: "Regulations.gov", url: "https://www.regulations.gov/", org: "eRulemaking", desc: "Read proposed federal agency rules and submit official public comments." },
+  { id: "foia-gov", cat: "civic", name: "FOIA.gov", url: "https://www.foia.gov/", org: "DOJ", desc: "Submit and track federal Freedom of Information Act public records requests." },
+  { id: "lawhelp", cat: "civic", name: "LawHelp.org", url: "https://www.lawhelp.org/", org: "Pro Bono Net", desc: "Free legal aid finder, tenant rights, family law, and self-help court forms by state." },
+  { id: "lsc-aid", cat: "civic", name: "LSC Legal Aid Finder", url: "https://www.lsc.gov/about-lsc/what-legal-aid/i-need-legal-help", org: "LSC", desc: "Locate federally funded civil legal aid organizations in your county." },
+  { id: "vote-gov", cat: "civic", name: "Vote.gov", url: "https://vote.gov/", org: "GSA / EAC", desc: "Official non-partisan guide to voter registration and state election office rules." },
+  { id: "missingmoney", cat: "civic", name: "MissingMoney (NAUPA)", url: "https://missingmoney.com/", org: "State Treasurers", desc: "Official multi-state search for unclaimed bank accounts, paychecks, and utility deposits." },
+  // Consumer & Financial
+  { id: "acr", cat: "consumer", name: "AnnualCreditReport.com", url: "https://www.annualcreditreport.com/", org: "Federally Mandated", desc: "The sole federally authorized site for free Equifax, Experian, and TransUnion credit reports." },
+  { id: "idtheft", cat: "consumer", name: "IdentityTheft.gov", url: "https://www.identitytheft.gov/", org: "FTC", desc: "Official federal identity theft reporting and step-by-step recovery plan." },
+  { id: "cfpb-comp", cat: "consumer", name: "CFPB Complaint Portal", url: "https://www.consumerfinance.gov/complaint/", org: "CFPB", desc: "File formal complaints against banks, credit bureaus, debt collectors, and mortgage servicers." },
+  { id: "donotcall", cat: "consumer", name: "National Do Not Call Registry", url: "https://www.donotcall.gov/", org: "FTC", desc: "Register phone numbers and report illegal telemarketing or robocall violations." },
+  { id: "recalls-gov", cat: "consumer", name: "Recalls.gov", url: "https://www.recalls.gov/", org: "Multi-Agency", desc: "Unified U.S. government portal for consumer product, vehicle, food, and medicine recalls." },
+  { id: "dot-airline", cat: "consumer", name: "DOT Airline Cancellation Dashboard", url: "https://www.transportation.gov/airconsumer/airline-cancellation-delay-dashboard", org: "US DOT", desc: "Compare legally enforceable U.S. airline refund, meal, and hotel commitments." },
+  { id: "fcc-broadband", cat: "consumer", name: "FCC National Broadband Map", url: "https://broadbandmap.fcc.gov/", org: "FCC", desc: "Check address-level internet providers, speeds, and file availability challenges." },
+  { id: "fdic-bankfind", cat: "consumer", name: "FDIC BankFind Suite", url: "https://banks.data.fdic.gov/bankfind-suite/", org: "FDIC", desc: "Verify FDIC deposit insurance coverage, branch locations, and bank merger history." },
+  // Health & Crisis
+  { id: "medlineplus", cat: "health", name: "MedlinePlus", url: "https://medlineplus.gov/", org: "NIH / NLM", desc: "Ad-free, plain-language medical encyclopedia, lab test explainers, and drug info." },
+  { id: "988-line", cat: "health", name: "988 Suicide & Crisis Lifeline", url: "https://988lifeline.org/", org: "SAMHSA", desc: "Free, confidential 24/7 crisis support by call, text, or online chat." },
+  { id: "findtreatment", cat: "health", name: "FindTreatment.gov", url: "https://findtreatment.gov/", org: "SAMHSA", desc: "Confidential locator for mental health and substance use treatment facilities." },
+  { id: "hrsa-hc", cat: "health", name: "HRSA Health Center Finder", url: "https://findahealthcenter.hrsa.gov/", org: "HHS / HRSA", desc: "Find sliding-scale community health centers regardless of insurance status." },
+  { id: "medicare-care", cat: "health", name: "Medicare Care Compare", url: "https://www.medicare.gov/care-compare/", org: "CMS", desc: "Official hospital, nursing home, dialysis, and clinician quality star ratings." },
+  { id: "dailymed", cat: "health", name: "NIH DailyMed", url: "https://dailymed.nlm.nih.gov/dailymed/", org: "NLM", desc: "Official FDA-submitted prescription and OTC package inserts and inactive ingredients." },
+  { id: "clinicaltrials", cat: "health", name: "ClinicalTrials.gov", url: "https://clinicaltrials.gov/", org: "NIH", desc: "Global public registry of privately and publicly funded clinical studies." },
+  // Books & Learning
+  { id: "archive-org", cat: "culture", name: "Internet Archive", url: "https://archive.org/", org: "Nonprofit", desc: "Wayback Machine plus millions of free books, audio, software, and historical video." },
+  { id: "loc-gov", cat: "culture", name: "Library of Congress Digital", url: "https://www.loc.gov/collections/", org: "LOC", desc: "Public-domain maps, historical newspapers (Chronicling America), photos, and recordings." },
+  { id: "gutenberg", cat: "culture", name: "Project Gutenberg", url: "https://www.gutenberg.org/", org: "Nonprofit", desc: "Over 70,000 free DRM-free public-domain ebooks in EPUB, Kindle, and plain text." },
+  { id: "standardebooks", cat: "culture", name: "Standard Ebooks", url: "https://standardebooks.org/", org: "Volunteer Press", desc: "Carefully typeset, proofread public-domain classics in modern EPUB formatting." },
+  { id: "librivox", cat: "culture", name: "LibriVox Audiobooks", url: "https://librivox.org/", org: "Volunteer", desc: "Free public-domain audiobooks read by volunteers worldwide." },
+  { id: "openstax", cat: "culture", name: "OpenStax Textbooks", url: "https://openstax.org/", org: "Rice University", desc: "Peer-reviewed, free college & AP textbooks (physics, calculus, biology, economics, history)." },
+  { id: "mit-ocw", cat: "culture", name: "MIT OpenCourseWare", url: "https://ocw.mit.edu/", org: "MIT", desc: "Thousands of complete MIT courses with lecture notes, problem sets, and exams." },
+  { id: "smithsonian-oa", cat: "culture", name: "Smithsonian Open Access", url: "https://www.si.edu/openaccess", org: "Smithsonian", desc: "Millions of CC0 public-domain museum artifacts, 3D models, and high-res artworks." },
+  // Open Data & Science
+  { id: "data-gov", cat: "data", name: "Data.gov Catalog", url: "https://data.gov/", org: "U.S. Gov", desc: "Central catalog of 300,000+ federal, state, and local open government datasets." },
+  { id: "census-data", cat: "data", name: "U.S. Census Data Explorer", url: "https://data.census.gov/", org: "Census Bureau", desc: "Demographic, housing, income, and business statistics down to the tract level." },
+  { id: "fred", cat: "data", name: "FRED Economic Data", url: "https://fred.stlouisfed.org/", org: "St. Louis Fed", desc: "800,000+ economic time series (rates, CPI, housing, GDP) with CSV downloads." },
+  { id: "open-meteo", cat: "data", name: "Open-Meteo Weather API", url: "https://open-meteo.com/", org: "Open-Meteo", desc: "Keyless open-source weather, marine, solar, air quality, and ERA5 archive APIs." },
+  { id: "openalex", cat: "data", name: "OpenAlex Scholarly Index", url: "https://openalex.org/", org: "OurResearch", desc: "Fully open catalog of 250M+ academic works, authors, institutions, and open PDFs." },
+  { id: "osm", cat: "data", name: "OpenStreetMap", url: "https://www.openstreetmap.org/", org: "OSM Foundation", desc: "Editable, community-owned open map of the world with free vector/tag data." },
+  // Privacy, Docs & Repair
+  { id: "eff-ssd", cat: "tech", name: "EFF Surveillance Self-Defense", url: "https://ssd.eff.org/", org: "EFF", desc: "Practical, non-alarmist digital security, encryption, and privacy guides." },
+  { id: "ifixit", cat: "tech", name: "iFixit Free Repair Guides", url: "https://www.ifixit.com/Guide", org: "iFixit", desc: "Step-by-step teardown and repair manuals for electronics, appliances, and cars." },
+  { id: "mdn", cat: "tech", name: "MDN Web Docs", url: "https://developer.mozilla.org/", org: "Mozilla", desc: "Authoritative open documentation for HTML, CSS, JavaScript, and browser Web APIs." },
+  { id: "devdocs", cat: "tech", name: "DevDocs Offline API Reference", url: "https://devdocs.io/", org: "Open Source", desc: "Fast, offline-cacheable browser reference for 100+ programming languages and libraries." },
+  { id: "ietf-rfc", cat: "tech", name: "IETF RFC Editor", url: "https://www.rfc-editor.org/", org: "IETF", desc: "Primary internet protocol specifications (HTTP, TLS, DNS, ICS, JSON, UTF-8)." }
+];
+
+const PINS_KEY = "suite.resources.pins";
+const CUSTOM_KEY = "suite.resources.custom";
+let activeCat = "all";
+let onlyPinned = false;
+
+function getPins() {
+  const v = Suite.store.get(PINS_KEY, []);
+  return new Set(Array.isArray(v) ? v : []);
+}
+function togglePin(id) {
+  const s = getPins();
+  if (s.has(id)) s.delete(id); else s.add(id);
+  Suite.store.set(PINS_KEY, [...s]);
+  render();
+}
+function getCustom() {
+  const v = Suite.store.get(CUSTOM_KEY, []);
+  return Array.isArray(v) ? v : [];
+}
+function saveCustom(arr) { return Suite.store.set(CUSTOM_KEY, arr); }
+
+function safeHref(url) {
+  try {
+    const u = new URL(String(url || "").trim());
+    return (u.protocol === "https:" || u.protocol === "http:") ? u.href : null;
+  } catch (e) { return null; }
+}
+
+function renderCatPills() {
+  const box = document.getElementById("catPills");
+  box.replaceChildren();
+  for (const [id, label] of CATS) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "pill" + (activeCat === id ? " on" : "");
+    b.setAttribute("aria-pressed", String(activeCat === id));
+    b.textContent = label;
+    b.addEventListener("click", () => { activeCat = id; renderCatPills(); render(); });
+    box.append(b);
+  }
+}
+
+function makeCard(item, pins, isCustom) {
+  const card = document.createElement("article");
+  card.className = "res-card";
+  const head = document.createElement("div"); head.className = "res-head";
+  const a = document.createElement("a");
+  a.className = "res-title";
+  a.href = item.url;
+  a.target = "_blank";
+  a.rel = "noopener noreferrer";
+  a.textContent = item.name + " ↗";
+  const actions = document.createElement("div");
+  actions.style.cssText = "display:inline-flex;gap:.25rem;flex-shrink:0";
+  const pin = document.createElement("button");
+  pin.type = "button"; pin.className = "pin-btn";
+  const on = pins.has(item.id);
+  pin.setAttribute("aria-pressed", String(on));
+  pin.setAttribute("aria-label", (on ? "Unpin " : "Pin ") + item.name);
+  pin.textContent = on ? "★" : "☆";
+  pin.addEventListener("click", () => togglePin(item.id));
+  actions.append(pin);
+  if (isCustom) {
+    const del = document.createElement("button");
+    del.type = "button"; del.className = "pin-btn";
+    del.setAttribute("aria-label", "Remove custom bookmark " + item.name);
+    del.textContent = "×";
+    del.addEventListener("click", () => {
+      saveCustom(getCustom().filter(x => x.id !== item.id));
+      render();
+    });
+    actions.append(del);
+  }
+  head.append(a, actions);
+  const p = document.createElement("p"); p.className = "res-desc"; p.textContent = item.desc || item.url;
+  const meta = document.createElement("div"); meta.className = "res-meta";
+  const org = document.createElement("span"); org.textContent = (item.org || "Personal bookmark") + " · external";
+  const host = document.createElement("span");
+  try { host.textContent = new URL(item.url).hostname.replace(/^www\./, ""); } catch (e) {}
+  meta.append(org, host);
+  card.append(head, p, meta);
+  return card;
+}
+
+function render() {
+  const q = document.getElementById("resSearch").value.trim().toLowerCase();
+  const pins = getPins();
+  const custom = getCustom().map(c => Object.assign({ org: "My Local Bookmark" }, c));
+  const all = custom.concat(CURATED);
+  const filtered = all.filter(item => {
+    if (activeCat !== "all" && item.cat !== activeCat) return false;
+    if (onlyPinned && !pins.has(item.id)) return false;
+    if (!q) return true;
+    const hay = `${item.name} ${item.desc || ""} ${item.org || ""} ${item.url} ${item.cat}`.toLowerCase();
+    return q.split(/\s+/).every(tok => hay.includes(tok));
+  });
+  document.getElementById("resCount").textContent = `${filtered.length} of ${all.length} resources`;
+  const mount = document.getElementById("resMount");
+  mount.replaceChildren();
+  if (!filtered.length) {
+    Suite.ui.state(mount, { kind: "empty", title: "No matching resources", message: "Try clearing the search query or switching shelves." });
+    return;
+  }
+  const byCat = {};
+  for (const item of filtered) (byCat[item.cat] = byCat[item.cat] || []).push(item);
+  for (const [cid, label] of CATS) {
+    if (cid === "all" || !byCat[cid]) continue;
+    const h = document.createElement("h2"); h.className = "sec-title"; h.textContent = label + " (" + byCat[cid].length + ")";
+    const grid = document.createElement("div"); grid.className = "res-grid";
+    for (const item of byCat[cid]) grid.append(makeCard(item, pins, item.id.startsWith("custom-")));
+    mount.append(h, grid);
+  }
+}
+
+document.getElementById("resSearch").addEventListener("input", render);
+document.getElementById("onlyPinnedBtn").addEventListener("click", (e) => {
+  onlyPinned = !onlyPinned;
+  e.currentTarget.classList.toggle("on", onlyPinned);
+  e.currentTarget.setAttribute("aria-pressed", String(onlyPinned));
+  render();
+});
+
+const custMsg = Suite.liveRegion(document.getElementById("custMsg"));
+document.getElementById("addCustomBtn").addEventListener("click", () => {
+  const name = document.getElementById("custTitle").value.trim();
+  const url = safeHref(document.getElementById("custUrl").value);
+  const desc = document.getElementById("custDesc").value.trim();
+  const cat = document.getElementById("custCat").value;
+  if (!name) { custMsg.textContent = "Enter a bookmark title first."; return; }
+  if (!url) { custMsg.textContent = "Enter a valid http:// or https:// URL."; return; }
+  const arr = getCustom();
+  arr.unshift({ id: "custom-" + Date.now(), cat, name, url, desc });
+  const ok = saveCustom(arr);
+  if (!ok) { custMsg.textContent = "Storage full or blocked — couldn't save bookmark."; return; }
+  document.getElementById("custTitle").value = "";
+  document.getElementById("custUrl").value = "";
+  document.getElementById("custDesc").value = "";
+  custMsg.textContent = "Saved “" + name + "” locally.";
+  render();
+});
+
+document.getElementById("exportCustomBtn").addEventListener("click", () => {
+  const payload = { exported: new Date().toISOString(), pins: [...getPins()], custom: getCustom() };
+  Suite.downloadText("local-sea-resources.json", JSON.stringify(payload, null, 2), "application/json");
+  custMsg.textContent = "Exported pins & custom bookmarks.";
+});
+
+renderCatPills();
+render();
+</script>
+</body>
+</html>

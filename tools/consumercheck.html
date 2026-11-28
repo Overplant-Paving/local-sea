@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bank &amp; Consumer Check · Local Sea</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  .app-bar { background: var(--bar-civic) 0 0 / 100% 4px no-repeat, var(--chrome-bg); padding-top: calc(var(--space-3) + 4px); }
+  :root[data-calm="on"] .app-bar { background: var(--chrome-bg); padding-top: var(--space-3); }
+
+  .card {
+    background: var(--card); border: 3px outset var(--bevel-mid); border-radius: var(--radius-md);
+    padding: var(--space-4); box-shadow: var(--shadow); margin-bottom: var(--space-4);
+  }
+  .card h2 { font-family: var(--font-display); font-size: var(--text-lg); margin: 0 0 0.65rem; color: var(--ink); display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+
+  .tabs { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: var(--space-3); }
+  .tab-btn {
+    padding: 0.48rem 0.9rem; border-radius: var(--radius-sm); border: 2px outset var(--bevel-mid);
+    background: var(--surface-2); color: var(--ink-2); font-family: var(--font-mono);
+    font-size: var(--text-xs); font-weight: 700; cursor: pointer;
+  }
+  .tab-btn[aria-selected="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+
+  .form-row { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: flex-end; }
+  .field { flex: 1 1 180px; }
+  .field label { display: block; font-family: var(--font-mono); font-size: var(--text-xs); font-weight: 700; text-transform: uppercase; color: var(--muted); margin-bottom: 0.25rem; }
+  .field input, .field select {
+    width: 100%; padding: 0.5rem 0.65rem; background: var(--well-bg); color: var(--ink);
+    border: 2px inset var(--bevel-mid); border-radius: var(--radius-sm);
+    font-family: var(--font-mono); font-size: var(--text-sm);
+  }
+
+  .bank-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr)); gap: 0.65rem; margin-top: 0.85rem; }
+  .bank-card {
+    background: var(--surface-2); border: 1px solid var(--bevel-mid); border-radius: var(--radius-sm);
+    padding: 0.8rem; display: flex; flex-direction: column; gap: 0.35rem;
+  }
+  .bank-card strong { color: var(--ink); font-size: var(--text-base); }
+  .bank-meta { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--muted); }
+  .pill {
+    display: inline-block; padding: 0.12rem 0.45rem; border-radius: var(--radius-xs);
+    font-family: var(--font-mono); font-size: 0.68rem; font-weight: 700;
+    background: var(--well-bg); border: 1px solid var(--bevel-mid); color: var(--accent);
+  }
+  .pill.active { background: var(--ok); color: var(--on-accent); border-color: var(--ok); }
+  .pill.inactive { background: var(--danger); color: var(--on-accent); border-color: var(--danger); }
+
+  .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(155px, 100%), 1fr)); gap: 0.6rem; margin: 0.85rem 0; }
+  .stat-box { background: var(--surface-2); border: 1px solid var(--bevel-mid); border-radius: var(--radius-xs); padding: 0.6rem 0.75rem; }
+  .stat-box small { display: block; font-family: var(--font-mono); font-size: 0.68rem; text-transform: uppercase; color: var(--muted); }
+  .stat-box b { font-family: var(--font-display); font-size: 1.25rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+  .data-table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: var(--text-xs); }
+  .data-table th, .data-table td { padding: 0.42rem 0.5rem; border-bottom: 1px solid var(--bevel-mid); text-align: left; font-variant-numeric: tabular-nums; }
+  .data-table th { color: var(--muted); text-transform: uppercase; }
+  .data-table td.num, .data-table th.num { text-align: right; }
+
+  .cfpb-box {
+    padding: 0.85rem 1rem; border-radius: var(--radius-sm);
+    background: var(--accent-soft); border: 1px solid var(--accent);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;
+    margin-top: 0.85rem;
+  }
+  .cfpb-box p { margin: 0; font-size: var(--text-sm); color: var(--ink-2); max-width: 64ch; }
+
+  .cov-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 0.75rem; margin-top: 0.75rem; }
+  .cov-result {
+    margin-top: 0.85rem; padding: 0.85rem 1rem; border-radius: var(--radius-sm);
+    background: var(--surface-2); border: 2px solid var(--ok);
+    font-family: var(--font-mono);
+  }
+  .cov-result strong { font-family: var(--font-display); font-size: 1.6rem; color: var(--ok); display: block; }
+
+  :root[data-calm="on"] .card { border: 1px solid var(--border); box-shadow: none; }
+</style>
+</head>
+<body>
+<div class="tool-shell tool-shell--wide wrap">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← Local Sea</a>
+      <div class="app-bar-title">
+        <h1>Bank &amp; Consumer Check</h1>
+      </div>
+      <div class="app-bar-actions">
+        <a class="btn btn-sm" href="recalls.html">Recall Radar</a>
+        <a class="btn btn-sm" href="debt.html">Debt Payoff</a>
+        <button type="button" class="theme-btn icon-btn" id="themeBtn" title="Toggle Abyssal dark / Sunlit Reef light theme" aria-label="Toggle Abyssal dark / Sunlit Reef light theme">◐</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag">Verify FDIC-insured U.S. banks, quarterly assets &amp; capital ratios, branch directories, and historical bank failures — plus offline FDIC deposit coverage math &amp; official CFPB complaint search.</p>
+      <span id="freshnessBadge"></span>
+    </div>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="Bank and consumer check sections">
+    <button type="button" role="tab" class="tab-btn" id="tabBtnBanks" aria-selected="true">FDIC Bank Lookup</button>
+    <button type="button" role="tab" class="tab-btn" id="tabBtnFailures" aria-selected="false">Bank Failures Directory</button>
+    <button type="button" role="tab" class="tab-btn" id="tabBtnCoverage" aria-selected="false">FDIC Coverage &amp; CFPB Links (Offline)</button>
+  </div>
+
+  <section class="card" id="paneBanks">
+    <h2>Search FDIC-Insured Institutions</h2>
+    <form id="bankForm" class="form-row">
+      <div class="field" style="flex:2 1 220px">
+        <label for="bankQuery">Bank Name, City, or FDIC CERT #</label>
+        <input id="bankQuery" type="text" placeholder="e.g. Ally Bank, Chase, 628, Seattle">
+      </div>
+      <div class="field" style="flex:0.7 1 110px">
+        <label for="bankState">State</label>
+        <select id="bankState">
+          <option value="">All States</option>
+          <option value="AL">AL</option><option value="AK">AK</option><option value="AZ">AZ</option><option value="AR">AR</option>
+          <option value="CA">CA</option><option value="CO">CO</option><option value="CT">CT</option><option value="DE">DE</option>
+          <option value="DC">DC</option><option value="FL">FL</option><option value="GA">GA</option><option value="HI">HI</option>
+          <option value="ID">ID</option><option value="IL">IL</option><option value="IN">IN</option><option value="IA">IA</option>
+          <option value="KS">KS</option><option value="KY">KY</option><option value="LA">LA</option><option value="ME">ME</option>
+          <option value="MD">MD</option><option value="MA">MA</option><option value="MI">MI</option><option value="MN">MN</option>
+          <option value="MS">MS</option><option value="MO">MO</option><option value="MT">MT</option><option value="NE">NE</option>
+          <option value="NV">NV</option><option value="NH">NH</option><option value="NJ">NJ</option><option value="NM">NM</option>
+          <option value="NY">NY</option><option value="NC">NC</option><option value="ND">ND</option><option value="OH">OH</option>
+          <option value="OK">OK</option><option value="OR">OR</option><option value="PA">PA</option><option value="RI">RI</option>
+          <option value="SC">SC</option><option value="SD">SD</option><option value="TN">TN</option><option value="TX">TX</option>
+          <option value="UT">UT</option><option value="VT">VT</option><option value="VA">VA</option><option value="WA">WA</option>
+          <option value="WV">WV</option><option value="WI">WI</option><option value="WY">WY</option>
+        </select>
+      </div>
+      <div class="field" style="flex:0.7 1 125px">
+        <label for="bankStatus">Status</label>
+        <select id="bankStatus">
+          <option value="1">Active Only</option>
+          <option value="">Active &amp; Inactive</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary">Search FDIC</button>
+    </form>
+    <div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-top:0.65rem;font-family:var(--font-mono);font-size:var(--text-xs);color:var(--muted);align-items:center">
+      <span>Quick check:</span>
+      <button type="button" class="btn btn-sm quick-bank" data-q="JPMorgan Chase">JPMorgan Chase</button>
+      <button type="button" class="btn btn-sm quick-bank" data-q="Ally Bank">Ally Bank</button>
+      <button type="button" class="btn btn-sm quick-bank" data-q="Capital One">Capital One</button>
+      <button type="button" class="btn btn-sm quick-bank" data-q="Charles Schwab Bank">Charles Schwab Bank</button>
+    </div>
+
+    <div id="bankDetailMount" aria-live="polite" style="margin-top:1rem"></div>
+    <div id="bankResultsMount" aria-live="polite"></div>
+  </section>
+
+  <section class="card" id="paneFailures" hidden>
+    <h2>FDIC Failed Bank Directory</h2>
+    <div class="form-row">
+      <div class="field">
+        <label for="failFilter">Filter Failures (Name, City, State, or Year)</label>
+        <input id="failFilter" type="text" placeholder="e.g. 2023, Silicon Valley, First Republic, CA">
+      </div>
+      <button type="button" class="btn btn-primary" id="reloadFailuresBtn">↻ Refresh Failures</button>
+    </div>
+    <div id="failuresMount" aria-live="polite" style="margin-top:0.85rem"></div>
+  </section>
+
+  <section class="card" id="paneCoverage" hidden>
+    <h2>Offline FDIC Deposit Insurance Estimator</h2>
+    <p style="font-size:var(--text-sm);color:var(--ink-2);margin:0">FDIC insures up to <strong>$250,000 per depositor, per FDIC-insured bank, per ownership category</strong>. Estimate your combined coverage at a single insured institution:</p>
+    <div class="cov-grid">
+      <div class="field">
+        <label for="covSingle">Single Accounts ($)</label>
+        <input id="covSingle" type="number" min="0" step="1000" value="150000">
+      </div>
+      <div class="field">
+        <label for="covJoint">Joint Account Balance ($)</label>
+        <input id="covJoint" type="number" min="0" step="1000" value="400000">
+      </div>
+      <div class="field">
+        <label for="covJointOwners">Joint Co-Owners (2–6)</label>
+        <input id="covJointOwners" type="number" min="2" max="6" step="1" value="2">
+      </div>
+      <div class="field">
+        <label for="covIra">Certain Retirement / IRA ($)</label>
+        <input id="covIra" type="number" min="0" step="1000" value="100000">
+      </div>
+      <div class="field">
+        <label for="covTrust">Trust / POD Balance ($)</label>
+        <input id="covTrust" type="number" min="0" step="1000" value="0">
+      </div>
+      <div class="field">
+        <label for="covBenef">Unique Trust Beneficiaries (1–5)</label>
+        <input id="covBenef" type="number" min="1" max="5" step="1" value="1">
+      </div>
+    </div>
+    <div id="covOutput" class="cov-result" aria-live="polite"></div>
+
+    <div class="cfpb-box">
+      <div style="flex:1 1 280px">
+        <strong style="display:block;font-family:var(--font-display);margin-bottom:0.25rem">Official CFPB Consumer Complaint Search &amp; Credit Union Check</strong>
+        <p>The CFPB JSON API blocks direct browser requests from local <code>file://</code> pages. Enter any bank, credit card, mortgage lender, or credit bureau below to open its exact pre-filtered record on consumerfinance.gov.</p>
+      </div>
+      <form id="cfpbForm" style="display:flex;flex-wrap:wrap;gap:0.45rem;align-items:center">
+        <label for="cfpbCompany" class="sr-only">Company name for CFPB search</label>
+        <input id="cfpbCompany" type="text" placeholder="Company name (e.g. Equifax)" style="padding:0.45rem 0.65rem;background:var(--well-bg);color:var(--ink);border:2px inset var(--bevel-mid);border-radius:var(--radius-xs);font-family:var(--font-mono);font-size:var(--text-sm)">
+        <button type="submit" class="btn btn-primary btn-sm">Open CFPB Complaints ↗</button>
+        <a class="btn btn-sm" href="https://mapping.ncua.gov/" target="_blank" rel="noopener noreferrer">Verify Credit Union (NCUA) ↗</a>
+      </form>
+    </div>
+  </section>
+
+  <section class="card" aria-label="Pinned banks watchlist">
+    <h2>Saved Bank Watchlist <span class="pill" id="watchCount">0</span></h2>
+    <div id="watchMount" class="bank-grid"></div>
+  </section>
+
+  <footer>Data: FDIC BankFind Suite Public API (banks.data.fdic.gov/api — institutions, financials, locations, failures) · Financial figures reported by FDIC in thousands of dollars ($000s) and formatted here for readability.</footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+Suite.theme.init();
+
+const WATCH_KEY = "suite.consumercheck.watchlist";
+const CACHE_TTL = 12 * 60 * 60 * 1000;
+
+const freshnessBadge = document.getElementById("freshnessBadge");
+const bankQuery = document.getElementById("bankQuery");
+const bankState = document.getElementById("bankState");
+const bankStatus = document.getElementById("bankStatus");
+const bankResultsMount = Suite.liveRegion(document.getElementById("bankResultsMount"));
+const bankDetailMount = Suite.liveRegion(document.getElementById("bankDetailMount"));
+const failuresMount = Suite.liveRegion(document.getElementById("failuresMount"));
+const failFilter = document.getElementById("failFilter");
+const watchMount = document.getElementById("watchMount");
+const watchCount = document.getElementById("watchCount");
+
+let failuresCache = [];
+
+function el(tag, attrs, ...children) {
+  const n = document.createElement(tag);
+  if (attrs) {
+    for (const [k, v] of Object.entries(attrs)) {
+      if (v == null || v === false) continue;
+      if (k === "class") n.className = v;
+      else if (k === "text") n.textContent = v;
+      else if (k.startsWith("on") && typeof v === "function") n.addEventListener(k.slice(2), v);
+      else n.setAttribute(k, String(v));
+    }
+  }
+  for (const c of children) {
+    if (c == null || c === false) continue;
+    n.append(typeof c === "string" ? document.createTextNode(c) : c);
+  }
+  return n;
+}
+
+/* FDIC reports ASSET, DEP, EQ, NETINC, QBFASSET, QBFDEP, COST in thousands ($000s) */
+function fmtFdicDollars(thousands) {
+  const n = Number(thousands);
+  if (!isFinite(n) || thousands == null || thousands === "") return "—";
+  const dollars = n * 1000;
+  const abs = Math.abs(dollars);
+  const sign = dollars < 0 ? "-" : "";
+  if (abs >= 1e12) return sign + "$" + (abs / 1e12).toFixed(2) + "T";
+  if (abs >= 1e9) return sign + "$" + (abs / 1e9).toFixed(2) + "B";
+  if (abs >= 1e6) return sign + "$" + (abs / 1e6).toFixed(1) + "M";
+  if (abs >= 1e3) return sign + "$" + (abs / 1e3).toFixed(0) + "K";
+  return sign + "$" + Math.round(abs).toLocaleString();
+}
+
+function fmtRepDate(raw) {
+  const s = String(raw || "");
+  if (/^\d{8}$/.test(s)) return s.slice(0, 4) + "-" + s.slice(4, 6) + "-" + s.slice(6, 8);
+  return s || "—";
+}
+
+function cfpbSearchUrl(company) {
+  return "https://www.consumerfinance.gov/data-research/consumer-complaints/search/?searchField=company&searchText=" + encodeURIComponent(company || "");
+}
+
+/* ---- Watchlist ---- */
+function getWatch() {
+  const v = Suite.store.get(WATCH_KEY, []);
+  return Array.isArray(v) ? v : [];
+}
+function saveWatch(list) {
+  Suite.store.set(WATCH_KEY, list.slice(0, 20));
+  renderWatchlist();
+}
+function renderWatchlist() {
+  const list = getWatch();
+  watchCount.textContent = String(list.length);
+  watchMount.replaceChildren();
+  if (!list.length) {
+    watchMount.append(el("p", { style: "color:var(--muted);font-size:var(--text-sm);margin:0", text: "Pin your banks after inspecting them to check FDIC status, assets, and branches anytime." }));
+    return;
+  }
+  for (const w of list) {
+    watchMount.append(el("div", { class: "bank-card" },
+      el("strong", { text: w.name }),
+      el("div", { class: "bank-meta", text: "CERT #" + w.cert + " · " + [w.city, w.state].filter(Boolean).join(", ") }),
+      el("div", { style: "display:flex;gap:0.4rem;flex-wrap:wrap;margin-top:0.25rem" },
+        el("button", { type: "button", class: "btn btn-sm btn-primary", text: "Inspect", onclick: () => { switchTab("banks"); inspectBank(w.cert, w.name, w); } }),
+        el("button", { type: "button", class: "btn btn-sm", text: "Remove", onclick: () => saveWatch(getWatch().filter(x => String(x.cert) !== String(w.cert))) })
+      )
+    ));
+  }
+}
+
+/* ---- Bank search ---- */
+async function searchBanks(qOverride) {
+  const q = (qOverride !== undefined ? qOverride : bankQuery.value).trim();
+  const st = bankState.value.trim();
+  const act = bankStatus.value;
+  const params = new URLSearchParams();
+  params.set("fields", "CERT,NAME,CITY,STALP,ACTIVE,ASSET,DEP,OFFDOM,ESTYMD,CHARTER,BKCLASS,WEBADDR,REPDTE");
+  params.set("sort_by", "ASSET");
+  params.set("sort_order", "DESC");
+  params.set("limit", "24");
+
+  const filterParts = [];
+  if (act === "1") filterParts.push("ACTIVE:1");
+  if (st) filterParts.push("STALP:" + st);
+  if (/^\d{1,6}$/.test(q)) {
+    filterParts.push("CERT:" + q);
+  } else if (q) {
+    params.set("search", q);
+  }
+  if (filterParts.length) params.set("filters", filterParts.join(" AND "));
+
+  Suite.ui.state(bankResultsMount, { kind: "loading", title: "Searching FDIC BankFind…", message: "Fetching insured institution records." });
+  try {
+    const url = "https://banks.data.fdic.gov/api/institutions?" + params.toString();
+    const res = await Suite.fetchJSON(url, { cacheKey: "fdic.search." + [q, st, act].join("_").toLowerCase().slice(0, 60), ttl: CACHE_TTL, timeout: 12000 });
+    Suite.ui.freshness(freshnessBadge, { t: res.t, fromCache: res.fromCache, stale: res.stale });
+    const rows = (res.v && Array.isArray(res.v.data)) ? res.v.data.map(x => x.data || x) : [];
+    if (!rows.length) {
+      Suite.ui.state(bankResultsMount, { kind: "empty", title: "No FDIC institutions matched", message: "Try a shorter name, exact CERT #, or switch Status to Active & Inactive. Credit unions are insured by NCUA rather than FDIC." });
+      return;
+    }
+    const grid = el("div", { class: "bank-grid" });
+    for (const b of rows) {
+      const isActive = Number(b.ACTIVE) === 1;
+      grid.append(el("article", { class: "bank-card" },
+        el("div", { style: "display:flex;justify-content:space-between;align-items:flex-start;gap:0.4rem" },
+          el("strong", { text: b.NAME || "Institution" }),
+          el("span", { class: "pill " + (isActive ? "active" : "inactive"), text: isActive ? "FDIC ACTIVE" : "INACTIVE" })
+        ),
+        el("div", { class: "bank-meta", text: "CERT #" + b.CERT + " · " + [b.CITY, b.STALP].filter(Boolean).join(", ") }),
+        el("div", { class: "bank-meta", style: "color:var(--ink-2)", text: "Assets: " + fmtFdicDollars(b.ASSET) + " · Deposits: " + fmtFdicDollars(b.DEP) + (b.OFFDOM != null ? " · " + b.OFFDOM + " offices" : "") }),
+        el("div", { style: "display:flex;gap:0.4rem;flex-wrap:wrap;margin-top:0.35rem" },
+          el("button", { type: "button", class: "btn btn-sm btn-primary", text: "Financials & Branches", onclick: () => inspectBank(b.CERT, b.NAME, b) }),
+          el("a", { class: "btn btn-sm", href: cfpbSearchUrl(b.NAME), target: "_blank", rel: "noopener noreferrer", text: "CFPB ↗" })
+        )
+      ));
+    }
+    bankResultsMount.replaceChildren(
+      el("p", { style: "font-family:var(--font-mono);font-size:var(--text-xs);color:var(--muted);margin:0.85rem 0 0", text: "Showing " + rows.length + " of " + (res.v.totals && res.v.totals.count || rows.length) + " matching FDIC institutions (sorted by total assets)." }),
+      grid
+    );
+  } catch (e) {
+    Suite.ui.freshness(freshnessBadge, { error: true, label: "OFFLINE" });
+    Suite.ui.state(bankResultsMount, {
+      kind: "offline",
+      title: "Couldn't reach FDIC BankFind API",
+      message: "Check your internet connection. The offline FDIC Deposit Coverage Estimator remains available in the third tab.",
+      detail: e.message,
+      actions: [{ label: "Retry", primary: true, onClick: () => searchBanks(q) }]
+    });
+  }
+}
+
+async function inspectBank(cert, nameHint, summaryObj) {
+  const c = String(cert || "").replace(/\D/g, "");
+  if (!c) return;
+  Suite.ui.state(bankDetailMount, { kind: "loading", title: "Loading CERT #" + c + "…", message: "Fetching quarterly FDIC call-report financials and branch locations." });
+  const [finRes, locRes] = await Promise.allSettled([
+    Suite.fetchJSON("https://banks.data.fdic.gov/api/financials?filters=CERT:" + c + "&fields=REPDTE,ASSET,DEP,EQ,NETINC,ROA,ROE,NUMEMP&sort_by=REPDTE&sort_order=DESC&limit=8", { cacheKey: "fdic.fin." + c, ttl: CACHE_TTL, timeout: 12000 }),
+    Suite.fetchJSON("https://banks.data.fdic.gov/api/locations?filters=CERT:" + c + "&fields=OFFNAME,ADDRESS,CITY,STALP,ZIP,MAINOFF&sort_by=MAINOFF&sort_order=DESC&limit=25", { cacheKey: "fdic.loc." + c, ttl: CACHE_TTL, timeout: 12000 })
+  ]);
+
+  const fins = finRes.status === "fulfilled" && finRes.value.v && Array.isArray(finRes.value.v.data)
+    ? finRes.value.v.data.map(x => x.data || x) : [];
+  const locs = locRes.status === "fulfilled" && locRes.value.v && Array.isArray(locRes.value.v.data)
+    ? locRes.value.v.data.map(x => x.data || x) : [];
+  const latest = fins[0] || summaryObj || {};
+  const bName = nameHint || (summaryObj && summaryObj.NAME) || ("FDIC CERT #" + c);
+  const eqRatio = (latest.EQ && latest.ASSET) ? ((Number(latest.EQ) / Number(latest.ASSET)) * 100).toFixed(2) + "%" : "—";
+  const inWatch = getWatch().some(x => String(x.cert) === c);
+
+  const box = el("div", { style: "padding:1rem;background:var(--surface-2);border:2px solid var(--accent);border-radius:var(--radius-md)" },
+    el("div", { style: "display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.5rem" },
+      el("div", null,
+        el("h3", { style: "margin:0;font-family:var(--font-display);font-size:1.25rem;color:var(--ink)", text: bName }),
+        el("div", { class: "bank-meta", text: "FDIC CERT #" + c + (summaryObj && summaryObj.CITY ? " · " + summaryObj.CITY + ", " + summaryObj.STALP : "") + (latest.REPDTE ? " · Latest Call Report: " + fmtRepDate(latest.REPDTE) : "") })
+      ),
+      el("div", { style: "display:flex;flex-wrap:wrap;gap:0.4rem" },
+        el("button", {
+          type: "button",
+          class: "btn btn-sm " + (inWatch ? "" : "btn-primary"),
+          text: inWatch ? "★ Watched" : "☆ Pin to Watchlist",
+          onclick: () => {
+            const list = getWatch();
+            const idx = list.findIndex(x => String(x.cert) === c);
+            if (idx >= 0) { list.splice(idx, 1); Suite.ui.toast("Removed from watchlist"); }
+            else { list.unshift({ cert: c, name: bName, city: summaryObj && summaryObj.CITY || "", state: summaryObj && summaryObj.STALP || "" }); Suite.ui.toast("Pinned to watchlist"); }
+            saveWatch(list);
+            inspectBank(c, bName, summaryObj);
+          }
+        }),
+        el("a", { class: "btn btn-sm", href: "https://banks.data.fdic.gov/bankfind-suite/bankfind/details/" + encodeURIComponent(c), target: "_blank", rel: "noopener noreferrer", text: "FDIC Profile ↗" }),
+        el("a", { class: "btn btn-sm", href: cfpbSearchUrl(bName), target: "_blank", rel: "noopener noreferrer", text: "CFPB Complaints ↗" }),
+        el("button", { type: "button", class: "btn btn-sm", text: "Close", onclick: () => bankDetailMount.replaceChildren() })
+      )
+    ),
+    el("div", { class: "stat-row" },
+      el("div", { class: "stat-box" }, el("small", { text: "Total Assets" }), el("b", { text: fmtFdicDollars(latest.ASSET) })),
+      el("div", { class: "stat-box" }, el("small", { text: "Total Deposits" }), el("b", { text: fmtFdicDollars(latest.DEP) })),
+      el("div", { class: "stat-box" }, el("small", { text: "Equity / Assets" }), el("b", { text: eqRatio })),
+      el("div", { class: "stat-box" }, el("small", { text: "ROA / Employees" }), el("b", { style: "font-size:1rem", text: (latest.ROA != null ? Number(latest.ROA).toFixed(2) + "%" : "—") + " · " + (latest.NUMEMP != null ? Number(latest.NUMEMP).toLocaleString() : "—") }))
+    )
+  );
+
+  if (fins.length) {
+    const tbody = el("tbody");
+    for (const f of fins) {
+      const er = (f.EQ && f.ASSET) ? ((Number(f.EQ) / Number(f.ASSET)) * 100).toFixed(2) + "%" : "—";
+      tbody.append(el("tr", null,
+        el("td", { text: fmtRepDate(f.REPDTE) }),
+        el("td", { class: "num", text: fmtFdicDollars(f.ASSET) }),
+        el("td", { class: "num", text: fmtFdicDollars(f.DEP) }),
+        el("td", { class: "num", text: er }),
+        el("td", { class: "num", text: fmtFdicDollars(f.NETINC) })
+      ));
+    }
+    box.append(
+      el("h4", { style: "font-family:var(--font-mono);font-size:var(--text-xs);text-transform:uppercase;color:var(--accent);margin:0.75rem 0 0.35rem", text: "Recent Quarterly Call Reports" }),
+      el("div", { style: "overflow-x:auto" },
+        el("table", { class: "data-table" },
+          el("thead", null, el("tr", null, el("th", { text: "Report Date" }), el("th", { class: "num", text: "Assets" }), el("th", { class: "num", text: "Deposits" }), el("th", { class: "num", text: "Equity %" }), el("th", { class: "num", text: "YTD Net Inc" }))),
+          tbody
+        )
+      )
+    );
+  }
+
+  if (locs.length) {
+    const tbody = el("tbody");
+    for (const l of locs.slice(0, 15)) {
+      tbody.append(el("tr", null,
+        el("td", { text: (l.OFFNAME || "Branch") + (Number(l.MAINOFF) === 1 ? " (HQ)" : "") }),
+        el("td", { text: [l.ADDRESS, l.CITY, l.STALP, l.ZIP].filter(Boolean).join(", ") })
+      ));
+    }
+    box.append(
+      el("h4", { style: "font-family:var(--font-mono);font-size:var(--text-xs);text-transform:uppercase;color:var(--accent);margin:0.85rem 0 0.35rem", text: "Offices & Branches (Showing " + Math.min(15, locs.length) + ")" }),
+      el("div", { style: "overflow-x:auto" },
+        el("table", { class: "data-table" },
+          el("thead", null, el("tr", null, el("th", { text: "Office" }), el("th", { text: "Address" }))),
+          tbody
+        )
+      )
+    );
+  }
+
+  bankDetailMount.replaceChildren(box);
+  box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+/* ---- Bank Failures Directory ---- */
+function renderFailures() {
+  const q = failFilter.value.trim().toLowerCase();
+  const list = q
+    ? failuresCache.filter(f => [f.NAME, f.CITYST, f.FAILDATE, f.CERT, f.RESTYPE1].join(" ").toLowerCase().includes(q))
+    : failuresCache;
+  if (!list.length) {
+    failuresMount.replaceChildren(el("p", { style: "color:var(--muted);font-size:var(--text-sm)", text: "No failed banks match \"" + q + "\"." }));
+    return;
+  }
+  const tbody = el("tbody");
+  for (const f of list.slice(0, 60)) {
+    tbody.append(el("tr", null,
+      el("td", { text: f.FAILDATE || "—" }),
+      el("td", null, el("strong", { text: f.NAME || "—" }), el("div", { class: "bank-meta", text: "CERT #" + (f.CERT || "—") })),
+      el("td", { text: f.CITYST || "—" }),
+      el("td", { class: "num", text: fmtFdicDollars(f.QBFASSET) }),
+      el("td", { class: "num", text: fmtFdicDollars(f.QBFDEP) }),
+      el("td", { text: f.RESTYPE1 || f.SAVR || "—" })
+    ));
+  }
+  failuresMount.replaceChildren(
+    el("p", { style: "font-family:var(--font-mono);font-size:var(--text-xs);color:var(--muted);margin:0 0 0.5rem", text: "Showing " + Math.min(60, list.length) + " of " + list.length + " loaded FDIC bank failure records." }),
+    el("div", { style: "overflow-x:auto" },
+      el("table", { class: "data-table" },
+        el("thead", null, el("tr", null,
+          el("th", { text: "Fail Date" }),
+          el("th", { text: "Institution" }),
+          el("th", { text: "City / State" }),
+          el("th", { class: "num", text: "Est. Assets" }),
+          el("th", { class: "num", text: "Est. Deposits" }),
+          el("th", { text: "Resolution" })
+        )),
+        tbody
+      )
+    )
+  );
+}
+
+async function loadFailures() {
+  Suite.ui.state(failuresMount, { kind: "loading", title: "Loading FDIC Bank Failures…", message: "Querying banks.data.fdic.gov/api/failures." });
+  try {
+    const url = "https://banks.data.fdic.gov/api/failures?fields=NAME,CERT,CITYST,FAILDATE,SAVR,RESTYPE1,QBFASSET,QBFDEP,COST&sort_by=FAILDATE&sort_order=DESC&limit=100";
+    const res = await Suite.fetchJSON(url, { cacheKey: "fdic.failures.100", ttl: CACHE_TTL, timeout: 12000 });
+    Suite.ui.freshness(freshnessBadge, { t: res.t, fromCache: res.fromCache, stale: res.stale });
+    failuresCache = (res.v && Array.isArray(res.v.data)) ? res.v.data.map(x => x.data || x) : [];
+    renderFailures();
+  } catch (e) {
+    Suite.ui.freshness(freshnessBadge, { error: true, label: "OFFLINE" });
+    Suite.ui.state(failuresMount, { kind: "offline", title: "Couldn't load FDIC Failures", message: "Check your connection and retry.", detail: e.message });
+  }
+}
+
+/* ---- Offline FDIC Deposit Coverage Calculator ---- */
+function updateCoverage() {
+  const single = Math.max(0, Number(document.getElementById("covSingle").value) || 0);
+  const joint = Math.max(0, Number(document.getElementById("covJoint").value) || 0);
+  const owners = Math.max(2, Math.min(6, Number(document.getElementById("covJointOwners").value) || 2));
+  const ira = Math.max(0, Number(document.getElementById("covIra").value) || 0);
+  const trust = Math.max(0, Number(document.getElementById("covTrust").value) || 0);
+  const benef = Math.max(1, Math.min(5, Number(document.getElementById("covBenef").value) || 1));
+
+  const capSingle = 250000;
+  const capJoint = 250000 * owners;
+  const capIra = 250000;
+  const capTrust = 250000 * benef; // FDIC simplified trust rule (eff. Apr 2024): up to 5 beneficiaries * $250k = $1.25M per owner
+
+  const insSingle = Math.min(single, capSingle);
+  const insJoint = Math.min(joint, capJoint);
+  const insIra = Math.min(ira, capIra);
+  const insTrust = Math.min(trust, capTrust);
+  const totalBal = single + joint + ira + trust;
+  const totalIns = insSingle + insJoint + insIra + insTrust;
+  const uninsured = Math.max(0, totalBal - totalIns);
+
+  const out = document.getElementById("covOutput");
+  out.style.borderColor = uninsured > 0 ? "var(--warn)" : "var(--ok)";
+  out.replaceChildren(
+    el("strong", { style: "color:" + (uninsured > 0 ? "var(--warn)" : "var(--ok)"), text: "$" + totalIns.toLocaleString() + " FDIC Insured" }),
+    el("div", { style: "font-size:var(--text-xs);color:var(--ink-2);margin-top:0.3rem", text:
+      "Total Deposits: $" + totalBal.toLocaleString() +
+      " · Potentially Uninsured: $" + uninsured.toLocaleString() +
+      " (Caps at this bank: Single $250k, Joint $" + (capJoint / 1000) + "k, IRA $250k, Trust $" + (capTrust / 1000) + "k)"
+    })
+  );
+}
+
+/* ---- Tabs & events ---- */
+const tabMap = {
+  banks: [document.getElementById("tabBtnBanks"), document.getElementById("paneBanks")],
+  failures: [document.getElementById("tabBtnFailures"), document.getElementById("paneFailures")],
+  coverage: [document.getElementById("tabBtnCoverage"), document.getElementById("paneCoverage")]
+};
+function switchTab(id) {
+  for (const [k, [btn, pane]] of Object.entries(tabMap)) {
+    btn.setAttribute("aria-selected", String(k === id));
+    pane.hidden = k !== id;
+  }
+  if (id === "failures" && !failuresCache.length) loadFailures();
+}
+
+document.getElementById("tabBtnBanks").addEventListener("click", () => switchTab("banks"));
+document.getElementById("tabBtnFailures").addEventListener("click", () => switchTab("failures"));
+document.getElementById("tabBtnCoverage").addEventListener("click", () => switchTab("coverage"));
+
+document.getElementById("bankForm").addEventListener("submit", e => { e.preventDefault(); searchBanks(); });
+document.querySelectorAll(".quick-bank").forEach(btn => {
+  btn.addEventListener("click", () => { bankQuery.value = btn.dataset.q; bankState.value = ""; searchBanks(btn.dataset.q); });
+});
+failFilter.addEventListener("input", renderFailures);
+document.getElementById("reloadFailuresBtn").addEventListener("click", loadFailures);
+
+["covSingle", "covJoint", "covJointOwners", "covIra", "covTrust", "covBenef"].forEach(id => {
+  document.getElementById(id).addEventListener("input", updateCoverage);
+});
+document.getElementById("cfpbForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const name = document.getElementById("cfpbCompany").value.trim();
+  window.open(cfpbSearchUrl(name), "_blank", "noopener,noreferrer");
+});
+
+updateCoverage();
+renderWatchlist();
+Suite.ui.state(bankResultsMount, { kind: "info", title: "Ready to verify any U.S. bank", message: "Search by bank name, city, state, or FDIC CERT # above — or click a quick-check button." });
+</script>
+</body>
+</html>

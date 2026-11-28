@@ -870,6 +870,16 @@ function paintCurrent(d){
     <div class="metrics">
       ${metrics.map(m=>`<div class="metric"><div class="m-k">${m[0]}</div><div class="m-v disp">${m[1]}</div></div>`).join("")}
     </div>`;
+  if (Suite.summary && d && d.tempC != null) {
+    const val = temp(d.tempC) + U();
+    Suite.summary.write("weather", {
+      title: "Weather",
+      headline: val + (d.desc ? " " + d.desc : ""),
+      value: val,
+      detail: d.desc || "Current",
+      status: "ok"
+    });
+  }
 }
 
 function isDaytime(){ const h = new Date().getHours(); return h >= 7 && h < 19; }

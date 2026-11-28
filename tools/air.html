@@ -349,6 +349,16 @@ function render(data, stampMs) {
         <div class="outlook">${uvOutlook}</div>
       </div>
     </div>`;
+  if (Suite.summary && aqi != null) {
+    const val = "AQI " + Math.round(aqi) + (uv != null ? " · UV " + Math.round(uv) : "");
+    Suite.summary.write("air", {
+      title: "Air & UV",
+      headline: val + (band ? " (" + band.cat + ")" : ""),
+      value: val,
+      detail: band ? band.cat : "",
+      status: aqi > 150 ? "danger" : aqi > 100 ? "warn" : "ok"
+    });
+  }
 }
 
 /* ---------- load ---------- */

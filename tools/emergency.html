@@ -410,6 +410,24 @@
     font-weight: 700;
     color: var(--ok);
   }
+  .pet-search {
+    width: 100%; max-width: 340px; padding: 0.45rem 0.7rem; margin: 0.55rem 0;
+    font-family: var(--font-mono); font-size: var(--text-sm);
+    background: var(--well-bg); color: var(--ink); border: 2px inset var(--bevel-mid); border-radius: var(--radius-sm);
+  }
+  .pet-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin-top: 0.4rem; }
+  .pet-table th, .pet-table td { padding: 0.42rem 0.55rem; border-bottom: 1px solid var(--bevel-mid); text-align: left; vertical-align: top; }
+  .pet-table th { font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; color: var(--muted); }
+  .tox-badge { display: inline-block; padding: 0.1rem 0.42rem; border-radius: var(--radius-xs); font-family: var(--font-mono); font-size: 0.68rem; font-weight: 800; text-transform: uppercase; }
+  .tox-sev { background: var(--emerg-deep); color: #fff; }
+  .tox-mod { background: var(--warn-soft); color: var(--warn); border: 1px solid var(--warn-border); }
+  .wallet-preview {
+    margin-top: 0.9rem; padding: 0.85rem 1rem; max-width: 440px;
+    background: var(--surface-2); border: 2px dashed var(--accent); border-radius: var(--radius-sm);
+    font-family: var(--font-mono); font-size: 0.78rem; line-height: 1.5;
+  }
+  .wallet-preview[hidden] { display: none !important; }
+  .wallet-preview h4 { margin: 0 0 0.35rem; font-size: 0.82rem; color: var(--emerg); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--bevel-mid); padding-bottom: 0.25rem; }
 
   /* Calm / Emergency High-Contrast flattening */
   :root[data-calm="on"] .app-bar {
@@ -520,6 +538,7 @@
     <a href="#burns">Burns</a>
     <a href="#stroke">Stroke (FAST)</a>
     <a href="#heart">Heart attack</a>
+    <a href="#pets">Pets &amp; toxins</a>
     <a href="#card">Emergency card</a>
   </nav>
 
@@ -623,6 +642,35 @@
     </ol>
   </section>
 
+  <section class="topic" id="pets">
+    <h2><span class="ic" aria-hidden="true">🐾</span> Pet Emergency &amp; Toxic Foods / Plants</h2>
+    <div class="callout">
+      <b>ASPCA Animal Poison Control (24/7): <a href="tel:18884264435">1-888-426-4435</a></b> ·
+      <b>Pet Poison Helpline: <a href="tel:18557647661">1-855-764-7661</a></b> (consultation fee may apply).
+      Call an emergency vet immediately — <b>never induce vomiting</b> without veterinary instruction.
+    </div>
+    <input type="search" id="petFilter" class="pet-search" placeholder="Search pet toxins (e.g. grapes, xylitol, lilies, chocolate, ibuprofen)…" aria-label="Search pet toxins">
+    <div style="overflow-x:auto">
+      <table class="pet-table" id="petTable">
+        <thead><tr><th>Substance</th><th>Species</th><th>Severity</th><th>Key Signs &amp; Action</th></tr></thead>
+        <tbody id="petTableBody">
+          <tr><td><b>Xylitol (Birch Sugar)</b> — sugar-free gum, peanut butter, baked goods</td><td>Dogs</td><td><span class="tox-badge tox-sev">Severe</span></td><td>Rapid hypoglycemia &amp; liver failure within 30–60 min. Emergency vet now.</td></tr>
+          <tr><td><b>Grapes, Raisins &amp; Currants</b> (fresh, cooked, trail mix)</td><td>Dogs</td><td><span class="tox-badge tox-sev">Severe</span></td><td>Acute kidney failure even in small amounts. Emergency vet immediately.</td></tr>
+          <tr><td><b>True Lilies</b> (Easter, Tiger, Asiatic, Daylily — pollen, leaves, vase water)</td><td>Cats</td><td><span class="tox-badge tox-sev">Fatal</span></td><td>Even licking pollen causes rapid kidney failure. Immediate emergency vet.</td></tr>
+          <tr><td><b>Chocolate &amp; Cocoa</b> (baking/dark most dangerous)</td><td>Dogs, Cats</td><td><span class="tox-badge tox-sev">High</span></td><td>Theobromine/caffeine cause agitation, racing heart, seizures. Note weight &amp; oz eaten.</td></tr>
+          <tr><td><b>Onions, Garlic, Leeks, Chives</b> (raw, cooked, powdered)</td><td>Cats, Dogs</td><td><span class="tox-badge tox-mod">High</span></td><td>Damages red blood cells (hemolytic anemia); cats are especially sensitive.</td></tr>
+          <tr><td><b>Human Painkillers</b> (Ibuprofen, Naproxen, Acetaminophen/Tylenol)</td><td>Cats, Dogs</td><td><span class="tox-badge tox-sev">Severe</span></td><td>Tylenol is rapidly lethal to cats; NSAIDs cause stomach ulcers &amp; kidney failure.</td></tr>
+          <tr><td><b>Macadamia Nuts</b></td><td>Dogs</td><td><span class="tox-badge tox-mod">Moderate</span></td><td>Weakness, rear-leg tremors, vomiting, fever within 12 hrs. Call vet.</td></tr>
+          <tr><td><b>Sago Palm</b> (seeds, fronds, roots)</td><td>Dogs, Cats</td><td><span class="tox-badge tox-sev">Fatal</span></td><td>Severe liver failure; even 1–2 seeds can be fatal. Immediate emergency vet.</td></tr>
+          <tr><td><b>Antifreeze (Ethylene Glycol)</b></td><td>Dogs, Cats</td><td><span class="tox-badge tox-sev">Fatal</span></td><td>Sweet taste; irreversible kidney failure without urgent antidote within hours.</td></tr>
+          <tr><td><b>Bread Dough (Raw Yeast)</b></td><td>Dogs, Cats</td><td><span class="tox-badge tox-sev">Severe</span></td><td>Expands in stomach (bloat/GDV) and ferments into alcohol. Emergency vet.</td></tr>
+          <tr><td><b>Caffeine / Energy Drinks / Coffee Grounds</b></td><td>Dogs, Cats</td><td><span class="tox-badge tox-sev">High</span></td><td>Restlessness, rapid heart rate, tremors, seizures. Call vet promptly.</td></tr>
+          <tr><td><b>Essential Oils</b> (tea tree, eucalyptus, pennyroyal, peppermint)</td><td>Cats, Dogs</td><td><span class="tox-badge tox-mod">High</span></td><td>Cats lack liver enzymes to clear many oils; wash skin &amp; remove from diffuser fumes.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
   <fieldset class="card" id="card">
     <legend>🪪 Family Emergency Card</legend>
     <div class="card-head-row">
@@ -647,10 +695,12 @@
     <div class="cardactions">
       <button class="primary" id="saveBtn" type="button">Save</button>
       <button id="printBtn" type="button">🖨 Print card</button>
+      <button id="walletBtn" type="button" aria-expanded="false">🪪 Wallet preview</button>
       <button id="copyCardBtn" type="button">Copy text</button>
       <button id="clearBtn" type="button">Clear</button>
       <span class="saved" id="savedMsg"></span>
     </div>
+    <div class="wallet-preview" id="walletPreview" hidden aria-live="polite"></div>
   </fieldset>
 
   <footer>No network — everything happens on your machine. First-aid steps follow mainstream guidance
@@ -814,6 +864,59 @@ FIELDS.forEach(f => {
   }
 });
 loadCard();
+
+/* ---------- pet toxin search ---------- */
+const petFilter = document.getElementById("petFilter");
+const petRows = [...document.querySelectorAll("#petTableBody tr")];
+if (petFilter) {
+  petFilter.addEventListener("input", () => {
+    const q = petFilter.value.trim().toLowerCase();
+    petRows.forEach(tr => {
+      tr.hidden = !!q && !tr.textContent.toLowerCase().includes(q);
+    });
+  });
+}
+
+/* ---------- compact wallet card preview ---------- */
+const walletBtn = document.getElementById("walletBtn");
+const walletPreview = document.getElementById("walletPreview");
+function renderWalletPreview() {
+  if (!walletPreview || walletPreview.hidden) return;
+  walletPreview.textContent = "";
+  const h = document.createElement("h4");
+  h.textContent = "ICE — IN CASE OF EMERGENCY (WALLET CARD)";
+  walletPreview.append(h);
+  let any = false;
+  FIELDS.forEach(f => {
+    const inp = document.getElementById("f_" + f);
+    const val = inp ? inp.value.trim() : "";
+    if (!val) return;
+    any = true;
+    const row = document.createElement("div");
+    const b = document.createElement("strong");
+    b.textContent = LABELS[f] + ": ";
+    row.append(b, document.createTextNode(val));
+    walletPreview.append(row);
+  });
+  if (!any) {
+    const p = document.createElement("div");
+    p.style.color = "var(--muted)";
+    p.textContent = "Fill in any card fields above to populate your compact wallet cut-out preview.";
+    walletPreview.append(p);
+  }
+}
+if (walletBtn && walletPreview) {
+  walletBtn.addEventListener("click", () => {
+    const open = walletPreview.hidden;
+    walletPreview.hidden = !open;
+    walletBtn.setAttribute("aria-expanded", String(open));
+    if (open) renderWalletPreview();
+  });
+  FIELDS.forEach(f => {
+    const inp = document.getElementById("f_" + f);
+    if (inp) inp.addEventListener("input", renderWalletPreview);
+  });
+}
 </script>
 </body>
 </html>

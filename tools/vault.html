@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Local AES-256 Vault · Local Sea</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  .app-bar { background: var(--bar-util) 0 0 / 100% 4px no-repeat, var(--chrome-bg); padding-top: calc(var(--space-3) + 4px); }
+  :root[data-calm="on"] .app-bar { background: var(--chrome-bg); padding-top: var(--space-3); }
+
+  .tab-bar { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: var(--space-4); }
+  .v-card {
+    background: var(--card); border: 3px outset var(--bevel-mid); border-top: 4px solid var(--accent);
+    border-radius: var(--radius-md); padding: var(--space-4); box-shadow: var(--shadow); margin-bottom: var(--space-4);
+  }
+  .v-card h2 { font-family: var(--font-display); font-size: 1.12rem; margin: 0 0 0.65rem; }
+  .fld { display: flex; flex-direction: column; gap: 0.25rem; margin-bottom: 0.75rem; }
+  .fld label { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--muted); text-transform: uppercase; font-weight: 700; }
+  .fld input, .fld textarea {
+    width: 100%; background: var(--well-bg); color: var(--ink); border: 2px inset var(--bevel-mid);
+    border-radius: var(--radius-sm); padding: 0.55rem 0.75rem; font-family: var(--font-mono); font-size: var(--text-sm);
+  }
+  .fld textarea { min-height: 140px; resize: vertical; }
+  .pass-row { display: flex; gap: 0.5rem; align-items: center; }
+  .pass-row input { flex: 1; }
+  .strength { font-family: var(--font-mono); font-size: var(--text-xs); margin-top: 0.25rem; color: var(--muted); }
+  .drop {
+    display: block; border: 2px dashed var(--bevel-mid); border-radius: var(--radius-sm);
+    padding: 1.4rem 1rem; text-align: center; background: var(--surface-2); cursor: pointer; margin-bottom: 0.8rem;
+  }
+  .drop:hover, .drop.over { border-color: var(--accent); background: var(--accent-soft); }
+  .drop input { display: none; }
+  .pane[hidden] { display: none !important; }
+  .status-line { font-family: var(--font-mono); font-size: var(--text-xs); margin-top: 0.6rem; min-height: 1.2em; }
+  .status-line.ok { color: var(--ok); }
+  .status-line.err { color: var(--danger); }
+  :root[data-calm="on"] .v-card, :root[data-calm="on"] .drop { border: 1px solid var(--border); box-shadow: none; }
+</style>
+</head>
+<body>
+<div class="tool-shell wrap">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← Local Sea</a>
+      <div class="app-bar-title">
+        <h1>Local AES-256-GCM Vault</h1>
+      </div>
+      <div class="app-bar-actions">
+        <a class="btn btn-sm" href="password.html">🔑 Passphrase Gen</a>
+        <button type="button" class="theme-btn icon-btn" id="themeBtn" title="Toggle Abyssal dark / Sunlit Reef light theme" aria-label="Toggle Abyssal dark / Sunlit Reef light theme">◐</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag">Encrypt or decrypt notes and files locally with browser WebCrypto (<code>PBKDF2-SHA256</code> 600,000 iterations + <code>AES-256-GCM</code>) — ideal before emailing, backing up, or using Optical/Audio Transfer.</p>
+      <span class="badge badge-accent">100% OFFLINE · ZERO SECRETS STORED</span>
+    </div>
+  </header>
+
+  <div class="callout callout-warn" style="margin-bottom:var(--space-4)">
+    <strong>Honest security boundary:</strong> Passphrases are never saved anywhere — there is <strong>no recovery</strong> if forgotten. Security depends on passphrase strength (use a 5+ word Diceware passphrase from <a href="password.html">Passphrase Generator</a>).
+  </div>
+
+  <div class="tab-bar" role="tablist" aria-label="Vault mode">
+    <button type="button" class="pill on" data-mode="text" aria-pressed="true">✍️ Text Encrypt / Decrypt</button>
+    <button type="button" class="pill" data-mode="file" aria-pressed="false">📁 File Encrypt / Decrypt (≤32 MiB)</button>
+  </div>
+
+  <div class="v-card">
+    <div class="fld">
+      <label for="passIn">Passphrase</label>
+      <div class="pass-row">
+        <input type="password" id="passIn" autocomplete="off" placeholder="Enter passphrase (never stored)…">
+        <button type="button" class="btn btn-sm" id="revealBtn" aria-pressed="false">👁 Show</button>
+      </div>
+      <div class="strength" id="strengthOut">Enter a passphrase to estimate entropy.</div>
+    </div>
+
+    <!-- TEXT PANE -->
+    <div class="pane" id="pane-text">
+      <div class="fld">
+        <label for="textIn">Plaintext (to encrypt) or Vault Envelope JSON (to decrypt)</label>
+        <textarea id="textIn" placeholder="Type sensitive notes to encrypt, or paste a local-sea.vault.v1 envelope to decrypt…"></textarea>
+      </div>
+      <div class="toolbar">
+        <button type="button" class="btn btn-primary" id="encTextBtn">🔒 Encrypt Text</button>
+        <button type="button" class="btn" id="decTextBtn">🔓 Decrypt Text</button>
+        <button type="button" class="btn" id="clearTextBtn">Clear</button>
+      </div>
+      <div class="fld" style="margin-top:0.9rem">
+        <label for="textOut">Output</label>
+        <textarea id="textOut" readonly placeholder="Encrypted envelope or decrypted plaintext appears here…"></textarea>
+      </div>
+      <div class="toolbar">
+        <button type="button" class="btn btn-sm" id="copyOutBtn">Copy output</button>
+        <button type="button" class="btn btn-sm" id="dlOutBtn">Download .lsvault.json</button>
+        <button type="button" class="btn btn-sm" id="swapOutBtn">Use output as input</button>
+      </div>
+    </div>
+
+    <!-- FILE PANE -->
+    <div class="pane" id="pane-file" hidden>
+      <label class="drop" id="fileDrop" role="button" tabindex="0" aria-label="Choose a file to encrypt or decrypt">
+        <input type="file" id="fileIn">
+        <div id="fileLabel"><strong>Drop any file here</strong> or click to choose (max 32 MiB)</div>
+      </label>
+      <div class="toolbar">
+        <button type="button" class="btn btn-primary" id="encFileBtn" disabled>🔒 Encrypt File → .lsvault</button>
+        <button type="button" class="btn" id="decFileBtn" disabled>🔓 Decrypt .lsvault → Original File</button>
+      </div>
+    </div>
+
+    <div class="status-line" id="vaultStatus" aria-live="polite"></div>
+  </div>
+
+  <footer>100% offline · WebCrypto <code>PBKDF2-SHA256</code> (600,000 iterations) + <code>AES-256-GCM</code> authenticated encryption · Random 128-bit salt &amp; 96-bit IV per operation.</footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+Suite.theme.init();
+
+const FORMAT = "local-sea.vault.v1";
+const MAGIC = new Uint8Array([0x4C, 0x53, 0x56, 0x31]); // "LSV1" binary file vault header
+const ITERATIONS = 600000;
+const MAX_FILE_BYTES = 32 * 1024 * 1024;
+
+const passIn = document.getElementById("passIn");
+const strengthOut = document.getElementById("strengthOut");
+const vaultStatus = Suite.liveRegion(document.getElementById("vaultStatus"));
+let selectedFile = null;
+
+function setStatus(msg, cls = "") {
+  vaultStatus.textContent = msg;
+  vaultStatus.className = "status-line" + (cls ? " " + cls : "");
+}
+
+function b64Enc(bytes) {
+  let bin = "";
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+  }
+  return btoa(bin);
+}
+function b64Dec(str) {
+  const bin = atob(str.replace(/\s+/g, ""));
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+async function deriveKey(passphrase, salt, iterations) {
+  if (!crypto.subtle) throw new Error("WebCrypto unavailable (requires secure context or file:// Chromium).");
+  const km = await crypto.subtle.importKey("raw", new TextEncoder().encode(passphrase), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey(
+    { name: "PBKDF2", salt, iterations, hash: "SHA-256" },
+    km, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]
+  );
+}
+
+passIn.addEventListener("input", () => {
+  const p = passIn.value;
+  if (!p) { strengthOut.textContent = "Enter a passphrase to estimate entropy."; return; }
+  let pool = 0;
+  if (/[a-z]/.test(p)) pool += 26;
+  if (/[A-Z]/.test(p)) pool += 26;
+  if (/[0-9]/.test(p)) pool += 10;
+  if (/[^A-Za-z0-9]/.test(p)) pool += 32;
+  const bits = Math.round(p.length * Math.log2(Math.max(pool, 1)));
+  const rating = bits < 45 ? "Weak" : bits < 70 ? "Fair" : bits < 95 ? "Strong" : "Very strong";
+  strengthOut.textContent = `Estimated strength: ${rating} (~${bits} bits, ${p.length} chars).`;
+});
+
+document.getElementById("revealBtn").addEventListener("click", (e) => {
+  const show = passIn.type === "password";
+  passIn.type = show ? "text" : "password";
+  e.currentTarget.setAttribute("aria-pressed", String(show));
+  e.currentTarget.textContent = show ? "🙈 Hide" : "👁 Show";
+});
+
+/* ---- Text encrypt / decrypt ---- */
+document.getElementById("encTextBtn").addEventListener("click", async () => {
+  const pass = passIn.value;
+  const plain = document.getElementById("textIn").value;
+  if (!pass) { setStatus("Enter a passphrase first.", "err"); return; }
+  if (!plain) { setStatus("Enter text to encrypt first.", "err"); return; }
+  try {
+    setStatus("Deriving AES-256 key (600,000 PBKDF2 rounds)…");
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const key = await deriveKey(pass, salt, ITERATIONS);
+    const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(plain));
+    const env = {
+      format: FORMAT, kdf: "PBKDF2-SHA256", iterations: ITERATIONS, cipher: "AES-256-GCM",
+      salt: b64Enc(salt), iv: b64Enc(iv), ciphertext: b64Enc(new Uint8Array(ct))
+    };
+    document.getElementById("textOut").value = JSON.stringify(env, null, 2);
+    setStatus("Encrypted successfully (AES-256-GCM authenticated).", "ok");
+  } catch (e) { setStatus("Encryption failed: " + e.message, "err"); }
+});
+
+document.getElementById("decTextBtn").addEventListener("click", async () => {
+  const pass = passIn.value;
+  const raw = document.getElementById("textIn").value.trim();
+  if (!pass) { setStatus("Enter the passphrase first.", "err"); return; }
+  if (!raw) { setStatus("Paste a local-sea.vault.v1 JSON envelope first.", "err"); return; }
+  try {
+    const env = JSON.parse(raw);
+    if (!env || env.format !== FORMAT) throw new Error("Not a valid local-sea.vault.v1 envelope.");
+    const iters = Math.max(100000, Math.min(2000000, Number(env.iterations) || ITERATIONS));
+    setStatus("Deriving key & verifying GCM authentication tag…");
+    const key = await deriveKey(pass, b64Dec(env.salt), iters);
+    const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64Dec(env.iv) }, key, b64Dec(env.ciphertext));
+    document.getElementById("textOut").value = new TextDecoder("utf-8", { fatal: true }).decode(pt);
+    setStatus("Decrypted & authenticated ✓", "ok");
+  } catch (e) {
+    setStatus("Decryption failed — wrong passphrase or tampered data.", "err");
+  }
+});
+
+document.getElementById("copyOutBtn").addEventListener("click", async () => {
+  const v = document.getElementById("textOut").value;
+  if (!v) return;
+  const ok = await Suite.copyText(v, document.getElementById("textOut"));
+  setStatus(ok ? "Copied output to clipboard." : "Select output and press Ctrl/Cmd-C.", ok ? "ok" : "");
+});
+document.getElementById("dlOutBtn").addEventListener("click", () => {
+  const v = document.getElementById("textOut").value;
+  if (!v) return;
+  Suite.downloadText("vault-note.lsvault.json", v, "application/json");
+});
+document.getElementById("swapOutBtn").addEventListener("click", () => {
+  const out = document.getElementById("textOut").value;
+  if (!out) return;
+  document.getElementById("textIn").value = out;
+  document.getElementById("textOut").value = "";
+});
+document.getElementById("clearTextBtn").addEventListener("click", () => {
+  document.getElementById("textIn").value = "";
+  document.getElementById("textOut").value = "";
+  setStatus("");
+});
+
+/* ---- Binary File encrypt / decrypt (LSV1 binary container) ---- */
+const fileDrop = document.getElementById("fileDrop");
+const fileIn = document.getElementById("fileIn");
+const encFileBtn = document.getElementById("encFileBtn");
+const decFileBtn = document.getElementById("decFileBtn");
+
+function selectFile(f) {
+  if (!f) return;
+  if (f.size > MAX_FILE_BYTES) {
+    selectedFile = null;
+    encFileBtn.disabled = decFileBtn.disabled = true;
+    setStatus("File exceeds the 32 MiB browser memory limit (" + (f.size / 1048576).toFixed(1) + " MiB).", "err");
+    return;
+  }
+  selectedFile = f;
+  document.getElementById("fileLabel").textContent = `${f.name} (${(f.size / 1024).toFixed(1)} KB)`;
+  encFileBtn.disabled = decFileBtn.disabled = false;
+  setStatus("File ready — choose Encrypt or Decrypt.");
+}
+fileIn.addEventListener("change", () => { if (fileIn.files[0]) selectFile(fileIn.files[0]); fileIn.value = ""; });
+fileDrop.addEventListener("dragover", e => { e.preventDefault(); fileDrop.classList.add("over"); });
+fileDrop.addEventListener("dragleave", () => fileDrop.classList.remove("over"));
+fileDrop.addEventListener("drop", e => { e.preventDefault(); fileDrop.classList.remove("over"); if (e.dataTransfer.files[0]) selectFile(e.dataTransfer.files[0]); });
+fileDrop.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileIn.click(); } });
+
+encFileBtn.addEventListener("click", async () => {
+  const pass = passIn.value;
+  if (!selectedFile || !pass) { setStatus("Select a file and enter a passphrase first.", "err"); return; }
+  try {
+    setStatus("Encrypting file with AES-256-GCM…");
+    const raw = new Uint8Array(await selectedFile.arrayBuffer());
+    const meta = new TextEncoder().encode(JSON.stringify({ name: selectedFile.name, type: selectedFile.type || "application/octet-stream" }));
+    // Inner plaintext: [4-byte metaLen BE][meta JSON][file bytes]
+    const inner = new Uint8Array(4 + meta.length + raw.length);
+    new DataView(inner.buffer).setUint32(0, meta.length, false);
+    inner.set(meta, 4);
+    inner.set(raw, 4 + meta.length);
+
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const key = await deriveKey(pass, salt, ITERATIONS);
+    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, inner));
+
+    // Outer binary: [4B "LSV1"][4B iterations BE][16B salt][12B iv][ciphertext]
+    const out = new Uint8Array(4 + 4 + 16 + 12 + ct.length);
+    out.set(MAGIC, 0);
+    new DataView(out.buffer).setUint32(4, ITERATIONS, false);
+    out.set(salt, 8);
+    out.set(iv, 24);
+    out.set(ct, 36);
+    Suite.downloadBlob(selectedFile.name + ".lsvault", new Blob([out], { type: "application/octet-stream" }));
+    setStatus(`Encrypted ${selectedFile.name} → ${selectedFile.name}.lsvault (${(out.length / 1024).toFixed(1)} KB).`, "ok");
+  } catch (e) { setStatus("File encryption failed: " + e.message, "err"); }
+});
+
+decFileBtn.addEventListener("click", async () => {
+  const pass = passIn.value;
+  if (!selectedFile || !pass) { setStatus("Select a .lsvault file and enter the passphrase.", "err"); return; }
+  try {
+    const buf = new Uint8Array(await selectedFile.arrayBuffer());
+    if (buf.length < 56 || buf[0] !== 0x4C || buf[1] !== 0x53 || buf[2] !== 0x56 || buf[3] !== 0x31) {
+      throw new Error("Not a valid LSV1 .lsvault binary file.");
+    }
+    const iters = Math.max(100000, Math.min(2000000, new DataView(buf.buffer, buf.byteOffset).getUint32(4, false)));
+    const salt = buf.subarray(8, 24);
+    const iv = buf.subarray(24, 36);
+    const ct = buf.subarray(36);
+    setStatus("Decrypting & verifying file authentication tag…");
+    const key = await deriveKey(pass, salt, iters);
+    const pt = new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, ct));
+    const metaLen = new DataView(pt.buffer, pt.byteOffset).getUint32(0, false);
+    if (4 + metaLen > pt.length) throw new Error("Corrupted inner metadata.");
+    const meta = JSON.parse(new TextDecoder().decode(pt.subarray(4, 4 + metaLen)));
+    const payload = pt.subarray(4 + metaLen);
+    const outName = (meta && typeof meta.name === "string" && meta.name) ? meta.name : selectedFile.name.replace(/\.lsvault$/i, "") || "decrypted.bin";
+    Suite.downloadBlob(outName, new Blob([payload], { type: (meta && meta.type) || "application/octet-stream" }));
+    setStatus(`Decrypted & verified ✓ Downloaded ${outName} (${(payload.length / 1024).toFixed(1)} KB).`, "ok");
+  } catch (e) { setStatus("File decryption failed — wrong passphrase or invalid vault file.", "err"); }
+});
+
+/* ---- Tabs ---- */
+document.querySelectorAll("[data-mode]").forEach(b => {
+  b.addEventListener("click", () => {
+    const m = b.dataset.mode;
+    document.querySelectorAll("[data-mode]").forEach(x => {
+      const on = x.dataset.mode === m;
+      x.classList.toggle("on", on);
+      x.setAttribute("aria-pressed", String(on));
+    });
+    document.getElementById("pane-text").hidden = m !== "text";
+    document.getElementById("pane-file").hidden = m !== "file";
+    setStatus("");
+  });
+});
+</script>
+</body>
+</html>

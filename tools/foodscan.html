@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Food &amp; Barcode Scanner · Local Sea</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  .app-bar { background: var(--bar-health) 0 0 / 100% 4px no-repeat, var(--chrome-bg); padding-top: calc(var(--space-3) + 4px); }
+  :root[data-calm="on"] .app-bar { background: var(--chrome-bg); padding-top: var(--space-3); }
+
+  .card {
+    background: var(--card); border: 3px outset var(--bevel-mid); border-radius: var(--radius-md);
+    padding: var(--space-4); box-shadow: var(--shadow); margin-bottom: var(--space-4);
+  }
+  .card h2 { font-family: var(--font-display); font-size: var(--text-lg); margin: 0 0 0.65rem; color: var(--ink); display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+
+  .tabs { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: var(--space-3); }
+  .tab-btn {
+    padding: 0.45rem 0.9rem; border-radius: var(--radius-sm); border: 2px outset var(--bevel-mid);
+    background: var(--surface-2); color: var(--ink-2); font-family: var(--font-mono);
+    font-size: var(--text-xs); font-weight: 700; cursor: pointer;
+  }
+  .tab-btn[aria-selected="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+
+  .form-row { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: flex-end; }
+  .field { flex: 1 1 200px; }
+  .field label { display: block; font-family: var(--font-mono); font-size: var(--text-xs); font-weight: 700; text-transform: uppercase; color: var(--muted); margin-bottom: 0.25rem; }
+  .field input, .field select {
+    width: 100%; padding: 0.52rem 0.7rem; background: var(--well-bg); color: var(--ink);
+    border: 2px inset var(--bevel-mid); border-radius: var(--radius-sm);
+    font-family: var(--font-mono); font-size: var(--text-base);
+  }
+  .samples { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; margin-top: 0.7rem; font-family: var(--font-mono); font-size: var(--text-xs); color: var(--muted); }
+  .hint-bar { margin-top: 0.65rem; padding: 0.5rem 0.7rem; border-radius: var(--radius-xs); background: var(--surface-2); border: 1px solid var(--bevel-mid); font-family: var(--font-mono); font-size: var(--text-xs); color: var(--ink-2); }
+
+  .prod-layout { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.85fr); gap: var(--space-4); align-items: start; }
+  @media (max-width: 780px) { .prod-layout { grid-template-columns: 1fr; } }
+
+  .score-strip { display: flex; flex-wrap: wrap; gap: 0.65rem; margin: 0.85rem 0; }
+  .score-pill {
+    flex: 1 1 150px; padding: 0.65rem 0.85rem; border-radius: var(--radius-sm);
+    border: 2px solid var(--bevel-mid); background: var(--surface-2);
+  }
+  .score-pill small { display: block; font-family: var(--font-mono); font-size: 0.68rem; text-transform: uppercase; color: var(--muted); }
+  .score-pill strong { display: block; font-family: var(--font-display); font-size: 1.3rem; margin-top: 0.15rem; color: var(--ink); }
+  .score-pill.grade-a, .score-pill.grade-b { border-color: var(--ok); }
+  .score-pill.grade-c { border-color: var(--warn); }
+  .score-pill.grade-d, .score-pill.grade-e { border-color: var(--danger); }
+
+  .chip-row { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.35rem; }
+  .chip {
+    display: inline-block; padding: 0.16rem 0.52rem; border-radius: var(--radius-xs);
+    font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700;
+    background: var(--well-bg); color: var(--ink); border: 1px solid var(--bevel-mid);
+  }
+  .chip.allergen { background: var(--danger-soft); color: var(--danger); border-color: var(--danger); }
+  .chip.additive { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+
+  .nutri-panel {
+    background: var(--surface-2); border: 2px solid var(--ink); border-radius: var(--radius-xs);
+    padding: 0.85rem; font-family: var(--font-mono);
+  }
+  .nutri-panel h3 { font-family: var(--font-display); font-size: 1.25rem; margin: 0 0 0.25rem; border-bottom: 5px solid var(--ink); padding-bottom: 0.25rem; }
+  .nutri-table { width: 100%; border-collapse: collapse; font-size: var(--text-xs); margin-top: 0.4rem; }
+  .nutri-table th, .nutri-table td { padding: 0.32rem 0.25rem; border-bottom: 1px solid var(--bevel-mid); text-align: left; font-variant-numeric: tabular-nums; }
+  .nutri-table td:last-child, .nutri-table th:last-child { text-align: right; }
+
+  .search-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 0.65rem; }
+  .search-item {
+    background: var(--surface-2); border: 1px solid var(--bevel-mid); border-radius: var(--radius-sm);
+    padding: 0.75rem; display: flex; flex-direction: column; gap: 0.35rem;
+  }
+  .search-item strong { color: var(--ink); font-size: var(--text-sm); }
+  .search-item .meta { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--muted); }
+
+  .cam-wrap { margin-top: 0.75rem; padding: 0.75rem; background: var(--surface-2); border: 1px solid var(--bevel-mid); border-radius: var(--radius-sm); }
+  .cam-wrap video { width: 100%; max-height: 240px; border-radius: var(--radius-xs); background: #000; display: block; }
+
+  .guide-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 0.75rem; }
+  .guide-box { background: var(--surface-2); border: 1px solid var(--bevel-mid); border-radius: var(--radius-sm); padding: 0.75rem; font-size: var(--text-sm); }
+  .guide-box h3 { font-family: var(--font-mono); font-size: var(--text-xs); text-transform: uppercase; color: var(--accent); margin: 0 0 0.4rem; }
+  .guide-box ul { margin: 0; padding-left: 1.1rem; color: var(--ink-2); line-height: 1.5; }
+
+  :root[data-calm="on"] .card { border: 1px solid var(--border); box-shadow: none; }
+</style>
+</head>
+<body>
+<div class="tool-shell tool-shell--wide wrap">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← Local Sea</a>
+      <div class="app-bar-title">
+        <h1>Food &amp; Barcode Scanner</h1>
+      </div>
+      <div class="app-bar-actions">
+        <a class="btn btn-sm" href="kitchenref.html">Kitchen Ref</a>
+        <a class="btn btn-sm" href="nutrition.html">USDA Nutrition</a>
+        <button type="button" class="theme-btn icon-btn" id="themeBtn" title="Toggle Abyssal dark / Sunlit Reef light theme" aria-label="Toggle Abyssal dark / Sunlit Reef light theme">◐</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag">Inspect packaged food barcodes (UPC/EAN) for Nutri-Score, NOVA ultra-processing group, allergens, additives, and per-100g nutrition via Open Food Facts API v2 — keyless &amp; private.</p>
+      <span id="freshnessBadge"></span>
+    </div>
+  </header>
+
+  <section class="card" aria-label="Lookup mode">
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" class="tab-btn" id="tabBtnBarcode" aria-selected="true">Barcode Lookup</button>
+      <button type="button" role="tab" class="tab-btn" id="tabBtnBrowse" aria-selected="false">Browse by Category / Brand</button>
+      <button type="button" role="tab" class="tab-btn" id="tabBtnGuide" aria-selected="false">NOVA &amp; Nutri-Score Guide (Offline)</button>
+    </div>
+
+    <div id="paneBarcode">
+      <form id="barcodeForm" class="form-row">
+        <div class="field">
+          <label for="barcodeInput">UPC / EAN / GTIN Barcode (8–14 digits)</label>
+          <input id="barcodeInput" type="text" inputmode="numeric" autocomplete="off" placeholder="e.g. 0016000275287">
+        </div>
+        <button type="submit" class="btn btn-primary" id="lookupBtn">Look Up Product</button>
+        <button type="button" class="btn" id="camBtn" hidden>📷 Scan Camera</button>
+      </form>
+      <div class="samples">
+        <span>Try sample barcode:</span>
+        <button type="button" class="btn btn-sm sample-code" data-code="0016000275287">Cheerios</button>
+        <button type="button" class="btn btn-sm sample-code" data-code="3017624010701">Nutella</button>
+        <button type="button" class="btn btn-sm sample-code" data-code="0049000042566">Coca-Cola</button>
+        <button type="button" class="btn btn-sm sample-code" data-code="0028400090896">Doritos</button>
+      </div>
+      <div id="barcodeHint" class="hint-bar" aria-live="polite">Enter a barcode number for offline check-digit verification and live Open Food Facts API v2 lookup.</div>
+      <div id="camWrap" class="cam-wrap" hidden>
+        <video id="camVideo" autoplay playsinline muted></video>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:0.5rem">
+          <span id="camStatus" style="font-family:var(--font-mono);font-size:var(--text-xs);color:var(--muted)">Point camera at a UPC/EAN barcode…</span>
+          <button type="button" class="btn btn-sm" id="camStopBtn">Stop Camera</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="paneBrowse" hidden>
+      <form id="browseForm" class="form-row">
+        <div class="field">
+          <label for="catSelect">Category (Open Food Facts v2)</label>
+          <select id="catSelect">
+            <option value="">Any category</option>
+            <option value="breakfast-cereals">Breakfast Cereals</option>
+            <option value="yogurts">Yogurts</option>
+            <option value="plant-based-milks">Plant-Based Milks</option>
+            <option value="dark-chocolates">Dark Chocolates</option>
+            <option value="pasta">Pasta</option>
+            <option value="crackers">Crackers</option>
+            <option value="peanut-butters">Peanut Butters</option>
+            <option value="sparkling-waters">Sparkling Waters</option>
+            <option value="chips-and-fries">Chips &amp; Snacks</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="brandInput">Brand Tag (optional, e.g. general-mills, chobani)</label>
+          <input id="brandInput" type="text" placeholder="e.g. annies, barilla, oatly">
+        </div>
+        <div class="field" style="flex:0 1 150px">
+          <label for="gradeFilter">Nutri-Score</label>
+          <select id="gradeFilter">
+            <option value="">Any grade</option>
+            <option value="a">A (Best)</option>
+            <option value="b">B</option>
+            <option value="c">C</option>
+            <option value="d">D</option>
+            <option value="e">E</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Search OFF v2</button>
+      </form>
+      <p style="font-family:var(--font-mono);font-size:var(--text-xs);color:var(--muted);margin:0.6rem 0 0">Uses Open Food Facts structured API v2 (CORS-open from file://). Pick a category, brand tag, or both.</p>
+    </div>
+
+    <div id="paneGuide" hidden>
+      <div class="guide-grid">
+        <div class="guide-box">
+          <h3>NOVA Food Processing Groups</h3>
+          <ul>
+            <li><strong>NOVA 1:</strong> Unprocessed or minimally processed foods (fruits, vegetables, eggs, oats, plain milk, dried beans).</li>
+            <li><strong>NOVA 2:</strong> Processed culinary ingredients (olive oil, butter, honey, salt, sugar, vinegar).</li>
+            <li><strong>NOVA 3:</strong> Processed foods (canned vegetables, fresh bakery bread, simple cheese, salted nuts).</li>
+            <li><strong>NOVA 4:</strong> Ultra-processed foods (industrial formulations with emulsifiers, artificial flavors, HFCS, modified starches).</li>
+          </ul>
+        </div>
+        <div class="guide-box">
+          <h3>Nutri-Score (A → E)</h3>
+          <ul>
+            <li><strong>A &amp; B:</strong> Higher nutritional quality per 100g (fiber, protein, fruit/veg/nuts; lower sugar, sat-fat, sodium).</li>
+            <li><strong>C:</strong> Moderate nutritional profile — check serving size.</li>
+            <li><strong>D &amp; E:</strong> Energy-dense, higher sugar, saturated fat, or sodium — best consumed occasionally.</li>
+          </ul>
+        </div>
+        <div class="guide-box">
+          <h3>Common Label Red Flags</h3>
+          <ul>
+            <li><strong>Serving Size Distortion:</strong> Compare per-100g values across brands instead of arbitrary serving weights.</li>
+            <li><strong>Hidden Sugars:</strong> Dextrose, maltodextrin, rice syrup, agave, fruit juice concentrate.</li>
+            <li><strong>Allergens:</strong> Always verify the physical package label — crowdsourced databases can lag behind recipe updates.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="resultMount" aria-live="polite"></div>
+
+  <section class="card" aria-label="Recent scan history">
+    <h2>Recent Scans <span class="chip" id="histCount">0</span> <button type="button" class="btn btn-sm" id="clearHistBtn" style="margin-left:auto">Clear History</button></h2>
+    <div id="historyMount" class="search-grid"></div>
+  </section>
+
+  <footer>Data: Open Food Facts collaborative open database (world.openfoodfacts.org/api/v2, ODbL) · Always confirm allergens on physical packaging.</footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+Suite.theme.init();
+
+const HIST_KEY = "suite.foodscan.history";
+const CACHE_TTL = 24 * 60 * 60 * 1000;
+const FIELDS = "code,product_name,brands,quantity,serving_size,nutriscore_grade,nova_group,ecoscore_grade,ingredients_text,allergens_tags,traces_tags,additives_tags,nutrient_levels,nutriments,categories_tags_en";
+
+const barcodeInput = document.getElementById("barcodeInput");
+const barcodeHint = document.getElementById("barcodeHint");
+const resultMount = Suite.liveRegion(document.getElementById("resultMount"));
+const freshnessBadge = document.getElementById("freshnessBadge");
+const historyMount = document.getElementById("historyMount");
+const histCount = document.getElementById("histCount");
+
+function el(tag, attrs, ...children) {
+  const n = document.createElement(tag);
+  if (attrs) {
+    for (const [k, v] of Object.entries(attrs)) {
+      if (v == null || v === false) continue;
+      if (k === "class") n.className = v;
+      else if (k === "text") n.textContent = v;
+      else if (k.startsWith("on") && typeof v === "function") n.addEventListener(k.slice(2), v);
+      else n.setAttribute(k, String(v));
+    }
+  }
+  for (const c of children) {
+    if (c == null || c === false) continue;
+    n.append(typeof c === "string" ? document.createTextNode(c) : c);
+  }
+  return n;
+}
+
+/* ---- Offline GTIN / UPC / EAN check-digit verification ---- */
+function checkGtin(raw) {
+  const digits = String(raw || "").replace(/\D/g, "");
+  if (!digits) return { digits, empty: true };
+  if (![8, 12, 13, 14].includes(digits.length)) {
+    return { digits, valid: false, msg: digits.length + " digits (standard barcodes are 8, 12, 13, or 14 digits)" };
+  }
+  const body = digits.slice(0, -1).split("").reverse().map(Number);
+  let sum = 0;
+  for (let i = 0; i < body.length; i++) sum += body[i] * (i % 2 === 0 ? 3 : 1);
+  const expected = (10 - (sum % 10)) % 10;
+  const actual = Number(digits[digits.length - 1]);
+  const kind = digits.length === 12 ? "UPC-A" : digits.length === 13 ? "EAN-13" : digits.length === 8 ? "EAN-8" : "GTIN-14";
+  return {
+    digits,
+    valid: expected === actual,
+    kind,
+    msg: expected === actual
+      ? "✓ Valid " + kind + " check digit (" + actual + ")"
+      : "⚠ Check digit mismatch for " + kind + " (expected " + expected + ", got " + actual + ")"
+  };
+}
+
+function updateHint() {
+  const res = checkGtin(barcodeInput.value);
+  if (res.empty) {
+    barcodeHint.textContent = "Enter a barcode number for offline check-digit verification and live Open Food Facts API v2 lookup.";
+    return;
+  }
+  barcodeHint.textContent = res.msg;
+}
+
+function cleanTag(tag) {
+  return String(tag || "").replace(/^[a-z]{2}:/i, "").replace(/-/g, " ");
+}
+
+const NOVA_DESC = {
+  1: "Unprocessed / Minimally processed",
+  2: "Processed culinary ingredients",
+  3: "Processed food",
+  4: "Ultra-processed food"
+};
+
+function fmtNum(val, unit, dec = 1) {
+  if (val == null || val === "" || !isFinite(Number(val))) return "—";
+  return Number(val).toFixed(dec).replace(/\.0$/, "") + (unit ? " " + unit : "");
+}
+
+/* ---- History persistence ---- */
+function getHistory() {
+  const v = Suite.store.get(HIST_KEY, []);
+  return Array.isArray(v) ? v : [];
+}
+function recordHistory(p) {
+  if (!p || !p.code) return;
+  const entry = {
+    code: String(p.code),
+    name: p.product_name || "Unnamed Product",
+    brands: p.brands || "",
+    nutri: p.nutriscore_grade || "",
+    nova: p.nova_group || null,
+    t: Date.now(),
+    snapshot: p
+  };
+  const next = [entry].concat(getHistory().filter(x => x.code !== entry.code)).slice(0, 24);
+  Suite.store.set(HIST_KEY, next);
+  renderHistory();
+}
+
+function renderHistory() {
+  const items = getHistory();
+  histCount.textContent = String(items.length);
+  historyMount.replaceChildren();
+  if (!items.length) {
+    historyMount.append(el("p", { style: "color:var(--muted);font-size:var(--text-sm);margin:0", text: "Products you inspect appear here with an offline snapshot." }));
+    return;
+  }
+  for (const h of items) {
+    const badges = [
+      h.nutri ? "Nutri-Score " + String(h.nutri).toUpperCase() : null,
+      h.nova ? "NOVA " + h.nova : null
+    ].filter(Boolean).join(" · ");
+    historyMount.append(el("div", { class: "search-item" },
+      el("strong", { text: h.name }),
+      el("div", { class: "meta", text: [h.brands, h.code].filter(Boolean).join(" · ") }),
+      badges ? el("div", { class: "meta", style: "color:var(--accent)", text: badges }) : null,
+      el("div", { style: "margin-top:0.25rem;display:flex;gap:0.4rem" },
+        el("button", { type: "button", class: "btn btn-sm btn-primary", text: "Open", onclick: () => {
+          barcodeInput.value = h.code;
+          updateHint();
+          if (h.snapshot) renderProduct(h.snapshot, { fromCache: true, t: h.t });
+          lookupBarcode(h.code);
+        } })
+      )
+    ));
+  }
+}
+
+/* ---- Render product ---- */
+function renderProduct(p, meta) {
+  if (meta) Suite.ui.freshness(freshnessBadge, meta);
+  const nutriGrade = p.nutriscore_grade && /^[a-e]$/i.test(p.nutriscore_grade) ? p.nutriscore_grade.toLowerCase() : null;
+  const nova = Number(p.nova_group) || null;
+  const ecoGrade = p.ecoscore_grade && /^[a-e]$/i.test(p.ecoscore_grade) ? p.ecoscore_grade.toUpperCase() : "Not Scored";
+
+  const allergens = Array.isArray(p.allergens_tags) ? p.allergens_tags.map(cleanTag) : [];
+  const traces = Array.isArray(p.traces_tags) ? p.traces_tags.map(cleanTag) : [];
+  const additives = Array.isArray(p.additives_tags) ? p.additives_tags.map(t => cleanTag(t).toUpperCase()) : [];
+  const nm = p.nutriments || {};
+
+  const leftCol = el("div", null,
+    el("h2", { style: "margin-bottom:0.2rem", text: p.product_name || "Unnamed Product" }),
+    el("div", { style: "font-family:var(--font-mono);font-size:var(--text-xs);color:var(--muted)", text: [p.brands, p.quantity, "Barcode " + p.code].filter(Boolean).join(" · ") }),
+
+    el("div", { class: "score-strip" },
+      el("div", { class: "score-pill" + (nutriGrade ? " grade-" + nutriGrade : "") },
+        el("small", { text: "Nutri-Score" }),
+        el("strong", { text: nutriGrade ? "Grade " + nutriGrade.toUpperCase() : "Not Rated" })
+      ),
+      el("div", { class: "score-pill" + (nova === 1 ? " grade-a" : nova === 4 ? " grade-e" : nova === 3 ? " grade-c" : "") },
+        el("small", { text: "NOVA Processing" }),
+        el("strong", { text: nova ? "Group " + nova : "Unknown" }),
+        nova && NOVA_DESC[nova] ? el("span", { style: "font-size:0.72rem;color:var(--ink-2)", text: NOVA_DESC[nova] }) : null
+      ),
+      el("div", { class: "score-pill" },
+        el("small", { text: "Eco-Score" }),
+        el("strong", { text: ecoGrade })
+      )
+    ),
+
+    el("h3", { style: "font-family:var(--font-mono);font-size:var(--text-xs);text-transform:uppercase;color:var(--muted);margin:0.85rem 0 0.25rem", text: "Allergens & Traces" }),
+    allergens.length || traces.length
+      ? el("div", { class: "chip-row" },
+          ...allergens.map(a => el("span", { class: "chip allergen", text: "Contains: " + a })),
+          ...traces.map(t => el("span", { class: "chip", text: "Traces: " + t }))
+        )
+      : el("p", { style: "font-size:var(--text-sm);color:var(--muted);margin:0.2rem 0", text: "No allergens listed in Open Food Facts (always double-check the physical package)." }),
+
+    el("h3", { style: "font-family:var(--font-mono);font-size:var(--text-xs);text-transform:uppercase;color:var(--muted);margin:0.85rem 0 0.25rem", text: "Ingredients" }),
+    el("p", { style: "font-size:var(--text-sm);color:var(--ink-2);line-height:1.55;margin:0.2rem 0", text: p.ingredients_text || "Ingredient list not yet submitted to Open Food Facts." }),
+
+    additives.length ? el("div", null,
+      el("h3", { style: "font-family:var(--font-mono);font-size:var(--text-xs);text-transform:uppercase;color:var(--muted);margin:0.85rem 0 0.25rem", text: "Additives (" + additives.length + ")" }),
+      el("div", { class: "chip-row" }, ...additives.map(ad => el("span", { class: "chip additive", text: ad })))
+    ) : null,
+
+    el("div", { style: "margin-top:0.9rem;display:flex;flex-wrap:wrap;gap:0.45rem" },
+      el("a", {
+        class: "btn btn-sm",
+        href: "https://world.openfoodfacts.org/product/" + encodeURIComponent(p.code),
+        target: "_blank",
+        rel: "noopener noreferrer",
+        text: "View full entry on Open Food Facts ↗"
+      })
+    )
+  );
+
+  const kcal = nm["energy-kcal_100g"] != null ? nm["energy-kcal_100g"] : (nm["energy_100g"] != null ? nm["energy_100g"] / 4.184 : null);
+  const kcalSrv = nm["energy-kcal_serving"];
+  const nutriRows = [
+    ["Calories", fmtNum(kcal, "kcal", 0), fmtNum(kcalSrv, "kcal", 0)],
+    ["Total Fat", fmtNum(nm.fat_100g, "g"), fmtNum(nm.fat_serving, "g")],
+    ["Saturated Fat", fmtNum(nm["saturated-fat_100g"], "g"), fmtNum(nm["saturated-fat_serving"], "g")],
+    ["Carbohydrates", fmtNum(nm.carbohydrates_100g, "g"), fmtNum(nm.carbohydrates_serving, "g")],
+    ["Sugars", fmtNum(nm.sugars_100g, "g"), fmtNum(nm.sugars_serving, "g")],
+    ["Dietary Fiber", fmtNum(nm.fiber_100g, "g"), fmtNum(nm.fiber_serving, "g")],
+    ["Protein", fmtNum(nm.proteins_100g, "g"), fmtNum(nm.proteins_serving, "g")],
+    ["Salt", fmtNum(nm.salt_100g, "g", 2), fmtNum(nm.salt_serving, "g", 2)],
+    ["Sodium", nm.sodium_100g != null ? fmtNum(nm.sodium_100g * 1000, "mg", 0) : "—", nm.sodium_serving != null ? fmtNum(nm.sodium_serving * 1000, "mg", 0) : "—"]
+  ];
+
+  const tbody = el("tbody");
+  for (const [label, per100, perSrv] of nutriRows) {
+    tbody.append(el("tr", null, el("td", { text: label }), el("td", { text: per100 }), el("td", { text: perSrv })));
+  }
+  const rightCol = el("aside", { class: "nutri-panel", "aria-label": "Nutrition Facts" },
+    el("h3", { text: "Nutrition Facts" }),
+    el("div", { style: "font-size:0.72rem;color:var(--muted)", text: "Serving size: " + (p.serving_size || "not specified") }),
+    el("table", { class: "nutri-table" },
+      el("thead", null, el("tr", null, el("th", { text: "Nutrient" }), el("th", { text: "Per 100g" }), el("th", { text: "Per Serving" }))),
+      tbody
+    )
+  );
+
+  const card = el("section", { class: "card" }, el("div", { class: "prod-layout" }, leftCol, rightCol));
+  resultMount.replaceChildren(card);
+}
+
+async function lookupBarcode(rawCode) {
+  const code = String(rawCode || "").replace(/\D/g, "");
+  if (code.length < 6) {
+    Suite.ui.state(resultMount, { kind: "error", title: "Invalid barcode", message: "Enter at least 6 digits (standard UPC-A is 12 digits, EAN-13 is 13 digits)." });
+    return;
+  }
+  Suite.ui.state(resultMount, { kind: "loading", title: "Looking up barcode " + code + "…", message: "Querying Open Food Facts API v2." });
+  try {
+    const url = "https://world.openfoodfacts.org/api/v2/product/" + encodeURIComponent(code) + ".json?fields=" + encodeURIComponent(FIELDS);
+    const res = await Suite.fetchJSON(url, { cacheKey: "foodscan.code." + code, ttl: CACHE_TTL, timeout: 12000 });
+    if (!res.v || res.v.status === 0 || !res.v.product) {
+      Suite.ui.freshness(freshnessBadge, { t: res.t, fromCache: res.fromCache, stale: res.stale });
+      Suite.ui.state(resultMount, {
+        kind: "empty",
+        title: "Product not found in Open Food Facts",
+        message: "No record exists yet for barcode " + code + ". Try another barcode or browse by category.",
+        actions: [{ label: "Check on Open Food Facts ↗", href: "https://world.openfoodfacts.org/product/" + encodeURIComponent(code), target: "_blank", primary: true }]
+      });
+      return;
+    }
+    const prod = Object.assign({ code }, res.v.product);
+    recordHistory(prod);
+    renderProduct(prod, { t: res.t, fromCache: res.fromCache, stale: res.stale });
+  } catch (e) {
+    const offlineSnap = getHistory().find(x => x.code === code && x.snapshot);
+    if (offlineSnap) {
+      renderProduct(offlineSnap.snapshot, { t: offlineSnap.t, stale: true, offline: true });
+      Suite.ui.toast("Showing offline saved snapshot for " + code);
+      return;
+    }
+    Suite.ui.freshness(freshnessBadge, { error: true, label: "OFFLINE" });
+    Suite.ui.state(resultMount, {
+      kind: "offline",
+      title: "Couldn't reach Open Food Facts",
+      message: "Check your internet connection or inspect a previously scanned item from Recent Scans below.",
+      detail: e.message,
+      actions: [{ label: "Retry", primary: true, onClick: () => lookupBarcode(code) }]
+    });
+  }
+}
+
+async function runBrowse() {
+  const cat = document.getElementById("catSelect").value.trim();
+  const brand = document.getElementById("brandInput").value.trim().toLowerCase().replace(/\s+/g, "-");
+  const grade = document.getElementById("gradeFilter").value.trim();
+  if (!cat && !brand) {
+    Suite.ui.state(resultMount, { kind: "info", title: "Pick a category or brand", message: "Choose a food category or enter a brand tag (e.g. oatly, chobani, barilla) to search Open Food Facts API v2." });
+    return;
+  }
+  const params = new URLSearchParams();
+  if (cat) params.set("categories_tags_en", cat);
+  if (brand) params.set("brands_tags", brand);
+  if (grade) params.set("nutrition_grades_tags", grade);
+  params.set("page_size", "16");
+  params.set("fields", "code,product_name,brands,quantity,nutriscore_grade,nova_group");
+
+  Suite.ui.state(resultMount, { kind: "loading", title: "Searching Open Food Facts v2…", message: "Loading matching products." });
+  try {
+    const url = "https://world.openfoodfacts.org/api/v2/search?" + params.toString();
+    const res = await Suite.fetchJSON(url, { cacheKey: "foodscan.search." + [cat, brand, grade].join("_"), ttl: 30 * 60 * 1000, timeout: 14000 });
+    Suite.ui.freshness(freshnessBadge, { t: res.t, fromCache: res.fromCache, stale: res.stale });
+    const products = (res.v && Array.isArray(res.v.products)) ? res.v.products : [];
+    if (!products.length) {
+      Suite.ui.state(resultMount, { kind: "empty", title: "No products matched", message: "Try widening your category, brand tag, or Nutri-Score filter." });
+      return;
+    }
+    const grid = el("div", { class: "search-grid" });
+    for (const p of products) {
+      const score = [
+        p.nutriscore_grade && /^[a-e]$/i.test(p.nutriscore_grade) ? "Nutri-Score " + p.nutriscore_grade.toUpperCase() : null,
+        p.nova_group ? "NOVA " + p.nova_group : null
+      ].filter(Boolean).join(" · ");
+      grid.append(el("div", { class: "search-item" },
+        el("strong", { text: p.product_name || "Unnamed Product" }),
+        el("div", { class: "meta", text: [p.brands, p.quantity].filter(Boolean).join(" · ") || "Barcode " + p.code }),
+        score ? el("div", { class: "meta", style: "color:var(--accent)", text: score }) : null,
+        el("div", { style: "margin-top:0.25rem" },
+          el("button", { type: "button", class: "btn btn-sm btn-primary", text: "Inspect Label", onclick: () => {
+            switchTab("barcode");
+            barcodeInput.value = p.code;
+            updateHint();
+            lookupBarcode(p.code);
+          } })
+        )
+      ));
+    }
+    resultMount.replaceChildren(el("section", { class: "card" }, el("h2", { text: "Search Results (" + products.length + ")" }), grid));
+  } catch (e) {
+    Suite.ui.freshness(freshnessBadge, { error: true, label: "OFFLINE" });
+    Suite.ui.state(resultMount, { kind: "offline", title: "Search unavailable", message: "Couldn't reach Open Food Facts API v2.", detail: e.message });
+  }
+}
+
+/* ---- Optional progressive camera BarcodeDetector ---- */
+let camStream = null;
+let camTimer = null;
+const camBtn = document.getElementById("camBtn");
+const camWrap = document.getElementById("camWrap");
+const camVideo = document.getElementById("camVideo");
+const camStatus = document.getElementById("camStatus");
+
+function stopCamera() {
+  if (camTimer) { clearTimeout(camTimer); camTimer = null; }
+  if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
+  camVideo.srcObject = null;
+  camWrap.hidden = true;
+}
+
+if ("BarcodeDetector" in window && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  camBtn.hidden = false;
+  camBtn.addEventListener("click", async () => {
+    try {
+      stopCamera();
+      camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+      camVideo.srcObject = camStream;
+      camWrap.hidden = false;
+      const detector = new window.BarcodeDetector({ formats: ["ean_13", "ean_8", "upc_a", "upc_e"] });
+      camStatus.textContent = "Scanning live video for UPC/EAN barcode…";
+      const scan = async () => {
+        if (!camStream) return;
+        try {
+          const found = await detector.detect(camVideo);
+          if (found && found.length && found[0].rawValue) {
+            const val = found[0].rawValue;
+            stopCamera();
+            barcodeInput.value = val;
+            updateHint();
+            lookupBarcode(val);
+            return;
+          }
+        } catch (err) {}
+        camTimer = setTimeout(scan, 350);
+      };
+      camTimer = setTimeout(scan, 500);
+    } catch (e) {
+      stopCamera();
+      Suite.ui.toast("Camera permission denied or unavailable");
+    }
+  });
+}
+document.getElementById("camStopBtn").addEventListener("click", stopCamera);
+
+/* ---- Tabs & events ---- */
+const tabMap = {
+  barcode: [document.getElementById("tabBtnBarcode"), document.getElementById("paneBarcode")],
+  browse: [document.getElementById("tabBtnBrowse"), document.getElementById("paneBrowse")],
+  guide: [document.getElementById("tabBtnGuide"), document.getElementById("paneGuide")]
+};
+function switchTab(id) {
+  stopCamera();
+  for (const [k, [btn, pane]] of Object.entries(tabMap)) {
+    btn.setAttribute("aria-selected", String(k === id));
+    pane.hidden = k !== id;
+  }
+}
+document.getElementById("tabBtnBarcode").addEventListener("click", () => switchTab("barcode"));
+document.getElementById("tabBtnBrowse").addEventListener("click", () => switchTab("browse"));
+document.getElementById("tabBtnGuide").addEventListener("click", () => switchTab("guide"));
+
+barcodeInput.addEventListener("input", updateHint);
+document.getElementById("barcodeForm").addEventListener("submit", e => {
+  e.preventDefault();
+  lookupBarcode(barcodeInput.value);
+});
+document.querySelectorAll(".sample-code").forEach(btn => {
+  btn.addEventListener("click", () => {
+    barcodeInput.value = btn.dataset.code;
+    updateHint();
+    lookupBarcode(btn.dataset.code);
+  });
+});
+document.getElementById("browseForm").addEventListener("submit", e => {
+  e.preventDefault();
+  runBrowse();
+});
+document.getElementById("clearHistBtn").addEventListener("click", () => {
+  Suite.store.remove(HIST_KEY);
+  renderHistory();
+  Suite.ui.toast("Scan history cleared");
+});
+
+updateHint();
+renderHistory();
+</script>
+</body>
+</html>

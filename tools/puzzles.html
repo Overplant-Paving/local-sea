@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Classic Logic Puzzles 99 · Local Sea</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  .app-bar { background: var(--bar-games) 0 0 / 100% 4px no-repeat, var(--chrome-bg); padding-top: calc(var(--space-3) + 4px); }
+  :root[data-calm="on"] .app-bar { background: var(--chrome-bg); padding-top: var(--space-3); }
+
+  .tab-bar { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: var(--space-4); }
+  .pz-card {
+    background: var(--card); border: 3px outset var(--bevel-mid); border-top: 4px solid var(--vapor-pink);
+    border-radius: var(--radius-md); padding: var(--space-4); box-shadow: var(--shadow);
+  }
+  .pz-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem; margin-bottom: var(--space-3); }
+  .pz-status { font-family: var(--font-mono); font-size: var(--text-sm); color: var(--ok); font-weight: 700; }
+  .board-wrap { overflow-x: auto; padding-bottom: 0.4rem; }
+
+  /* Minesweeper 99 */
+  .ms-grid { display: inline-grid; gap: 2px; background: var(--bevel-dark); padding: 4px; border: 3px inset var(--bevel-mid); }
+  .ms-cell {
+    width: 30px; height: 30px; border: 2px outset var(--bevel-light); background: var(--surface-2);
+    color: var(--ink); font-family: var(--font-mono); font-size: 0.88rem; font-weight: 900;
+    display: grid; place-items: center; cursor: pointer; padding: 0;
+  }
+  .ms-cell.rev { border: 1px solid var(--bevel-mid); background: var(--well-bg); }
+  .ms-cell.mine { background: var(--danger-soft); color: var(--danger); }
+  .ms-cell.flag { color: var(--warn); }
+  .ms-n1 { color: var(--info); } .ms-n2 { color: var(--ok); } .ms-n3 { color: var(--danger); }
+  .ms-n4 { color: var(--warn); } .ms-n5 { color: var(--vapor-pink); }
+
+  /* Lights Out 99 */
+  .lo-grid { display: inline-grid; grid-template-columns: repeat(5, 52px); gap: 6px; padding: 8px; background: var(--well-bg); border: 3px inset var(--bevel-mid); border-radius: var(--radius-sm); }
+  .lo-cell {
+    width: 52px; height: 52px; border: 2px outset var(--bevel-mid); border-radius: var(--radius-xs);
+    background: var(--surface-2); cursor: pointer;
+  }
+  .lo-cell.lit { background: var(--accent); border-color: var(--bevel-light); box-shadow: 0 0 10px var(--accent); }
+
+  /* Nonogram */
+  .ng-tbl { border-collapse: collapse; font-family: var(--font-mono); }
+  .ng-tbl th { font-size: 0.72rem; color: var(--muted); padding: 3px 6px; text-align: right; white-space: pre; }
+  .ng-tbl th.col-clue { vertical-align: bottom; text-align: center; }
+  .ng-btn {
+    width: 32px; height: 32px; border: 1px solid var(--bevel-mid); background: var(--well-bg);
+    color: var(--muted); font-family: var(--font-mono); font-weight: 800; cursor: pointer; display: block; padding: 0;
+  }
+  .ng-btn.fill { background: var(--accent); color: var(--on-accent); }
+  .ng-btn.cross { color: var(--danger); }
+
+  /* Sudoku */
+  .sd-grid { display: inline-grid; grid-template-columns: repeat(9, 36px); border: 3px solid var(--accent); background: var(--well-bg); }
+  .sd-cell {
+    width: 36px; height: 36px; text-align: center; font-family: var(--font-mono); font-size: 1rem; font-weight: 800;
+    border: 1px solid var(--bevel-mid); background: var(--well-bg); color: var(--accent); padding: 0;
+  }
+  .sd-cell.given { background: var(--surface-2); color: var(--ink); }
+  .sd-cell.bad { background: var(--danger-soft); color: var(--danger); }
+  .sd-cell.br { border-right: 2px solid var(--bevel-light); }
+  .sd-cell.bb { border-bottom: 2px solid var(--bevel-light); }
+
+  .pane[hidden] { display: none !important; }
+  :root[data-calm="on"] .pz-card, :root[data-calm="on"] .lo-cell.lit { box-shadow: none; }
+</style>
+</head>
+<body>
+<div class="tool-shell wrap">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← Local Sea</a>
+      <div class="app-bar-title">
+        <h1>Classic Logic Puzzles 99</h1>
+      </div>
+      <div class="app-bar-actions">
+        <a class="btn btn-sm" href="arcade.html">🕹️ The Arcade</a>
+        <button type="button" class="theme-btn icon-btn" id="themeBtn" title="Toggle Abyssal dark / Sunlit Reef light theme" aria-label="Toggle Abyssal dark / Sunlit Reef light theme">◐</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag">Four zero-network classic logic puzzles in 90's Seapunk chrome: Minesweeper 99, Lights Out, Nonograms (Picross), and Sudoku — full keyboard &amp; Calm Mode friendly.</p>
+      <span class="badge badge-accent">100% OFFLINE</span>
+    </div>
+  </header>
+
+  <div class="tab-bar" role="tablist" aria-label="Choose puzzle">
+    <button type="button" class="pill on" data-game="ms" aria-pressed="true">💣 Minesweeper 99</button>
+    <button type="button" class="pill" data-game="lo" aria-pressed="false">💡 Lights Out</button>
+    <button type="button" class="pill" data-game="ng" aria-pressed="false">⬛ Nonograms</button>
+    <button type="button" class="pill" data-game="sd" aria-pressed="false">🔢 Sudoku</button>
+  </div>
+
+  <!-- 1. Minesweeper 99 -->
+  <section class="pane pz-card" id="game-ms">
+    <div class="pz-head">
+      <div class="toolbar">
+        <select id="msSize" aria-label="Minesweeper difficulty" style="background:var(--well-bg);color:var(--ink);border:2px inset var(--bevel-mid);padding:0.35rem 0.55rem;font-family:var(--font-mono);font-size:var(--text-xs)">
+          <option value="9,10">Easy (9×9 · 10 mines)</option>
+          <option value="12,22">Medium (12×12 · 22 mines)</option>
+        </select>
+        <button type="button" class="btn btn-sm" id="msFlagMode" aria-pressed="false">🚩 Flag mode: OFF</button>
+        <button type="button" class="btn btn-sm btn-primary" id="msNewBtn">New Board</button>
+      </div>
+      <div class="pz-status" id="msStatus" aria-live="polite">Mines: 10</div>
+    </div>
+    <p style="font-size:var(--text-xs);color:var(--muted);margin:0 0 0.65rem">First click is always safe. Right-click (or toggle Flag mode / press <code>F</code>) to place flags.</p>
+    <div class="board-wrap"><div class="ms-grid" id="msBoard"></div></div>
+  </section>
+
+  <!-- 2. Lights Out -->
+  <section class="pane pz-card" id="game-lo" hidden>
+    <div class="pz-head">
+      <div class="toolbar">
+        <button type="button" class="btn btn-sm btn-primary" id="loNewBtn">New Solvable Grid</button>
+        <button type="button" class="btn btn-sm" id="loResetBtn">Reset</button>
+      </div>
+      <div class="pz-status" id="loStatus" aria-live="polite">Moves: 0</div>
+    </div>
+    <p style="font-size:var(--text-xs);color:var(--muted);margin:0 0 0.65rem">Tapping a tile flips it and its 4 orthogonal neighbors. Turn every neon reef tile OFF to win.</p>
+    <div class="board-wrap"><div class="lo-grid" id="loBoard"></div></div>
+  </section>
+
+  <!-- 3. Nonograms -->
+  <section class="pane pz-card" id="game-ng" hidden>
+    <div class="pz-head">
+      <div class="toolbar">
+        <select id="ngSize" aria-label="Nonogram size" style="background:var(--well-bg);color:var(--ink);border:2px inset var(--bevel-mid);padding:0.35rem 0.55rem;font-family:var(--font-mono);font-size:var(--text-xs)">
+          <option value="5">5×5 Quick</option>
+          <option value="7">7×7 Classic</option>
+        </select>
+        <button type="button" class="btn btn-sm btn-primary" id="ngNewBtn">New Puzzle</button>
+      </div>
+      <div class="pz-status" id="ngStatus" aria-live="polite">Left-click fill · Right-click X</div>
+    </div>
+    <div class="board-wrap"><table class="ng-tbl" id="ngBoard"></table></div>
+  </section>
+
+  <!-- 4. Sudoku -->
+  <section class="pane pz-card" id="game-sd" hidden>
+    <div class="pz-head">
+      <div class="toolbar">
+        <select id="sdDiff" aria-label="Sudoku difficulty" style="background:var(--well-bg);color:var(--ink);border:2px inset var(--bevel-mid);padding:0.35rem 0.55rem;font-family:var(--font-mono);font-size:var(--text-xs)">
+          <option value="36">Easy</option>
+          <option value="46">Medium</option>
+          <option value="52">Challenging</option>
+        </select>
+        <button type="button" class="btn btn-sm btn-primary" id="sdNewBtn">New Sudoku</button>
+        <button type="button" class="btn btn-sm" id="sdHintBtn">Hint</button>
+        <button type="button" class="btn btn-sm" id="sdCheckBtn">Check</button>
+      </div>
+      <div class="pz-status" id="sdStatus" aria-live="polite">Fill digits 1–9</div>
+    </div>
+    <div class="board-wrap"><div class="sd-grid" id="sdBoard"></div></div>
+  </section>
+
+  <footer>100% offline · Local win stats stored in <code>suite.puzzles.stats</code>. Zero timers that punish or nag.</footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+Suite.theme.init();
+
+const STATS_KEY = "suite.puzzles.stats";
+function recordWin(game) {
+  const s = Suite.store.get(STATS_KEY, {}) || {};
+  s[game] = (s[game] || 0) + 1;
+  Suite.store.set(STATS_KEY, s);
+}
+
+/* ---- Tabs ---- */
+document.querySelectorAll("[data-game]").forEach(b => {
+  b.addEventListener("click", () => {
+    const g = b.dataset.game;
+    document.querySelectorAll("[data-game]").forEach(x => {
+      const on = x.dataset.game === g;
+      x.classList.toggle("on", on); x.setAttribute("aria-pressed", String(on));
+    });
+    document.querySelectorAll(".pane").forEach(p => { p.hidden = p.id !== "game-" + g; });
+  });
+});
+
+/* ================= 1. MINESWEEPER 99 ================= */
+let msN = 9, msMines = 10, msPlaced = false, msOver = false, msFlagMode = false;
+let msMine = [], msRev = [], msFlag = [], msAdj = [];
+const msBoard = document.getElementById("msBoard");
+const msStatus = Suite.liveRegion(document.getElementById("msStatus"));
+
+function msInit() {
+  const [n, m] = document.getElementById("msSize").value.split(",").map(Number);
+  msN = n; msMines = m; msPlaced = false; msOver = false;
+  msMine = Array(n * n).fill(false);
+  msRev = Array(n * n).fill(false);
+  msFlag = Array(n * n).fill(false);
+  msAdj = Array(n * n).fill(0);
+  msBoard.style.gridTemplateColumns = `repeat(${n}, 30px)`;
+  msStatus.textContent = `Mines left: ${msMines}`;
+  msRender();
+}
+function msNeighbors(idx) {
+  const r = Math.floor(idx / msN), c = idx % msN, out = [];
+  for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+    if (!dr && !dc) continue;
+    const nr = r + dr, nc = c + dc;
+    if (nr >= 0 && nr < msN && nc >= 0 && nc < msN) out.push(nr * msN + nc);
+  }
+  return out;
+}
+function msSeed(safeIdx) {
+  const forbid = new Set([safeIdx, ...msNeighbors(safeIdx)]);
+  let placed = 0;
+  while (placed < msMines) {
+    const p = Math.floor(Math.random() * msN * msN);
+    if (!forbid.has(p) && !msMine[p]) { msMine[p] = true; placed++; }
+  }
+  for (let i = 0; i < msN * msN; i++) {
+    msAdj[i] = msNeighbors(i).filter(j => msMine[j]).length;
+  }
+  msPlaced = true;
+}
+function msReveal(idx) {
+  if (msOver || msFlag[idx] || msRev[idx]) return;
+  if (!msPlaced) msSeed(idx);
+  if (msMine[idx]) {
+    msOver = true;
+    for (let i = 0; i < msN * msN; i++) if (msMine[i]) msRev[i] = true;
+    msStatus.textContent = "BOOM! Mine hit — click New Board to try again.";
+    msRender(); return;
+  }
+  const q = [idx];
+  while (q.length) {
+    const cur = q.shift();
+    if (msRev[cur] || msFlag[cur]) continue;
+    msRev[cur] = true;
+    if (msAdj[cur] === 0) msNeighbors(cur).forEach(nb => { if (!msRev[nb] && !msFlag[nb]) q.push(nb); });
+  }
+  const revCount = msRev.filter(Boolean).length;
+  if (revCount === msN * msN - msMines) {
+    msOver = true;
+    recordWin("minesweeper");
+    msStatus.textContent = "✓ BOARD CLEARED! You win!";
+  } else {
+    msStatus.textContent = `Mines left: ${msMines - msFlag.filter(Boolean).length}`;
+  }
+  msRender();
+}
+function msToggleFlag(idx) {
+  if (msOver || msRev[idx]) return;
+  msFlag[idx] = !msFlag[idx];
+  msStatus.textContent = `Mines left: ${msMines - msFlag.filter(Boolean).length}`;
+  msRender();
+}
+function msRender() {
+  msBoard.replaceChildren();
+  for (let i = 0; i < msN * msN; i++) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "ms-cell";
+    const r = Math.floor(i / msN) + 1, c = (i % msN) + 1;
+    if (msRev[i]) {
+      b.classList.add("rev");
+      if (msMine[i]) { b.classList.add("mine"); b.textContent = "✹"; }
+      else if (msAdj[i] > 0) { b.textContent = String(msAdj[i]); b.classList.add("ms-n" + Math.min(5, msAdj[i])); }
+    } else if (msFlag[i]) {
+      b.classList.add("flag"); b.textContent = "🚩";
+    }
+    b.setAttribute("aria-label", `Row ${r} Col ${c}` + (msRev[i] ? (msMine[i] ? " mine" : ` ${msAdj[i]}`) : msFlag[i] ? " flagged" : " hidden"));
+    b.addEventListener("click", () => msFlagMode ? msToggleFlag(i) : msReveal(i));
+    b.addEventListener("contextmenu", e => { e.preventDefault(); msToggleFlag(i); });
+    b.addEventListener("keydown", e => { if (e.key.toLowerCase() === "f") { e.preventDefault(); msToggleFlag(i); } });
+    msBoard.append(b);
+  }
+}
+document.getElementById("msNewBtn").addEventListener("click", msInit);
+document.getElementById("msSize").addEventListener("change", msInit);
+document.getElementById("msFlagMode").addEventListener("click", e => {
+  msFlagMode = !msFlagMode;
+  e.currentTarget.setAttribute("aria-pressed", String(msFlagMode));
+  e.currentTarget.textContent = msFlagMode ? "🚩 Flag mode: ON" : "🚩 Flag mode: OFF";
+});
+msInit();
+
+/* ================= 2. LIGHTS OUT 99 ================= */
+let loGrid = [], loInitGrid = [], loMoves = 0;
+const loBoard = document.getElementById("loBoard");
+const loStatus = Suite.liveRegion(document.getElementById("loStatus"));
+function loToggle(grid, idx) {
+  const r = Math.floor(idx / 5), c = idx % 5;
+  [[0,0],[1,0],[-1,0],[0,1],[0,-1]].forEach(([dr, dc]) => {
+    const nr = r + dr, nc = c + dc;
+    if (nr >= 0 && nr < 5 && nc >= 0 && nc < 5) grid[nr * 5 + nc] = !grid[nr * 5 + nc];
+  });
+}
+function loNew() {
+  loGrid = Array(25).fill(false);
+  // Apply 7–11 random toggles from solved state -> guaranteed solvable!
+  for (let k = 0; k < 9; k++) loToggle(loGrid, Math.floor(Math.random() * 25));
+  if (!loGrid.some(Boolean)) loToggle(loGrid, 12);
+  loInitGrid = loGrid.slice();
+  loMoves = 0;
+  loRender();
+}
+function loRender() {
+  loBoard.replaceChildren();
+  const lit = loGrid.filter(Boolean).length;
+  loStatus.textContent = lit === 0 ? `✓ ALL LIGHTS OUT in ${loMoves} moves!` : `Moves: ${loMoves} · Lit: ${lit}`;
+  if (lit === 0 && loMoves > 0) recordWin("lightsout");
+  loGrid.forEach((on, idx) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "lo-cell" + (on ? " lit" : "");
+    b.setAttribute("aria-pressed", String(on));
+    b.setAttribute("aria-label", `Light ${Math.floor(idx / 5) + 1},${(idx % 5) + 1} ${on ? "on" : "off"}`);
+    b.addEventListener("click", () => { loToggle(loGrid, idx); loMoves++; loRender(); });
+    loBoard.append(b);
+  });
+}
+document.getElementById("loNewBtn").addEventListener("click", loNew);
+document.getElementById("loResetBtn").addEventListener("click", () => { loGrid = loInitGrid.slice(); loMoves = 0; loRender(); });
+loNew();
+
+/* ================= 3. NONOGRAMS ================= */
+let ngN = 5, ngSol = [], ngCur = [];
+const ngBoard = document.getElementById("ngBoard");
+const ngStatus = Suite.liveRegion(document.getElementById("ngStatus"));
+function runs(arr) {
+  const out = []; let c = 0;
+  for (const v of arr) { if (v) c++; else if (c) { out.push(c); c = 0; } }
+  if (c) out.push(c);
+  return out.length ? out : [0];
+}
+function ngNew() {
+  ngN = Number(document.getElementById("ngSize").value) || 5;
+  ngSol = Array.from({ length: ngN * ngN }, () => Math.random() < 0.56);
+  if (!ngSol.some(Boolean)) ngSol[0] = true;
+  ngCur = Array(ngN * ngN).fill(0); // 0 empty, 1 fill, 2 cross
+  ngStatus.textContent = "Match every row & column clue";
+  ngRender();
+}
+function ngCheckWin() {
+  for (let r = 0; r < ngN; r++) {
+    const sRow = Array.from({ length: ngN }, (_, c) => ngSol[r * ngN + c]);
+    const uRow = Array.from({ length: ngN }, (_, c) => ngCur[r * ngN + c] === 1);
+    if (runs(sRow).join(",") !== runs(uRow).join(",")) return false;
+  }
+  for (let c = 0; c < ngN; c++) {
+    const sCol = Array.from({ length: ngN }, (_, r) => ngSol[r * ngN + c]);
+    const uCol = Array.from({ length: ngN }, (_, r) => ngCur[r * ngN + c] === 1);
+    if (runs(sCol).join(",") !== runs(uCol).join(",")) return false;
+  }
+  return true;
+}
+function ngRender() {
+  ngBoard.replaceChildren();
+  const trH = document.createElement("tr");
+  trH.append(document.createElement("th"));
+  for (let c = 0; c < ngN; c++) {
+    const th = document.createElement("th"); th.className = "col-clue";
+    th.textContent = runs(Array.from({ length: ngN }, (_, r) => ngSol[r * ngN + c])).join("\n");
+    trH.append(th);
+  }
+  ngBoard.append(trH);
+  for (let r = 0; r < ngN; r++) {
+    const tr = document.createElement("tr");
+    const th = document.createElement("th");
+    th.textContent = runs(Array.from({ length: ngN }, (_, c) => ngSol[r * ngN + c])).join(" ");
+    tr.append(th);
+    for (let c = 0; c < ngN; c++) {
+      const idx = r * ngN + c;
+      const td = document.createElement("td");
+      const b = document.createElement("button"); b.type = "button";
+      b.className = "ng-btn" + (ngCur[idx] === 1 ? " fill" : ngCur[idx] === 2 ? " cross" : "");
+      b.textContent = ngCur[idx] === 2 ? "×" : "";
+      b.setAttribute("aria-label", `Nonogram row ${r + 1} col ${c + 1}`);
+      b.addEventListener("click", () => {
+        ngCur[idx] = ngCur[idx] === 1 ? 0 : 1;
+        if (ngCheckWin()) { ngStatus.textContent = "✓ NONOGRAM SOLVED!"; recordWin("nonogram"); }
+        ngRender();
+      });
+      b.addEventListener("contextmenu", e => {
+        e.preventDefault(); ngCur[idx] = ngCur[idx] === 2 ? 0 : 2; ngRender();
+      });
+      td.append(b); tr.append(td);
+    }
+    ngBoard.append(tr);
+  }
+}
+document.getElementById("ngNewBtn").addEventListener("click", ngNew);
+document.getElementById("ngSize").addEventListener("change", ngNew);
+ngNew();
+
+/* ================= 4. SUDOKU ================= */
+let sdSol = [], sdGiven = [], sdUser = [];
+const sdBoard = document.getElementById("sdBoard");
+const sdStatus = Suite.liveRegion(document.getElementById("sdStatus"));
+
+function sdGenComplete() {
+  const b = Array(81).fill(0);
+  const ok = (idx, num) => {
+    const r = Math.floor(idx / 9), c = idx % 9;
+    const br = Math.floor(r / 3) * 3, bc = Math.floor(c / 3) * 3;
+    for (let i = 0; i < 9; i++) {
+      if (b[r * 9 + i] === num || b[i * 9 + c] === num) return false;
+      if (b[(br + Math.floor(i / 3)) * 9 + (bc + (i % 3))] === num) return false;
+    }
+    return true;
+  };
+  const fill = (idx) => {
+    if (idx === 81) return true;
+    const nums = [1,2,3,4,5,6,7,8,9].sort(() => Math.random() - 0.5);
+    for (const n of nums) {
+      if (ok(idx, n)) { b[idx] = n; if (fill(idx + 1)) return true; b[idx] = 0; }
+    }
+    return false;
+  };
+  fill(0);
+  return b;
+}
+function sdNew() {
+  sdSol = sdGenComplete();
+  const holes = Number(document.getElementById("sdDiff").value) || 36;
+  const order = Array.from({ length: 81 }, (_, i) => i).sort(() => Math.random() - 0.5);
+  sdGiven = Array(81).fill(true);
+  sdUser = sdSol.slice();
+  for (let i = 0; i < holes; i++) { sdGiven[order[i]] = false; sdUser[order[i]] = 0; }
+  sdStatus.textContent = "Fill digits 1–9";
+  sdRender();
+}
+function sdRender(showErrors = false) {
+  sdBoard.replaceChildren();
+  for (let i = 0; i < 81; i++) {
+    const r = Math.floor(i / 9), c = i % 9;
+    const inp = document.createElement("input");
+    inp.type = "text"; inp.inputMode = "numeric"; inp.maxLength = 1;
+    inp.className = "sd-cell" + (sdGiven[i] ? " given" : "") + (c === 2 || c === 5 ? " br" : "") + (r === 2 || r === 5 ? " bb" : "");
+    inp.value = sdUser[i] ? String(sdUser[i]) : "";
+    inp.readOnly = sdGiven[i];
+    inp.setAttribute("aria-label", `Sudoku row ${r + 1} col ${c + 1}`);
+    if (showErrors && !sdGiven[i] && sdUser[i] && sdUser[i] !== sdSol[i]) inp.classList.add("bad");
+    if (!sdGiven[i]) {
+      inp.addEventListener("input", () => {
+        const d = parseInt(inp.value.replace(/[^1-9]/g, ""), 10) || 0;
+        sdUser[i] = d; inp.value = d ? String(d) : "";
+        if (sdUser.every((v, k) => v === sdSol[k])) { sdStatus.textContent = "✓ SUDOKU SOLVED!"; recordWin("sudoku"); }
+      });
+    }
+    sdBoard.append(inp);
+  }
+}
+document.getElementById("sdNewBtn").addEventListener("click", sdNew);
+document.getElementById("sdDiff").addEventListener("change", sdNew);
+document.getElementById("sdHintBtn").addEventListener("click", () => {
+  const empty = sdUser.map((v, i) => v !== sdSol[i] ? i : -1).filter(i => i >= 0);
+  if (!empty.length) { sdStatus.textContent = "Already complete!"; return; }
+  const pick = empty[Math.floor(Math.random() * empty.length)];
+  sdUser[pick] = sdSol[pick];
+  sdStatus.textContent = `Hint placed at Row ${Math.floor(pick / 9) + 1}, Col ${(pick % 9) + 1}.`;
+  sdRender();
+});
+document.getElementById("sdCheckBtn").addEventListener("click", () => {
+  const wrong = sdUser.filter((v, i) => !sdGiven[i] && v && v !== sdSol[i]).length;
+  const left = sdUser.filter(v => !v).length;
+  sdStatus.textContent = wrong ? `${wrong} incorrect cell(s) highlighted.` : left ? `All filled cells correct · ${left} left.` : "✓ SUDOKU SOLVED!";
+  sdRender(true);
+});
+sdNew();
+</script>
+</body>
+</html>

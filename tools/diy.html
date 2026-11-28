@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home DIY &amp; Shop Calculators · Local Sea</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  .app-bar { background: var(--bar-work) 0 0 / 100% 4px no-repeat, var(--chrome-bg); padding-top: calc(var(--space-3) + 4px); }
+  :root[data-calm="on"] .app-bar { background: var(--chrome-bg); padding-top: var(--space-3); }
+
+  .tab-bar { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: var(--space-4); }
+  .diy-card {
+    background: var(--card); border: 3px outset var(--bevel-mid); border-top: 4px solid var(--accent);
+    border-radius: var(--radius-md); padding: var(--space-4); box-shadow: var(--shadow); margin-bottom: var(--space-4);
+  }
+  .diy-card h2 { font-family: var(--font-display); font-size: 1.15rem; margin: 0 0 0.65rem; }
+  .fgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.7rem; margin-bottom: 0.85rem; }
+  .fgrid label { display: flex; flex-direction: column; gap: 0.25rem; font-family: var(--font-mono); font-size: var(--text-xs); color: var(--muted); }
+  .fgrid input, .fgrid select {
+    background: var(--well-bg); color: var(--ink); border: 2px inset var(--bevel-mid);
+    border-radius: var(--radius-sm); padding: 0.46rem 0.65rem; font-family: var(--font-mono); font-size: var(--text-sm);
+  }
+  .out-box {
+    padding: 0.9rem 1rem; background: var(--well-bg); border: 2px solid var(--accent);
+    border-radius: var(--radius-sm); font-family: var(--font-mono); font-size: var(--text-sm); line-height: 1.55;
+  }
+  .out-box strong { color: var(--ok); font-size: 1.15rem; }
+  .pane[hidden] { display: none !important; }
+  :root[data-calm="on"] .diy-card, :root[data-calm="on"] .out-box { border: 1px solid var(--border); box-shadow: none; }
+</style>
+</head>
+<body>
+<div class="tool-shell wrap">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← Local Sea</a>
+      <div class="app-bar-title">
+        <h1>Home DIY &amp; Shop Calculators</h1>
+      </div>
+      <div class="app-bar-actions">
+        <a class="btn btn-sm" href="cheatsheets.html">🔩 AWG &amp; Bolts</a>
+        <button type="button" class="theme-btn icon-btn" id="themeBtn" title="Toggle Abyssal dark / Sunlit Reef light theme" aria-label="Toggle Abyssal dark / Sunlit Reef light theme">◐</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag">Five everyday workshop &amp; home project calculators: paint gallons, flooring/tile boxes, fractional-inch tape-measure math, concrete/mulch yards, and Ohm's law / circuit load.</p>
+      <span class="badge badge-accent">100% OFFLINE</span>
+    </div>
+  </header>
+
+  <div class="tab-bar" role="tablist" aria-label="DIY calculators">
+    <button type="button" class="pill on" data-tab="paint" aria-pressed="true">🎨 Paint</button>
+    <button type="button" class="pill" data-tab="tile" aria-pressed="false">🧱 Flooring / Tile</button>
+    <button type="button" class="pill" data-tab="frac" aria-pressed="false">📏 Tape-Measure Inches</button>
+    <button type="button" class="pill" data-tab="vol" aria-pressed="false">🪨 Concrete &amp; Mulch</button>
+    <button type="button" class="pill" data-tab="ohm" aria-pressed="false">⚡ Ohm's Law &amp; Circuit</button>
+  </div>
+
+  <!-- 1. Paint -->
+  <section class="pane" id="pane-paint">
+    <div class="diy-card">
+      <h2>Wall Paint Estimator</h2>
+      <div class="fgrid">
+        <label>Room Length (ft)<input type="number" id="pLen" min="1" step="0.5" value="14"></label>
+        <label>Room Width (ft)<input type="number" id="pWid" min="1" step="0.5" value="12"></label>
+        <label>Ceiling Height (ft)<input type="number" id="pHgt" min="1" step="0.5" value="9"></label>
+        <label>Doors (~21 sq ft ea)<input type="number" id="pDoors" min="0" value="2"></label>
+        <label>Windows (~15 sq ft ea)<input type="number" id="pWins" min="0" value="2"></label>
+        <label>Coats<input type="number" id="pCoats" min="1" max="5" value="2"></label>
+        <label>Coverage (sq ft/gal)<input type="number" id="pCov" min="100" max="500" value="350"></label>
+      </div>
+      <div class="out-box" id="paintOut" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- 2. Tile / Flooring -->
+  <section class="pane" id="pane-tile" hidden>
+    <div class="diy-card">
+      <h2>Flooring &amp; Tile Box Estimator</h2>
+      <div class="fgrid">
+        <label>Area Length (ft)<input type="number" id="tLen" min="1" step="0.25" value="15"></label>
+        <label>Area Width (ft)<input type="number" id="tWid" min="1" step="0.25" value="11"></label>
+        <label>Waste / Cuts (%)<select id="tWaste"><option value="10" selected>10% (standard grid)</option><option value="15">15% (diagonal / herringbone)</option><option value="20">20% (complex cuts)</option></select></label>
+        <label>Sq Ft per Box<input type="number" id="tBox" min="1" step="0.1" value="20"></label>
+        <label>Price per Box ($)<input type="number" id="tPrice" min="0" step="0.5" value="58"></label>
+      </div>
+      <div class="out-box" id="tileOut" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- 3. Fractional Inch -->
+  <section class="pane" id="pane-frac" hidden>
+    <div class="diy-card">
+      <h2>Fractional-Inch Tape-Measure Math</h2>
+      <div class="fgrid">
+        <label>Measurement A (inches)<input type="text" id="fA" value="36 7/16" placeholder="e.g. 12 3/8"></label>
+        <label>Operation
+          <select id="fOp">
+            <option value="+">+ Add</option>
+            <option value="-">− Subtract</option>
+            <option value="*">× Multiply by B</option>
+            <option value="/">÷ Divide by B</option>
+          </select>
+        </label>
+        <label>Measurement B / Factor<input type="text" id="fB" value="14 5/8" placeholder="e.g. 5 3/16 or 2"></label>
+        <label>Snap Precision
+          <select id="fPrec"><option value="16" selected>1/16 in</option><option value="32">1/32 in</option><option value="8">1/8 in</option></select>
+        </label>
+      </div>
+      <div class="out-box" id="fracOut" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- 4. Concrete / Mulch -->
+  <section class="pane" id="pane-vol" hidden>
+    <div class="diy-card">
+      <h2>Concrete, Mulch &amp; Gravel Volume Estimator</h2>
+      <div class="fgrid">
+        <label>Length (ft)<input type="number" id="vLen" min="0.5" step="0.5" value="10"></label>
+        <label>Width (ft)<input type="number" id="vWid" min="0.5" step="0.5" value="8"></label>
+        <label>Depth / Thickness (in)<input type="number" id="vDep" min="0.5" step="0.5" value="4"></label>
+      </div>
+      <div class="out-box" id="volOut" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- 5. Ohm's Law & Circuit -->
+  <section class="pane" id="pane-ohm" hidden>
+    <div class="diy-card">
+      <h2>Ohm's Law &amp; Branch Circuit Load Checker</h2>
+      <p style="font-size:var(--text-xs);color:var(--muted);margin:0 0 0.7rem">Enter any <strong>two</strong> values (leave the other two blank) to solve the rest:</p>
+      <div class="fgrid">
+        <label>Voltage (V)<input type="number" id="oV" step="any" value="120" placeholder="e.g. 120"></label>
+        <label>Current (A)<input type="number" id="oI" step="any" placeholder="e.g. 12"></label>
+        <label>Resistance (Ω)<input type="number" id="oR" step="any" placeholder="e.g. 10"></label>
+        <label>Power (W)<input type="number" id="oP" step="any" value="1500" placeholder="e.g. 1500"></label>
+      </div>
+      <div class="toolbar" style="margin-bottom:0.75rem">
+        <button type="button" class="btn btn-primary btn-sm" id="solveOhmBtn">Solve</button>
+        <button type="button" class="btn btn-sm" id="clearOhmBtn">Clear all</button>
+      </div>
+      <div class="out-box" id="ohmOut" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <footer>100% offline DIY &amp; workshop math · Always confirm structural and electrical work against local building codes (NEC).</footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+Suite.theme.init();
+
+/* ---- Tabs ---- */
+document.querySelectorAll("[data-tab]").forEach(b => {
+  b.addEventListener("click", () => {
+    const t = b.dataset.tab;
+    document.querySelectorAll("[data-tab]").forEach(x => {
+      const on = x.dataset.tab === t;
+      x.classList.toggle("on", on); x.setAttribute("aria-pressed", String(on));
+    });
+    document.querySelectorAll(".pane").forEach(p => { p.hidden = p.id !== "pane-" + t; });
+  });
+});
+
+/* ---- 1. Paint ---- */
+function calcPaint() {
+  const L = +document.getElementById("pLen").value || 0;
+  const W = +document.getElementById("pWid").value || 0;
+  const H = +document.getElementById("pHgt").value || 0;
+  const doors = +document.getElementById("pDoors").value || 0;
+  const wins = +document.getElementById("pWins").value || 0;
+  const coats = Math.max(1, +document.getElementById("pCoats").value || 1);
+  const cov = Math.max(50, +document.getElementById("pCov").value || 350);
+  const gross = 2 * (L + W) * H;
+  const net = Math.max(0, gross - doors * 21 - wins * 15);
+  const totalSq = net * coats;
+  const exactGal = totalSq / cov;
+  const fullGal = Math.floor(exactGal);
+  const remQts = Math.ceil((exactGal - fullGal) * 4);
+  const buy = remQts === 4 ? `${fullGal + 1} gallon(s)` : (fullGal ? `${fullGal} gal + ${remQts} qt` : `${Math.max(1, remQts)} quart(s)`);
+  const out = document.getElementById("paintOut");
+  out.replaceChildren();
+  const s = document.createElement("strong"); s.textContent = `Buy ~${buy} (${exactGal.toFixed(2)} gal exact)`;
+  const d = document.createElement("div"); d.textContent = `Paintable wall area: ${net.toFixed(0)} sq ft × ${coats} coat(s) = ${totalSq.toFixed(0)} sq ft covered @ ${cov} sq ft/gal.`;
+  out.append(s, d);
+}
+["pLen","pWid","pHgt","pDoors","pWins","pCoats","pCov"].forEach(id => document.getElementById(id).addEventListener("input", calcPaint));
+calcPaint();
+
+/* ---- 2. Tile ---- */
+function calcTile() {
+  const L = +document.getElementById("tLen").value || 0;
+  const W = +document.getElementById("tWid").value || 0;
+  const waste = +document.getElementById("tWaste").value || 10;
+  const box = Math.max(0.5, +document.getElementById("tBox").value || 20);
+  const price = Math.max(0, +document.getElementById("tPrice").value || 0);
+  const net = L * W;
+  const gross = net * (1 + waste / 100);
+  const boxes = Math.ceil(gross / box);
+  const out = document.getElementById("tileOut");
+  out.replaceChildren();
+  const s = document.createElement("strong"); s.textContent = `${boxes} box${boxes === 1 ? "" : "es"} needed` + (price ? ` ($${(boxes * price).toLocaleString(undefined, { minimumFractionDigits: 2 })})` : "");
+  const d = document.createElement("div"); d.textContent = `Net area: ${net.toFixed(1)} sq ft · With ${waste}% waste: ${gross.toFixed(1)} sq ft · Total purchased: ${(boxes * box).toFixed(1)} sq ft.`;
+  out.append(s, d);
+}
+["tLen","tWid","tWaste","tBox","tPrice"].forEach(id => {
+  document.getElementById(id).addEventListener("input", calcTile);
+  document.getElementById(id).addEventListener("change", calcTile);
+});
+calcTile();
+
+/* ---- 3. Fractional Inches ---- */
+function parseInches(str) {
+  const s = String(str || "").trim();
+  const mMixed = s.match(/^([+-]?)(\d+)\s+(\d+)\/(\d+)$/);
+  if (mMixed) { const sg = mMixed[1] === "-" ? -1 : 1; return sg * (Number(mMixed[2]) + Number(mMixed[3]) / Number(mMixed[4])); }
+  const mFrac = s.match(/^([+-]?)(\d+)\/(\d+)$/);
+  if (mFrac) { const sg = mFrac[1] === "-" ? -1 : 1; return sg * (Number(mFrac[2]) / Number(mFrac[3])); }
+  const v = parseFloat(s);
+  return isFinite(v) ? v : NaN;
+}
+function gcd(a, b) { return b === 0 ? a : gcd(b, a % b); }
+function fmtFrac(val, denom) {
+  const neg = val < 0 ? "-" : "";
+  const abs = Math.abs(val);
+  let ticks = Math.round(abs * denom);
+  const whole = Math.floor(ticks / denom);
+  let num = ticks % denom;
+  if (num === 0) return `${neg}${whole}"`;
+  const g = gcd(num, denom);
+  return `${neg}${whole ? whole + " " : ""}${num / g}/${denom / g}"`;
+}
+function calcFrac() {
+  const a = parseInches(document.getElementById("fA").value);
+  const b = parseInches(document.getElementById("fB").value);
+  const op = document.getElementById("fOp").value;
+  const prec = Number(document.getElementById("fPrec").value) || 16;
+  const out = document.getElementById("fracOut");
+  out.replaceChildren();
+  if (!isFinite(a) || !isFinite(b) || (op === "/" && b === 0)) {
+    out.textContent = "Enter valid fractions or decimals (e.g. 36 7/16, 5/8, 12.25).";
+    return;
+  }
+  const r = op === "+" ? a + b : op === "-" ? a - b : op === "*" ? a * b : a / b;
+  const ft = Math.trunc(r / 12);
+  const remIn = Math.abs(r) % 12;
+  const s = document.createElement("strong"); s.textContent = fmtFrac(r, prec);
+  const d = document.createElement("div");
+  d.textContent = `Decimal: ${r.toFixed(4)} in · Feet & Inches: ${ft}' ${fmtFrac(remIn, prec)} · Metric: ${(r * 25.4).toFixed(1)} mm (${(r * 2.54).toFixed(2)} cm)`;
+  out.append(s, d);
+}
+["fA","fB","fOp","fPrec"].forEach(id => {
+  document.getElementById(id).addEventListener("input", calcFrac);
+  document.getElementById(id).addEventListener("change", calcFrac);
+});
+calcFrac();
+
+/* ---- 4. Concrete & Mulch ---- */
+function calcVol() {
+  const L = +document.getElementById("vLen").value || 0;
+  const W = +document.getElementById("vWid").value || 0;
+  const D = +document.getElementById("vDep").value || 0;
+  const cuFt = L * W * (D / 12);
+  const cuYd = cuFt / 27;
+  const bags80 = Math.ceil(cuFt / 0.6);
+  const bags60 = Math.ceil(cuFt / 0.45);
+  const mulch2 = Math.ceil(cuFt / 2);
+  const out = document.getElementById("volOut");
+  out.replaceChildren();
+  const s = document.createElement("strong"); s.textContent = `${cuYd.toFixed(2)} cubic yards (${cuFt.toFixed(1)} cu ft)`;
+  const d = document.createElement("div");
+  d.textContent = `Concrete bags: ${bags80} × 80-lb bags (or ${bags60} × 60-lb bags) · Bagged mulch/soil (2 cu ft): ${mulch2} bags · Add ~10% buffer for uneven ground.`;
+  out.append(s, d);
+}
+["vLen","vWid","vDep"].forEach(id => document.getElementById(id).addEventListener("input", calcVol));
+calcVol();
+
+/* ---- 5. Ohm's Law ---- */
+function solveOhm() {
+  const get = id => { const v = document.getElementById(id).value.trim(); return v === "" ? null : parseFloat(v); };
+  let V = get("oV"), I = get("oI"), R = get("oR"), P = get("oP");
+  const known = [V, I, R, P].filter(x => x !== null && isFinite(x) && x > 0).length;
+  const out = document.getElementById("ohmOut");
+  out.replaceChildren();
+  if (known < 2) { out.textContent = "Enter any two positive values (V, A, Ω, or W) and press Solve."; return; }
+  if (V && I) { R = V / I; P = V * I; }
+  else if (V && R) { I = V / R; P = (V * V) / R; }
+  else if (V && P) { I = P / V; R = (V * V) / P; }
+  else if (I && R) { V = I * R; P = I * I * R; }
+  else if (I && P) { V = P / I; R = P / (I * I); }
+  else if (R && P) { V = Math.sqrt(P * R); I = Math.sqrt(P / R); }
+  const s = document.createElement("strong");
+  s.textContent = `${V.toFixed(2)} V · ${I.toFixed(2)} A · ${R.toFixed(2)} Ω · ${P.toFixed(1)} W`;
+  const d = document.createElement("div");
+  const c15 = I <= 12 ? "Within 15A continuous (80% = 12A)" : I <= 15 ? "Between 12A–15A (non-continuous max)" : "Exceeds 15A circuit!";
+  const c20 = I <= 16 ? "Within 20A continuous (80% = 16A)" : I <= 20 ? "Between 16A–20A" : "Exceeds 20A circuit!";
+  d.textContent = `15A breaker: ${c15} · 20A breaker: ${c20}`;
+  out.append(s, d);
+}
+document.getElementById("solveOhmBtn").addEventListener("click", solveOhm);
+document.getElementById("clearOhmBtn").addEventListener("click", () => {
+  ["oV","oI","oR","oP"].forEach(id => document.getElementById(id).value = "");
+  document.getElementById("ohmOut").textContent = "Cleared — enter any two values.";
+});
+solveOhm();
+</script>
+</body>
+</html>

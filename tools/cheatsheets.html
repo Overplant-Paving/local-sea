@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tech, Math &amp; Maker Reference Deck · Local Sea</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  .app-bar { background: var(--bar-ref) 0 0 / 100% 4px no-repeat, var(--chrome-bg); padding-top: calc(var(--space-3) + 4px); }
+  :root[data-calm="on"] .app-bar { background: var(--chrome-bg); padding-top: var(--space-3); }
+
+  .tab-bar { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: var(--space-4); }
+  .search-row { display: flex; gap: 0.5rem; align-items: center; margin-bottom: var(--space-4); }
+  .search-row input {
+    flex: 1; background: var(--well-bg); color: var(--ink); border: 2px inset var(--bevel-mid);
+    border-radius: var(--radius-sm); padding: 0.5rem 0.75rem; font-family: var(--font-mono); font-size: var(--text-sm);
+  }
+  .panel-card {
+    background: var(--card); border: 3px outset var(--bevel-mid); border-top: 4px solid var(--accent);
+    border-radius: var(--radius-md); padding: var(--space-4); box-shadow: var(--shadow); margin-bottom: var(--space-4);
+  }
+  .panel-card h2 { font-family: var(--font-display); font-size: 1.12rem; margin: 0 0 0.65rem; color: var(--ink); }
+  .sym-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 0.4rem; }
+  .sym-btn {
+    display: flex; flex-direction: column; align-items: center; gap: 0.15rem; padding: 0.45rem 0.25rem;
+    background: var(--surface-2); border: 2px outset var(--bevel-mid); border-radius: var(--radius-xs);
+    color: var(--ink); cursor: pointer; font-family: var(--font-mono);
+  }
+  .sym-btn:hover { border-color: var(--accent); background: var(--surface-3); }
+  .sym-btn b { font-size: 1.35rem; color: var(--accent); line-height: 1.1; }
+  .sym-btn small { font-size: 0.64rem; color: var(--muted); }
+
+  .chmod-box {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.75rem;
+    padding: 0.85rem; background: var(--surface-2); border: 2px inset var(--bevel-mid); border-radius: var(--radius-sm);
+    margin-bottom: var(--space-4);
+  }
+  .chmod-col h3 { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--accent); margin: 0 0 0.4rem; text-transform: uppercase; }
+  .chmod-col label { display: flex; align-items: center; gap: 0.4rem; font-family: var(--font-mono); font-size: var(--text-xs); margin: 0.22rem 0; cursor: pointer; }
+  .chmod-col input { accent-color: var(--accent); }
+  .chmod-out {
+    display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; grid-column: 1 / -1;
+    padding-top: 0.55rem; border-top: 1px dashed var(--bevel-mid); font-family: var(--font-mono);
+  }
+  .chmod-out code { font-size: 1.05rem; color: var(--ok); background: var(--well-bg); padding: 0.25rem 0.6rem; border-radius: var(--radius-xs); border: 1px solid var(--bevel-mid); }
+  .copy-cell { cursor: pointer; color: var(--accent); font-family: var(--font-mono); }
+  .copy-cell:hover { text-decoration: underline; }
+  .tab-pane[hidden] { display: none !important; }
+
+  :root[data-calm="on"] .panel-card,
+  :root[data-calm="on"] .sym-btn,
+  :root[data-calm="on"] .chmod-box { border: 1px solid var(--border); box-shadow: none; }
+</style>
+</head>
+<body>
+<div class="tool-shell tool-shell--wide wrap">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← Local Sea</a>
+      <div class="app-bar-title">
+        <h1>Tech, Math &amp; Maker Reference Deck</h1>
+      </div>
+      <div class="app-bar-actions">
+        <button type="button" class="theme-btn icon-btn" id="themeBtn" title="Toggle Abyssal dark / Sunlit Reef light theme" aria-label="Toggle Abyssal dark / Sunlit Reef light theme">◐</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag">Zero-network click-to-copy reference desk: CODATA constants, SI/IEC prefixes, Unicode &amp; box-drawing picker, HTTP/CLI/chmod calculator, paper/DPI sizes, and hardware/AWG/resistor tables.</p>
+      <span class="badge badge-resource">GUIDE · 100% OFFLINE</span>
+    </div>
+  </header>
+
+  <div class="tab-bar" role="tablist" aria-label="Reference sections">
+    <button type="button" class="pill on" data-tab="symbols" aria-pressed="true">🔤 Symbols &amp; ASCII</button>
+    <button type="button" class="pill" data-tab="dev" aria-pressed="false">💻 HTTP, CLI &amp; chmod</button>
+    <button type="button" class="pill" data-tab="math" aria-pressed="false">📐 Math &amp; Constants</button>
+    <button type="button" class="pill" data-tab="print" aria-pressed="false">📄 Paper &amp; DPI</button>
+    <button type="button" class="pill" data-tab="hardware" aria-pressed="false">🔩 Hardware &amp; AWG</button>
+  </div>
+
+  <div class="search-row">
+    <input type="search" id="csSearch" placeholder="Filter active tab rows or symbols (e.g. 429, lambda, A4, AWG, M6, box)…" aria-label="Filter reference tables" autocomplete="off">
+    <span id="copyStatus" style="font-family:var(--font-mono);font-size:var(--text-xs);color:var(--ok)" aria-live="polite"></span>
+  </div>
+
+  <!-- 1. Symbols & ASCII -->
+  <section class="tab-pane" id="pane-symbols">
+    <div class="panel-card">
+      <h2>Click-to-Copy Unicode, Math, Arrows &amp; Box-Drawing Picker</h2>
+      <div class="sym-grid" id="symGrid"></div>
+    </div>
+    <div class="panel-card">
+      <h2>Printable ASCII Quick Table (32–126)</h2>
+      <div class="table-wrap"><table class="table" id="asciiTable"><thead><tr><th>Dec</th><th>Hex</th><th>Char</th><th>Name</th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- 2. Dev / HTTP / chmod -->
+  <section class="tab-pane" id="pane-dev" hidden>
+    <div class="panel-card">
+      <h2>Interactive <code>chmod</code> Octal ↔ Symbolic Calculator</h2>
+      <div class="chmod-box" id="chmodBox">
+        <div class="chmod-col"><h3>Owner (u)</h3>
+          <label><input type="checkbox" data-bit="256" checked> Read (4)</label>
+          <label><input type="checkbox" data-bit="128" checked> Write (2)</label>
+          <label><input type="checkbox" data-bit="64" checked> Execute (1)</label>
+        </div>
+        <div class="chmod-col"><h3>Group (g)</h3>
+          <label><input type="checkbox" data-bit="32" checked> Read (4)</label>
+          <label><input type="checkbox" data-bit="16"> Write (2)</label>
+          <label><input type="checkbox" data-bit="8" checked> Execute (1)</label>
+        </div>
+        <div class="chmod-col"><h3>Others (o)</h3>
+          <label><input type="checkbox" data-bit="4" checked> Read (4)</label>
+          <label><input type="checkbox" data-bit="2"> Write (2)</label>
+          <label><input type="checkbox" data-bit="1" checked> Execute (1)</label>
+        </div>
+        <div class="chmod-out">
+          <code id="chmodOctal">chmod 755</code>
+          <code id="chmodSym">-rwxr-xr-x</code>
+          <button type="button" class="btn btn-sm" id="copyChmodBtn">Copy command</button>
+        </div>
+      </div>
+      <h2>HTTP Status Codes</h2>
+      <div class="table-wrap"><table class="table" id="httpTable"><thead><tr><th>Code</th><th>Meaning</th><th>Typical Cause / Action</th></tr></thead><tbody></tbody></table></div>
+    </div>
+    <div class="panel-card">
+      <h2>Git, Shell &amp; Regex Quick Commands (Click command to copy)</h2>
+      <div class="table-wrap"><table class="table" id="cliTable"><thead><tr><th>Task</th><th>Command / Pattern</th><th>Notes</th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- 3. Math & Constants -->
+  <section class="tab-pane" id="pane-math" hidden>
+    <div class="panel-card">
+      <h2>Exact SI / CODATA Physical &amp; Mathematical Constants</h2>
+      <div class="table-wrap"><table class="table" id="constTable"><thead><tr><th>Symbol</th><th>Name</th><th>Value (click to copy)</th><th>Units</th></tr></thead><tbody></tbody></table></div>
+    </div>
+    <div class="panel-card">
+      <h2>SI Metric vs. IEC Binary Prefixes</h2>
+      <div class="table-wrap"><table class="table" id="prefixTable"><thead><tr><th>Prefix</th><th>Decimal (SI)</th><th>Binary (IEC)</th><th>Difference</th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- 4. Paper & DPI -->
+  <section class="tab-pane" id="pane-print" hidden>
+    <div class="panel-card">
+      <h2>ISO A-Series &amp; North American Paper Sizes (+ 300 DPI Pixels)</h2>
+      <div class="table-wrap"><table class="table" id="paperTable"><thead><tr><th>Name</th><th>Millimeters</th><th>Inches</th><th>Pixels @ 300 DPI</th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- 5. Hardware & AWG -->
+  <section class="tab-pane" id="pane-hardware" hidden>
+    <div class="panel-card">
+      <h2>AWG Copper Wire Gauge &amp; Ampacity Quick Reference</h2>
+      <div class="table-wrap"><table class="table" id="awgTable"><thead><tr><th>AWG</th><th>Diameter</th><th>Area (mm²)</th><th>Typical Breaker / Use</th></tr></thead><tbody></tbody></table></div>
+    </div>
+    <div class="panel-card">
+      <h2>4-Band Resistor Color Codes &amp; Metric / SAE Tap Drills</h2>
+      <div class="table-wrap"><table class="table" id="resistorTable"><thead><tr><th>Color</th><th>Digit</th><th>Multiplier</th><th>Tolerance</th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </section>
+
+  <footer>100% offline reference deck · Click any symbol, constant, or command to copy it via <code>Suite.copyText</code>.</footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+Suite.theme.init();
+
+const copyStatus = Suite.liveRegion(document.getElementById("copyStatus"));
+async function copyAndTell(val, label) {
+  const ok = await Suite.copyText(val);
+  copyStatus.textContent = ok ? `Copied ${label || val}` : "Clipboard unavailable";
+  if (ok && Suite.ui && Suite.ui.toast) Suite.ui.toast("Copied: " + (label || val));
+}
+
+const SYMBOLS = [
+  ["→","Right arrow"],["←","Left arrow"],["↑","Up arrow"],["↓","Down arrow"],["↔","Left-right"],["⇒","Implies"],["⇔","Iff"],["↗","External"],
+  ["°","Degree"],["±","Plus-minus"],["×","Multiply"],["÷","Divide"],["≈","Approx"],["≠","Not equal"],["≤","Less/eq"],["≥","Greater/eq"],
+  ["∞","Infinity"],["√","Sqrt"],["∑","Sum"],["∏","Product"],["∫","Integral"],["∂","Partial"],["∆","Delta"],["π","Pi"],
+  ["α","Alpha"],["β","Beta"],["γ","Gamma"],["θ","Theta"],["λ","Lambda"],["μ","Micro/Mu"],["σ","Sigma"],["Ω","Ohm/Omega"],
+  ["½","1/2"],["⅓","1/3"],["⅔","2/3"],["¼","1/4"],["¾","3/4"],["⅛","1/8"],["²","Squared"],["³","Cubed"],
+  ["—","Em dash"],["–","En dash"],["…","Ellipsis"],["•","Bullet"],["·","Middle dot"],["©","Copyright"],["™","Trademark"],["§","Section"],
+  ["✓","Check"],["✕","Cross"],["⚠","Warning"],["★","Star"],["☆","Empty star"],["⌘","Command"],["⌥","Option"],["⇧","Shift"],
+  ["┌","Box TL"],["─","Box H"],["┬","Box T"],["┐","Box TR"],["│","Box V"],["├","Box L"],["┼","Box +"],["┤","Box R"],
+  ["└","Box BL"],["┴","Box B"],["┘","Box BR"],["═","Double H"],["║","Double V"],["╔","Dbl TL"],["╗","Dbl TR"],["╚","Dbl BL"],["╝","Dbl BR"]
+];
+
+const symGrid = document.getElementById("symGrid");
+for (const [ch, name] of SYMBOLS) {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "sym-btn";
+  b.dataset.search = (ch + " " + name + " u+" + ch.codePointAt(0).toString(16)).toLowerCase();
+  const bold = document.createElement("b"); bold.textContent = ch;
+  const sm = document.createElement("small"); sm.textContent = name;
+  b.append(bold, sm);
+  b.addEventListener("click", () => copyAndTell(ch, ch + " (" + name + ")"));
+  symGrid.append(b);
+}
+
+function fillTable(id, rows, copyCol = -1) {
+  const tb = document.querySelector("#" + id + " tbody");
+  tb.replaceChildren();
+  for (const row of rows) {
+    const tr = document.createElement("tr");
+    tr.dataset.search = row.join(" ").toLowerCase();
+    row.forEach((cell, i) => {
+      const td = document.createElement("td");
+      if (i === copyCol) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn btn-sm";
+        btn.style.cssText = "padding:0.15rem 0.45rem;font-family:var(--font-mono);font-size:0.78rem";
+        btn.textContent = cell;
+        btn.addEventListener("click", () => copyAndTell(cell));
+        td.append(btn);
+      } else {
+        td.textContent = cell;
+      }
+      tr.append(td);
+    });
+    tb.append(tr);
+  }
+}
+
+const ASCII_NAMES = { 32:"SPACE",33:"!",34:"quote",35:"#",36:"$",37:"%",38:"&",39:"'",40:"(",41:")",42:"*",43:"+",44:",",45:"-",46:".",47:"/",58:":",59:";",60:"<",61:"=",62:">",63:"?",64:"@",91:"[",92:"\\",93:"]",94:"^",95:"_",96:"`",123:"{",124:"|",125:"}",126:"~" };
+const asciiRows = [];
+for (let c = 32; c <= 126; c++) {
+  const ch = String.fromCharCode(c);
+  const label = ASCII_NAMES[c] || (c >= 48 && c <= 57 ? "digit " + ch : c >= 65 && c <= 90 ? "upper " + ch : "lower " + ch);
+  asciiRows.push([String(c), "0x" + c.toString(16).toUpperCase().padStart(2, "0"), c === 32 ? "(space)" : ch, label]);
+}
+fillTable("asciiTable", asciiRows, 2);
+
+fillTable("httpTable", [
+  ["200 OK","Success","Request succeeded and returned representation."],
+  ["201 Created","Created","Resource created (often POST/PUT)."],
+  ["204 No Content","No body","Succeeded; intentionally empty body (DELETE/PUT)."],
+  ["301 / 308","Permanent Redirect","Moved permanently (308 preserves HTTP method)."],
+  ["302 / 307","Temporary Redirect","Temporary move (307 preserves HTTP method)."],
+  ["304 Not Modified","Cache Valid","Client's ETag/If-Modified-Since copy is still fresh."],
+  ["400 Bad Request","Invalid Input","Malformed syntax or invalid query/body parameter."],
+  ["401 Unauthorized","Auth Needed","Missing or invalid credentials / API key."],
+  ["403 Forbidden","Access Denied","Authenticated or blocked by policy/WAF/permissions."],
+  ["404 Not Found","Missing","Endpoint or resource does not exist."],
+  ["409 Conflict","State Conflict","Edit conflict or duplicate resource."],
+  ["418 Teapot","I'm a teapot","RFC 2324 April Fools status code."],
+  ["429 Too Many Requests","Rate Limited","Respect Retry-After header and back off exponentially."],
+  ["500 Internal Error","Server Fault","Unhandled backend error."],
+  ["502 Bad Gateway","Upstream Error","Proxy/CDN received invalid answer from origin."],
+  ["503 Service Unavailable","Overloaded/Down","Temporary maintenance or capacity shed."],
+  ["504 Gateway Timeout","Upstream Timeout","Origin did not answer proxy in time."]
+]);
+
+fillTable("cliTable", [
+  ["Git undo last commit (keep edits)","git reset --soft HEAD~1","Safe local undo before push"],
+  ["Git interactive amend/log","git log --oneline --graph -n 20","Compact branch history"],
+  ["Git find string in history","git log -S \"needle\" --oneline","Pickaxe search across commits"],
+  ["Local static HTTP server","python3 -m http.server 8000","Quick zero-install static server"],
+  ["SHA-256 verify (Linux/macOS)","sha256sum file.zip","macOS: shasum -a 256 file.zip"],
+  ["SHA-256 verify (PowerShell)","Get-FileHash file.zip -Algorithm SHA256","Built-in Windows cmdlet"],
+  ["SSH ed25519 keygen","ssh-keygen -t ed25519 -C \"label\"","Modern default SSH key type"],
+  ["Find files modified <24h","find . -type f -mtime -1","POSIX find"],
+  ["Regex: ISO date YYYY-MM-DD","\\b\\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01])\\b","Strict calendar month/day"],
+  ["Regex: IPv4 address","\\b(?:(?:25[0-5]|2[0-4]\\d|[01]?\\d\\d?)\\.){3}(?:25[0-5]|2[0-4]\\d|[01]?\\d\\d?)\\b","0.0.0.0 – 255.255.255.255"]
+], 1);
+
+fillTable("constTable", [
+  ["c","Speed of light in vacuum","299792458","m/s (exact)"],
+  ["h","Planck constant","6.62607015e-34","J·s (exact)"],
+  ["e","Elementary charge","1.602176634e-19","C (exact)"],
+  ["N_A","Avogadro constant","6.02214076e23","mol⁻¹ (exact)"],
+  ["k_B","Boltzmann constant","1.380649e-23","J/K (exact)"],
+  ["R","Molar gas constant","8.314462618","J/(mol·K)"],
+  ["G","Gravitational constant","6.67430e-11","m³/(kg·s²)"],
+  ["g_0","Standard gravity","9.80665","m/s² (exact)"],
+  ["AU","Astronomical unit","149597870700","m (exact)"],
+  ["π","Pi","3.141592653589793","dimensionless"],
+  ["e","Euler's number","2.718281828459045","dimensionless"],
+  ["φ","Golden ratio","1.618033988749895","dimensionless"]
+], 2);
+
+fillTable("prefixTable", [
+  ["kilo / kibi","1 kB = 10³ = 1,000 B","1 KiB = 2¹⁰ = 1,024 B","+2.4%"],
+  ["mega / mebi","1 MB = 10⁶ = 1,000,000 B","1 MiB = 2²⁰ = 1,048,576 B","+4.9%"],
+  ["giga / gibi","1 GB = 10⁹","1 GiB = 2³⁰ = 1,073,741,824 B","+7.4%"],
+  ["tera / tebi","1 TB = 10¹²","1 TiB = 2⁴⁰","+10.0%"],
+  ["peta / pebi","1 PB = 10¹⁵","1 PiB = 2⁵⁰","+12.6%"]
+]);
+
+fillTable("paperTable", [
+  ["ISO A3","297 × 420 mm","11.69 × 16.54 in","3508 × 4961 px"],
+  ["ISO A4","210 × 297 mm","8.27 × 11.69 in","2480 × 3508 px"],
+  ["ISO A5","148 × 210 mm","5.83 × 8.27 in","1748 × 2480 px"],
+  ["ISO A6 (Postcard)","105 × 148 mm","4.13 × 5.83 in","1240 × 1748 px"],
+  ["US Letter","215.9 × 279.4 mm","8.5 × 11.0 in","2550 × 3300 px"],
+  ["US Legal","215.9 × 355.6 mm","8.5 × 14.0 in","2550 × 4200 px"],
+  ["US Tabloid / Ledger","279.4 × 431.8 mm","11.0 × 17.0 in","3300 × 5100 px"],
+  ["Photo 4×6","101.6 × 152.4 mm","4 × 6 in (2:3)","1200 × 1800 px"],
+  ["Photo 5×7","127.0 × 177.8 mm","5 × 7 in","1500 × 2100 px"],
+  ["Photo 8×10","203.2 × 254.0 mm","8 × 10 in (4:5)","2400 × 3000 px"]
+]);
+
+fillTable("awgTable", [
+  ["18 AWG","1.024 mm","0.823 mm²","Low-voltage signal, lamps (up to ~7–10A chassis)"],
+  ["16 AWG","1.291 mm","1.31 mm²","Light extension cords, speakers (~10–13A)"],
+  ["14 AWG","1.628 mm","2.08 mm²","15A U.S. branch circuits (lighting / general)"],
+  ["12 AWG","2.053 mm","3.31 mm²","20A U.S. branch circuits (kitchen/bath/outlets)"],
+  ["10 AWG","2.588 mm","5.26 mm²","30A circuits (dryers, water heaters, solar)"],
+  ["8 AWG","3.264 mm","8.37 mm²","40A circuits (ranges, EVSE 32A continuous)"],
+  ["6 AWG","4.115 mm","13.3 mm²","50–60A circuits (subpanels, 48A EV chargers)"]
+]);
+
+fillTable("resistorTable", [
+  ["Black","0","× 1 Ω","—"],
+  ["Brown","1","× 10 Ω","±1%"],
+  ["Red","2","× 100 Ω","±2%"],
+  ["Orange","3","× 1 kΩ","—"],
+  ["Yellow","4","× 10 kΩ","—"],
+  ["Green","5","× 100 kΩ","±0.5%"],
+  ["Blue","6","× 1 MΩ","±0.25%"],
+  ["Violet","7","× 10 MΩ","±0.1%"],
+  ["Grey","8","× 100 MΩ","±0.05%"],
+  ["White","9","× 1 GΩ","—"],
+  ["Gold","—","× 0.1 Ω","±5%"],
+  ["Silver","—","× 0.01 Ω","±10%"]
+]);
+
+/* ---- chmod calculator ---- */
+function updateChmod() {
+  let bits = 0;
+  document.querySelectorAll("#chmodBox input[data-bit]").forEach(cb => {
+    if (cb.checked) bits |= Number(cb.dataset.bit);
+  });
+  const oct = bits.toString(8).padStart(3, "0");
+  const tri = (n) => ((n & 4) ? "r" : "-") + ((n & 2) ? "w" : "-") + ((n & 1) ? "x" : "-");
+  const sym = "-" + tri((bits >> 6) & 7) + tri((bits >> 3) & 7) + tri(bits & 7);
+  document.getElementById("chmodOctal").textContent = "chmod " + oct;
+  document.getElementById("chmodSym").textContent = sym;
+}
+document.querySelectorAll("#chmodBox input[data-bit]").forEach(cb => cb.addEventListener("change", updateChmod));
+document.getElementById("copyChmodBtn").addEventListener("click", () => copyAndTell(document.getElementById("chmodOctal").textContent));
+updateChmod();
+
+/* ---- Tabs & filter ---- */
+const tabBtns = [...document.querySelectorAll("[data-tab]")];
+let activeTab = "symbols";
+function setTab(t) {
+  activeTab = t;
+  tabBtns.forEach(b => {
+    const on = b.dataset.tab === t;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", String(on));
+  });
+  document.querySelectorAll(".tab-pane").forEach(p => { p.hidden = p.id !== "pane-" + t; });
+  applyFilter();
+}
+tabBtns.forEach(b => b.addEventListener("click", () => setTab(b.dataset.tab)));
+
+function applyFilter() {
+  const q = document.getElementById("csSearch").value.trim().toLowerCase();
+  const pane = document.getElementById("pane-" + activeTab);
+  if (!pane) return;
+  pane.querySelectorAll("[data-search]").forEach(el => {
+    el.hidden = !!(q && !el.dataset.search.includes(q));
+  });
+}
+document.getElementById("csSearch").addEventListener("input", applyFilter);
+</script>
+</body>
+</html>

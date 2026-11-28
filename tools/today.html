@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Today Briefing · Local Sea</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  .app-bar { background: var(--bar-sky) 0 0 / 100% 4px no-repeat, var(--chrome-bg); padding-top: calc(var(--space-3) + 4px); }
+  :root[data-calm="on"] .app-bar { background: var(--chrome-bg); padding-top: var(--space-3); }
+
+  .hero-strip {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: var(--space-3); padding: var(--space-3) var(--space-4);
+    background: var(--card); border: 3px outset var(--bevel-mid); border-radius: var(--radius-md);
+    box-shadow: var(--shadow); margin-bottom: var(--space-4);
+  }
+  .hero-date { font-family: var(--font-display); font-size: clamp(1.15rem, 2.5vw, 1.55rem); font-weight: 800; color: var(--ink); }
+  .hero-sub { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--muted); margin-top: 0.2rem; }
+  .hero-controls { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; }
+
+  .alert-banner {
+    display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap;
+    padding: var(--space-3) var(--space-4); border-radius: var(--radius-md);
+    margin-bottom: var(--space-4); border: 2px solid var(--ok); border-left: 6px solid var(--ok);
+    background: var(--card); box-shadow: var(--shadow-sm);
+  }
+  .alert-banner.active { border-color: var(--alert-red); border-left-color: var(--vapor-pink); background: var(--danger-soft); }
+  .alert-banner h2 { font-family: var(--font-display); font-size: 1rem; margin: 0; color: var(--ink); }
+  .alert-banner p { margin: 0.15rem 0 0; font-size: var(--text-sm); color: var(--ink-2); }
+
+  .bento {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+    gap: var(--space-4);
+  }
+  .tile {
+    display: flex; flex-direction: column; gap: 0.65rem;
+    background: var(--card); border: 3px outset var(--bevel-mid); border-radius: var(--radius-md);
+    box-shadow: var(--shadow); overflow: hidden;
+  }
+  .tile-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+    padding: 0.48rem 0.85rem; border-bottom: 2px solid var(--bevel-dark);
+    font-family: var(--font-mono); font-size: 0.78rem; font-weight: 800;
+    color: #fff; text-shadow: 1px 1px 0 #011017;
+  }
+  .tile-head.bar-sky { background: var(--bar-sky); }
+  .tile-head.bar-earth { background: var(--bar-earth); }
+  .tile-head.bar-work { background: var(--bar-work); }
+  .tile-head.bar-time { background: var(--bar-time); }
+  .tile-head.bar-ref { background: var(--bar-ref); }
+  .tile-body { padding: 0.9rem 1rem 1rem; display: flex; flex-direction: column; gap: 0.6rem; flex: 1; }
+  .tile-foot {
+    display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+    padding: 0.55rem 1rem; border-top: 1px dashed var(--bevel-mid); background: var(--well-bg);
+    font-family: var(--font-mono); font-size: var(--text-xs);
+  }
+  .tile-foot a { color: var(--accent); text-decoration: none; font-weight: 700; }
+  .tile-foot a:hover { text-decoration: underline; }
+
+  .big-val { font-family: var(--font-display); font-size: 2.2rem; font-weight: 900; line-height: 1.05; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .big-desc { font-size: var(--text-sm); color: var(--ink-2); }
+  .kv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.45rem; }
+  .kv-box {
+    background: var(--surface-2); border: 1px solid var(--bevel-mid); border-radius: var(--radius-xs);
+    padding: 0.45rem 0.6rem;
+  }
+  .kv-box small { display: block; font-family: var(--font-mono); font-size: 0.68rem; color: var(--muted); text-transform: uppercase; }
+  .kv-box b { font-family: var(--font-mono); font-size: 0.92rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+  .mini-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.4rem; }
+  .mini-list li {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem;
+    padding: 0.35rem 0.55rem; background: var(--surface-2); border: 1px solid var(--bevel-mid);
+    border-radius: var(--radius-xs); font-size: var(--text-sm);
+  }
+  .mini-list a { color: var(--accent); text-decoration: none; font-weight: 600; }
+  .mini-list a:hover { text-decoration: underline; }
+
+  .cust-panel {
+    margin-bottom: var(--space-4); padding: var(--space-3) var(--space-4);
+    background: var(--surface-2); border: 2px outset var(--bevel-mid); border-radius: var(--radius-md);
+  }
+  .cust-panel[hidden] { display: none !important; }
+  .cust-grid { display: flex; flex-wrap: wrap; gap: 0.85rem; margin-top: 0.5rem; }
+  .cust-grid label { display: inline-flex; align-items: center; gap: 0.4rem; font-family: var(--font-mono); font-size: var(--text-xs); cursor: pointer; }
+  .cust-grid input { accent-color: var(--accent); }
+
+  :root[data-calm="on"] .hero-strip,
+  :root[data-calm="on"] .tile,
+  :root[data-calm="on"] .alert-banner,
+  :root[data-calm="on"] .cust-panel { border: 1px solid var(--border); box-shadow: none; }
+  :root[data-calm="on"] .tile-head { background: var(--surface-2); color: var(--ink); text-shadow: none; border-bottom: 1px solid var(--border); }
+</style>
+</head>
+<body>
+<div class="tool-shell tool-shell--wide wrap">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← Local Sea</a>
+      <div class="app-bar-title">
+        <h1>Today Briefing</h1>
+      </div>
+      <div class="app-bar-actions">
+        <button type="button" class="btn btn-sm" id="customizeBtn" aria-expanded="false">Tiles</button>
+        <button type="button" class="btn btn-sm btn-primary" id="refreshBtn">↻ Refresh live</button>
+        <button type="button" class="theme-btn icon-btn" id="themeBtn" title="Toggle Abyssal dark / Sunlit Reef light theme" aria-label="Toggle Abyssal dark / Sunlit Reef light theme">◐</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag">Calm morning command center for your saved location — weather, active alerts, AQI/UV, offline sun &amp; moon, nearby quakes, and your local checklists &amp; countdowns.</p>
+      <span id="topFreshness"></span>
+    </div>
+  </header>
+
+  <section class="cust-panel" id="custPanel" hidden aria-label="Choose briefing tiles">
+    <strong style="font-family:var(--font-mono);font-size:var(--text-xs);text-transform:uppercase;color:var(--accent)">Visible Briefing Tiles</strong>
+    <div class="cust-grid" id="custGrid"></div>
+  </section>
+
+  <div class="hero-strip">
+    <div>
+      <div class="hero-date" id="heroDate">—</div>
+      <div class="hero-sub" id="heroLoc">Checking location…</div>
+    </div>
+    <div class="hero-controls">
+      <a class="btn btn-sm" href="settings.html#prefsCard">📍 Change location</a>
+      <a class="btn btn-sm" href="resources.html">📖 Resource Atlas</a>
+    </div>
+  </div>
+
+  <div id="alertsMount" aria-live="polite"></div>
+  <main class="bento" id="bentoGrid" aria-live="polite"></main>
+
+  <footer>Data: National Weather Service (api.weather.gov) · Open-Meteo Air Quality (air-quality-api.open-meteo.com) · USGS Earthquakes (earthquake.usgs.gov) · Sun/Moon &amp; personal lists computed 100% offline.</footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+Suite.theme.init();
+Suite.location.watch();
+
+const WIDGETS_KEY = "suite.today.widgets";
+const DEFAULT_WIDGETS = { weather: true, air: true, sky: true, quakes: true, personal: true, guides: true };
+const WIDGET_LABELS = {
+  weather: "Local Weather (NWS)",
+  air: "Air Quality & UV",
+  sky: "Sun & Moon (Offline)",
+  quakes: "Nearby Earthquakes (USGS)",
+  personal: "Your Checklists, Countdowns & Pins",
+  guides: "Quick Offline Guides"
+};
+
+function getWidgets() {
+  const saved = Suite.store.get(WIDGETS_KEY, null);
+  return Object.assign({}, DEFAULT_WIDGETS, saved && typeof saved === "object" ? saved : {});
+}
+function saveWidgets(w) { Suite.store.set(WIDGETS_KEY, w); }
+
+const esc = Suite.esc;
+const bentoGrid = Suite.liveRegion(document.getElementById("bentoGrid"));
+const alertsMount = Suite.liveRegion(document.getElementById("alertsMount"));
+const topFresh = document.getElementById("topFreshness");
+
+/* ---- Offline Solar & Moon Math (NOAA simplified + Meeus synodic phase) ---- */
+function deg2rad(d) { return d * Math.PI / 180; }
+function rad2deg(r) { return r * 180 / Math.PI; }
+function calcSunTimes(lat, lon, date) {
+  const start = new Date(date.getFullYear(), 0, 0);
+  const doy = Math.floor((date - start) / 86400000);
+  const gamma = (2 * Math.PI / 365) * (doy - 1);
+  const eqtime = 229.18 * (0.000075 + 0.001868 * Math.cos(gamma) - 0.032077 * Math.sin(gamma)
+    - 0.014615 * Math.cos(2 * gamma) - 0.040849 * Math.sin(2 * gamma));
+  const decl = 0.006918 - 0.399912 * Math.cos(gamma) + 0.070257 * Math.sin(gamma)
+    - 0.006758 * Math.cos(2 * gamma) + 0.000907 * Math.sin(2 * gamma)
+    - 0.002697 * Math.cos(3 * gamma) + 0.00148 * Math.sin(3 * gamma);
+  const cosHa = (Math.cos(deg2rad(90.833)) / (Math.cos(deg2rad(lat)) * Math.cos(decl))) - Math.tan(deg2rad(lat)) * Math.tan(decl);
+  if (cosHa > 1) return { note: "Polar night" };
+  if (cosHa < -1) return { note: "Midnight sun" };
+  const ha = rad2deg(Math.acos(cosHa));
+  const tzMin = -date.getTimezoneOffset();
+  const noonMin = 720 - 4 * lon - eqtime + tzMin;
+  const riseMin = noonMin - ha * 4;
+  const setMin = noonMin + ha * 4;
+  const fmtM = (m) => {
+    let mm = ((Math.round(m) % 1440) + 1440) % 1440;
+    const h = Math.floor(mm / 60), min = mm % 60;
+    const is24 = Suite.prefs.timeFormat() === "24";
+    if (is24) return String(h).padStart(2, "0") + ":" + String(min).padStart(2, "0");
+    const ap = h >= 12 ? "PM" : "AM";
+    return ((h % 12) || 12) + ":" + String(min).padStart(2, "0") + " " + ap;
+  };
+  const dl = Math.max(0, setMin - riseMin);
+  return {
+    sunrise: fmtM(riseMin),
+    sunset: fmtM(setMin),
+    noon: fmtM(noonMin),
+    daylight: Math.floor(dl / 60) + "h " + Math.round(dl % 60) + "m"
+  };
+}
+function calcMoon(date) {
+  const synodic = 29.53058867;
+  const ref = Date.UTC(2000, 0, 6, 18, 14, 0);
+  const age = (((date.getTime() - ref) / 86400000) % synodic + synodic) % synodic;
+  const frac = age / synodic;
+  const illum = Math.round(((1 - Math.cos(2 * Math.PI * frac)) / 2) * 100);
+  const names = [
+    [0.03, "🌑", "New Moon"], [0.22, "🌒", "Waxing Crescent"], [0.28, "🌓", "First Quarter"],
+    [0.47, "🌔", "Waxing Gibbous"], [0.53, "🌕", "Full Moon"], [0.72, "🌖", "Waning Gibbous"],
+    [0.78, "🌗", "Last Quarter"], [0.97, "🌘", "Waning Crescent"], [1.01, "🌑", "New Moon"]
+  ];
+  const hit = names.find(x => frac < x[0]) || names[0];
+  return { icon: hit[1], name: hit[2], illum, age: age.toFixed(1) };
+}
+function haversineKm(lat1, lon1, lat2, lon2) {
+  const R = 6371, dLat = deg2rad(lat2 - lat1), dLon = deg2rad(lon2 - lon1);
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(deg2rad(lat1)) * Math.cos(deg2rad(lat2)) * Math.sin(dLon / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function makeTile(barClass, title, badgeOpts, bodyNode, linkHref, linkLabel) {
+  const art = document.createElement("article");
+  art.className = "tile";
+  const head = document.createElement("div");
+  head.className = "tile-head " + barClass;
+  const h = document.createElement("span");
+  h.textContent = title;
+  head.append(h, Suite.ui.freshness(badgeOpts));
+  const body = document.createElement("div");
+  body.className = "tile-body";
+  body.append(bodyNode);
+  const foot = document.createElement("div");
+  foot.className = "tile-foot";
+  const meta = document.createElement("span");
+  meta.textContent = badgeOpts.t ? "Updated " + Suite.ui.relTime(badgeOpts.t) : "Offline ready";
+  const a = document.createElement("a");
+  a.href = linkHref;
+  a.textContent = linkLabel + " →";
+  foot.append(meta, a);
+  art.append(head, body, foot);
+  return art;
+}
+
+function kvGrid(pairs) {
+  const g = document.createElement("div");
+  g.className = "kv-grid";
+  for (const [k, v] of pairs) {
+    const b = document.createElement("div"); b.className = "kv-box";
+    const s = document.createElement("small"); s.textContent = k;
+    const val = document.createElement("b"); val.textContent = v;
+    b.append(s, val); g.append(b);
+  }
+  return g;
+}
+
+function renderCustomize() {
+  const w = getWidgets();
+  const grid = document.getElementById("custGrid");
+  grid.replaceChildren();
+  for (const [k, label] of Object.entries(WIDGET_LABELS)) {
+    const lab = document.createElement("label");
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.checked = !!w[k];
+    cb.addEventListener("change", () => {
+      const cur = getWidgets();
+      cur[k] = cb.checked;
+      saveWidgets(cur);
+      loadBriefing(false);
+    });
+    lab.append(cb, document.createTextNode(label));
+    grid.append(lab);
+  }
+}
+
+document.getElementById("customizeBtn").addEventListener("click", (e) => {
+  const p = document.getElementById("custPanel");
+  const open = p.hidden;
+  p.hidden = !open;
+  e.currentTarget.setAttribute("aria-expanded", String(open));
+  if (open) renderCustomize();
+});
+
+function buildSkyTile(loc) {
+  const now = new Date();
+  const sun = loc ? calcSunTimes(loc.lat, loc.lon, now) : null;
+  const moon = calcMoon(now);
+  const frag = document.createDocumentFragment();
+  const top = document.createElement("div");
+  top.className = "big-val";
+  top.textContent = moon.icon + " " + moon.illum + "%";
+  const desc = document.createElement("div");
+  desc.className = "big-desc";
+  desc.textContent = moon.name + " (day " + moon.age + " of lunar cycle)";
+  frag.append(top, desc);
+  if (sun && !sun.note) {
+    frag.append(kvGrid([
+      ["Sunrise", sun.sunrise], ["Sunset", sun.sunset],
+      ["Solar Noon", sun.noon], ["Daylight", sun.daylight]
+    ]));
+  } else {
+    const p = document.createElement("p");
+    p.className = "big-desc";
+    p.textContent = sun ? sun.note : "Set your location in Settings for local sunrise & sunset times.";
+    frag.append(p);
+  }
+  return makeTile("bar-time", "☀ SUN & MOON", { label: "OFFLINE MATH" }, frag, "almanac.html", "Open Almanac");
+}
+
+function buildPersonalTile() {
+  const frag = document.createDocumentFragment();
+  const ul = document.createElement("ul");
+  ul.className = "mini-list";
+  const lists = Suite.store.get("suite.checklists.v1", null);
+  const listArr = Array.isArray(lists) ? lists : (lists && Array.isArray(lists.lists) ? lists.lists : []);
+  if (listArr.length) {
+    const first = listArr[0];
+    const items = Array.isArray(first.items) ? first.items : [];
+    const done = items.filter(x => x && x.done).length;
+    const li = document.createElement("li");
+    const a = document.createElement("a"); a.href = "checklists.html"; a.textContent = first.name || "Checklist";
+    const s = document.createElement("span"); s.textContent = done + "/" + items.length + " done";
+    li.append(a, s); ul.append(li);
+  }
+  const cds = Suite.store.get("suite.dates.countdowns", []);
+  if (Array.isArray(cds) && cds.length) {
+    const upcoming = cds.filter(c => c && c.date).slice(0, 2);
+    for (const c of upcoming) {
+      const days = Math.ceil((new Date(c.date + "T00:00:00") - Date.now()) / 86400000);
+      const li = document.createElement("li");
+      const a = document.createElement("a"); a.href = "dates.html"; a.textContent = c.name || c.title || "Countdown";
+      const s = document.createElement("span"); s.textContent = days >= 0 ? ("in " + days + "d") : (Math.abs(days) + "d ago");
+      li.append(a, s); ul.append(li);
+    }
+  }
+  const favs = Suite.favorites.all();
+  const liFav = document.createElement("li");
+  const aFav = document.createElement("a"); aFav.href = "index.html"; aFav.textContent = "Pinned Favorites";
+  const sFav = document.createElement("span"); sFav.textContent = favs.length + " tool" + (favs.length === 1 ? "" : "s");
+  liFav.append(aFav, sFav); ul.append(liFav);
+  if (ul.children.length === 1) {
+    const liHint = document.createElement("li");
+    const aH = document.createElement("a"); aH.href = "checklists.html"; aH.textContent = "Start a daily checklist";
+    const sH = document.createElement("span"); sH.textContent = "localStorage";
+    liHint.append(aH, sH); ul.append(liHint);
+  }
+  frag.append(ul);
+  return makeTile("bar-work", "✅ YOUR LOCAL DAY", { label: "LOCAL DATA" }, frag, "checklists.html", "Open Checklists");
+}
+
+function buildGuidesTile() {
+  const ul = document.createElement("ul");
+  ul.className = "mini-list";
+  const links = [
+    ["resources.html", "Open Resource Atlas", "Directory"],
+    ["fieldguide.html", "Preparedness Field Guide", "Knots & Radio"],
+    ["emergency.html", "Emergency Quick-Ref", "CPR & Toxins"],
+    ["kitchenref.html", "Culinary Safety Desk", "Temps & Swaps"],
+    ["cheatsheets.html", "Tech & Maker Deck", "ASCII & CLI"]
+  ];
+  for (const [href, name, tag] of links) {
+    const li = document.createElement("li");
+    const a = document.createElement("a"); a.href = href; a.textContent = name;
+    const s = document.createElement("span"); s.textContent = tag;
+    li.append(a, s); ul.append(li);
+  }
+  return makeTile("bar-ref", "📖 OFFLINE GUIDES", { label: "100% OFFLINE" }, ul, "resources.html", "All Resources");
+}
+
+async function fetchWeatherTile(loc, force) {
+  if (!loc) {
+    const p = document.createElement("p"); p.className = "big-desc";
+    p.textContent = "Set your location in Settings to load NWS forecast & temperature.";
+    return makeTile("bar-sky", "⛅ LOCAL WEATHER", { offline: true, label: "NO LOCATION" }, p, "weather.html", "Open Weather");
+  }
+  const keyLoc = loc.lat.toFixed(2) + "," + loc.lon.toFixed(2);
+  try {
+    const pts = await Suite.fetchJSON(`https://api.weather.gov/points/${loc.lat.toFixed(4)},${loc.lon.toFixed(4)}`,
+      { cacheKey: "today.pts." + keyLoc, ttl: 24 * 60 * 60000 });
+    const fcUrl = pts.v && pts.v.properties && pts.v.properties.forecast;
+    if (!fcUrl) throw new Error("NWS covers US locations only");
+    const fc = await Suite.fetchJSON(fcUrl, { cacheKey: "today.fc." + keyLoc, ttl: force ? 0 : 15 * 60000 });
+    const periods = (fc.v && fc.v.properties && fc.v.properties.periods) || [];
+    const cur = periods[0], next = periods[1];
+    const useMetric = Suite.prefs.units() === "metric";
+    const fmtTemp = (f) => useMetric ? Math.round((f - 32) * 5 / 9) + "°C" : f + "°F";
+    const frag = document.createDocumentFragment();
+    const big = document.createElement("div"); big.className = "big-val";
+    big.textContent = cur ? fmtTemp(cur.temperature) : "—";
+    const desc = document.createElement("div"); desc.className = "big-desc";
+    desc.textContent = cur ? (cur.name + ": " + cur.shortForecast) : "No forecast period.";
+    frag.append(big, desc);
+    if (cur) {
+      frag.append(kvGrid([
+        ["Wind", (cur.windSpeed || "—") + " " + (cur.windDirection || "")],
+        ["Precip", cur.probabilityOfPrecipitation && cur.probabilityOfPrecipitation.value != null ? cur.probabilityOfPrecipitation.value + "%" : "—"],
+        [next ? next.name : "Next", next ? (fmtTemp(next.temperature) + " · " + next.shortForecast.slice(0, 22)) : "—"],
+        ["Office", (pts.v.properties.cwa || "NWS")]
+      ]));
+      Suite.summary.write("weather", { headline: `${fmtTemp(cur.temperature)} ${cur.shortForecast}`, status: fc.stale ? "stale" : "ok" });
+    }
+    return makeTile("bar-sky", "⛅ LOCAL WEATHER", { t: fc.t, stale: fc.stale, fromCache: fc.fromCache }, frag, "weather.html", "Full Weather");
+  } catch (e) {
+    const sum = Suite.summary.read("weather");
+    const p = document.createElement("p"); p.className = "big-desc";
+    p.textContent = sum && sum.headline
+      ? `Cached summary: ${sum.headline} (live NWS unavailable: ${e.message})`
+      : `Couldn't load NWS forecast (${e.message}). Outside the U.S. or offline, use Weather Time Machine or Almanac.`;
+    return makeTile("bar-sky", "⛅ LOCAL WEATHER", { error: !sum, stale: !!sum, t: sum && sum.t }, p, "weather.html", "Open Weather");
+  }
+}
+
+async function fetchAlertsBanner(loc, force) {
+  alertsMount.replaceChildren();
+  if (!loc) return;
+  const keyLoc = loc.lat.toFixed(2) + "," + loc.lon.toFixed(2);
+  try {
+    const r = await Suite.fetchJSON(`https://api.weather.gov/alerts/active?point=${loc.lat.toFixed(4)},${loc.lon.toFixed(4)}`,
+      { cacheKey: "today.alerts." + keyLoc, ttl: force ? 0 : 5 * 60000, accept: "application/geo+json" });
+    const feats = (r.v && r.v.features) || [];
+    const box = document.createElement("section");
+    box.className = "alert-banner" + (feats.length ? " active" : "");
+    const left = document.createElement("div");
+    const h = document.createElement("h2");
+    const p = document.createElement("p");
+    if (feats.length) {
+      const top = feats[0].properties || {};
+      h.textContent = `⚠ ${feats.length} Active Weather Alert${feats.length === 1 ? "" : "s"} — ${top.event || "Advisory"}`;
+      p.textContent = top.headline || top.areaDesc || "Open Alert Board for full instructions.";
+      Suite.summary.write("alerts", { headline: `${feats.length} ACTIVE (${top.event || "ALERT"})`, status: "warn" });
+    } else {
+      h.textContent = "✓ No Active NWS Severe Weather Alerts";
+      p.textContent = "Clear skies on the alert board for " + (loc.label || "your active location") + ".";
+      Suite.summary.write("alerts", { headline: "0 ACTIVE", status: "ok" });
+    }
+    left.append(h, p);
+    const right = document.createElement("div");
+    right.style.cssText = "display:flex;gap:.5rem;align-items:center";
+    const a = document.createElement("a"); a.className = "btn btn-sm"; a.href = "alerts.html"; a.textContent = "Alert Board →";
+    right.append(Suite.ui.freshness({ t: r.t, stale: r.stale, fromCache: r.fromCache }), a);
+    box.append(left, right);
+    alertsMount.append(box);
+  } catch (e) {
+    const box = document.createElement("section");
+    box.className = "alert-banner";
+    const h = document.createElement("h2"); h.textContent = "Weather Alerts Unavailable Offline";
+    const p = document.createElement("p"); p.textContent = "Could not reach api.weather.gov (" + e.message + ").";
+    const left = document.createElement("div"); left.append(h, p);
+    box.append(left, Suite.ui.freshness({ error: true }));
+    alertsMount.append(box);
+  }
+}
+
+async function fetchAirTile(loc, force) {
+  if (!loc) {
+    const p = document.createElement("p"); p.className = "big-desc";
+    p.textContent = "Set a location for live EPA AQI & UV index.";
+    return makeTile("bar-sky", "🌬️ AIR & UV", { offline: true, label: "NO LOCATION" }, p, "air.html", "Open Air Quality");
+  }
+  const keyLoc = loc.lat.toFixed(2) + "," + loc.lon.toFixed(2);
+  try {
+    const url = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${loc.lat.toFixed(4)}&longitude=${loc.lon.toFixed(4)}&current=us_aqi,pm2_5,ozone,uv_index&timezone=auto`;
+    const r = await Suite.fetchJSON(url, { cacheKey: "today.air." + keyLoc, ttl: force ? 0 : 15 * 60000 });
+    const cur = (r.v && r.v.current) || {};
+    const aqi = cur.us_aqi != null ? Math.round(cur.us_aqi) : null;
+    const cat = aqi == null ? "—" : aqi <= 50 ? "Good" : aqi <= 100 ? "Moderate" : aqi <= 150 ? "Sensitive" : "Unhealthy";
+    const frag = document.createDocumentFragment();
+    const big = document.createElement("div"); big.className = "big-val";
+    big.textContent = aqi != null ? ("AQI " + aqi) : "—";
+    const desc = document.createElement("div"); desc.className = "big-desc";
+    desc.textContent = "EPA Air Quality: " + cat;
+    frag.append(big, desc, kvGrid([
+      ["UV Index", cur.uv_index != null ? Number(cur.uv_index).toFixed(1) : "—"],
+      ["PM2.5", cur.pm2_5 != null ? Number(cur.pm2_5).toFixed(1) + " µg/m³" : "—"],
+      ["Ozone", cur.ozone != null ? Math.round(cur.ozone) + " µg/m³" : "—"],
+      ["Solar Tool", "Check PV yield"]
+    ]));
+    if (aqi != null) Suite.summary.write("air", { headline: `AQI ${aqi} ${cat}`, status: r.stale ? "stale" : "ok" });
+    return makeTile("bar-sky", "🌬️ AIR QUALITY & UV", { t: r.t, stale: r.stale, fromCache: r.fromCache }, frag, "air.html", "Full Air Panel");
+  } catch (e) {
+    const p = document.createElement("p"); p.className = "big-desc";
+    p.textContent = "Air quality feed unreachable (" + e.message + ").";
+    return makeTile("bar-sky", "🌬️ AIR QUALITY & UV", { error: true }, p, "air.html", "Open Air Quality");
+  }
+}
+
+async function fetchQuakesTile(loc, force) {
+  try {
+    const r = await Suite.fetchJSON("https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson",
+      { cacheKey: "today.quakes", ttl: force ? 0 : 10 * 60000 });
+    const feats = (r.v && r.v.features) || [];
+    const ul = document.createElement("ul"); ul.className = "mini-list";
+    let list = feats.map(f => {
+      const c = f.geometry && f.geometry.coordinates;
+      const d = (loc && c) ? haversineKm(loc.lat, loc.lon, c[1], c[0]) : null;
+      return { mag: f.properties.mag, place: f.properties.place, d };
+    });
+    const near = loc ? list.filter(x => x.d != null && x.d <= 800).sort((a, b) => a.d - b.d).slice(0, 3) : [];
+    const pick = near.length ? near : list.sort((a, b) => (b.mag || 0) - (a.mag || 0)).slice(0, 3);
+    if (!pick.length) {
+      const li = document.createElement("li"); li.textContent = "No M2.5+ quakes reported in past 24h."; ul.append(li);
+    } else {
+      for (const q of pick) {
+        const li = document.createElement("li");
+        const s1 = document.createElement("span"); s1.textContent = `M${Number(q.mag || 0).toFixed(1)} · ${q.place || "Unknown"}`;
+        const s2 = document.createElement("span"); s2.style.fontFamily = "var(--font-mono)";
+        s2.textContent = q.d != null ? (Math.round(q.d) + " km") : "Global";
+        li.append(s1, s2); ul.append(li);
+      }
+    }
+    const frag = document.createDocumentFragment();
+    const note = document.createElement("div"); note.className = "big-desc";
+    note.textContent = near.length ? `${near.length} M2.5+ event(s) within 800 km (24h)` : `${feats.length} global M2.5+ events (24h) — none within 800 km`;
+    frag.append(note, ul);
+    return makeTile("bar-earth", "📉 EARTHQUAKES (24H)", { t: r.t, stale: r.stale, fromCache: r.fromCache }, frag, "quakes.html", "Quake Monitor");
+  } catch (e) {
+    const p = document.createElement("p"); p.className = "big-desc";
+    p.textContent = "USGS feed unavailable offline (" + e.message + ").";
+    return makeTile("bar-earth", "📉 EARTHQUAKES (24H)", { error: true }, p, "quakes.html", "Quake Monitor");
+  }
+}
+
+async function loadBriefing(force) {
+  const now = new Date();
+  document.getElementById("heroDate").textContent = now.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+  const loc = Suite.locations.active();
+  document.getElementById("heroLoc").textContent = loc
+    ? `ACTIVE LOCATION: ${(loc.label || "Saved Place").toUpperCase()} (${loc.lat.toFixed(3)}, ${loc.lon.toFixed(3)})`
+    : "NO ACTIVE LOCATION SET — SHOWING OFFLINE TILES (SET ONE IN SETTINGS FOR LOCAL FORECASTS)";
+
+  const w = getWidgets();
+  Suite.ui.freshness(topFresh, { label: force ? "REFRESHING…" : "BRIEFING READY", t: Date.now() });
+
+  const jobs = [];
+  if (w.weather) jobs.push(fetchWeatherTile(loc, force));
+  if (w.air) jobs.push(fetchAirTile(loc, force));
+  if (w.sky) jobs.push(Promise.resolve(buildSkyTile(loc)));
+  if (w.quakes) jobs.push(fetchQuakesTile(loc, force));
+  if (w.personal) jobs.push(Promise.resolve(buildPersonalTile()));
+  if (w.guides) jobs.push(Promise.resolve(buildGuidesTile()));
+
+  const [tiles] = await Promise.all([Promise.all(jobs), fetchAlertsBanner(loc, force)]);
+  bentoGrid.replaceChildren(...tiles);
+  Suite.ui.freshness(topFresh, { t: Date.now(), label: "BRIEFING SYNCED · " + Suite.ui.fmtTime(Date.now()) });
+}
+
+document.getElementById("refreshBtn").addEventListener("click", () => loadBriefing(true));
+Suite.location.autoBoot();
+loadBriefing(false);
+</script>
+</body>
+</html>

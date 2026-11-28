@@ -210,10 +210,10 @@ Upcoming launches worldwide with countdowns, vehicle, pad, and mission blurbs.
 - **Key:** none · **Local:** file:// ✅ (verify) · **Complexity:** S
 - **Suggested file:** `launches.html`
 
-### 3.5 Airport & Flight-Weather Board
-Departure-board-style view: METARs/TAFs for airports you care about, decoded to plain English, plus FAA delay status.
-- **Data:** ⚠️ both natural sources block browsers: `https://aviationweather.gov/api/data/metar?ids=KJFK&format=json` has **CORS disabled** (confirmed), and FAA NAS status `https://nasstatus.faa.gov/api/airport-status-information` is XML-only and likely closed too. This tool needs a tiny relay (a 10-line CORS proxy you host) — or descope to linking out.
-- **Key:** none · **Local:** relay ❌ · **Complexity:** M (plus the relay)
+### 3.5 Airport & Flight-Weather Board — *upgraded v1.1* ✅
+Departure-board-style view: live U.S. METARs fetched directly from NWS `https://api.weather.gov/stations/{ICAO}/observations/latest` (10 min cache, CORS ✓ — verified live from `file://` 2026-11-27), offline paste-a-METAR plain-English decoder, honest link-out cards to `aviationweather.gov` / `nasstatus.faa.gov` for non-U.S. stations, TAFs, and FAA delays, plus optional user-hosted relay support (`suite.relay.url`).
+- **Data:** `https://api.weather.gov/stations/{ICAO}/observations/latest` (keyless, CORS ✓); optional relay for `https://aviationweather.gov/api/data/metar`.
+- **Key:** none · **Local:** file:// ✅ (live U.S. METARs + offline decoder) / link-out or relay for global · **Complexity:** M
 - **Suggested file:** `airport.html`
 
 ### 3.6 Individual Flight Tracker
@@ -789,7 +789,7 @@ The short version of everything above. **CORS ✓** = documented/community-confi
 | Finnhub stocks | `finnhub.io/api/v1` | free key (60/min) | ✓ |
 | CDC open data | `data.cdc.gov/resource` | none (light) | ✓ (Socrata) |
 | openFDA | `api.fda.gov` | none (1k/day) | ✓ |
-| NHTSA recalls/VIN | `api.nhtsa.gov`, `vpic.nhtsa.dot.gov` | none | ✓ (echoes Origin; verified Jul 2026) |
+| NHTSA recalls/VIN/complaints/ratings | `api.nhtsa.gov`, `vpic.nhtsa.dot.gov` | none | ✓ (echoes Origin / ACAO:*; re-verified live `file://` 2026-11-27) |
 | CPSC recalls | `saferproducts.gov/RestWebServices` | none | ✓ (verified Jul 2026) |
 | NPS parks | `developer.nps.gov/api/v1` | free key (1k/hr) | ✓ (official Swagger inventory and conservative built `file://` live-key verification Jul 30 2026: all 29 resources healthy; boundaries remain on demand because the GeoJSON is large) |
 | Nager.Date holidays | `date.nager.at/api/v3` | none | ✓ |
@@ -822,3 +822,16 @@ The short version of everything above. **CORS ✓** = documented/community-confi
 | World Bank indicators | `api.worldbank.org/v2` | none | ✓ (live `file://` verification Jul 30 2026; JSON format requested) |
 | Internet Archive availability | `archive.org/wayback/available` | none | ✓ (live `file://` verification Jul 30 2026; explicit URL check) |
 | OSRM demo routing | `router.project-osrm.org` | none | ✓ (community; be gentle) |
+| Open Food Facts API v2 | `world.openfoodfacts.org/api/v2` | none | ✓ (`ACAO: *`, live `file://` verified 2026-11-27; do not use legacy `/cgi/search.pl`) |
+| FDIC BankFind Suite | `banks.data.fdic.gov/api` | none | ✓ (`ACAO: *`, live `file://` verified 2026-11-27: institutions, financials, locations, failures) |
+| CFPB Consumer Complaints | `www.consumerfinance.gov` | none | ✗ (HTTP 403 / no CORS from `file://` verified 2026-11-27; pre-filtered official link-out only) |
+
+---
+
+## 12 · Local Sea v1.1 Wave 1 Additions — *built* ✅ (2026-11-27)
+
+16 new standalone tools & curated offline guides (plus Option C `resource` guide tagging across 8 built-in guides and 5 existing tool upgrades):
+- **Flagship & Resource Hubs:** `today.html` (Today Briefing — `api.weather.gov`, `air-quality-api.open-meteo.com`, `earthquake.usgs.gov` + offline sun/moon/lists), `resources.html` (Resource Atlas — 8 built-in guides + 49 curated external links, offline), `fieldguide.html` (Offline Survival & Field Guide — water bleach/boil math, outage food safety, knots, radio frequencies, printable shutoff sheet), `cheatsheets.html` (Developer & Everyday Cheat Sheets — Unicode/chmod/HTTP/Git/CLI/regex/CODATA/AWG/resistors), `kitchenref.html` (Kitchen Safety & Substitutions — USDA safe temps, swaps, FoodKeeper, pan scaler).
+- **Offline Utilities & Games:** `pdfkit.html` (Image-to-PDF 1.4 Maker), `vault.html` (WebCrypto PBKDF2-600k + AES-256-GCM Text & File Encryptor), `exif.html` (EXIF/GPS/XMP Inspector & Metadata Stripper), `debt.html` (Avalanche vs. Snowball Debt Payoff Planner), `diy.html` (Paint, Flooring, Fractional Inches, Concrete/Mulch, Ohm's Law & Circuits), `markdown.html` (Multi-doc GFM Markdown Writer & Preview), `puzzles.html` (Minesweeper 99, Lights Out 99, Nonograms, Sudoku).
+- **Keyless Live-Data Tools:** `vin.html` (NHTSA vPIC `vpic.nhtsa.dot.gov` + `api.nhtsa.gov` recalls/complaints/5-star ratings + offline ISO 3779 check-digit), `foodscan.html` (Open Food Facts API v2 `world.openfoodfacts.org/api/v2`), `solar.html` (offline clear-sky tilted PV geometry + `api.open-meteo.com` irradiance/cloud overlay + `api.zippopotam.us`), `consumercheck.html` (FDIC BankFind `banks.data.fdic.gov/api` + offline deposit coverage calculator + pre-filtered CFPB link-out).
+- **Upgrades:** `dataviewer.html` (column manager, dedupe, group-by aggregator, Markdown copy), `text.html` (Regex Lab tab), `airport.html` (live U.S. NWS METARs via `api.weather.gov`), `emergency.html` (searchable pet toxins + compact wallet preview), `image.html` (rotate/flip/crop + batch resize). Evidence: `tests/evidence/v1.1-feasibility/live-probe.md` and `tests/evidence/local-sea-v1.1/`.

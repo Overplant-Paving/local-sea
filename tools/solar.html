@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solar &amp; PV Planner · Local Sea</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  .app-bar { background: var(--bar-sky) 0 0 / 100% 4px no-repeat, var(--chrome-bg); padding-top: calc(var(--space-3) + 4px); }
+  :root[data-calm="on"] .app-bar { background: var(--chrome-bg); padding-top: var(--space-3); }
+
+  .card {
+    background: var(--card); border: 3px outset var(--bevel-mid); border-radius: var(--radius-md);
+    padding: var(--space-4); box-shadow: var(--shadow); margin-bottom: var(--space-4);
+  }
+  .card h2 { font-family: var(--font-display); font-size: var(--text-lg); margin: 0 0 0.65rem; color: var(--ink); display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+
+  .loc-bar {
+    display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: flex-end;
+    padding-bottom: 0.85rem; margin-bottom: 0.85rem; border-bottom: 1px dashed var(--bevel-mid);
+  }
+  .field { flex: 1 1 135px; min-width: 110px; }
+  .field label { display: block; font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: var(--muted); margin-bottom: 0.22rem; }
+  .field input, .field select {
+    width: 100%; padding: 0.45rem 0.6rem; background: var(--well-bg); color: var(--ink);
+    border: 2px inset var(--bevel-mid); border-radius: var(--radius-xs);
+    font-family: var(--font-mono); font-size: var(--text-sm);
+  }
+  .preset-row { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; margin-top: 0.65rem; font-family: var(--font-mono); font-size: var(--text-xs); color: var(--muted); }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(175px, 100%), 1fr)); gap: 0.65rem; margin-bottom: var(--space-4); }
+  .kpi {
+    background: var(--card); border: 2px outset var(--bevel-mid); border-radius: var(--radius-sm);
+    padding: 0.75rem 0.85rem; box-shadow: var(--shadow-sm);
+  }
+  .kpi small { display: block; font-family: var(--font-mono); font-size: 0.68rem; text-transform: uppercase; color: var(--muted); }
+  .kpi b { display: block; font-family: var(--font-display); font-size: 1.5rem; color: var(--accent); margin-top: 0.12rem; font-variant-numeric: tabular-nums; }
+  .kpi span { display: block; font-size: var(--text-xs); color: var(--ink-2); margin-top: 0.15rem; }
+
+  .chart-wrap { width: 100%; overflow-x: auto; }
+  .chart-svg { width: 100%; min-width: 480px; height: auto; display: block; }
+  .legend { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 0.5rem; font-family: var(--font-mono); font-size: var(--text-xs); color: var(--ink-2); }
+  .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 2px; vertical-align: -2px; margin-right: 0.35rem; }
+
+  .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: var(--space-4); }
+
+  .season-table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: var(--text-xs); }
+  .season-table th, .season-table td { padding: 0.38rem 0.45rem; border-bottom: 1px solid var(--bevel-mid); text-align: right; font-variant-numeric: tabular-nums; }
+  .season-table th:first-child, .season-table td:first-child { text-align: left; }
+  .season-table th { color: var(--muted); text-transform: uppercase; }
+
+  .day-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr)); gap: 0.6rem; margin-top: 0.75rem; }
+  .day-card { background: var(--surface-2); border: 1px solid var(--bevel-mid); border-radius: var(--radius-xs); padding: 0.65rem 0.75rem; }
+  .day-card strong { display: block; font-family: var(--font-mono); font-size: var(--text-xs); color: var(--accent); }
+  .day-card .val { font-family: var(--font-display); font-size: 1.25rem; font-weight: 800; color: var(--ink); margin: 0.15rem 0; }
+  .day-card .sub { font-size: var(--text-xs); color: var(--muted); font-family: var(--font-mono); }
+
+  :root[data-calm="on"] .card,
+  :root[data-calm="on"] .kpi { border: 1px solid var(--border); box-shadow: none; }
+</style>
+</head>
+<body>
+<div class="tool-shell tool-shell--wide wrap">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← Local Sea</a>
+      <div class="app-bar-title">
+        <h1>Solar &amp; PV Planner</h1>
+      </div>
+      <div class="app-bar-actions">
+        <button type="button" class="btn btn-sm btn-primary" id="refreshBtn">↻ Live Cloud Forecast</button>
+        <button type="button" class="theme-btn icon-btn" id="themeBtn" title="Toggle Abyssal dark / Sunlit Reef light theme" aria-label="Toggle Abyssal dark / Sunlit Reef light theme">◐</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag">Panel kWh output, portable power-station recharge time, optimal tilt angles, and garden sun-hours — full offline clear-sky physics + live Open-Meteo cloud irradiance forecast.</p>
+      <span id="freshnessBadge"></span>
+    </div>
+  </header>
+
+  <section class="card" aria-label="Location and panel configuration">
+    <div class="loc-bar">
+      <div class="field" style="flex:1.2 1 160px">
+        <label for="locLabel">Location</label>
+        <input id="locLabel" type="text" placeholder="e.g. Denver, CO">
+      </div>
+      <div class="field" style="flex:0.7 1 100px">
+        <label for="latInput">Latitude</label>
+        <input id="latInput" type="number" step="0.0001" min="-89" max="89">
+      </div>
+      <div class="field" style="flex:0.7 1 100px">
+        <label for="lonInput">Longitude</label>
+        <input id="lonInput" type="number" step="0.0001" min="-180" max="180">
+      </div>
+      <div class="field" style="flex:0.7 1 105px">
+        <label for="zipInput">US ZIP Lookup</label>
+        <input id="zipInput" type="text" inputmode="numeric" maxlength="5" placeholder="80202">
+      </div>
+      <button type="button" class="btn btn-sm" id="zipBtn">Find ZIP</button>
+      <button type="button" class="btn btn-sm" id="saveLocBtn">Save Shared Location</button>
+    </div>
+
+    <div class="form-row" style="display:flex;flex-wrap:wrap;gap:0.65rem;align-items:flex-end">
+      <div class="field">
+        <label for="wattsInput">Panel Array (Watts)</label>
+        <input id="wattsInput" type="number" min="10" max="100000" step="10" value="400">
+      </div>
+      <div class="field">
+        <label for="tiltInput">Panel Tilt (0° flat – 90° wall)</label>
+        <input id="tiltInput" type="number" min="0" max="90" step="1" value="35">
+      </div>
+      <div class="field">
+        <label for="azInput">Compass Azimuth (180°=S)</label>
+        <input id="azInput" type="number" min="0" max="359" step="5" value="180">
+      </div>
+      <div class="field">
+        <label for="effInput">System Efficiency (%)</label>
+        <input id="effInput" type="number" min="40" max="98" step="1" value="80">
+      </div>
+      <div class="field">
+        <label for="battInput">Battery Capacity (Wh)</label>
+        <input id="battInput" type="number" min="50" max="100000" step="50" value="1024">
+      </div>
+      <div class="field">
+        <label for="rateInput">Grid Rate ($/kWh)</label>
+        <input id="rateInput" type="number" min="0" max="2" step="0.01" value="0.16">
+      </div>
+    </div>
+
+    <div class="preset-row">
+      <span>Array presets:</span>
+      <button type="button" class="btn btn-sm array-preset" data-w="100" data-b="512">100W Camp</button>
+      <button type="button" class="btn btn-sm array-preset" data-w="400" data-b="1024">400W Balcony</button>
+      <button type="button" class="btn btn-sm array-preset" data-w="1200" data-b="3600">1.2kW Backup</button>
+      <button type="button" class="btn btn-sm array-preset" data-w="6000" data-b="13500">6kW Rooftop</button>
+      <button type="button" class="btn btn-sm" id="optTiltBtn">Set Optimal Year Tilt</button>
+    </div>
+  </section>
+
+  <div class="kpi-grid" id="kpiGrid" aria-live="polite"></div>
+
+  <section class="card" aria-label="Hourly irradiance and PV yield chart">
+    <h2>Hourly Panel Output (Today) <span id="chartNote" style="font-family:var(--font-mono);font-size:var(--text-xs);color:var(--muted);font-weight:400"></span></h2>
+    <div id="chartMount" class="chart-wrap"></div>
+    <div class="legend">
+      <span><span class="swatch" style="background:var(--accent)"></span>Clear-Sky Theoretical (Offline Physics)</span>
+      <span><span class="swatch" style="background:var(--ok)"></span>Live Cloud-Adjusted Forecast (Open-Meteo)</span>
+    </div>
+    <div id="threeDayMount" class="day-cards"></div>
+  </section>
+
+  <div class="two-col">
+    <section class="card" aria-label="Sun path and garden exposure">
+      <h2>Sun Geometry &amp; Garden Exposure</h2>
+      <div id="sunDetails"></div>
+    </section>
+
+    <section class="card" aria-label="12-month clear-sky yield estimate">
+      <h2>12-Month Clear-Sky Estimate</h2>
+      <p style="font-size:var(--text-xs);color:var(--muted);font-family:var(--font-mono);margin:0 0 0.5rem">Theoretical cloudless yield for your current tilt &amp; azimuth (real-world clouds typically reduce annual totals by 15%–40%).</p>
+      <div style="overflow-x:auto">
+        <table class="season-table">
+          <thead><tr><th>Month</th><th>Peak Sun Hrs</th><th>Avg kWh/day</th><th>Est. Value/mo</th></tr></thead>
+          <tbody id="seasonBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <footer>Clear-sky solar geometry &amp; tilted irradiance computed 100% offline · Live 3-day hourly irradiance &amp; cloud cover: Open-Meteo (api.open-meteo.com) · Optional ZIP lookup: Zippopotam.us.</footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+Suite.theme.init();
+Suite.location.watch(() => { loadFromSharedLoc(); recomputeAll(true); });
+
+const PANEL_KEY = "suite.solar.panels";
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+const locLabel = document.getElementById("locLabel");
+const latInput = document.getElementById("latInput");
+const lonInput = document.getElementById("lonInput");
+const zipInput = document.getElementById("zipInput");
+const wattsInput = document.getElementById("wattsInput");
+const tiltInput = document.getElementById("tiltInput");
+const azInput = document.getElementById("azInput");
+const effInput = document.getElementById("effInput");
+const battInput = document.getElementById("battInput");
+const rateInput = document.getElementById("rateInput");
+const freshnessBadge = document.getElementById("freshnessBadge");
+const kpiGrid = document.getElementById("kpiGrid");
+const chartMount = document.getElementById("chartMount");
+const chartNote = document.getElementById("chartNote");
+const threeDayMount = document.getElementById("threeDayMount");
+const sunDetails = document.getElementById("sunDetails");
+const seasonBody = document.getElementById("seasonBody");
+
+let liveForecast = null;
+let liveMeta = null;
+
+function el(tag, attrs, ...children) {
+  const n = document.createElement(tag);
+  if (attrs) {
+    for (const [k, v] of Object.entries(attrs)) {
+      if (v == null || v === false) continue;
+      if (k === "class") n.className = v;
+      else if (k === "text") n.textContent = v;
+      else n.setAttribute(k, String(v));
+    }
+  }
+  for (const c of children) {
+    if (c == null || c === false) continue;
+    n.append(typeof c === "string" ? document.createTextNode(c) : c);
+  }
+  return n;
+}
+function svgEl(tag, attrs, text) {
+  const n = document.createElementNS(SVG_NS, tag);
+  if (attrs) for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
+  if (text != null) n.textContent = String(text);
+  return n;
+}
+
+function rad(d) { return d * Math.PI / 180; }
+function deg(r) { return r * 180 / Math.PI; }
+
+/* ---- Offline clear-sky tilted solar irradiance model ---- */
+function dayOfYear(d) {
+  const start = new Date(d.getFullYear(), 0, 0);
+  return Math.floor((d - start) / 86400000);
+}
+
+function solarGeometryDay(lat, lon, doy, tiltDeg, azCompassDeg) {
+  const latR = rad(lat);
+  const tiltR = rad(tiltDeg);
+  const azPanelR = rad(azCompassDeg);
+  const decl = rad(23.44 * Math.sin(rad((360 / 365) * (doy - 81))));
+  const B = rad((360 / 365) * (doy - 81));
+  const eot = 9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B); // min
+  const tzOffsetMin = -new Date().getTimezoneOffset();
+  const lstm = (tzOffsetMin / 60) * 15;
+  const tcMin = 4 * (lon - lstm) + eot;
+
+  const hourly = [];
+  let maxElev = -90;
+  let sunHoursOver10 = 0;
+  let totalGtiWh = 0;
+  let totalGhiWh = 0;
+
+  for (let h = 0; h < 24; h++) {
+    const solarHour = (h + 0.5) + tcMin / 60;
+    const ha = rad(15 * (solarHour - 12));
+    const sinAlt = Math.sin(latR) * Math.sin(decl) + Math.cos(latR) * Math.cos(decl) * Math.cos(ha);
+    const alt = Math.asin(Math.max(-1, Math.min(1, sinAlt)));
+    const altDeg = deg(alt);
+    if (altDeg > maxElev) maxElev = altDeg;
+    if (altDeg > 10) sunHoursOver10++;
+
+    if (sinAlt <= 0.01) {
+      hourly.push({ hour: h, altDeg: Math.max(0, altDeg), ghi: 0, gti: 0 });
+      continue;
+    }
+    const cosAz = (Math.sin(decl) - Math.sin(latR) * sinAlt) / (Math.cos(latR) * Math.cos(alt) || 1e-6);
+    let sunAz = Math.acos(Math.max(-1, Math.min(1, cosAz)));
+    if (ha > 0) sunAz = 2 * Math.PI - sunAz; // afternoon is West (180..360)
+
+    // Haurwitz + Meinel clear-sky irradiance (W/m2)
+    const am = 1 / (sinAlt + 0.50572 * Math.pow(altDeg + 6.07995, -1.6364));
+    const dni = 1353 * Math.pow(0.7, Math.pow(Math.max(1, am), 0.678));
+    const dhi = 0.11 * dni * sinAlt;
+    const ghi = dni * sinAlt + dhi;
+
+    // Angle of incidence on tilted panel
+    const cosInc = sinAlt * Math.cos(tiltR) + Math.cos(alt) * Math.sin(tiltR) * Math.cos(sunAz - azPanelR);
+    const beamTilted = dni * Math.max(0, cosInc);
+    const skyDiff = dhi * (1 + Math.cos(tiltR)) / 2;
+    const groundRefl = 0.2 * ghi * (1 - Math.cos(tiltR)) / 2;
+    const gti = Math.max(0, beamTilted + skyDiff + groundRefl);
+
+    totalGhiWh += ghi;
+    totalGtiWh += gti;
+    hourly.push({ hour: h, altDeg, ghi: Math.round(ghi), gti: Math.round(gti) });
+  }
+
+  // Sunrise / sunset approximation
+  const cosHa0 = -Math.tan(latR) * Math.tan(decl);
+  let sunrise = "—", sunset = "—", daylightH = 0;
+  const fmtM = m => {
+    const mm = ((Math.round(m) % 1440) + 1440) % 1440;
+    const hh = Math.floor(mm / 60), mi = mm % 60;
+    if (Suite.prefs.timeFormat() === "24") return String(hh).padStart(2, "0") + ":" + String(mi).padStart(2, "0");
+    return ((hh % 12) || 12) + ":" + String(mi).padStart(2, "0") + (hh >= 12 ? " PM" : " AM");
+  };
+  if (cosHa0 >= -1 && cosHa0 <= 1) {
+    const haDeg = deg(Math.acos(cosHa0));
+    const noonMin = 720 - tcMin;
+    sunrise = fmtM(noonMin - haDeg * 4);
+    sunset = fmtM(noonMin + haDeg * 4);
+    daylightH = (haDeg * 8) / 60;
+  } else if (cosHa0 < -1) {
+    sunrise = "Midnight sun"; sunset = "Midnight sun"; daylightH = 24;
+  } else {
+    sunrise = "Polar night"; sunset = "Polar night"; daylightH = 0;
+  }
+
+  return {
+    hourly,
+    pshTilted: totalGtiWh / 1000,
+    pshFlat: totalGhiWh / 1000,
+    maxElev,
+    sunrise,
+    sunset,
+    daylightH,
+    sunHoursOver10
+  };
+}
+
+function getConfig() {
+  return {
+    label: locLabel.value.trim() || "Custom Location",
+    lat: Math.max(-89, Math.min(89, parseFloat(latInput.value) || 39.7392)),
+    lon: Math.max(-180, Math.min(180, parseFloat(lonInput.value) || -104.9903)),
+    watts: Math.max(10, parseFloat(wattsInput.value) || 400),
+    tilt: Math.max(0, Math.min(90, parseFloat(tiltInput.value) || 35)),
+    az: ((parseFloat(azInput.value) || 180) % 360 + 360) % 360,
+    eff: Math.max(40, Math.min(98, parseFloat(effInput.value) || 80)) / 100,
+    battWh: Math.max(50, parseFloat(battInput.value) || 1024),
+    rate: Math.max(0, parseFloat(rateInput.value) || 0.16)
+  };
+}
+
+function savePanelPrefs() {
+  const c = getConfig();
+  Suite.store.set(PANEL_KEY, {
+    watts: c.watts,
+    tilt: c.tilt,
+    az: c.az,
+    eff: Math.round(c.eff * 100),
+    battWh: c.battWh,
+    rate: c.rate
+  });
+}
+
+function loadFromSharedLoc() {
+  const shared = Suite.location.get();
+  if (shared) {
+    locLabel.value = shared.label || "Saved Location";
+    latInput.value = shared.lat.toFixed(4);
+    lonInput.value = shared.lon.toFixed(4);
+  } else if (!latInput.value) {
+    locLabel.value = "Denver, CO (Default)";
+    latInput.value = "39.7392";
+    lonInput.value = "-104.9903";
+  }
+}
+
+function loadPanelPrefs() {
+  const saved = Suite.store.get(PANEL_KEY, null);
+  if (saved && typeof saved === "object") {
+    if (saved.watts) wattsInput.value = saved.watts;
+    if (saved.tilt != null) tiltInput.value = saved.tilt;
+    if (saved.az != null) azInput.value = saved.az;
+    if (saved.eff) effInput.value = saved.eff;
+    if (saved.battWh) battInput.value = saved.battWh;
+    if (saved.rate != null) rateInput.value = saved.rate;
+  } else {
+    const lat = parseFloat(latInput.value) || 39.7;
+    tiltInput.value = String(Math.round(Math.min(60, Math.abs(lat))));
+    azInput.value = lat >= 0 ? "180" : "0";
+  }
+}
+
+function renderAll() {
+  const cfg = getConfig();
+  const today = new Date();
+  const doy = dayOfYear(today);
+  const clear = solarGeometryDay(cfg.lat, cfg.lon, doy, cfg.tilt, cfg.az);
+
+  const clearKwh = (cfg.watts / 1000) * clear.pshTilted * cfg.eff;
+  let liveTodayKwh = null;
+  let liveHourlyW = null;
+  let daySummaries = [];
+
+  if (liveForecast && liveForecast.hourly && Array.isArray(liveForecast.hourly.time)) {
+    const hTime = liveForecast.hourly.time;
+    const hGti = liveForecast.hourly.global_tilted_irradiance || liveForecast.hourly.shortwave_radiation || [];
+    const hCloud = liveForecast.hourly.cloud_cover || [];
+    const byDate = new Map();
+    for (let i = 0; i < hTime.length; i++) {
+      const dateStr = String(hTime[i]).slice(0, 10);
+      const hr = parseInt(String(hTime[i]).slice(11, 13), 10);
+      const irr = Math.max(0, Number(hGti[i]) || 0);
+      const cloud = Number(hCloud[i]);
+      const wattsOut = (irr / 1000) * cfg.watts * cfg.eff;
+      if (!byDate.has(dateStr)) byDate.set(dateStr, { date: dateStr, wh: 0, cloudSum: 0, cloudN: 0, hours: new Array(24).fill(0) });
+      const rec = byDate.get(dateStr);
+      rec.wh += wattsOut;
+      if (isFinite(hr) && hr >= 0 && hr < 24) rec.hours[hr] = wattsOut;
+      if (irr > 20 && isFinite(cloud)) { rec.cloudSum += cloud; rec.cloudN++; }
+    }
+    daySummaries = [...byDate.values()].slice(0, 3);
+    if (daySummaries.length) {
+      liveTodayKwh = daySummaries[0].wh / 1000;
+      liveHourlyW = daySummaries[0].hours;
+    }
+  }
+
+  const effectiveKwh = liveTodayKwh != null ? liveTodayKwh : clearKwh;
+  const peakWatts = Math.max(...clear.hourly.map(x => (x.gti / 1000) * cfg.watts * cfg.eff));
+  const avgActiveW = effectiveKwh > 0 ? (effectiveKwh * 1000) / Math.max(1, clear.sunHoursOver10) : 0;
+  const chargeHrs = avgActiveW > 1 ? (cfg.battWh / avgActiveW) : null;
+  const fullCharges = effectiveKwh > 0 ? (effectiveKwh * 1000) / cfg.battWh : 0;
+
+  kpiGrid.replaceChildren(
+    el("div", { class: "kpi" },
+      el("small", { text: liveTodayKwh != null ? "Forecast Yield Today" : "Clear-Sky Yield Today" }),
+      el("b", { text: effectiveKwh.toFixed(2) + " kWh" }),
+      el("span", { text: liveTodayKwh != null ? "Clear-sky ceiling: " + clearKwh.toFixed(2) + " kWh" : "Worth $" + (effectiveKwh * cfg.rate).toFixed(2) + "/day" })
+    ),
+    el("div", { class: "kpi" },
+      el("small", { text: "Peak Sun Hours (Tilted)" }),
+      el("b", { text: clear.pshTilted.toFixed(1) + " h" }),
+      el("span", { text: "Flat horizontal: " + clear.pshFlat.toFixed(1) + " h · Peak ~" + Math.round(peakWatts) + " W" })
+    ),
+    el("div", { class: "kpi" },
+      el("small", { text: "Battery Recharge (" + cfg.battWh + " Wh)" }),
+      el("b", { text: fullCharges >= 1 ? fullCharges.toFixed(1) + "× / day" : Math.round(fullCharges * 100) + "% / day" }),
+      el("span", { text: chargeHrs != null ? "~" + chargeHrs.toFixed(1) + " sun-hrs to fill 0→100%" : "Too low to charge" })
+    ),
+    el("div", { class: "kpi" },
+      el("small", { text: "Garden Sun Exposure" }),
+      el("b", { text: clear.sunHoursOver10 >= 6 ? "Full Sun" : clear.sunHoursOver10 >= 4 ? "Part Sun" : clear.sunHoursOver10 >= 2 ? "Part Shade" : "Full Shade" }),
+      el("span", { text: clear.sunHoursOver10 + " hrs sun >10° elev · Max " + clear.maxElev.toFixed(0) + "°" })
+    )
+  );
+
+  // Hourly SVG bar chart
+  const W = 720, H = 220, padL = 44, padR = 14, padT = 16, padB = 30;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const clearHourlyW = clear.hourly.map(x => (x.gti / 1000) * cfg.watts * cfg.eff);
+  const maxW = Math.max(10, ...clearHourlyW, ...(liveHourlyW || [0]));
+
+  const svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, class: "chart-svg", role: "img", "aria-label": "Hourly solar panel power output chart" });
+  for (let i = 0; i <= 4; i++) {
+    const y = padT + (plotH * i) / 4;
+    const val = Math.round(maxW * (1 - i / 4));
+    svg.append(svgEl("line", { x1: padL, y1: y, x2: W - padR, y2: y, stroke: "currentColor", "stroke-opacity": "0.18", "stroke-dasharray": "3 3" }));
+    svg.append(svgEl("text", { x: padL - 6, y: y + 4, "text-anchor": "end", fill: "currentColor", "font-size": "10", "font-family": "monospace", opacity: "0.75" }, val + "W"));
+  }
+  const slot = plotW / 24;
+  for (let h = 0; h < 24; h++) {
+    const x = padL + h * slot;
+    const cH = (clearHourlyW[h] / maxW) * plotH;
+    svg.append(svgEl("rect", {
+      x: (x + 2).toFixed(1),
+      y: (padT + plotH - cH).toFixed(1),
+      width: Math.max(4, slot - 4).toFixed(1),
+      height: Math.max(0, cH).toFixed(1),
+      rx: "2",
+      fill: "var(--accent)",
+      "fill-opacity": liveHourlyW ? "0.35" : "0.85"
+    }));
+    if (liveHourlyW) {
+      const lH = (liveHourlyW[h] / maxW) * plotH;
+      svg.append(svgEl("rect", {
+        x: (x + 4).toFixed(1),
+        y: (padT + plotH - lH).toFixed(1),
+        width: Math.max(3, slot - 8).toFixed(1),
+        height: Math.max(0, lH).toFixed(1),
+        rx: "2",
+        fill: "var(--ok)"
+      }));
+    }
+    if (h % 3 === 0) {
+      const lbl = Suite.prefs.timeFormat() === "24" ? String(h).padStart(2, "0") : (h === 0 ? "12a" : h < 12 ? h + "a" : h === 12 ? "12p" : (h - 12) + "p");
+      svg.append(svgEl("text", { x: (x + slot / 2).toFixed(1), y: H - 10, "text-anchor": "middle", fill: "currentColor", "font-size": "10", "font-family": "monospace", opacity: "0.75" }, lbl));
+    }
+  }
+  chartMount.replaceChildren(svg);
+  chartNote.textContent = liveHourlyW ? "Comparing Open-Meteo cloud forecast vs. clear-sky physics" : "Offline clear-sky physics model (click Live Cloud Forecast when online)";
+
+  // 3-day cards
+  threeDayMount.replaceChildren();
+  if (daySummaries.length) {
+    for (const d of daySummaries) {
+      const kwh = d.wh / 1000;
+      const avgCloud = d.cloudN ? Math.round(d.cloudSum / d.cloudN) : 0;
+      threeDayMount.append(el("div", { class: "day-card" },
+        el("strong", { text: d.date }),
+        el("div", { class: "val", text: kwh.toFixed(2) + " kWh" }),
+        el("div", { class: "sub", text: "Daytime clouds ~" + avgCloud + "% · $" + (kwh * cfg.rate).toFixed(2) })
+      ));
+    }
+  }
+
+  // Sun geometry & tilt recommendations
+  const absLat = Math.abs(cfg.lat);
+  const winterTilt = Math.min(75, Math.round(absLat + 15));
+  const summerTilt = Math.max(5, Math.round(absLat - 15));
+  const bestAz = cfg.lat >= 0 ? "180° (True South)" : "0° (True North)";
+  sunDetails.replaceChildren(
+    el("div", { style: "display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0.5rem" },
+      ...[
+        ["Sunrise", clear.sunrise],
+        ["Sunset", clear.sunset],
+        ["Daylight Length", clear.daylightH.toFixed(1) + " hrs"],
+        ["Solar Noon Peak Elev", clear.maxElev.toFixed(1) + "°"],
+        ["Best Year-Round Tilt", Math.round(absLat) + "°"],
+        ["Optimal Facing", bestAz],
+        ["Summer / Winter Tilt", summerTilt + "° / " + winterTilt + "°"],
+        ["Daily Grid Value", "$" + (effectiveKwh * cfg.rate).toFixed(2)]
+      ].map(([k, v]) => el("div", { style: "background:var(--surface-2);border:1px solid var(--bevel-mid);border-radius:var(--radius-xs);padding:0.5rem 0.65rem" },
+        el("small", { style: "display:block;font-family:var(--font-mono);font-size:0.68rem;text-transform:uppercase;color:var(--muted)", text: k }),
+        el("strong", { style: "font-family:var(--font-mono);font-size:0.92rem;color:var(--ink)", text: v })
+      ))
+    )
+  );
+
+  // 12-month clear-sky seasonal table
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const midDoys = [15, 46, 74, 105, 135, 166, 196, 227, 258, 288, 319, 349];
+  const daysInM = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  seasonBody.replaceChildren();
+  let annualKwh = 0;
+  for (let m = 0; m < 12; m++) {
+    const md = solarGeometryDay(cfg.lat, cfg.lon, midDoys[m], cfg.tilt, cfg.az);
+    const kwhDay = (cfg.watts / 1000) * md.pshTilted * cfg.eff;
+    const kwhMo = kwhDay * daysInM[m];
+    annualKwh += kwhMo;
+    seasonBody.append(el("tr", null,
+      el("td", { text: months[m] }),
+      el("td", { text: md.pshTilted.toFixed(1) + " h" }),
+      el("td", { text: kwhDay.toFixed(2) }),
+      el("td", { text: "$" + (kwhMo * cfg.rate).toFixed(0) })
+    ));
+  }
+  seasonBody.append(el("tr", { style: "font-weight:800;color:var(--accent)" },
+    el("td", { text: "Annual Clear-Sky" }),
+    el("td", { text: "—" }),
+    el("td", { text: Math.round(annualKwh) + " kWh" }),
+    el("td", { text: "$" + Math.round(annualKwh * cfg.rate) })
+  ));
+
+  Suite.summary.write("solar", {
+    title: "Solar PV",
+    headline: effectiveKwh.toFixed(1) + " kWh (" + cfg.watts + "W)",
+    value: effectiveKwh.toFixed(1) + " kWh",
+    detail: (liveTodayKwh != null ? "Forecast · " : "Clear-sky · ") + cfg.watts + "W array",
+    status: "ok"
+  });
+}
+
+async function fetchLiveForecast() {
+  const cfg = getConfig();
+  // Open-Meteo azimuth convention: 0 = South, -90 = East, +90 = West, ±180 = North
+  let omAz = cfg.az - 180;
+  if (omAz > 180) omAz -= 360;
+  if (omAz < -180) omAz += 360;
+  const url = "https://api.open-meteo.com/v1/forecast?latitude=" + cfg.lat.toFixed(4) +
+    "&longitude=" + cfg.lon.toFixed(4) +
+    "&hourly=shortwave_radiation,direct_normal_irradiance,global_tilted_irradiance,cloud_cover" +
+    "&tilt=" + Math.round(cfg.tilt) +
+    "&azimuth=" + Math.round(omAz) +
+    "&forecast_days=3&timezone=auto";
+  const cKey = "solar." + cfg.lat.toFixed(2) + "_" + cfg.lon.toFixed(2) + "_" + Math.round(cfg.tilt) + "_" + Math.round(omAz);
+
+  try {
+    const res = await Suite.fetchJSON(url, { cacheKey: cKey, ttl: 30 * 60 * 1000, timeout: 10000 });
+    liveForecast = res.v;
+    liveMeta = { t: res.t, fromCache: res.fromCache, stale: res.stale };
+    Suite.ui.freshness(freshnessBadge, liveMeta);
+    renderAll();
+  } catch (e) {
+    liveForecast = null;
+    Suite.ui.freshness(freshnessBadge, { offline: true, label: "OFFLINE · CLEAR-SKY MODEL" });
+    renderAll();
+  }
+}
+
+function recomputeAll(triggerLive) {
+  savePanelPrefs();
+  renderAll();
+  if (triggerLive) fetchLiveForecast();
+}
+
+[latInput, lonInput, wattsInput, tiltInput, azInput, effInput, battInput, rateInput].forEach(inp => {
+  inp.addEventListener("input", () => { savePanelPrefs(); renderAll(); });
+});
+document.querySelectorAll(".array-preset").forEach(btn => {
+  btn.addEventListener("click", () => {
+    wattsInput.value = btn.dataset.w;
+    battInput.value = btn.dataset.b;
+    savePanelPrefs();
+    renderAll();
+  });
+});
+document.getElementById("optTiltBtn").addEventListener("click", () => {
+  const lat = parseFloat(latInput.value) || 39.7;
+  tiltInput.value = String(Math.round(Math.min(65, Math.abs(lat))));
+  azInput.value = lat >= 0 ? "180" : "0";
+  recomputeAll(true);
+  Suite.ui.toast("Applied optimal year-round tilt & facing");
+});
+document.getElementById("refreshBtn").addEventListener("click", fetchLiveForecast);
+document.getElementById("saveLocBtn").addEventListener("click", () => {
+  const cfg = getConfig();
+  Suite.location.set({ lat: cfg.lat, lon: cfg.lon, label: cfg.label });
+  Suite.ui.toast("Saved shared location: " + cfg.label);
+  fetchLiveForecast();
+});
+document.getElementById("zipBtn").addEventListener("click", async () => {
+  const z = zipInput.value.replace(/\D/g, "").slice(0, 5);
+  if (z.length !== 5) { Suite.ui.toast("Enter a 5-digit US ZIP code"); return; }
+  try {
+    const res = await Suite.fetchJSON("https://api.zippopotam.us/us/" + z, { cacheKey: "zip." + z, ttl: 30 * 86400000, timeout: 8000 });
+    const p = res.v && res.v.places && res.v.places[0];
+    if (!p) throw new Error("ZIP not found");
+    latInput.value = Number(p.latitude).toFixed(4);
+    lonInput.value = Number(p.longitude).toFixed(4);
+    locLabel.value = p["place name"] + ", " + p["state abbreviation"];
+    recomputeAll(true);
+    Suite.ui.toast("Loaded " + locLabel.value);
+  } catch (e) {
+    Suite.ui.toast("ZIP lookup failed: " + e.message);
+  }
+});
+
+loadFromSharedLoc();
+loadPanelPrefs();
+Suite.ui.freshness(freshnessBadge, { offline: true, label: "CLEAR-SKY READY" });
+renderAll();
+fetchLiveForecast();
+</script>
+</body>
+</html>

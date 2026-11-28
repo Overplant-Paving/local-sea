@@ -780,7 +780,7 @@
 <body>
 <div class="ticker-bar" role="region" aria-label="Local Sea status ticker">
   <div class="ticker-track" id="seaTicker">
-    <span class="ticker-item"><span class="ticker-tag">SYS</span> LOCAL SEA v1.0.0 // BOOTING 106 SINGLE-FILE SEAPUNK TOOLS...</span>
+    <span class="ticker-item"><span class="ticker-tag">SYS</span> LOCAL SEA v1.1.0 // BOOTING SINGLE-FILE SEAPUNK SUITE...</span>
   </div>
 </div>
 
@@ -794,13 +794,14 @@
         <div class="brand-text">
           <div class="brand-headline">
             <h1>LOCAL SEA</h1>
-            <span class="hub-version">v1.0.0</span>
+            <span class="hub-version" id="hubVersion">v1.1.0</span>
           </div>
-          <p class="hub-tagline">106 self-contained Seapunk single-file tools for weather, earth, space, civic data, writing, and daily work — running directly in your browser.</p>
+          <p class="hub-tagline" id="hubTagline">Self-contained Seapunk single-file tools and offline reference guides for weather, earth, space, civic data, writing, and daily work — running directly in your browser.</p>
         </div>
       </div>
 
       <div class="hub-actions">
+        <a class="loc-pill" id="todayLink" href="today.html" hidden title="Open Today's Local Briefing">☀ Today</a>
         <a class="loc-pill unset" id="locPill" href="settings.html#prefsCard" title="Set your default location in Settings">
           <span class="loc-dot" id="locDot" aria-hidden="true"></span>
           <span id="locPillText">Set location</span>
@@ -826,14 +827,24 @@
     <button type="button" class="btn btn-sm" id="originHintDismiss">Dismiss</button>
   </aside>
 
+  <aside class="pwa-bar" id="pwaBar" hidden aria-live="polite">
+    <span id="pwaStatus"></span>
+    <div style="display:inline-flex;gap:.45rem;align-items:center">
+      <button type="button" class="btn btn-sm btn-primary" id="pwaInstallBtn" hidden>⬇ Install Local Sea</button>
+      <button type="button" class="btn btn-sm btn-primary" id="pwaReloadBtn" hidden>↻ Reload update</button>
+    </div>
+  </aside>
+
   <div class="hub-controls controls">
     <div class="search-toolbar">
       <div class="search-box">
         <span class="search-icon" aria-hidden="true">⌕</span>
-        <input id="q" type="search" placeholder="Search 106 tools by name, task, or topic…" autocomplete="off" aria-label="Filter tools">
-        <kbd class="search-kbd" aria-hidden="true">/ search</kbd>
+        <input id="q" type="search" placeholder="Search tools, guides, or topics…" autocomplete="off" aria-label="Filter tools">
+        <kbd class="search-kbd" aria-hidden="true">/ · Ctrl+K</kbd>
       </div>
       <div class="toolbar-right">
+        <button type="button" class="cat-pill" id="cmdBtn" title="Open quick-jump Command Palette (Ctrl+K or Cmd+K)">⌘K Jump</button>
+        <button type="button" class="cat-pill" id="fltResource" aria-pressed="false" title="Show only curated offline guides and reference resources">📖 Guides &amp; Resources</button>
         <button type="button" class="cat-pill" id="fltOffline" aria-pressed="false" title="Show only tools that make zero network requests">⚡ Offline only</button>
         <button type="button" class="cat-pill" id="fltKeyless" aria-pressed="false" title="Show only tools that need no API key">🔓 No API key</button>
         <div class="view-toggle" role="group" aria-label="Tool layout view">
@@ -876,16 +887,33 @@
 
   <main id="cats"></main>
 
-  <footer>
-    LOCAL SEA (v1.0.0) // 106 self-contained Seapunk single-file tools · All preferences, locations &amp; caches remain on your device in <code>suite.*</code> localStorage.
+  <footer id="hubFooter">
+    LOCAL SEA (v1.1.0) // Self-contained Seapunk single-file tools &amp; offline guides · All preferences, locations &amp; caches remain on your device in <code>suite.*</code> localStorage.
   </footer>
+</div>
+
+<div class="cmd-backdrop" id="cmdBackdrop" hidden>
+  <div class="cmd-modal" role="dialog" aria-modal="true" aria-label="Local Sea Command Palette">
+    <div class="cmd-head">
+      <span>⌘K // QUICK_LAUNCH.EXE</span>
+      <button type="button" class="win-btn" id="cmdCloseBtn" aria-label="Close command palette">✕</button>
+    </div>
+    <div class="cmd-input-wrap">
+      <input type="search" class="cmd-input" id="cmdInput" placeholder="Jump to any tool, offline guide, or action (e.g. pdf, vin, bleach, calm, settings)…" autocomplete="off" aria-label="Command palette search">
+    </div>
+    <div class="cmd-list" id="cmdList" role="listbox" aria-label="Matching tools and actions"></div>
+    <div class="cmd-foot">
+      <span>↑↓ navigate · Enter open · Esc close</span>
+      <span id="cmdCount"></span>
+    </div>
+  </div>
 </div>
 
 <nav class="mobile-dock" aria-label="Mobile Quick Navigation">
   <button type="button" class="dock-btn active" data-dock="all">🌊 ALL</button>
   <button type="button" class="dock-btn" data-dock="favs">★ FAVS</button>
   <button type="button" class="dock-btn" data-dock="search">⌕ FIND</button>
-  <button type="button" class="dock-btn" data-dock="sky">⛅ SKY</button>
+  <button type="button" class="dock-btn" data-dock="guides">📖 GUIDE</button>
   <a class="dock-btn" href="settings.html">⚙ CFG</a>
 </nav>
 
@@ -896,39 +924,41 @@ Suite.theme.init();
 Suite.store.migrate([]);
 
 const TOOLS = /* @suite:tools */[]/* /@suite:tools */;
+const BUILD_META = /* @suite:build-meta */{"version":"1.1.0","tools":0,"schemaVersion":2}/* /@suite:build-meta */;
 
 const CATS = [
-  ["sky",    "Weather & Sky",             "⛅", "NOAA_SKY.EXE",     "Local forecasts, severe alerts, radar, air & water quality, tides, and solar & lunar cycles."],
+  ["sky",    "Weather & Sky",             "⛅", "NOAA_SKY.EXE",     "Local forecasts, severe alerts, radar, air & water quality, tides, solar power, and daily briefing."],
   ["earth",  "Earth & Hazards",           "🌋", "EARTH_NET.EXE",    "Earthquakes, volcanoes, wildfires, drought, flood risk, and geological layers."],
   ["space",  "Space & Astronomy",         "🛰️", "SPACE_LAB.EXE",    "NASA imagery, ISS pass predictions, near-Earth asteroids, sky events, and launches."],
-  ["travel", "Outdoors, Travel & Transit","🧭", "TRAVEL_NAV.SYS",   "National parks, live flights, airports, transit departures, elevation, and wildlife."],
-  ["money",  "Money & Economy",           "📈", "TREASURY_99.XLS",  "Inflation, jobs, Treasury debt, exchange rates, yields, loans, and budgeting."],
-  ["health", "Health, Food & Safety",     "🩺", "HEALTH_RX.SYS",    "Nutrition facts, FDA recalls, emergency reference, body metrics, and health logs."],
-  ["civic",  "Civic, Law & Places",       "🏛️", "CIVIC_WIRE.EXE",   "Federal Register, Congress, spending, recalls, and voting info."],
-  ["ref",    "Culture & Reference",       "📚", "ARCHIVE_REF.DIR",  "Wikipedia, dictionary, books, periodic table, citations, factbook, and flashcards."],
-  ["work",   "Writing, Math & Documents", "✍️", "WORKBENCH.EXE",    "Scratchpad notes, calculator workbench, unit converter, checklists, and recipes."],
+  ["travel", "Outdoors, Travel & Transit","🧭", "TRAVEL_NAV.SYS",   "National parks, live flights, airports, transit departures, vehicle VIN safety, elevation, and wildlife."],
+  ["money",  "Money & Economy",           "📈", "TREASURY_99.XLS",  "Inflation, jobs, Treasury debt, exchange rates, yields, loans, debt payoff, and budgeting."],
+  ["health", "Health, Food & Safety",     "🩺", "HEALTH_RX.SYS",    "Nutrition, barcode food inspector, FDA recalls, emergency & preparedness guides, body metrics, and health logs."],
+  ["civic",  "Civic, Law & Places",       "🏛️", "CIVIC_WIRE.EXE",   "Federal Register, Congress, spending, bank safety watchdog, recalls, and voting info."],
+  ["ref",    "Culture & Reference",       "📚", "ARCHIVE_REF.DIR",  "Resource Atlas, cheat sheets, Wikipedia, dictionary, books, periodic table, citations, factbook, and flashcards."],
+  ["work",   "Writing, Math & Documents", "✍️", "WORKBENCH.EXE",    "Markdown studio, scratchpad notes, calculator, unit & kitchen guides, DIY shop math, checklists, and recipes."],
   ["time",   "Time, Planning & Routines", "⏱️", "CHRONO_99.SYS",    "Focus timer, world clock, daylight, dates, holidays, printables, and calendar ICS."],
-  ["media",  "Audio, Color & Media",      "🎨", "MEDIA_SYNTH.EXE",  "Metronome, ambient sound, color studio, art explorer, paper templates, and image toolbox."],
-  ["util",   "Device, Files & Utilities", "🧰", "SYSTEM_UTIL.CFG",  "Settings, QR codes, passwords, hashes, data viewer, DNS, network, and Optical Transfer."],
-  ["games",  "Games & Decisions",         "🎲", "ARCADE_99.ROM",    "The Arcade — eight curated browser games including bundled offline Mushroom Death Garden."],
+  ["media",  "Audio, Color & Media",      "🎨", "MEDIA_SYNTH.EXE",  "Image-to-PDF composer, image toolbox, metronome, ambient sound, color studio, art explorer, and paper templates."],
+  ["util",   "Device, Files & Utilities", "🧰", "SYSTEM_UTIL.CFG",  "Settings, AES-256 vault, EXIF inspector, QR codes, passwords, hashes, data workbench, DNS, network, and Optical Transfer."],
+  ["games",  "Games & Decisions",         "🎲", "ARCADE_99.ROM",    "The Arcade and Offline Logic Puzzles 99 — Minesweeper, Nonograms, Sudoku, Lights Out, and bundled offline games."],
   ["beta",   "Experimental & Labs",       "🧪", "BETA_LABS.BIN",    "Experimental acoustic and optical device-to-device file transfer protocols with explicit claim boundaries."]
 ];
 
 const TOOL_ICONS = {
+  "today": "🌅", "solar": "☀️",
   "weather": "⛅", "alerts": "⚠️", "radar": "📡", "air": "🌬️", "tides": "🌊", "marine": "⚓",
   "almanac": "🌗", "normals": "🌡️", "weatherhistory": "🗓️", "tropical": "🌀", "discussion": "📋", "spaceweather": "⚡",
   "quakes": "📉", "volcano": "🌋", "wildfire": "🔥", "drought": "🏜️", "flood": "🌊", "elevation": "⛰️", "rivers": "🏞️", "snow": "❄️", "wildlife": "🦅",
   "apod": "🔭", "iss": "🛰️", "asteroids": "☄️", "launches": "🚀", "passes": "📡", "skyevents": "🌌", "nasaimages": "🪐",
-  "parks": "🌲", "flight": "🛫", "airport": "✈️", "transit": "🚇", "overhead": "🛩️", "tripcost": "🚗", "geo": "📍", "nearby": "🧭", "fuellog": "⛽",
-  "currency": "💱", "markets": "📊", "inflation": "🏷️", "treasury": "🏛️", "jobs": "👷", "yields": "📈", "loan": "🏦", "savings": "🪙", "budget": "🧾", "gas": "⛽",
-  "nutrition": "🍎", "recalls": "🚨", "foodrecalls": "🥫", "medicine": "💊", "illness": "🩺", "emergency": "🚑", "body": "⚖️", "healthlog": "📓",
-  "congress": "🏛️", "fedregister": "📜", "voting": "🗳️", "spending": "💰", "zip": "📮", "holidays": "📅", "factbook": "🌐", "worldbank": "🌍",
-  "wiki": "📖", "dictionary": "🔤", "books": "📚", "word": "🧩", "typing": "⌨️", "periodic": "⚛️", "rhymes": "🪶", "cite": "📑", "flashcards": "🗂️",
-  "notes": "📝", "calc": "🧮", "convert": "⇄", "random": "🎲", "checklists": "✅", "recipes": "🍲",
+  "parks": "🌲", "flight": "🛫", "airport": "✈️", "transit": "🚇", "overhead": "🛩️", "tripcost": "🚗", "geo": "📍", "nearby": "🧭", "fuellog": "⛽", "vin": "🚘",
+  "currency": "💱", "markets": "📊", "inflation": "🏷️", "treasury": "🏛️", "jobs": "👷", "yields": "📈", "loan": "🏦", "savings": "🪙", "budget": "🧾", "gas": "⛽", "debt": "💳",
+  "nutrition": "🍎", "foodscan": "🏷️", "recalls": "🚨", "foodrecalls": "🥫", "medicine": "💊", "illness": "🩺", "emergency": "🚑", "fieldguide": "⛺", "body": "⚖️", "healthlog": "📓",
+  "congress": "🏛️", "fedregister": "📜", "voting": "🗳️", "spending": "💰", "consumercheck": "🏦", "zip": "📮", "holidays": "📅", "factbook": "🌐", "worldbank": "🌍",
+  "resources": "🧭", "cheatsheets": "📐", "wiki": "📖", "dictionary": "🔤", "books": "📚", "word": "🧩", "typing": "⌨️", "periodic": "⚛️", "rhymes": "🪶", "cite": "📑", "flashcards": "🗂️",
+  "notes": "📝", "markdown": "📄", "calc": "🧮", "convert": "⇄", "kitchenref": "🍳", "diy": "🔨", "random": "🎲", "checklists": "✅", "recipes": "🍲",
   "focus": "🍅", "worldclock": "🕒", "dates": "📆", "daylight": "☀️", "timers": "⏱️", "ics": "📅", "printables": "🖨️",
-  "metronome": "🎵", "sound": "🌊", "color": "🎨", "art": "🖼️", "paper": "📄", "image": "📷",
-  "settings": "⚙️", "qr": "▣", "password": "🔑", "hash": "#️⃣", "text": "✍️", "dataviewer": "{}", "dns": "🧭", "network": "🌐", "wayback": "🕰️", "optical": "📲",
-  "arcade": "🕹️", "audio": "🔊", "chromalink": "🌈", "optical-beta": "📲", "optical-beta-test-1": "⚡"
+  "metronome": "🎵", "sound": "🌊", "color": "🎨", "art": "🖼️", "paper": "📄", "image": "📷", "pdfkit": "📑",
+  "settings": "⚙️", "vault": "🔐", "exif": "🔍", "qr": "▣", "password": "🔑", "hash": "#️⃣", "text": "✍️", "dataviewer": "{}", "dns": "🧭", "network": "🌐", "wayback": "🕰️", "optical": "📲",
+  "arcade": "🕹️", "puzzles": "🧩", "audio": "🔊", "chromalink": "🌈", "optical-beta": "📲", "optical-beta-test-1": "⚡"
 };
 
 const esc = Suite.esc;
@@ -939,6 +969,11 @@ const COLLAPSE_KEY = "suite.hub.collapsed";
 let activeCat = "all";
 let onlyOffline = false;
 let onlyKeyless = false;
+let onlyResource = false;
+
+function isResource(t) {
+  return Array.isArray(t.flags) && t.flags.includes("resource");
+}
 
 function getCollapsed() {
   const v = Suite.store.get(COLLAPSE_KEY, []);
@@ -956,6 +991,9 @@ function iconFor(t) {
 
 function badgesHtml(t) {
   const out = [];
+  if (isResource(t)) {
+    out.push('<span class="badge badge-resource">GUIDE</span>');
+  }
   if (t.cat === "beta" || (t.flags && t.flags.includes("beta"))) {
     out.push('<span class="badge badge-warn">BETA</span>');
   }
@@ -992,8 +1030,8 @@ function cardHtml(t, favSet) {
   </article>`;
 }
 
-function fuzzyTokenMatch(token, nameLc, descLc, idLc, catLc) {
-  if (nameLc.includes(token) || descLc.includes(token) || idLc.includes(token) || catLc.includes(token)) {
+function fuzzyTokenMatch(token, nameLc, descLc, idLc, catLc, kwLc) {
+  if (nameLc.includes(token) || descLc.includes(token) || idLc.includes(token) || catLc.includes(token) || kwLc.includes(token)) {
     return true;
   }
   if (token.length >= 2 && token.length <= 7) {
@@ -1013,8 +1051,14 @@ function matchesQuery(t, rawQuery) {
   const descLc = t.desc.toLowerCase();
   const idLc = t.id.toLowerCase();
   const catLc = (catMeta[t.cat] ? catMeta[t.cat][1] : "").toLowerCase();
+  const kwLc = Array.isArray(t.keywords) ? t.keywords.join(" ").toLowerCase() : "";
   const tokens = q.split(/\s+/).filter(Boolean);
-  return tokens.every((tok) => fuzzyTokenMatch(tok, nameLc, descLc, idLc, catLc));
+  return tokens.every((tok) => fuzzyTokenMatch(tok, nameLc, descLc, idLc, catLc, kwLc));
+}
+
+function summaryMatchesActiveLoc(rec, loc) {
+  if (!rec || !rec.loc || !loc) return true;
+  return Math.abs(rec.loc.lat - loc.lat) < 0.08 && Math.abs(rec.loc.lon - loc.lon) < 0.08;
 }
 
 function renderTicker() {
@@ -1022,19 +1066,35 @@ function renderTicker() {
   if (!track) return;
   const total = TOOLS.length;
   const offlineCount = TOOLS.filter((t) => t.network === "offline").length;
-  const noKeyCount = TOOLS.filter((t) => !t.key).length;
+  const guideCount = TOOLS.filter(isResource).length;
   const favCount = Suite.favorites.all().filter((id) => byId[id]).length;
   const loc = Suite.locations.active();
   const locText = loc ? (loc.label || `${Number(loc.lat).toFixed(2)}, ${Number(loc.lon).toFixed(2)}`) : "UNSET (SET IN SETTINGS)";
   const nowStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  const ver = (BUILD_META && BUILD_META.version) || Suite.version || "1.1.0";
   const items = [
-    ["SYS", `LOCAL SEA v1.0.0 // ${total} SINGLE-FILE TOOLS ONLINE`],
-    ["OFFLINE", `${offlineCount} ZERO-NETWORK UTILITIES READY`],
-    ["KEYLESS", `${noKeyCount} TOOLS REQUIRE NO API KEY`],
-    ["LOC", locText.toUpperCase()],
+    ["SYS", `LOCAL SEA v${ver} // ${total} SINGLE-FILE TOOLS ONLINE`],
+    ["OFFLINE", `${offlineCount} ZERO-NETWORK UTILITIES · ${guideCount} GUIDES`],
+    ["LOC", locText.toUpperCase()]
+  ];
+  const sums = Suite.summary ? Suite.summary.all() : {};
+  const sumText = (rec) => rec && (rec.headline || [rec.value, rec.detail].filter(Boolean).join(" · "));
+  if (sums.weather && summaryMatchesActiveLoc(sums.weather, loc) && sumText(sums.weather)) {
+    items.push(["WX", String(sumText(sums.weather)).toUpperCase()]);
+  }
+  if (sums.alerts && summaryMatchesActiveLoc(sums.alerts, loc) && sumText(sums.alerts)) {
+    items.push(["ALERTS", String(sumText(sums.alerts)).toUpperCase()]);
+  }
+  if (sums.air && summaryMatchesActiveLoc(sums.air, loc) && sumText(sums.air)) {
+    items.push(["AIR", String(sumText(sums.air)).toUpperCase()]);
+  }
+  if (sums.solar && summaryMatchesActiveLoc(sums.solar, loc) && sumText(sums.solar)) {
+    items.push(["SOLAR", String(sumText(sums.solar)).toUpperCase()]);
+  }
+  items.push(
     ["FAVS", `${favCount} PINNED TOOL${favCount === 1 ? "" : "S"}`],
     ["CLK", `LOCAL ${nowStr}`]
-  ];
+  );
   track.replaceChildren();
   items.forEach(([tag, text], idx) => {
     const span = document.createElement("span");
@@ -1058,9 +1118,26 @@ function renderSummary() {
   const total = TOOLS.length;
   const offlineCount = TOOLS.filter((t) => t.network === "offline").length;
   const noKeyCount = TOOLS.filter((t) => !t.key).length;
+  const guideCount = TOOLS.filter(isResource).length;
+  const ver = (BUILD_META && BUILD_META.version) || Suite.version || "1.1.0";
+  const vEl = document.getElementById("hubVersion");
+  if (vEl) vEl.textContent = "v" + ver;
+  const qEl = document.getElementById("q");
+  if (qEl && total) qEl.placeholder = `Search ${total} tools & guides by name, task, or keyword…`;
+  const tagEl = document.getElementById("hubTagline");
+  if (tagEl && total) {
+    tagEl.textContent = `${total} self-contained Seapunk single-file tools and ${guideCount} offline guides for weather, earth, space, civic data, writing, and daily work — running directly in your browser.`;
+  }
+  const foot = document.getElementById("hubFooter");
+  if (foot && total) {
+    foot.innerHTML = `LOCAL SEA (v${esc(ver)}) // ${esc(total)} self-contained Seapunk single-file tools &amp; guides · All preferences, locations &amp; caches remain on your device in <code>suite.*</code> localStorage.`;
+  }
+  const todayLink = document.getElementById("todayLink");
+  if (todayLink) todayLink.hidden = !byId["today"];
   document.getElementById("summary").innerHTML =
     `<span class="hub-stat-pill"><strong>${esc(total)}</strong> TOOLS</span>` +
     `<span class="hub-stat-pill"><strong>${esc(offlineCount)}</strong> 100% OFFLINE</span>` +
+    `<span class="hub-stat-pill"><strong>${esc(guideCount)}</strong> GUIDES</span>` +
     `<span class="hub-stat-pill"><strong>${esc(noKeyCount)}</strong> NO API KEY</span>`;
 }
 
@@ -1124,7 +1201,7 @@ function renderCats() {
 
 function isFilterActive() {
   const rawQ = document.getElementById("q").value;
-  return rawQ.trim() !== "" || activeCat !== "all" || onlyOffline || onlyKeyless;
+  return rawQ.trim() !== "" || activeCat !== "all" || onlyOffline || onlyKeyless || onlyResource;
 }
 
 function renderQuickAccess() {
@@ -1184,6 +1261,7 @@ function applyFilters() {
       let ok = catMatch && matchesQuery(t, rawQ);
       if (ok && onlyOffline && t.network !== "offline") ok = false;
       if (ok && onlyKeyless && t.key) ok = false;
+      if (ok && onlyResource && !isResource(t)) ok = false;
       card.hidden = !ok;
       if (ok) visInSec++;
     });
@@ -1392,24 +1470,80 @@ document.addEventListener("click", (e) => {
       const qEl = document.getElementById("q");
       qEl.scrollIntoView({ behavior: "smooth", block: "center" });
       qEl.focus();
-    } else if (act === "sky") {
-      setActiveCategory("sky");
-      const skySec = document.querySelector('section.cat-sec[data-cat-sec="sky"]');
-      if (skySec) skySec.scrollIntoView({ behavior: "smooth" });
+    } else if (act === "guides") {
+      onlyResource = !onlyResource;
+      const rBtn = document.getElementById("fltResource");
+      if (rBtn) rBtn.setAttribute("aria-pressed", onlyResource ? "true" : "false");
+      applyFilters();
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
   }
+});
+
+function syncHashFromFilters() {
+  const parts = [];
+  if (activeCat !== "all") parts.push("cat=" + encodeURIComponent(activeCat));
+  if (onlyOffline) parts.push("offline");
+  if (onlyKeyless) parts.push("keyless");
+  if (onlyResource) parts.push("resource");
+  const qv = document.getElementById("q").value.trim();
+  if (qv) parts.push("q=" + encodeURIComponent(qv));
+  const next = parts.length ? "#" + parts.join("&") : "";
+  try {
+    if (location.hash !== next) history.replaceState(null, "", next || location.pathname + location.search);
+  } catch (_) {}
+}
+
+function hydrateFiltersFromHash() {
+  const raw = (location.hash || "").replace(/^#/, "");
+  if (!raw) return;
+  let changed = false;
+  for (const seg of raw.split("&")) {
+    const [k, v] = seg.split("=");
+    if (k === "cat" && v && catMeta[decodeURIComponent(v)]) {
+      activeCat = decodeURIComponent(v);
+      changed = true;
+    } else if (k === "offline") {
+      onlyOffline = true;
+      changed = true;
+    } else if (k === "keyless") {
+      onlyKeyless = true;
+      changed = true;
+    } else if (k === "resource" || k === "guides") {
+      onlyResource = true;
+      changed = true;
+    } else if (k === "q" && v) {
+      document.getElementById("q").value = decodeURIComponent(v);
+      changed = true;
+    }
+  }
+  if (changed) {
+    document.getElementById("fltOffline").setAttribute("aria-pressed", String(onlyOffline));
+    document.getElementById("fltKeyless").setAttribute("aria-pressed", String(onlyKeyless));
+    document.getElementById("fltResource").setAttribute("aria-pressed", String(onlyResource));
+    setActiveCategory(activeCat);
+  }
+}
+
+document.getElementById("fltResource").addEventListener("click", (e) => {
+  onlyResource = !onlyResource;
+  e.currentTarget.setAttribute("aria-pressed", onlyResource ? "true" : "false");
+  applyFilters();
+  syncHashFromFilters();
 });
 
 document.getElementById("fltOffline").addEventListener("click", (e) => {
   onlyOffline = !onlyOffline;
   e.currentTarget.setAttribute("aria-pressed", onlyOffline ? "true" : "false");
   applyFilters();
+  syncHashFromFilters();
 });
 
 document.getElementById("fltKeyless").addEventListener("click", (e) => {
   onlyKeyless = !onlyKeyless;
   e.currentTarget.setAttribute("aria-pressed", onlyKeyless ? "true" : "false");
   applyFilters();
+  syncHashFromFilters();
 });
 
 document.getElementById("recClear").addEventListener("click", () => {
@@ -1425,6 +1559,9 @@ window.addEventListener("storage", (e) => {
   if (!e.key || e.key === "suite.location" || e.key === "suite.locations") {
     paintLocationSwitch();
   }
+  if (e.key && e.key.startsWith("suite.summary.")) {
+    renderTicker();
+  }
 });
 
 window.addEventListener("pageshow", () => {
@@ -1433,10 +1570,132 @@ window.addEventListener("pageshow", () => {
   updateCatNavFade();
 });
 
+/* ---- Command Palette (Ctrl+K / Cmd+K) ---- */
+const cmdBackdrop = document.getElementById("cmdBackdrop");
+const cmdInput = document.getElementById("cmdInput");
+const cmdList = document.getElementById("cmdList");
+const cmdCount = document.getElementById("cmdCount");
+let cmdResults = [];
+let cmdIdx = 0;
+
+const CMD_ACTIONS = [
+  { kind: "act", icon: "📖", title: "Filter: Guides & Resources", desc: "Show all curated offline guides and reference hubs", run: () => {
+    onlyResource = true; document.getElementById("fltResource").setAttribute("aria-pressed", "true"); applyFilters(); syncHashFromFilters();
+  }},
+  { kind: "act", icon: "⚡", title: "Toggle Calm / High-Contrast Mode", desc: "Freeze Seapunk FX and switch to matte high-contrast panels", run: () => Suite.calm.toggle() },
+  { kind: "act", icon: "◐", title: "Toggle Abyssal Dark / Sunlit Reef Light", desc: "Switch Local Sea palette", run: () => Suite.theme.toggle() },
+  { kind: "act", icon: "⚙️", title: "Open Local Sea Settings", desc: "Locations, API keys, encrypted backup & storage health", href: "settings.html" }
+];
+
+function renderCmdList() {
+  const qv = cmdInput.value.trim();
+  const qLc = qv.toLowerCase();
+  const toolHits = TOOLS.filter((t) => matchesQuery(t, qv)).slice(0, 14).map((t) => ({
+    kind: "tool",
+    icon: iconFor(t),
+    title: t.name,
+    desc: t.desc,
+    badge: isResource(t) ? "GUIDE" : (t.network === "offline" ? "OFFLINE" : "LIVE"),
+    href: t.file
+  }));
+  const actHits = CMD_ACTIONS.filter((a) => !qLc || a.title.toLowerCase().includes(qLc) || a.desc.toLowerCase().includes(qLc));
+  cmdResults = toolHits.concat(actHits);
+  if (cmdIdx >= cmdResults.length) cmdIdx = 0;
+  cmdList.replaceChildren();
+  cmdCount.textContent = `${cmdResults.length} match${cmdResults.length === 1 ? "" : "es"}`;
+  if (!cmdResults.length) {
+    const empty = document.createElement("div");
+    empty.className = "cmd-item";
+    empty.textContent = "No matching tools or actions.";
+    cmdList.append(empty);
+    return;
+  }
+  cmdResults.forEach((item, i) => {
+    const el = document.createElement(item.href ? "a" : "button");
+    el.className = "cmd-item" + (i === cmdIdx ? " active" : "");
+    el.setAttribute("role", "option");
+    el.setAttribute("aria-selected", String(i === cmdIdx));
+    if (item.href) el.href = item.href;
+    else el.type = "button";
+    const main = document.createElement("span");
+    main.className = "cmd-item-main";
+    const t = document.createElement("span");
+    t.className = "cmd-item-title";
+    t.textContent = item.icon + " " + item.title;
+    const d = document.createElement("span");
+    d.className = "cmd-item-desc";
+    d.textContent = item.desc;
+    main.append(t, d);
+    el.append(main);
+    if (item.badge) {
+      const b = document.createElement("span");
+      b.className = "badge " + (item.badge === "GUIDE" ? "badge-resource" : item.badge === "OFFLINE" ? "badge-accent" : "badge-ok");
+      b.textContent = item.badge;
+      el.append(b);
+    }
+    el.addEventListener("mouseenter", () => {
+      cmdIdx = i;
+      cmdList.querySelectorAll(".cmd-item").forEach((n, j) => {
+        n.classList.toggle("active", j === cmdIdx);
+        n.setAttribute("aria-selected", String(j === cmdIdx));
+      });
+    });
+    el.addEventListener("click", () => {
+      if (item.run) { closeCmd(); item.run(); }
+    });
+    cmdList.append(el);
+  });
+}
+
+function openCmd() {
+  cmdBackdrop.hidden = false;
+  cmdInput.value = "";
+  cmdIdx = 0;
+  renderCmdList();
+  cmdInput.focus();
+}
+function closeCmd() {
+  cmdBackdrop.hidden = true;
+}
+
+document.getElementById("cmdBtn").addEventListener("click", openCmd);
+document.getElementById("cmdCloseBtn").addEventListener("click", closeCmd);
+cmdBackdrop.addEventListener("click", (e) => { if (e.target === cmdBackdrop) closeCmd(); });
+cmdInput.addEventListener("input", () => { cmdIdx = 0; renderCmdList(); });
+cmdInput.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowDown") {
+    e.preventDefault();
+    if (cmdResults.length) { cmdIdx = (cmdIdx + 1) % cmdResults.length; renderCmdList(); }
+  } else if (e.key === "ArrowUp") {
+    e.preventDefault();
+    if (cmdResults.length) { cmdIdx = (cmdIdx - 1 + cmdResults.length) % cmdResults.length; renderCmdList(); }
+  } else if (e.key === "Enter") {
+    const hit = cmdResults[cmdIdx];
+    if (hit) {
+      e.preventDefault();
+      if (hit.href) location.href = hit.href;
+      else if (hit.run) { closeCmd(); hit.run(); }
+    }
+  } else if (e.key === "Escape") {
+    e.preventDefault();
+    closeCmd();
+  }
+});
+
 const q = document.getElementById("q");
-q.addEventListener("input", applyFilters);
+q.addEventListener("input", () => { applyFilters(); syncHashFromFilters(); });
 
 document.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+    e.preventDefault();
+    if (cmdBackdrop.hidden) openCmd(); else closeCmd();
+    return;
+  }
+  if (!cmdBackdrop.hidden && e.key === "Escape") {
+    e.preventDefault();
+    closeCmd();
+    return;
+  }
   if (e.key === "/" && document.activeElement !== q && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) {
     e.preventDefault();
     q.focus();
@@ -1444,8 +1703,36 @@ document.addEventListener("keydown", (e) => {
     q.value = "";
     q.blur();
     applyFilters();
+    syncHashFromFilters();
   }
 });
+
+hydrateFiltersFromHash();
+
+/* ---- Hosted-only PWA status banner (strictly absent on file://) ---- */
+if (Suite.pwa && Suite.pwa.isHosted()) {
+  const pwaBar = document.getElementById("pwaBar");
+  const pwaStatus = document.getElementById("pwaStatus");
+  const pwaInstallBtn = document.getElementById("pwaInstallBtn");
+  const pwaReloadBtn = document.getElementById("pwaReloadBtn");
+  const paintPwa = (st) => {
+    if (!st.controlled && !st.canInstall && !st.updateAvailable) { pwaBar.hidden = true; return; }
+    pwaBar.hidden = false;
+    pwaInstallBtn.hidden = !st.canInstall;
+    pwaReloadBtn.hidden = !st.updateAvailable;
+    if (st.updateAvailable) {
+      pwaStatus.textContent = "UPDATE READY // A newer Local Sea build is cached — reload to switch.";
+    } else if (st.controlled) {
+      pwaStatus.textContent = `OFFLINE COPY READY // Local Sea v${BUILD_META.version || "1.1.0"} is precached for offline launch.`;
+    } else {
+      pwaStatus.textContent = "INSTALLABLE PWA // Add Local Sea to your home screen or desktop for offline access.";
+    }
+  };
+  Suite.pwa.onChange(paintPwa);
+  paintPwa(Suite.pwa.state());
+  pwaInstallBtn.addEventListener("click", () => Suite.pwa.promptInstall());
+  pwaReloadBtn.addEventListener("click", () => location.reload());
+}
 
 try {
   if ((location.protocol === "http:" || location.protocol === "https:") &&
