@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Species &amp; Local Biodiversity (GBIF) · Local Sea</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  .app-bar { background: var(--bar-earth) 0 0 / 100% 4px no-repeat, var(--chrome-bg); padding-top: calc(var(--space-3) + 4px); }
+  :root[data-calm="on"] .app-bar { background: var(--chrome-bg); padding-top: var(--space-3); }
+
+  .card {
+    background: var(--card); border: 3px outset var(--bevel-mid); border-radius: var(--radius-md);
+    padding: var(--space-4); box-shadow: var(--shadow); margin-bottom: var(--space-4);
+  }
+  .card h2 { font-family: var(--font-display); font-size: var(--text-lg); margin: 0 0 0.65rem; color: var(--ink); display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+
+  .ctrl-row { display: flex; flex-wrap: wrap; gap: 0.55rem; align-items: flex-end; margin-bottom: 0.75rem; }
+  .field { flex: 1 1 150px; min-width: 0; }
+  .field label { display: block; font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: var(--muted); margin-bottom: 0.2rem; }
+  .field input, .field select {
+    width: 100%; padding: 0.44rem 0.56rem; background: var(--well-bg); color: var(--ink);
+    border: 2px inset var(--bevel-mid); border-radius: var(--radius-xs);
+    font-family: var(--font-mono); font-size: var(--text-sm);
+  }
+
+  .tabs { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 0.85rem; }
+  .tab-btn {
+    padding: 0.44rem 0.85rem; background: var(--card-2); color: var(--ink);
+    border: 2px outset var(--bevel-mid); border-radius: var(--radius-xs); cursor: pointer;
+    font-family: var(--font-mono); font-size: var(--text-xs); font-weight: 700;
+  }
+  .tab-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
+  .sp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(295px, 100%), 1fr)); gap: 0.7rem; }
+  .sp-card {
+    background: var(--card-2); border: 2px outset var(--bevel-mid); border-radius: var(--radius-sm);
+    padding: 0.82rem 0.92rem; display: flex; flex-direction: column; gap: 0.35rem;
+  }
+  .sp-card h3 { font-family: var(--font-display); font-size: var(--text-md); color: var(--ink); margin: 0; font-style: italic; line-height: 1.25; }
+  .sp-common { font-family: var(--font-sans); font-size: var(--text-sm); color: var(--accent); font-weight: 700; }
+  .sp-tax { font-family: var(--font-mono); font-size: 0.71rem; color: var(--muted); line-height: 1.4; }
+  .sp-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: auto; padding-top: 0.35rem; }
+
+  .pill-k { display: inline-block; padding: 0.12rem 0.42rem; border-radius: 3px; font-family: var(--font-mono); font-size: 0.67rem; font-weight: 700; border: 1px solid var(--accent); color: var(--accent); background: var(--accent-soft); }
+  .data-table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: var(--text-xs); }
+  .data-table th, .data-table td { padding: 0.44rem 0.48rem; border-bottom: 1px solid var(--bevel-mid); text-align: left; }
+  .data-table th { color: var(--muted); text-transform: uppercase; }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.65rem; }
+  :root[data-calm="on"] .card, :root[data-calm="on"] .sp-card { border: 1px solid var(--border); box-shadow: none; }
+</style>
+</head>
+<body>
+<div class="tool-shell tool-shell--wide wrap">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← Local Sea</a>
+      <div class="app-bar-title">
+        <h1>Species &amp; Local Biodiversity (GBIF)</h1>
+      </div>
+      <div class="app-bar-actions">
+        <button type="button" class="btn btn-sm" id="exportCsvBtn">Export Life List CSV</button>
+        <button type="button" class="theme-btn icon-btn" id="themeBtn" title="Toggle Abyssal dark / Sunlit Reef light theme" aria-label="Toggle Abyssal dark / Sunlit Reef light theme">◐</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag">Search the Global Biodiversity Information Facility (GBIF) taxonomic backbone, explore bounded nearby wildlife occurrences, and maintain an offline personal Field Life List.</p>
+      <span id="freshSlot"><span class="badge badge-info"><span class="dot ok" aria-hidden="true"></span>GBIF v1 · Keyless</span></span>
+    </div>
+  </header>
+
+  <section class="card" aria-label="Biodiversity exploration tabs">
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab-btn active" id="tabSpecies" role="tab" aria-selected="true">🦋 Species Taxonomy Search</button>
+      <button type="button" class="tab-btn" id="tabLocal" role="tab" aria-selected="false">📍 Nearby Occurrences</button>
+      <button type="button" class="tab-btn" id="tabList" role="tab" aria-selected="false">★ Field Life List (<span id="listCount">0</span>)</button>
+    </div>
+
+    <div id="paneSpecies">
+      <div class="chip-row" id="quickChips">
+        <button type="button" class="btn btn-sm btn-ghost" data-q="Danaus plexippus">Monarch Butterfly</button>
+        <button type="button" class="btn btn-sm btn-ghost" data-q="Tursiops truncatus">Bottlenose Dolphin</button>
+        <button type="button" class="btn btn-sm btn-ghost" data-q="Sequoia sempervirens">Coast Redwood</button>
+        <button type="button" class="btn btn-sm btn-ghost" data-q="Cantharellus cibarius">Golden Chanterelle</button>
+      </div>
+      <form id="spForm" class="ctrl-row">
+        <div class="field" style="flex:2 1 220px">
+          <label for="spQuery">Common or Scientific Name</label>
+          <input id="spQuery" type="search" placeholder="e.g. monarch butterfly, Quercus alba, otter" required>
+        </div>
+        <div class="field" style="max-width:190px">
+          <label for="rankSel">Rank Filter</label>
+          <select id="rankSel">
+            <option value="SPECIES">Species only</option>
+            <option value="">All taxonomic ranks</option>
+            <option value="GENUS">Genus</option>
+            <option value="FAMILY">Family</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-sm btn-primary">Search GBIF</button>
+      </form>
+      <div id="spState"></div>
+      <div class="sp-grid" id="spGrid"></div>
+    </div>
+
+    <div id="paneLocal" hidden>
+      <div class="ctrl-row">
+        <form id="zipForm" style="display:flex;gap:0.45rem;align-items:flex-end;flex:1 1 210px">
+          <div class="field" style="max-width:150px">
+            <label for="zipInput">US ZIP Code</label>
+            <input id="zipInput" type="text" inputmode="numeric" maxlength="5" placeholder="90012">
+          </div>
+          <button type="submit" class="btn btn-sm btn-primary">Set ZIP</button>
+        </form>
+        <div class="field" style="max-width:185px">
+          <label for="kingdomSel">Kingdom</label>
+          <select id="kingdomSel">
+            <option value="">All Kingdoms</option>
+            <option value="1">Animalia (Animals)</option>
+            <option value="6">Plantae (Plants)</option>
+            <option value="5">Fungi</option>
+          </select>
+        </div>
+        <button type="button" class="btn btn-sm" id="loadLocalBtn">↻ Refresh Nearby</button>
+      </div>
+      <div id="locNote" style="font-family:var(--font-mono);font-size:var(--text-xs);color:var(--muted);margin-bottom:0.65rem"></div>
+      <div id="occState"></div>
+      <div class="sp-grid" id="occGrid"></div>
+    </div>
+
+    <div id="paneList" hidden>
+      <form id="logForm" class="ctrl-row">
+        <div class="field" style="flex:1.4 1 160px">
+          <label for="logName">Species / Organism</label>
+          <input id="logName" type="text" placeholder="e.g. Great Blue Heron (Ardea herodias)" required>
+        </div>
+        <div class="field" style="max-width:155px">
+          <label for="logDate">Date Observed</label>
+          <input id="logDate" type="date" required>
+        </div>
+        <div class="field" style="flex:1.2 1 150px">
+          <label for="logNotes">Habitat / Notes</label>
+          <input id="logNotes" type="text" placeholder="Creek bank, dawn…">
+        </div>
+        <button type="submit" class="btn btn-sm btn-primary">+ Log Sighting</button>
+      </form>
+      <div style="overflow-x:auto">
+        <table class="data-table">
+          <thead><tr><th>Species</th><th>Taxonomy / Kingdom</th><th>Date</th><th>Notes</th><th></th></tr></thead>
+          <tbody id="listBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <footer class="suite-footer">
+    <span>Local Sea · Species &amp; Local Biodiversity · Keyless GBIF v1 API · 24 h local cache.</span>
+    <span><a href="wildlife.html">iNaturalist Wildlife</a> · <a href="soil.html">Soil &amp; Garden</a> · <a href="index.html">Hub</a></span>
+  </footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+Suite.theme.init();
+
+const $ = id => document.getElementById(id);
+const LIST_KEY = "suite.biodiversity.list";
+
+function getList() {
+  const v = Suite.store.get(LIST_KEY, []);
+  return Array.isArray(v) ? v : [];
+}
+function saveList(arr) {
+  Suite.store.set(LIST_KEY, arr.slice(0, 200));
+  renderList();
+}
+function addToLifeList(item) {
+  const cur = getList();
+  if (cur.some(x => x.id === item.id)) {
+    Suite.ui.toast("Already in your Field Life List");
+    return;
+  }
+  saveList([Object.assign({ date: new Date().toISOString().slice(0, 10), notes: "" }, item), ...cur]);
+  Suite.ui.toast("Added to Field Life List");
+}
+
+function renderList() {
+  const list = getList();
+  $("listCount").textContent = String(list.length);
+  const body = $("listBody");
+  body.replaceChildren();
+  if (!list.length) {
+    const tr = document.createElement("tr");
+    const td = document.createElement("td"); td.colSpan = 5; td.style.color = "var(--muted)";
+    td.textContent = "Your Field Life List is empty. Star any GBIF species or log a manual sighting above.";
+    tr.append(td); body.append(tr);
+    return;
+  }
+  list.forEach((it, idx) => {
+    const tr = document.createElement("tr");
+    const c1 = document.createElement("td"); c1.style.fontWeight = "700"; c1.textContent = it.name;
+    const c2 = document.createElement("td"); c2.textContent = it.tax || "Logged sighting";
+    const c3 = document.createElement("td"); c3.textContent = it.date || "";
+    const c4 = document.createElement("td"); c4.textContent = it.notes || "—";
+    const c5 = document.createElement("td");
+    const del = document.createElement("button");
+    del.type = "button"; del.className = "btn btn-sm btn-ghost"; del.textContent = "×";
+    del.setAttribute("aria-label", "Remove " + it.name);
+    del.addEventListener("click", () => saveList(list.filter((_, j) => j !== idx)));
+    c5.append(del);
+    tr.append(c1, c2, c3, c4, c5);
+    body.append(tr);
+  });
+}
+
+function makeSpeciesCard(sp) {
+  const card = document.createElement("article"); card.className = "sp-card";
+  const top = document.createElement("div");
+  top.style.cssText = "display:flex;justify-content:space-between;align-items:flex-start;gap:0.4rem";
+  const h3 = document.createElement("h3"); h3.textContent = sp.sci;
+  const pill = document.createElement("span"); pill.className = "pill-k"; pill.textContent = sp.kingdom || sp.rank || "TAXON";
+  top.append(h3, pill);
+  card.append(top);
+  if (sp.common) {
+    const cm = document.createElement("div"); cm.className = "sp-common"; cm.textContent = sp.common;
+    card.append(cm);
+  }
+  const tax = document.createElement("div"); tax.className = "sp-tax";
+  tax.textContent = sp.lineage;
+  card.append(tax);
+  if (sp.extra) {
+    const ex = document.createElement("div"); ex.className = "sp-tax"; ex.textContent = sp.extra;
+    card.append(ex);
+  }
+  const acts = document.createElement("div"); acts.className = "sp-actions";
+  const btn = document.createElement("button");
+  btn.type = "button"; btn.className = "btn btn-sm btn-primary";
+  btn.textContent = "+ Life List";
+  btn.addEventListener("click", () => addToLifeList({
+    id: sp.id, name: sp.common ? sp.common + " (" + sp.sci + ")" : sp.sci, tax: sp.lineage
+  }));
+  acts.append(btn);
+  if (sp.gbifUrl) {
+    const a = document.createElement("a");
+    a.className = "btn btn-sm btn-ghost"; a.href = sp.gbifUrl;
+    a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = "GBIF Page ↗";
+    acts.append(a);
+  }
+  card.append(acts);
+  return card;
+}
+
+async function searchSpecies(q) {
+  const query = q.trim();
+  if (!query) return;
+  const rank = $("rankSel").value;
+  Suite.ui.state($("spState"), { kind: "loading", title: "Searching GBIF taxonomy…", message: "Querying Global Biodiversity Information Facility for \"" + query + "\"…" });
+  $("spGrid").replaceChildren();
+
+  const url = "https://api.gbif.org/v1/species/search?q=" + encodeURIComponent(query) +
+    "&status=ACCEPTED&limit=18" + (rank ? "&rank=" + encodeURIComponent(rank) : "");
+  const cacheKey = "gbif.sp_" + (query + "_" + rank).toLowerCase().replace(/[^a-z0-9]+/g, "_").slice(0, 36);
+  try {
+    const res = await Suite.fetchJSON(url, { cacheKey, ttl: 24 * 60 * 60 * 1000, timeout: 14000, fallbackToCache: true });
+    Suite.ui.freshness($("freshSlot"), res);
+    const items = Array.isArray(res.v && res.v.results) ? res.v.results : [];
+    if (!items.length) {
+      Suite.ui.state($("spState"), { kind: "empty", title: "No accepted taxa matched \"" + query + "\"", message: "Try switching Rank Filter to All taxonomic ranks or using a broader name." });
+      return;
+    }
+    $("spState").replaceChildren();
+    items.forEach(r => {
+      const vern = Array.isArray(r.vernacularNames) && r.vernacularNames.find(v => v.language === "eng") || (Array.isArray(r.vernacularNames) && r.vernacularNames[0]);
+      const lineage = [r.kingdom, r.phylum, r.class, r.order, r.family].filter(Boolean).join(" › ");
+      $("spGrid").append(makeSpeciesCard({
+        id: "gbif-" + r.key,
+        sci: r.canonicalName || r.scientificName || "Unknown taxon",
+        common: vern ? vern.vernacularName : "",
+        kingdom: r.kingdom || r.rank || "",
+        rank: r.rank || "",
+        lineage: lineage || "GBIF Backbone Taxonomy",
+        extra: [r.rank, r.taxonomicStatus, r.authorship].filter(Boolean).join(" · "),
+        gbifUrl: r.key ? "https://www.gbif.org/species/" + encodeURIComponent(String(r.key)) : ""
+      }));
+    });
+  } catch (e) {
+    Suite.ui.freshness($("freshSlot"), { error: true });
+    Suite.ui.state($("spState"), { kind: "offline", title: "Could not reach GBIF API", message: (e && e.message) || "Offline — your Field Life List tab works 100% locally." });
+  }
+}
+
+async function loadNearby(force = false) {
+  const loc = Suite.location.get();
+  if (!loc) {
+    $("locNote").textContent = "No location set.";
+    $("occGrid").replaceChildren();
+    Suite.ui.state($("occState"), { kind: "location", title: "Set a ZIP code above to inspect nearby GBIF occurrences", message: "Queries a tight ~8-mile bounding box around your location." });
+    return;
+  }
+  const kk = $("kingdomSel").value;
+  $("locNote").textContent = "Searching ~8 mi box around " + (loc.label || (loc.lat.toFixed(2) + ", " + loc.lon.toFixed(2)));
+  Suite.ui.state($("occState"), { kind: "loading", title: "Fetching local occurrences…", message: "Querying bounded GBIF records…" });
+  $("occGrid").replaceChildren();
+
+  const d = 0.12;
+  const url = "https://api.gbif.org/v1/occurrence/search?decimalLatitude=" +
+    (loc.lat - d).toFixed(3) + "," + (loc.lat + d).toFixed(3) +
+    "&decimalLongitude=" + (loc.lon - d).toFixed(3) + "," + (loc.lon + d).toFixed(3) +
+    "&hasCoordinate=true&limit=24" + (kk ? "&taxonKey=" + encodeURIComponent(kk) : "");
+  const cacheKey = "gbif.occ_" + loc.lat.toFixed(2) + "_" + loc.lon.toFixed(2) + "_" + (kk || "all");
+  try {
+    const res = await Suite.fetchJSON(url, { cacheKey, ttl: force ? 0 : 24 * 60 * 60 * 1000, timeout: 14000, fallbackToCache: true });
+    Suite.ui.freshness($("freshSlot"), res);
+    const items = Array.isArray(res.v && res.v.results) ? res.v.results : [];
+    const total = Number(res.v && res.v.count) || items.length;
+    $("locNote").textContent = total.toLocaleString() + " total GBIF records in area · showing " + items.length + " recent geotagged observations:";
+    if (!items.length) {
+      Suite.ui.state($("occState"), { kind: "empty", title: "No occurrences found for this filter", message: "Try switching Kingdom to All Kingdoms." });
+      return;
+    }
+    $("occState").replaceChildren();
+    items.forEach(o => {
+      const lineage = [o.kingdom, o.class, o.order, o.family].filter(Boolean).join(" › ");
+      $("occGrid").append(makeSpeciesCard({
+        id: "occ-" + (o.speciesKey || o.key),
+        sci: o.species || o.scientificName || "Unidentified record",
+        common: o.vernacularName || "",
+        kingdom: o.kingdom || "OCCURRENCE",
+        lineage: lineage || "Geotagged observation",
+        extra: [o.eventDate ? String(o.eventDate).slice(0, 10) : "", o.basisOfRecord, o.institutionCode].filter(Boolean).join(" · "),
+        gbifUrl: o.key ? "https://www.gbif.org/occurrence/" + encodeURIComponent(String(o.key)) : ""
+      }));
+    });
+  } catch (e) {
+    Suite.ui.freshness($("freshSlot"), { error: true });
+    Suite.ui.state($("occState"), { kind: "offline", title: "Could not load local GBIF records", message: (e && e.message) || "Network error." });
+  }
+}
+
+function switchTab(id) {
+  [["tabSpecies", "paneSpecies"], ["tabLocal", "paneLocal"], ["tabList", "paneList"]].forEach(([tb, pn]) => {
+    const on = tb === id;
+    $(tb).classList.toggle("active", on);
+    $(tb).setAttribute("aria-selected", String(on));
+    $(pn).hidden = !on;
+  });
+  if (id === "tabLocal") loadNearby(false);
+}
+
+$("tabSpecies").addEventListener("click", () => switchTab("tabSpecies"));
+$("tabLocal").addEventListener("click", () => switchTab("tabLocal"));
+$("tabList").addEventListener("click", () => switchTab("tabList"));
+$("spForm").addEventListener("submit", e => { e.preventDefault(); searchSpecies($("spQuery").value); });
+$("quickChips").addEventListener("click", e => {
+  const b = e.target.closest("button[data-q]");
+  if (!b) return;
+  $("spQuery").value = b.dataset.q;
+  searchSpecies(b.dataset.q);
+});
+$("loadLocalBtn").addEventListener("click", () => loadNearby(true));
+$("kingdomSel").addEventListener("change", () => loadNearby(false));
+$("zipForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const z = $("zipInput").value.trim();
+  if (!/^\d{5}$/.test(z)) { Suite.ui.toast("Enter a 5-digit US ZIP code", { kind: "warn" }); return; }
+  try {
+    const r = await Suite.fetchJSON("https://api.zippopotam.us/us/" + z, { timeout: 8000 });
+    const p = r.v && r.v.places && r.v.places[0];
+    if (!p) throw new Error("ZIP not found");
+    Suite.location.set({ lat: +p.latitude, lon: +p.longitude, label: p["place name"] + ", " + p["state abbreviation"] });
+    $("zipInput").value = "";
+    loadNearby(true);
+  } catch (err) { Suite.ui.toast("Could not look up ZIP " + z, { kind: "err" }); }
+});
+$("logForm").addEventListener("submit", e => {
+  e.preventDefault();
+  addToLifeList({
+    id: "man-" + Date.now(),
+    name: $("logName").value.trim(),
+    tax: "Manual Field Entry",
+    date: $("logDate").value,
+    notes: $("logNotes").value.trim()
+  });
+  $("logName").value = "";
+  $("logNotes").value = "";
+});
+$("exportCsvBtn").addEventListener("click", () => {
+  const list = getList();
+  if (!list.length) { Suite.ui.toast("Add sightings to your Field Life List first", { kind: "warn" }); return; }
+  const rows = [["Species", "Taxonomy", "Date", "Notes"]];
+  list.forEach(x => rows.push([
+    '"' + String(x.name || "").replace(/"/g, '""') + '"',
+    '"' + String(x.tax || "").replace(/"/g, '""') + '"',
+    x.date || "",
+    '"' + String(x.notes || "").replace(/"/g, '""') + '"'
+  ]));
+  Suite.downloadText("local-sea-biodiversity-lifelist.csv", rows.map(r => r.join(",")).join("\n"), "text/csv;charset=utf-8");
+});
+
+$("logDate").value = new Date().toISOString().slice(0, 10);
+renderList();
+</script>
+</body>
+</html>

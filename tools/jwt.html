@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JWT, X.509 PEM &amp; URL Inspector · Local Sea</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  .app-bar { background: var(--bar-util) 0 0 / 100% 4px no-repeat, var(--chrome-bg); padding-top: calc(var(--space-3) + 4px); }
+  :root[data-calm="on"] .app-bar { background: var(--chrome-bg); padding-top: var(--space-3); }
+
+  .card {
+    background: var(--card); border: 3px outset var(--bevel-mid); border-radius: var(--radius-md);
+    padding: var(--space-4); box-shadow: var(--shadow); margin-bottom: var(--space-4);
+  }
+  .card h2 { font-family: var(--font-display); font-size: var(--text-lg); margin: 0 0 0.65rem; color: var(--ink); display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+
+  .tabs { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 0.85rem; }
+  .tab-btn {
+    padding: 0.44rem 0.85rem; background: var(--card-2); color: var(--ink);
+    border: 2px outset var(--bevel-mid); border-radius: var(--radius-xs); cursor: pointer;
+    font-family: var(--font-mono); font-size: var(--text-xs); font-weight: 700;
+  }
+  .tab-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
+  .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr)); gap: var(--space-4); }
+  .ctrl-row { display: flex; flex-wrap: wrap; gap: 0.55rem; align-items: flex-end; margin-bottom: 0.75rem; }
+  .field { flex: 1 1 180px; min-width: 0; }
+  .field label { display: block; font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: var(--muted); margin-bottom: 0.2rem; }
+  .field input, .field textarea {
+    width: 100%; padding: 0.45rem 0.58rem; background: var(--well-bg); color: var(--ink);
+    border: 2px inset var(--bevel-mid); border-radius: var(--radius-xs);
+    font-family: var(--font-mono); font-size: var(--text-xs);
+  }
+
+  pre.json-pre {
+    background: var(--well-bg); border: 2px inset var(--bevel-mid); border-radius: var(--radius-sm);
+    padding: 0.75rem; font-family: var(--font-mono); font-size: 0.78rem; color: var(--ink-2);
+    overflow: auto; max-height: 280px; margin: 0; white-space: pre-wrap; word-break: break-word;
+  }
+  .verdict { font-family: var(--font-mono); font-size: var(--text-xs); padding: 0.55rem 0.75rem; border-radius: var(--radius-xs); margin: 0.6rem 0; border: 1px solid var(--bevel-mid); background: var(--well-bg); }
+  .verdict.ok { border-color: var(--ok); color: var(--ok); background: var(--ok-soft); }
+  .verdict.bad { border-color: var(--danger); color: var(--danger); background: var(--danger-soft); }
+
+  .data-table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: var(--text-xs); }
+  .data-table th, .data-table td { padding: 0.44rem 0.48rem; border-bottom: 1px solid var(--bevel-mid); text-align: left; word-break: break-word; }
+  .data-table th { color: var(--muted); text-transform: uppercase; }
+  :root[data-calm="on"] .card { border: 1px solid var(--border); box-shadow: none; }
+</style>
+</head>
+<body>
+<div class="tool-shell tool-shell--wide wrap">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← Local Sea</a>
+      <div class="app-bar-title">
+        <h1>JWT, X.509 PEM &amp; URL Inspector</h1>
+      </div>
+      <div class="app-bar-actions">
+        <button type="button" class="theme-btn icon-btn" id="themeBtn" title="Toggle Abyssal dark / Sunlit Reef light theme" aria-label="Toggle Abyssal dark / Sunlit Reef light theme">◐</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag">Inspect JWTs (with optional local WebCrypto HS256 verification), decode X.509 .pem certificates via pure-JS ASN.1 DER, and decompose URLs — zero secrets stored or transmitted.</p>
+      <span class="badge badge-ok"><span class="dot ok" aria-hidden="true"></span>100% offline · Ephemeral</span>
+    </div>
+  </header>
+
+  <section class="card" aria-label="Inspector tabs">
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab-btn active" id="tabJwt" role="tab" aria-selected="true">🪪 JWT Decoder &amp; HS256</button>
+      <button type="button" class="tab-btn" id="tabPem" role="tab" aria-selected="false">📜 X.509 PEM Certificate</button>
+      <button type="button" class="tab-btn" id="tabUrl" role="tab" aria-selected="false">🔗 URL &amp; Query Parser</button>
+    </div>
+
+    <div id="paneJwt">
+      <div class="ctrl-row">
+        <div class="field" style="flex:2 1 260px">
+          <label for="jwtIn">Encoded JWT (header.payload.signature)</label>
+          <textarea id="jwtIn" rows="3" spellcheck="false"></textarea>
+        </div>
+        <button type="button" class="btn btn-sm btn-ghost" id="sampleJwtBtn">Generate Sample HS256 JWT</button>
+      </div>
+      <div class="ctrl-row">
+        <div class="field" style="max-width:340px">
+          <label for="jwtSecret">Optional HS256 Secret (for local WebCrypto verify)</label>
+          <input id="jwtSecret" type="text" placeholder="Enter HMAC secret to verify signature…" autocomplete="off">
+        </div>
+        <button type="button" class="btn btn-sm btn-primary" id="verifyJwtBtn">Verify HS256</button>
+      </div>
+      <div class="verdict" id="jwtVerdict" aria-live="polite">Paste a JWT or click Generate Sample HS256 JWT.</div>
+      <div class="two-col">
+        <div>
+          <span style="font-family:var(--font-mono);font-size:0.7rem;color:var(--muted);text-transform:uppercase">Header</span>
+          <pre class="json-pre" id="jwtHdr"></pre>
+        </div>
+        <div>
+          <span style="font-family:var(--font-mono);font-size:0.7rem;color:var(--muted);text-transform:uppercase">Payload &amp; Claims</span>
+          <pre class="json-pre" id="jwtPay"></pre>
+        </div>
+      </div>
+    </div>
+
+    <div id="panePem" hidden>
+      <div class="ctrl-row">
+        <div class="field" style="flex:2 1 260px">
+          <label for="pemIn">Paste X.509 PEM Certificate (-----BEGIN CERTIFICATE-----)</label>
+          <textarea id="pemIn" rows="5" spellcheck="false" placeholder="-----BEGIN CERTIFICATE-----..."></textarea>
+        </div>
+        <button type="button" class="btn btn-sm btn-ghost" id="samplePemBtn">Load Sample Self-Signed PEM</button>
+      </div>
+      <div class="verdict" id="pemStatus" aria-live="polite">Paste any PEM certificate to inspect subject, issuer, serial, validity dates, and SHA-256 fingerprint.</div>
+      <div style="overflow-x:auto">
+        <table class="data-table">
+          <thead><tr><th>Field</th><th>Decoded Value</th></tr></thead>
+          <tbody id="pemBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="paneUrl" hidden>
+      <div class="ctrl-row">
+        <div class="field">
+          <label for="urlIn">Full URL</label>
+          <input id="urlIn" type="text" value="https://api.localsea.dev:8443/v2/search?q=local+sea&page=2&filter=offline#results">
+        </div>
+        <button type="button" class="btn btn-sm" id="copyUrlBtn">Copy URL</button>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="data-table">
+          <thead><tr><th>Component / Param</th><th>Value</th></tr></thead>
+          <tbody id="urlBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <footer class="suite-footer">
+    <span>Local Sea · JWT, X.509 PEM &amp; URL Inspector · Nothing pasted here is ever saved to localStorage or sent over the network.</span>
+    <span><a href="hash.html">File Hash</a> · <a href="vault.html">AES Vault</a> · <a href="index.html">Hub</a></span>
+  </footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+Suite.theme.init();
+
+const $ = id => document.getElementById(id);
+
+function b64UrlToBytes(str) {
+  const pad = str.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((str.length + 3) % 4);
+  const bin = atob(pad);
+  const u8 = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  return u8;
+}
+function bytesToB64Url(u8) {
+  let bin = "";
+  for (const b of u8) bin += String.fromCharCode(b);
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+async function signHS256(signingInput, secret) {
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = await crypto.subtle.sign("HMAC", key, enc.encode(signingInput));
+  return bytesToB64Url(new Uint8Array(sig));
+}
+
+function decodeJwt() {
+  const raw = $("jwtIn").value.trim();
+  const v = $("jwtVerdict");
+  v.className = "verdict";
+  if (!raw) { $("jwtHdr").textContent = ""; $("jwtPay").textContent = ""; v.textContent = "Paste a JWT to inspect."; return; }
+  const parts = raw.split(".");
+  if (parts.length !== 3) { v.className = "verdict bad"; v.textContent = "Invalid JWT format — expected 3 dot-separated parts."; return; }
+  try {
+    const dec = new TextDecoder();
+    const hdr = JSON.parse(dec.decode(b64UrlToBytes(parts[0])));
+    const pay = JSON.parse(dec.decode(b64UrlToBytes(parts[1])));
+    $("jwtHdr").textContent = JSON.stringify(hdr, null, 2);
+    $("jwtPay").textContent = JSON.stringify(pay, null, 2);
+    const notes = ["alg=" + (hdr.alg || "none")];
+    const nowSec = Math.floor(Date.now() / 1000);
+    if (isFinite(pay.exp)) {
+      const expStr = new Date(pay.exp * 1000).toISOString();
+      notes.push(pay.exp < nowSec ? "EXPIRED (" + expStr + ")" : "Expires " + expStr);
+    }
+    if (isFinite(pay.iat)) notes.push("Issued " + new Date(pay.iat * 1000).toISOString());
+    v.textContent = notes.join(" · ");
+  } catch (e) {
+    v.className = "verdict bad";
+    v.textContent = "Failed to decode Base64URL JSON: " + (e && e.message);
+  }
+}
+
+$("verifyJwtBtn").addEventListener("click", async () => {
+  const raw = $("jwtIn").value.trim();
+  const sec = $("jwtSecret").value;
+  const parts = raw.split(".");
+  if (parts.length !== 3 || !sec) { Suite.ui.toast("Enter both a JWT and HS256 secret", { kind: "warn" }); return; }
+  const expected = await signHS256(parts[0] + "." + parts[1], sec);
+  const ok = expected === parts[2];
+  $("jwtVerdict").className = "verdict " + (ok ? "ok" : "bad");
+  $("jwtVerdict").textContent = ok ? "✓ HS256 SIGNATURE VERIFIED LOCALLY" : "✕ HS256 SIGNATURE MISMATCH";
+});
+
+$("sampleJwtBtn").addEventListener("click", async () => {
+  const enc = new TextEncoder();
+  const h = bytesToB64Url(enc.encode(JSON.stringify({ alg: "HS256", typ: "JWT" })));
+  const now = Math.floor(Date.now() / 1000);
+  const p = bytesToB64Url(enc.encode(JSON.stringify({ sub: "local-sea-user", role: "offline-inspector", iat: now, exp: now + 3600 })));
+  const sig = await signHS256(h + "." + p, "local-sea-demo-secret");
+  $("jwtIn").value = h + "." + p + "." + sig;
+  $("jwtSecret").value = "local-sea-demo-secret";
+  decodeJwt();
+});
+
+/* Minimal ASN.1 DER Reader for X.509 Certificates */
+const OIDS = {
+  "2.5.4.3": "CN", "2.5.4.6": "C", "2.5.4.7": "L", "2.5.4.8": "ST", "2.5.4.10": "O", "2.5.4.11": "OU"
+};
+function readDer(bytes, offset = 0) {
+  if (offset >= bytes.length) throw new Error("Truncated DER");
+  const tag = bytes[offset++];
+  let len = bytes[offset++];
+  if (len & 0x80) {
+    const n = len & 0x7f;
+    len = 0;
+    for (let i = 0; i < n; i++) len = (len << 8) | bytes[offset++];
+  }
+  const start = offset, end = offset + len;
+  const constructed = (tag & 0x20) !== 0;
+  const children = [];
+  if (constructed) {
+    let p = start;
+    while (p < end) {
+      const ch = readDer(bytes, p);
+      children.push(ch);
+      p = ch.end;
+    }
+  }
+  return { tag, start, end, bytes: bytes.subarray(start, end), children };
+}
+function decodeOid(u8) {
+  const out = [Math.floor(u8[0] / 40), u8[0] % 40];
+  let v = 0;
+  for (let i = 1; i < u8.length; i++) {
+    v = (v << 7) | (u8[i] & 0x7f);
+    if (!(u8[i] & 0x80)) { out.push(v); v = 0; }
+  }
+  return out.join(".");
+}
+function decodeName(node) {
+  const parts = [];
+  const dec = new TextDecoder();
+  for (const rdn of node.children || []) {
+    for (const atv of rdn.children || []) {
+      if (atv.children.length >= 2) {
+        const oid = decodeOid(atv.children[0].bytes);
+        parts.push((OIDS[oid] || oid) + "=" + dec.decode(atv.children[1].bytes));
+      }
+    }
+  }
+  return parts.join(", ") || "—";
+}
+function decodeTime(node) {
+  const s = new TextDecoder().decode(node.bytes);
+  if (node.tag === 0x17) {
+    const yy = Number(s.slice(0, 2));
+    const yr = yy >= 50 ? 1900 + yy : 2000 + yy;
+    return `${yr}-${s.slice(2,4)}-${s.slice(4,6)} ${s.slice(6,8)}:${s.slice(8,10)}:${s.slice(10,12)} UTC`;
+  }
+  if (node.tag === 0x18) return `${s.slice(0,4)}-${s.slice(4,6)}-${s.slice(6,8)} ${s.slice(8,10)}:${s.slice(10,12)}:${s.slice(12,14)} UTC`;
+  return s;
+}
+function toHex(u8) { return Array.from(u8, b => b.toString(16).padStart(2, "0").toUpperCase()).join(":"); }
+
+/* Build a minimal syntactically valid DER X.509 sample offline for demo/testing */
+function buildSamplePem() {
+  const enc = new TextEncoder();
+  const derWrap = (tag, body) => {
+    const l = body.length;
+    const hdr = l < 128 ? [tag, l] : (l < 256 ? [tag, 0x81, l] : [tag, 0x82, l >> 8, l & 255]);
+    const out = new Uint8Array(hdr.length + l);
+    out.set(hdr, 0); out.set(body, hdr.length);
+    return out;
+  };
+  const concat = (...arrs) => {
+    const total = arrs.reduce((a, b) => a + b.length, 0);
+    const out = new Uint8Array(total);
+    let o = 0; for (const a of arrs) { out.set(a, o); o += a.length; }
+    return out;
+  };
+  const rdn = (oidBytes, val) => derWrap(0x31, derWrap(0x30, concat(derWrap(0x06, new Uint8Array(oidBytes)), derWrap(0x0C, enc.encode(val)))));
+  const name = (cn, org) => derWrap(0x30, concat(rdn([0x55,0x04,0x03], cn), rdn([0x55,0x04,0x0A], org)));
+  const ver = derWrap(0xA0, derWrap(0x02, new Uint8Array([2])));
+  const serial = derWrap(0x02, new Uint8Array([0x04, 0x99, 0x2A, 0x7F]));
+  const alg = derWrap(0x30, derWrap(0x06, new Uint8Array([0x2A,0x86,0x48,0x86,0xF7,0x0D,0x01,0x01,0x0B])));
+  const validity = derWrap(0x30, concat(derWrap(0x17, enc.encode("260101000000Z")), derWrap(0x17, enc.encode("281231235959Z"))));
+  const spki = derWrap(0x30, derWrap(0x03, new Uint8Array([0, 1, 2, 3])));
+  const tbs = derWrap(0x30, concat(ver, serial, alg, name("Local Sea Root CA", "Local Sea"), validity, name("local-sea.example", "Local Sea Demo"), spki));
+  const cert = derWrap(0x30, concat(tbs, alg, derWrap(0x03, new Uint8Array([0, 0xAB, 0xCD]))));
+  let bin = ""; for (const b of cert) bin += String.fromCharCode(b);
+  const b64 = btoa(bin).match(/.{1,64}/g).join("\n");
+  return "-----BEGIN CERTIFICATE-----\n" + b64 + "\n-----END CERTIFICATE-----";
+}
+
+async function decodePem() {
+  const raw = $("pemIn").value.trim();
+  const body = $("pemBody"); body.replaceChildren();
+  if (!raw) { $("pemStatus").className = "verdict"; $("pemStatus").textContent = "Paste a PEM certificate above."; return; }
+  try {
+    const clean = raw.replace(/-----BEGIN [^-]+-----/g, "").replace(/-----END [^-]+-----/g, "").replace(/\s+/g, "");
+    const bin = atob(clean);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const root = readDer(bytes, 0);
+    const tbs = root.children[0];
+    let idx = 0;
+    let version = "v1";
+    if (tbs.children[0].tag === 0xA0) { version = "v" + (tbs.children[0].children[0].bytes[0] + 1); idx = 1; }
+    const serial = toHex(tbs.children[idx].bytes);
+    const issuer = decodeName(tbs.children[idx + 2]);
+    const validity = tbs.children[idx + 3];
+    const notBefore = decodeTime(validity.children[0]);
+    const notAfter = decodeTime(validity.children[1]);
+    const subject = decodeName(tbs.children[idx + 4]);
+    const fpBuf = await crypto.subtle.digest("SHA-256", bytes);
+    const fp = toHex(new Uint8Array(fpBuf));
+
+    $("pemStatus").className = "verdict ok";
+    $("pemStatus").textContent = "✓ Parsed X.509 " + version + " certificate (" + bytes.length + " bytes DER)";
+    [["Subject", subject], ["Issuer", issuer], ["Version", version], ["Serial", serial], ["Valid From", notBefore], ["Valid Until", notAfter], ["SHA-256 Fingerprint", fp]].forEach(([k, v]) => {
+      const tr = document.createElement("tr");
+      const td1 = document.createElement("td"); td1.style.fontWeight = "700"; td1.textContent = k;
+      const td2 = document.createElement("td"); td2.textContent = v;
+      tr.append(td1, td2); body.append(tr);
+    });
+  } catch (e) {
+    $("pemStatus").className = "verdict bad";
+    $("pemStatus").textContent = "Could not parse X.509 PEM: " + (e && e.message);
+  }
+}
+
+function decodeUrl() {
+  const body = $("urlBody"); body.replaceChildren();
+  try {
+    const u = new URL($("urlIn").value.trim());
+    const rows = [
+      ["Protocol", u.protocol], ["Hostname", u.hostname], ["Port", u.port || "(default)"],
+      ["Pathname", u.pathname], ["Hash", u.hash || "(none)"]
+    ];
+    for (const [k, v] of u.searchParams.entries()) rows.push(["Query: " + k, v]);
+    rows.forEach(([k, v]) => {
+      const tr = document.createElement("tr");
+      const td1 = document.createElement("td"); td1.style.fontWeight = "700"; td1.textContent = k;
+      const td2 = document.createElement("td"); td2.textContent = v;
+      tr.append(td1, td2); body.append(tr);
+    });
+  } catch (e) {
+    const tr = document.createElement("tr");
+    const td = document.createElement("td"); td.colSpan = 2; td.textContent = "Enter a full URL including protocol (e.g. https://...).";
+    tr.append(td); body.append(tr);
+  }
+}
+
+function switchTab(id) {
+  [["tabJwt", "paneJwt"], ["tabPem", "panePem"], ["tabUrl", "paneUrl"]].forEach(([tb, pn]) => {
+    const on = tb === id;
+    $(tb).classList.toggle("active", on); $(tb).setAttribute("aria-selected", String(on)); $(pn).hidden = !on;
+  });
+}
+
+$("tabJwt").addEventListener("click", () => switchTab("tabJwt"));
+$("tabPem").addEventListener("click", () => switchTab("tabPem"));
+$("tabUrl").addEventListener("click", () => switchTab("tabUrl"));
+$("jwtIn").addEventListener("input", decodeJwt);
+$("pemIn").addEventListener("input", decodePem);
+$("samplePemBtn").addEventListener("click", () => { $("pemIn").value = buildSamplePem(); decodePem(); });
+$("urlIn").addEventListener("input", decodeUrl);
+$("copyUrlBtn").addEventListener("click", async () => { await Suite.copyText($("urlIn").value); Suite.ui.toast("Copied URL"); });
+
+decodeUrl();
+</script>
+</body>
+</html>

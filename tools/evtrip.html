@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EV Charging &amp; Road-Trip Planner · Local Sea</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  .app-bar { background: var(--bar-travel) 0 0 / 100% 4px no-repeat, var(--chrome-bg); padding-top: calc(var(--space-3) + 4px); }
+  :root[data-calm="on"] .app-bar { background: var(--chrome-bg); padding-top: var(--space-3); }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr)); gap: 0.65rem; margin-bottom: var(--space-4); }
+  .kpi { background: var(--card); border: 2px outset var(--bevel-mid); border-radius: var(--radius-sm); padding: 0.72rem 0.85rem; }
+  .kpi small { display: block; font-family: var(--font-mono); font-size: 0.68rem; text-transform: uppercase; color: var(--muted); }
+  .kpi b { display: block; font-family: var(--font-display); font-size: 1.4rem; color: var(--accent); margin-top: 0.1rem; font-variant-numeric: tabular-nums; }
+  .kpi b.ok { color: var(--ok); }
+  .kpi span { display: block; font-size: var(--text-xs); color: var(--ink-2); margin-top: 0.1rem; }
+
+  .card {
+    background: var(--card); border: 3px outset var(--bevel-mid); border-radius: var(--radius-md);
+    padding: var(--space-4); box-shadow: var(--shadow); margin-bottom: var(--space-4);
+  }
+  .card h2 { font-family: var(--font-display); font-size: var(--text-lg); margin: 0 0 0.65rem; color: var(--ink); display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+
+  .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: var(--space-4); }
+  .ctrl-row { display: flex; flex-wrap: wrap; gap: 0.55rem; align-items: flex-end; margin-bottom: 0.75rem; }
+  .field { flex: 1 1 135px; min-width: 0; }
+  .field label { display: block; font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: var(--muted); margin-bottom: 0.2rem; }
+  .field input, .field select {
+    width: 100%; padding: 0.44rem 0.56rem; background: var(--well-bg); color: var(--ink);
+    border: 2px inset var(--bevel-mid); border-radius: var(--radius-xs);
+    font-family: var(--font-mono); font-size: var(--text-sm);
+  }
+  .readout {
+    background: var(--well-bg); border: 2px inset var(--bevel-mid); border-radius: var(--radius-sm);
+    padding: 0.75rem 0.9rem; font-family: var(--font-mono); font-size: var(--text-xs); line-height: 1.6;
+  }
+  .readout strong { color: var(--ok); font-size: var(--text-md); }
+  :root[data-calm="on"] .card, :root[data-calm="on"] .kpi { border: 1px solid var(--border); box-shadow: none; }
+</style>
+</head>
+<body>
+<div class="tool-shell tool-shell--wide wrap">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← Local Sea</a>
+      <div class="app-bar-title">
+        <h1>EV Charging &amp; Road-Trip Planner</h1>
+      </div>
+      <div class="app-bar-actions">
+        <button type="button" class="theme-btn icon-btn" id="themeBtn" title="Toggle Abyssal dark / Sunlit Reef light theme" aria-label="Toggle Abyssal dark / Sunlit Reef light theme">◐</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag">Calculate Level 1 / Level 2 / DC Fast Charge time and cost, compare EV vs. Gas cost per mile, and estimate road-trip charge stops with cold-weather range derating.</p>
+      <span class="badge badge-ok"><span class="dot ok" aria-hidden="true"></span>100% offline</span>
+    </div>
+  </header>
+
+  <div class="kpi-grid" id="kpiGrid" aria-live="polite"></div>
+
+  <section class="card" aria-label="Vehicle and charge session parameters">
+    <h2>Charge Session Estimator</h2>
+    <div class="ctrl-row">
+      <div class="field">
+        <label for="evPreset">EV Battery Preset</label>
+        <select id="evPreset">
+          <option value="65,3.8">Compact EV (65 kWh · 3.8 mi/kWh)</option>
+          <option value="77,3.5" selected>Midsize SUV / Sedan (77 kWh · 3.5 mi/kWh)</option>
+          <option value="82,4.0">Long-Range Aero (82 kWh · 4.0 mi/kWh)</option>
+          <option value="131,2.3">Electric Pickup (131 kWh · 2.3 mi/kWh)</option>
+        </select>
+      </div>
+      <div class="field" style="max-width:130px"><label for="battKwh">Usable kWh</label><input id="battKwh" type="number" min="15" max="250" step="1" value="77"></div>
+      <div class="field" style="max-width:130px"><label for="effMi">Efficiency (mi/kWh)</label><input id="effMi" type="number" min="1" max="7" step="0.1" value="3.5"></div>
+      <div class="field" style="max-width:115px"><label for="socStart">Start SoC (%)</label><input id="socStart" type="number" min="0" max="99" value="20"></div>
+      <div class="field" style="max-width:115px"><label for="socEnd">Target SoC (%)</label><input id="socEnd" type="number" min="1" max="100" value="80"></div>
+    </div>
+    <div class="ctrl-row">
+      <div class="field">
+        <label for="chargerKw">Charger Speed (kW)</label>
+        <select id="chargerKw">
+          <option value="1.4">Level 1 — 120V Wall Outlet (1.4 kW)</option>
+          <option value="7.2">Level 2 — 32A Home (7.2 kW)</option>
+          <option value="11.5" selected>Level 2 — 48A Home (11.5 kW)</option>
+          <option value="50">DC Fast — 50 kW</option>
+          <option value="150">DC Fast — 150 kW</option>
+          <option value="250">DC Fast — 250 kW (avg ~135 kW curve)</option>
+        </select>
+      </div>
+      <div class="field" style="max-width:145px"><label for="kwhPrice">Electricity ($/kWh)</label><input id="kwhPrice" type="number" min="0" step="0.01" value="0.16"></div>
+    </div>
+    <div class="readout" id="sessionNote"></div>
+  </section>
+
+  <div class="two-col">
+    <section class="card" aria-label="EV vs Gas annual fuel comparator">
+      <h2>EV vs. Gas Savings Comparator</h2>
+      <div class="ctrl-row">
+        <div class="field"><label for="gasMpg">Gas Car MPG</label><input id="gasMpg" type="number" min="5" max="120" value="28"></div>
+        <div class="field"><label for="gasPrice">Gas Price ($/gal)</label><input id="gasPrice" type="number" min="0.5" step="0.05" value="3.60"></div>
+        <div class="field"><label for="annualMi">Annual Miles</label><input id="annualMi" type="number" min="500" step="500" value="12000"></div>
+      </div>
+      <div class="readout" id="gasCompOut"></div>
+    </section>
+
+    <section class="card" aria-label="Road trip charge stop estimator">
+      <h2>Road-Trip Stop &amp; Cold-Weather Estimator</h2>
+      <div class="ctrl-row">
+        <div class="field"><label for="tripMi">One-Way Trip (miles)</label><input id="tripMi" type="number" min="10" step="10" value="420"></div>
+        <div class="field">
+          <label for="weatherDerate">Weather / Speed Factor</label>
+          <select id="weatherDerate">
+            <option value="1.0">Mild 65–75°F · 65 mph (100%)</option>
+            <option value="0.86">Fast Highway 75 mph (86%)</option>
+            <option value="0.72">Winter Cold 20°F (72%)</option>
+            <option value="0.60">Deep Freeze 0°F + Heat (60%)</option>
+          </select>
+        </div>
+        <div class="field"><label for="dcfcPrice">Fast Charge ($/kWh)</label><input id="dcfcPrice" type="number" min="0" step="0.02" value="0.48"></div>
+      </div>
+      <div class="readout" id="tripOut"></div>
+    </section>
+  </div>
+
+  <footer class="suite-footer">
+    <span>Local Sea · EV Charging &amp; Road-Trip Planner · Includes ~10% AC charging overhead &amp; >80% DCFC taper note.</span>
+    <span><a href="tripcost.html">Gas Trip Cost</a> · <a href="solar.html">Solar &amp; PV</a> · <a href="index.html">Hub</a></span>
+  </footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+Suite.theme.init();
+
+const $ = id => document.getElementById(id);
+const KEY = "suite.evtrip.v1";
+
+function calc() {
+  const kwh = Math.max(10, Number($("battKwh").value) || 77);
+  const eff = Math.max(0.5, Number($("effMi").value) || 3.5);
+  const s0 = Math.min(99, Math.max(0, Number($("socStart").value) || 20));
+  const s1 = Math.min(100, Math.max(s0 + 1, Number($("socEnd").value) || 80));
+  const kw = Number($("chargerKw").value) || 11.5;
+  const price = Math.max(0, Number($("kwhPrice").value) || 0.16);
+
+  const isDc = kw >= 50;
+  const wallLoss = isDc ? 1.05 : 1.10;
+  const netKwh = kwh * ((s1 - s0) / 100);
+  const billedKwh = netKwh * wallLoss;
+  const cost = billedKwh * price;
+  const effKw = kw >= 250 ? 135 : (kw >= 150 ? 105 : kw);
+  const taperMult = (isDc && s1 > 80) ? 1.35 : 1.0;
+  const hrs = (netKwh / effKw) * taperMult;
+  const hh = Math.floor(hrs), mm = Math.round((hrs - hh) * 60);
+  const milesAdded = netKwh * eff;
+
+  const kGrid = $("kpiGrid");
+  kGrid.replaceChildren();
+  [
+    ["Energy Added", netKwh.toFixed(1) + " kWh", billedKwh.toFixed(1) + " kWh from grid", ""],
+    ["Est. Charge Time", (hh ? hh + "h " : "") + mm + "m", isDc ? "DC Fast avg ~" + effKw + " kW" : kw + " kW AC", "ok"],
+    ["Session Cost", "$" + cost.toFixed(2), "$" + price.toFixed(2) + "/kWh", "ok"],
+    ["Range Added", Math.round(milesAdded) + " mi", "Full 100% EPA ~" + Math.round(kwh * eff) + " mi", ""]
+  ].forEach(([l, v, s, cls]) => {
+    const box = document.createElement("div"); box.className = "kpi";
+    box.append(
+      Object.assign(document.createElement("small"), { textContent: l }),
+      Object.assign(document.createElement("b"), { textContent: v, className: cls }),
+      Object.assign(document.createElement("span"), { textContent: s })
+    );
+    kGrid.append(box);
+  });
+
+  $("sessionNote").textContent = (isDc && s1 > 80)
+    ? "Note: Charging above 80% on DC Fast Chargers tapers sharply; stopping at 80% is usually fastest on road trips."
+    : "Assumes " + Math.round((wallLoss - 1) * 100) + "% charging conversion loss. Rate of addition: ~" + Math.round(effKw * eff) + " mi/hr.";
+
+  /* EV vs Gas */
+  const mpg = Math.max(1, Number($("gasMpg").value) || 28);
+  const gPrice = Math.max(0, Number($("gasPrice").value) || 3.6);
+  const ann = Math.max(0, Number($("annualMi").value) || 12000);
+  const evPerMi = (price * 1.10) / eff;
+  const gasPerMi = gPrice / mpg;
+  const saveYr = (gasPerMi - evPerMi) * ann;
+  $("gasCompOut").replaceChildren(
+    Object.assign(document.createElement("strong"), { textContent: (saveYr >= 0 ? "Save $" + Math.round(saveYr).toLocaleString() : "Extra $" + Math.round(-saveYr).toLocaleString()) + " / year" }),
+    Object.assign(document.createElement("div"), { textContent: "EV home cost: $" + (evPerMi * 100).toFixed(2) + " / 100 mi vs. Gas: $" + (gasPerMi * 100).toFixed(2) + " / 100 mi." }),
+    Object.assign(document.createElement("div"), { textContent: "5-Year Fuel Difference: $" + Math.round(saveYr * 5).toLocaleString() + " (" + ann.toLocaleString() + " mi/yr)." })
+  );
+
+  /* Road trip */
+  const trip = Math.max(10, Number($("tripMi").value) || 420);
+  const derate = Number($("weatherDerate").value) || 1;
+  const dcRate = Math.max(0, Number($("dcfcPrice").value) || 0.48);
+  const realFull = kwh * eff * derate;
+  const usableFirstLeg = realFull * 0.85; // 100% -> 15%
+  const hopRange = realFull * 0.65;       // 80% -> 15%
+  const remMi = Math.max(0, trip - usableFirstLeg);
+  const stops = remMi <= 0 ? 0 : Math.ceil(remMi / Math.max(20, hopRange));
+  const dcKwhNeed = remMi <= 0 ? 0 : (remMi / (eff * derate)) * 1.05;
+  const dcMin = stops === 0 ? 0 : Math.round((dcKwhNeed / 110) * 60 + stops * 5);
+  $("tripOut").replaceChildren(
+    Object.assign(document.createElement("strong"), { textContent: stops + " fast-charge stop" + (stops === 1 ? "" : "s") + " · ~" + dcMin + " min charging" }),
+    Object.assign(document.createElement("div"), { textContent: "Effective full range: " + Math.round(realFull) + " mi · Leg hop (80%→15%): " + Math.round(hopRange) + " mi." }),
+    Object.assign(document.createElement("div"), { textContent: "Est. en-route DCFC cost: $" + (dcKwhNeed * dcRate).toFixed(2) + " (" + dcKwhNeed.toFixed(0) + " kWh @ $" + dcRate.toFixed(2) + "/kWh)." })
+  );
+
+  Suite.store.set(KEY, { kwh, eff, price, mpg, gPrice, ann });
+}
+
+$("evPreset").addEventListener("change", e => {
+  const [k, ef] = e.target.value.split(",").map(Number);
+  $("battKwh").value = k; $("effMi").value = ef;
+  calc();
+});
+const prev = Suite.store.get(KEY, null);
+if (prev && typeof prev === "object") {
+  if (isFinite(prev.kwh)) $("battKwh").value = prev.kwh;
+  if (isFinite(prev.eff)) $("effMi").value = prev.eff;
+  if (isFinite(prev.price)) $("kwhPrice").value = prev.price;
+}
+["battKwh","effMi","socStart","socEnd","chargerKw","kwhPrice","gasMpg","gasPrice","annualMi","tripMi","weatherDerate","dcfcPrice"].forEach(id => {
+  $(id).addEventListener("input", calc);
+  $(id).addEventListener("change", calc);
+});
+calc();
+</script>
+</body>
+</html>

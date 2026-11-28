@@ -1,0 +1,85 @@
+ok   Hub v1.3: renders 158 tools and 10 guides
+ok   Hub v1.3: Ctrl+K 'sourdough' matches Sourdough Workbench
+ok   Hub v1.3: Ctrl+K 'gbif' matches Local Biodiversity Explorer
+ok   Hub v1.3: Ctrl+K 'subnet' matches IPv4/IPv6 Subnet Workbench
+ok   Hub v1.3: zero pageerrors/CSP & Abyssal dark default
+ok   Hub v1.3: mobile 390px zero horizontal overflow
+ok   biodiversity: mocked GBIF Backbone search renders Danaus plexippus
+ok   biodiversity: mocked nearby GBIF occurrence renders Calypte anna
+ok   biodiversity: offline Field Life List logs & persists species
+ok   biodiversity: zero pageerrors/CSP & Abyssal dark default
+ok   biodiversity: mobile 390px zero horizontal overflow
+ok   solarsystem: paused by default, SVG orrery + distances + weight/age rendered
+ok   solarsystem: zero pageerrors/CSP & Abyssal dark default
+ok   solarsystem: mobile 390px zero horizontal overflow
+ok   chemistry: parses hydrate CuSO4·5H2O (~249.68 g/mol) + Ideal Gas + Buffer pH
+ok   chemistry: zero pageerrors/CSP & Abyssal dark default
+ok   chemistry: mobile 390px zero horizontal overflow
+ok   compass: SVG rose, True↔Magnetic bearing & Naismith trail time render
+ok   compass: zero pageerrors/CSP & Abyssal dark default
+ok   compass: mobile 390px zero horizontal overflow
+ok   packweight: separates Base/Worn/Consumables, toggles units & adds gear
+ok   packweight: zero pageerrors/CSP & Abyssal dark default
+ok   packweight: mobile 390px zero horizontal overflow
+ok   evtrip: computes charging session, annual EV vs Gas savings & road-trip stops
+ok   evtrip: zero pageerrors/CSP & Abyssal dark default
+ok   evtrip: mobile 390px zero horizontal overflow
+ok   stats: descriptive KPIs, histogram SVG, OLS R² scatter & A/B z-test render
+ok   stats: zero pageerrors/CSP & Abyssal dark default
+ok   stats: mobile 390px zero horizontal overflow
+ok   morse: encodes SOS to '... --- ...'
+ok   morse: exports valid offline 16-bit PCM .WAV (RIFF/WAVE)
+ok   morse: zero pageerrors/CSP & Abyssal dark default
+ok   morse: mobile 390px zero horizontal overflow
+ok   sourdough: calculates baker's formula weights, DDT water temp & schedule
+ok   sourdough: zero pageerrors/CSP & Abyssal dark default
+ok   sourdough: mobile 390px zero horizontal overflow
+ok   diagram: renders Unicode box template & exports standalone .SVG
+ok   diagram: zero pageerrors/CSP & Abyssal dark default
+ok   diagram: mobile 390px zero horizontal overflow
+ok   kanban: creates card & persists across reload
+ok   kanban: zero pageerrors/CSP & Abyssal dark default
+ok   kanban: mobile 390px zero horizontal overflow
+ok   timelog: logs 90 min at $100/hr ($150.00) and updates KPIs
+ok   timelog: zero pageerrors/CSP & Abyssal dark default
+ok   timelog: mobile 390px zero horizontal overflow
+ok   cron: explains 5-field cron, generates 20 next runs & converts Unix epoch
+ok   cron: zero pageerrors/CSP & Abyssal dark default
+ok   cron: mobile 390px zero horizontal overflow
+ok   svgstudio: minifies SVG, builds CSS data-URI & exports valid PNG via canvas
+ok   svgstudio: zero pageerrors/CSP & Abyssal dark default
+ok   svgstudio: mobile 390px zero horizontal overflow
+ok   audiotrim: loads demo clip, displays dBFS/RMS & exports valid 16-bit PCM .WAV
+ok   audiotrim: zero pageerrors/CSP & Abyssal dark default
+ok   audiotrim: mobile 390px zero horizontal overflow
+ok   jwt: verifies sample HS256 locally with zero secret/token persistence
+ok   jwt: pure-JS ASN.1 DER decodes sample X.509 PEM Subject & SHA-256
+ok   jwt: URL parser breaks down host, port & query parameters
+ok   jwt: zero pageerrors/CSP & Abyssal dark default
+ok   jwt: mobile 390px zero horizontal overflow
+ok   subnet: IPv4 CIDR + 4-way split, IPv6 RFC 5952 compress & port search
+ok   subnet: zero pageerrors/CSP & Abyssal dark default
+ok   subnet: mobile 390px zero horizontal overflow
+ok   diffmerge: detects JSONPath add/remove/change & generates Draft 2020-12 schema
+ok   diffmerge: zero pageerrors/CSP & Abyssal dark default
+ok   diffmerge: mobile 390px zero horizontal overflow
+ok   barcode: renders Code 128B vector bars & auto-calculates EAN-13 check digit (7)
+ok   barcode: zero pageerrors/CSP & Abyssal dark default
+ok   barcode: mobile 390px zero horizontal overflow
+ok   life: strictly paused on load (generation stays 0)
+ok   life: single Step advances generation to 1
+ok   life: Calm Mode immediately pauses running simulation
+ok   life: zero pageerrors/CSP & Abyssal dark default
+ok   life: mobile 390px zero horizontal overflow
+ok   weather upgrade: 2+ saved locations shows cached glance strip with zero extra fetches for inactive place
+ok   weather upgrade: zero pageerrors/CSP & Abyssal dark default
+ok   recipes upgrade: meal grid pushes aggregated grocery list into suite.checklists.v1
+ok   recipes → checklists bridge: checklists.html opens pushed Weekly Groceries cleanly
+ok   recipes upgrade: zero pageerrors/CSP & Abyssal dark default
+ok   notes upgrade: extracts #nature tag pill & renders clickable [[Milkweed Notes]] wiki-link
+ok   notes upgrade: clicking [[Milkweed Notes]] creates and opens linked note
+ok   notes upgrade: pinning a note sorts it to top of sidebar
+ok   notes upgrade: live sidebar search filters notes
+ok   notes upgrade: zero pageerrors/CSP & Abyssal dark default
+
+v1.3-wave3: 83 passed, 0 failed

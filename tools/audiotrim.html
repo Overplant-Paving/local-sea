@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Local Audio Waveform &amp; WAV Trimmer · Local Sea</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  .app-bar { background: var(--bar-media) 0 0 / 100% 4px no-repeat, var(--chrome-bg); padding-top: calc(var(--space-3) + 4px); }
+  :root[data-calm="on"] .app-bar { background: var(--chrome-bg); padding-top: var(--space-3); }
+
+  .card {
+    background: var(--card); border: 3px outset var(--bevel-mid); border-radius: var(--radius-md);
+    padding: var(--space-4); box-shadow: var(--shadow); margin-bottom: var(--space-4);
+  }
+  .card h2 { font-family: var(--font-display); font-size: var(--text-lg); margin: 0 0 0.65rem; color: var(--ink); display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+
+  .ctrl-row { display: flex; flex-wrap: wrap; gap: 0.55rem; align-items: flex-end; margin-bottom: 0.75rem; }
+  .field { flex: 1 1 150px; min-width: 0; }
+  .field label { display: block; font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: var(--muted); margin-bottom: 0.2rem; }
+  .field input {
+    width: 100%; padding: 0.44rem 0.56rem; background: var(--well-bg); color: var(--ink);
+    border: 2px inset var(--bevel-mid); border-radius: var(--radius-xs);
+    font-family: var(--font-mono); font-size: var(--text-sm);
+  }
+  .field input[type="range"] { padding: 0.3rem 0; border: 0; background: transparent; }
+
+  .wave-canvas {
+    width: 100%; height: 180px; display: block; background: #011017;
+    border: 2px inset var(--bevel-mid); border-radius: var(--radius-sm);
+  }
+  .kpi-row { display: flex; flex-wrap: wrap; gap: 0.65rem; font-family: var(--font-mono); font-size: var(--text-xs); color: var(--ink-2); margin: 0.6rem 0; }
+  .kpi-chip { background: var(--card-2); border: 1px solid var(--bevel-mid); padding: 0.35rem 0.6rem; border-radius: var(--radius-xs); }
+  .check-lbl { display: inline-flex; align-items: center; gap: 0.4rem; font-family: var(--font-mono); font-size: var(--text-xs); color: var(--ink-2); padding-bottom: 0.45rem; }
+  :root[data-calm="on"] .card { border: 1px solid var(--border); box-shadow: none; }
+</style>
+</head>
+<body>
+<div class="tool-shell tool-shell--wide wrap">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← Local Sea</a>
+      <div class="app-bar-title">
+        <h1>Local Audio Waveform &amp; WAV Trimmer</h1>
+      </div>
+      <div class="app-bar-actions">
+        <button type="button" class="btn btn-sm btn-primary" id="playBtn" disabled>▶ Play Selection</button>
+        <button type="button" class="btn btn-sm" id="exportBtn" disabled>⬇ Export Trimmed .WAV</button>
+        <button type="button" class="theme-btn icon-btn" id="themeBtn" title="Toggle Abyssal dark / Sunlit Reef light theme" aria-label="Toggle Abyssal dark / Sunlit Reef light theme">◐</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag">Inspect local audio waveforms (WAV/MP3/OGG/M4A), measure peak dBFS &amp; RMS, trim start/end, apply fade-in/out &amp; peak normalization, and export 16-bit PCM .WAV offline.</p>
+      <span class="badge badge-ok"><span class="dot ok" aria-hidden="true"></span>100% offline · Zero uploads</span>
+    </div>
+  </header>
+
+  <section class="card" aria-label="Audio file input and waveform">
+    <h2>Load Audio &amp; Waveform Inspector</h2>
+    <div class="ctrl-row">
+      <div class="field" style="max-width:340px">
+        <label for="audioFile">Open Local Audio File (WAV, MP3, OGG, M4A)</label>
+        <input id="audioFile" type="file" accept="audio/*">
+      </div>
+      <button type="button" class="btn btn-sm btn-ghost" id="demoBtn">Load Synthesized Demo Clip</button>
+    </div>
+
+    <canvas id="waveCanvas" class="wave-canvas" width="900" height="180" aria-label="Audio waveform visualization"></canvas>
+    <div class="kpi-row" id="metaRow" aria-live="polite">
+      <span class="kpi-chip">Load a local audio file or click Demo Clip to start trimming.</span>
+    </div>
+  </section>
+
+  <section class="card" aria-label="Trim, fade and normalize controls">
+    <h2>Non-Destructive Trim, Fade &amp; Normalize</h2>
+    <div class="ctrl-row">
+      <div class="field">
+        <label for="startRange">Trim Start: <span id="startVal">0.00 s</span></label>
+        <input id="startRange" type="range" min="0" max="1000" value="0" disabled>
+      </div>
+      <div class="field">
+        <label for="endRange">Trim End: <span id="endVal">0.00 s</span></label>
+        <input id="endRange" type="range" min="0" max="1000" value="1000" disabled>
+      </div>
+    </div>
+    <div class="ctrl-row">
+      <div class="field" style="max-width:190px"><label for="fadeInMs">Fade-In (ms)</label><input id="fadeInMs" type="number" min="0" max="10000" step="50" value="50"></div>
+      <div class="field" style="max-width:190px"><label for="fadeOutMs">Fade-Out (ms)</label><input id="fadeOutMs" type="number" min="0" max="10000" step="50" value="150"></div>
+      <label class="check-lbl" for="normChk"><input id="normChk" type="checkbox"> Peak Normalize (−0.5 dBFS)</label>
+    </div>
+  </section>
+
+  <footer class="suite-footer">
+    <span>Local Sea · Local Audio Waveform &amp; WAV Trimmer · Audio decoding &amp; PCM export run strictly inside your browser.</span>
+    <span><a href="synth99.html">Wave Synth 99</a> · <a href="tuner.html">Tuner</a> · <a href="index.html">Hub</a></span>
+  </footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+Suite.theme.init();
+
+const $ = id => document.getElementById(id);
+let audioCtx = null;
+let loadedBuf = null;
+let loadedName = "clip";
+let activeSrc = null;
+
+function ensureCtx() {
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    audioCtx = new AC();
+  }
+  if (audioCtx.state === "suspended") audioCtx.resume();
+  return audioCtx;
+}
+
+function getBounds() {
+  if (!loadedBuf) return { sSec: 0, eSec: 0 };
+  const dur = loadedBuf.duration;
+  const a = Number($("startRange").value) / 1000;
+  const b = Number($("endRange").value) / 1000;
+  const s = Math.min(a, Math.max(0, b - 0.01));
+  const e = Math.max(b, Math.min(1, s + 0.01));
+  return { sSec: s * dur, eSec: e * dur, sFrac: s, eFrac: e };
+}
+
+function drawWave() {
+  const c = $("waveCanvas"), ctx = c.getContext("2d");
+  const W = c.width, H = c.height;
+  ctx.fillStyle = "#011017";
+  ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = "#1d6f82";
+  ctx.beginPath(); ctx.moveTo(0, H / 2); ctx.lineTo(W, H / 2); ctx.stroke();
+  if (!loadedBuf) return;
+
+  const { sSec, eSec, sFrac, eFrac } = getBounds();
+  $("startVal").textContent = sSec.toFixed(2) + " s";
+  $("endVal").textContent = eSec.toFixed(2) + " s";
+
+  const ch = loadedBuf.getChannelData(0);
+  const step = Math.max(1, Math.floor(ch.length / W));
+  for (let x = 0; x < W; x++) {
+    let mn = 1, mx = -1;
+    const base = x * step;
+    for (let i = 0; i < step && base + i < ch.length; i++) {
+      const v = ch[base + i];
+      if (v < mn) mn = v;
+      if (v > mx) mx = v;
+    }
+    const inSel = x >= sFrac * W && x <= eFrac * W;
+    ctx.strokeStyle = inSel ? "#00f5d4" : "#1d6f82";
+    ctx.beginPath();
+    ctx.moveTo(x + 0.5, (1 - mx) * (H / 2));
+    ctx.lineTo(x + 0.5, (1 - mn) * (H / 2));
+    ctx.stroke();
+  }
+  ctx.strokeStyle = "#ff2a85"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(sFrac * W, 0); ctx.lineTo(sFrac * W, H); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(eFrac * W, 0); ctx.lineTo(eFrac * W, H); ctx.stroke();
+  ctx.lineWidth = 1;
+}
+
+function updateMeta() {
+  if (!loadedBuf) return;
+  const ch = loadedBuf.getChannelData(0);
+  let peak = 0, sumSq = 0;
+  for (let i = 0; i < ch.length; i++) {
+    const a = Math.abs(ch[i]);
+    if (a > peak) peak = a;
+    sumSq += ch[i] * ch[i];
+  }
+  const rms = Math.sqrt(sumSq / ch.length);
+  const peakDb = peak > 0 ? (20 * Math.log10(peak)).toFixed(1) + " dBFS" : "-∞ dBFS";
+  const rmsDb = rms > 0 ? (20 * Math.log10(rms)).toFixed(1) + " dBFS" : "-∞ dBFS";
+  const { sSec, eSec } = getBounds();
+  const row = $("metaRow"); row.replaceChildren();
+  [
+    "File: " + loadedName,
+    "Duration: " + loadedBuf.duration.toFixed(2) + " s (Sel: " + (eSec - sSec).toFixed(2) + " s)",
+    loadedBuf.sampleRate + " Hz · " + loadedBuf.numberOfChannels + " ch",
+    "Peak: " + peakDb + " · RMS: " + rmsDb
+  ].forEach(txt => row.append(Object.assign(document.createElement("span"), { className: "kpi-chip", textContent: txt })));
+}
+
+function processSelection() {
+  const sr = loadedBuf.sampleRate;
+  const numCh = loadedBuf.numberOfChannels;
+  const { sSec, eSec } = getBounds();
+  const sIdx = Math.floor(sSec * sr);
+  const eIdx = Math.min(loadedBuf.length, Math.max(sIdx + 1, Math.floor(eSec * sr)));
+  const len = eIdx - sIdx;
+  const outChs = [];
+  let peak = 0;
+  for (let c = 0; c < numCh; c++) {
+    const src = loadedBuf.getChannelData(c);
+    const dst = new Float32Array(len);
+    for (let i = 0; i < len; i++) {
+      const v = src[sIdx + i];
+      dst[i] = v;
+      if (Math.abs(v) > peak) peak = Math.abs(v);
+    }
+    outChs.push(dst);
+  }
+  if ($("normChk").checked && peak > 0.0001) {
+    const gain = 0.944 / peak;
+    for (const d of outChs) for (let i = 0; i < len; i++) d[i] = Math.max(-1, Math.min(1, d[i] * gain));
+  }
+  const fIn = Math.min(len, Math.floor((Math.max(0, Number($("fadeInMs").value) || 0) / 1000) * sr));
+  const fOut = Math.min(len, Math.floor((Math.max(0, Number($("fadeOutMs").value) || 0) / 1000) * sr));
+  for (const d of outChs) {
+    for (let i = 0; i < fIn; i++) d[i] *= i / fIn;
+    for (let i = 0; i < fOut; i++) d[len - 1 - i] *= i / fOut;
+  }
+  return { sr, numCh, len, outChs };
+}
+
+function encodeWav({ sr, numCh, len, outChs }) {
+  const blockAlign = numCh * 2;
+  const dataBytes = len * blockAlign;
+  const ab = new ArrayBuffer(44 + dataBytes);
+  const v = new DataView(ab);
+  const wr = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  wr(0, "RIFF"); v.setUint32(4, 36 + dataBytes, true); wr(8, "WAVE"); wr(12, "fmt ");
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, numCh, true);
+  v.setUint32(24, sr, true); v.setUint32(28, sr * blockAlign, true);
+  v.setUint16(32, blockAlign, true); v.setUint16(34, 16, true);
+  wr(36, "data"); v.setUint32(40, dataBytes, true);
+  let p = 44;
+  for (let i = 0; i < len; i++) {
+    for (let c = 0; c < numCh; c++) {
+      const s = Math.max(-1, Math.min(1, outChs[c][i]));
+      v.setInt16(p, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+      p += 2;
+    }
+  }
+  return new Blob([ab], { type: "audio/wav" });
+}
+
+function activateBuffer(buf, name) {
+  loadedBuf = buf; loadedName = name;
+  $("startRange").disabled = false; $("endRange").disabled = false;
+  $("startRange").value = "0"; $("endRange").value = "1000";
+  $("playBtn").disabled = false; $("exportBtn").disabled = false;
+  drawWave(); updateMeta();
+}
+
+$("audioFile").addEventListener("change", async e => {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  try {
+    const ctx = ensureCtx();
+    const buf = await ctx.decodeAudioData(await f.arrayBuffer());
+    activateBuffer(buf, f.name);
+  } catch (err) {
+    Suite.ui.toast("Could not decode audio file", { kind: "err" });
+  }
+});
+
+$("demoBtn").addEventListener("click", () => {
+  const ctx = ensureCtx();
+  const sr = 44100, len = sr * 2;
+  const buf = ctx.createBuffer(1, len, sr);
+  const d = buf.getChannelData(0);
+  const notes = [261.63, 329.63, 392.0, 523.25];
+  for (let i = 0; i < len; i++) {
+    const t = i / sr;
+    const freq = notes[Math.min(3, Math.floor(t * 2))];
+    const env = Math.sin(Math.PI * ((t * 2) % 1));
+    d[i] = Math.sin(2 * Math.PI * freq * t) * env * 0.55;
+  }
+  activateBuffer(buf, "demo-arpeggio.wav");
+  Suite.ui.toast("Loaded 2.0 s demo clip");
+});
+
+$("playBtn").addEventListener("click", () => {
+  if (!loadedBuf) return;
+  if (activeSrc) { try { activeSrc.stop(); } catch (e) {} activeSrc = null; }
+  const ctx = ensureCtx();
+  const { sr, numCh, len, outChs } = processSelection();
+  const pb = ctx.createBuffer(numCh, len, sr);
+  for (let c = 0; c < numCh; c++) pb.copyToChannel(outChs[c], c);
+  const src = ctx.createBufferSource();
+  src.buffer = pb; src.connect(ctx.destination); src.start();
+  activeSrc = src;
+});
+
+$("exportBtn").addEventListener("click", () => {
+  if (!loadedBuf) return;
+  const blob = encodeWav(processSelection());
+  const base = loadedName.replace(/\.[^.]+$/, "").replace(/[^a-z0-9_-]+/gi, "-");
+  Suite.downloadBlob(base + "-trimmed.wav", blob);
+  Suite.ui.toast("Exported " + Math.round(blob.size / 1024) + " KB .WAV");
+});
+
+["startRange", "endRange"].forEach(id => $(id).addEventListener("input", () => { drawWave(); updateMeta(); }));
+drawWave();
+</script>
+</body>
+</html>

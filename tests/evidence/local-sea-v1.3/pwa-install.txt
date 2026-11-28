@@ -1,0 +1,16 @@
+sw ready; caches: ["local-sea-v1.3-abae6945118a"] (expected local-sea-v1.3-abae6945118a)
+precache entries: 164 (expected 164)
+app manifest url: http://127.0.0.1:8031/manifest.webmanifest; parse errors: []
+installability errors: []
+origin hint: fresh-profile visible=true, with suite.* storage visible=false
+offline shell ok: index.html — "Local Sea // Seapunk Single-File Tool Suite"
+offline shell ok: convert.html — "Unit & Kitchen Converter · Local Sea"
+offline shell ok: password.html — "Password & Passphrase Generator · Local Sea"
+offline shell ok: timers.html — "Timers · Local Sea"
+offline shell ok: weather.html — "Weather Station · Local Sea"
+offline shell ok: quakes.html — "Earthquake Monitor · Local Sea"
+offline shell ok: apod.html — "Astronomy Picture of the Day · Local Sea"
+offline shell ok: jobs.html — "Jobs & Unemployment Snapshot · Local Sea"
+offline shell ok: airport.html — "Airport & Flight-Weather Board · Local Sea"
+offline function: password.html generated ";b2AAsIqc49r&I(OP4)n…" (len shown truncated)
+INSTALL/OFFLINE VERIFICATION OK

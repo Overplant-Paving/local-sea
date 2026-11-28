@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cron, Recurrence &amp; Epoch Lab · Local Sea</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  .app-bar { background: var(--bar-time) 0 0 / 100% 4px no-repeat, var(--chrome-bg); padding-top: calc(var(--space-3) + 4px); }
+  :root[data-calm="on"] .app-bar { background: var(--chrome-bg); padding-top: var(--space-3); }
+
+  .card {
+    background: var(--card); border: 3px outset var(--bevel-mid); border-radius: var(--radius-md);
+    padding: var(--space-4); box-shadow: var(--shadow); margin-bottom: var(--space-4);
+  }
+  .card h2 { font-family: var(--font-display); font-size: var(--text-lg); margin: 0 0 0.65rem; color: var(--ink); display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+
+  .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: var(--space-4); }
+  .ctrl-row { display: flex; flex-wrap: wrap; gap: 0.55rem; align-items: flex-end; margin-bottom: 0.75rem; }
+  .field { flex: 1 1 130px; min-width: 0; }
+  .field label { display: block; font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: var(--muted); margin-bottom: 0.2rem; }
+  .field input {
+    width: 100%; padding: 0.44rem 0.56rem; background: var(--well-bg); color: var(--ink);
+    border: 2px inset var(--bevel-mid); border-radius: var(--radius-xs);
+    font-family: var(--font-mono); font-size: var(--text-sm);
+  }
+
+  .chip-row { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.7rem; }
+  .readout {
+    background: var(--well-bg); border: 2px inset var(--bevel-mid); border-radius: var(--radius-sm);
+    padding: 0.75rem 0.9rem; font-family: var(--font-mono); font-size: var(--text-xs); line-height: 1.6;
+  }
+  .readout strong { color: var(--accent); font-size: var(--text-md); }
+
+  .data-table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: var(--text-xs); }
+  .data-table th, .data-table td { padding: 0.4rem 0.46rem; border-bottom: 1px solid var(--bevel-mid); text-align: left; font-variant-numeric: tabular-nums; }
+  .data-table th { color: var(--muted); text-transform: uppercase; }
+  :root[data-calm="on"] .card { border: 1px solid var(--border); box-shadow: none; }
+</style>
+</head>
+<body>
+<div class="tool-shell tool-shell--wide wrap">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← Local Sea</a>
+      <div class="app-bar-title">
+        <h1>Cron, Recurrence &amp; Epoch Lab</h1>
+      </div>
+      <div class="app-bar-actions">
+        <button type="button" class="btn btn-sm" id="copyCronBtn">Copy Cron</button>
+        <button type="button" class="theme-btn icon-btn" id="themeBtn" title="Toggle Abyssal dark / Sunlit Reef light theme" aria-label="Toggle Abyssal dark / Sunlit Reef light theme">◐</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag">Plain-English 5-field cron builder &amp; parser with exact next 20 Local/UTC run timestamps, saved cron bookmarks, and Unix Epoch (s/ms/µs) ↔ ISO-8601 converter.</p>
+      <span class="badge badge-ok"><span class="dot ok" aria-hidden="true"></span>100% offline</span>
+    </div>
+  </header>
+
+  <section class="card" aria-label="5-field cron expression lab">
+    <h2>5-Field Cron Expression Lab</h2>
+    <div class="chip-row" id="presetChips">
+      <button type="button" class="btn btn-sm btn-ghost" data-c="*/5 * * * *">Every 5 min</button>
+      <button type="button" class="btn btn-sm btn-ghost" data-c="0 9 * * 1-5">Weekdays 9:00 AM</button>
+      <button type="button" class="btn btn-sm btn-ghost" data-c="0 0 * * *">Daily Midnight</button>
+      <button type="button" class="btn btn-sm btn-ghost" data-c="30 6 1 * *">1st of Month 6:30</button>
+      <button type="button" class="btn btn-sm btn-ghost" data-c="0 */4 * * 0,6">Weekends Every 4h</button>
+    </div>
+
+    <div class="ctrl-row">
+      <div class="field" style="flex:2 1 220px">
+        <label for="cronIn">Cron Expression (min hr dom mon dow)</label>
+        <input id="cronIn" type="text" value="0 9 * * 1-5" autocomplete="off">
+      </div>
+      <button type="button" class="btn btn-sm btn-primary" id="saveCronBtn">★ Save Bookmark</button>
+    </div>
+
+    <div class="readout" id="cronDesc" aria-live="polite" style="margin-bottom:0.75rem"></div>
+    <div class="chip-row" id="savedRow"></div>
+
+    <div style="overflow-x:auto">
+      <table class="data-table">
+        <thead><tr><th>#</th><th>Next Run (Local Time)</th><th>UTC (ISO-8601)</th><th>Unix Epoch (s)</th></tr></thead>
+        <tbody id="runsBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" aria-label="Unix epoch and ISO-8601 converter">
+    <h2>Unix Epoch ↔ ISO-8601 &amp; RFC 3339 Converter</h2>
+    <div class="two-col">
+      <div>
+        <div class="ctrl-row">
+          <div class="field"><label for="epochIn">Unix Timestamp (auto-detects s / ms / µs)</label><input id="epochIn" type="text" inputmode="numeric"></div>
+          <button type="button" class="btn btn-sm" id="nowBtn">Now</button>
+        </div>
+        <div class="readout" id="epochOut"></div>
+      </div>
+      <div>
+        <div class="ctrl-row">
+          <div class="field"><label for="isoIn">ISO-8601 / Date String</label><input id="isoIn" type="text" placeholder="2027-01-01T00:00:00Z"></div>
+        </div>
+        <div class="readout" id="isoOut"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="suite-footer">
+    <span>Local Sea · Cron, Recurrence &amp; Epoch Lab · Standard 5-field POSIX cron (0 or 7 = Sunday).</span>
+    <span><a href="dates.html">Date Math</a> · <a href="worldclock.html">World Clock</a> · <a href="index.html">Hub</a></span>
+  </footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+Suite.theme.init();
+
+const $ = id => document.getElementById(id);
+const SAVED_KEY = "suite.cron.saved";
+const DOW_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const MON_NAMES = ["", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+function parseField(tok, min, max, isDow) {
+  const set = new Set();
+  for (const part of tok.split(",")) {
+    const [rangeStr, stepStr] = part.split("/");
+    const step = stepStr ? parseInt(stepStr, 10) : 1;
+    if (!(step >= 1)) throw new Error("Invalid step: " + part);
+    let lo = min, hi = max;
+    if (rangeStr === "*") {
+      lo = min; hi = max;
+    } else if (rangeStr.includes("-")) {
+      const [a, b] = rangeStr.split("-").map(Number);
+      if (!isFinite(a) || !isFinite(b) || a < min || b > max || a > b) throw new Error("Out of range: " + part);
+      lo = a; hi = b;
+    } else {
+      const v = Number(rangeStr);
+      if (!isFinite(v) || v < min || v > max) throw new Error("Out of range: " + part);
+      lo = v; hi = stepStr ? max : v;
+    }
+    for (let x = lo; x <= hi; x += step) set.add(isDow && x === 7 ? 0 : x);
+  }
+  return set;
+}
+
+function describeCron(parts) {
+  const [m, h, dom, mon, dow] = parts;
+  const bits = [];
+  if (m === "*" && h === "*") bits.push("Every minute");
+  else if (m.startsWith("*/") && h === "*") bits.push("Every " + m.slice(2) + " minutes");
+  else if (h === "*") bits.push("At minute " + m + " past every hour");
+  else if (h.startsWith("*/")) bits.push("At minute " + m + " every " + h.slice(2) + " hours");
+  else bits.push("At " + h.padStart(2, "0") + ":" + m.padStart(2, "0"));
+  if (dom !== "*") bits.push("on day-of-month " + dom);
+  if (mon !== "*") bits.push("in month " + mon.replace(/\d+/g, n => MON_NAMES[+n] || n));
+  if (dow !== "*") bits.push("on " + dow.replace(/\d+/g, n => DOW_NAMES[(+n) % 7] || n));
+  return bits.join(" ");
+}
+
+function nextRuns(expr, count = 20) {
+  const parts = expr.trim().split(/\s+/);
+  if (parts.length !== 5) throw new Error("Cron needs exactly 5 space-separated fields: min hr dom mon dow.");
+  const mins = parseField(parts[0], 0, 59, false);
+  const hrs = parseField(parts[1], 0, 23, false);
+  const doms = parseField(parts[2], 1, 31, false);
+  const mons = parseField(parts[3], 1, 12, false);
+  const dows = parseField(parts[4], 0, 7, true);
+  const domStar = parts[2] === "*", dowStar = parts[4] === "*";
+
+  const out = [];
+  const d = new Date();
+  d.setSeconds(0, 0);
+  d.setMinutes(d.getMinutes() + 1);
+
+  const limit = Date.now() + 366 * 4 * 86400000;
+  let guard = 0;
+  while (out.length < count && d.getTime() < limit && guard++ < 600000) {
+    if (!mons.has(d.getMonth() + 1)) {
+      d.setMonth(d.getMonth() + 1, 1); d.setHours(0, 0, 0, 0); continue;
+    }
+    const domHit = doms.has(d.getDate()), dowHit = dows.has(d.getDay());
+    const dayOk = (domStar && dowStar) ? true : (domStar ? dowHit : (dowStar ? domHit : (domHit || dowHit)));
+    if (!dayOk) { d.setDate(d.getDate() + 1); d.setHours(0, 0, 0, 0); continue; }
+    if (!hrs.has(d.getHours())) { d.setHours(d.getHours() + 1, 0, 0, 0); continue; }
+    if (!mins.has(d.getMinutes())) { d.setMinutes(d.getMinutes() + 1); continue; }
+    out.push(new Date(d.getTime()));
+    d.setMinutes(d.getMinutes() + 1);
+  }
+  return { desc: describeCron(parts), runs: out };
+}
+
+function renderCron() {
+  const expr = $("cronIn").value;
+  const body = $("runsBody"); body.replaceChildren();
+  try {
+    const { desc, runs } = nextRuns(expr, 20);
+    $("cronDesc").replaceChildren(Object.assign(document.createElement("strong"), { textContent: desc }));
+    runs.forEach((dt, idx) => {
+      const tr = document.createElement("tr");
+      [String(idx + 1), dt.toLocaleString(), dt.toISOString(), String(Math.floor(dt.getTime() / 1000))].forEach(t => {
+        const td = document.createElement("td"); td.textContent = t; tr.append(td);
+      });
+      body.append(tr);
+    });
+  } catch (e) {
+    $("cronDesc").textContent = "Syntax error: " + (e && e.message ? e.message : "invalid cron");
+  }
+}
+
+function renderSaved() {
+  const list = Suite.store.get(SAVED_KEY, []);
+  const row = $("savedRow"); row.replaceChildren();
+  if (!Array.isArray(list)) return;
+  list.forEach((expr, idx) => {
+    const wrap = document.createElement("span");
+    wrap.style.cssText = "display:inline-flex;gap:0.2rem;align-items:center";
+    const b = document.createElement("button"); b.type = "button"; b.className = "btn btn-sm"; b.textContent = expr;
+    b.addEventListener("click", () => { $("cronIn").value = expr; renderCron(); });
+    const x = document.createElement("button"); x.type = "button"; x.className = "btn btn-sm btn-ghost"; x.textContent = "×";
+    x.setAttribute("aria-label", "Remove saved cron " + expr);
+    x.addEventListener("click", () => { Suite.store.set(SAVED_KEY, list.filter((_, j) => j !== idx)); renderSaved(); });
+    wrap.append(b, x); row.append(wrap);
+  });
+}
+
+function updateEpoch() {
+  const raw = $("epochIn").value.trim();
+  const n = Number(raw);
+  if (!raw || !isFinite(n)) { $("epochOut").textContent = "Enter a Unix timestamp in seconds, ms, or µs."; return; }
+  let ms = n, unit = "milliseconds";
+  if (Math.abs(n) < 1e11) { ms = n * 1000; unit = "seconds"; }
+  else if (Math.abs(n) > 1e14) { ms = n / 1000; unit = "microseconds"; }
+  const dt = new Date(ms);
+  if (!isFinite(dt.getTime())) { $("epochOut").textContent = "Timestamp out of valid Date range."; return; }
+  const diffSec = Math.round((dt.getTime() - Date.now()) / 1000);
+  const rel = diffSec === 0 ? "right now" : (Math.abs(diffSec) < 86400 ? Math.round(Math.abs(diffSec) / 60) + " min " : (Math.abs(diffSec) / 86400).toFixed(1) + " days ") + (diffSec > 0 ? "from now" : "ago");
+  $("epochOut").replaceChildren(
+    Object.assign(document.createElement("strong"), { textContent: dt.toISOString() }),
+    Object.assign(document.createElement("div"), { textContent: "Interpreted as " + unit + " · Local: " + dt.toLocaleString() }),
+    Object.assign(document.createElement("div"), { textContent: "Relative: " + rel })
+  );
+}
+
+function updateIso() {
+  const raw = $("isoIn").value.trim();
+  const ms = Date.parse(raw);
+  if (!isFinite(ms)) { $("isoOut").textContent = "Enter any valid ISO-8601 or RFC 2822 date string."; return; }
+  $("isoOut").replaceChildren(
+    Object.assign(document.createElement("strong"), { textContent: Math.floor(ms / 1000) + " s" }),
+    Object.assign(document.createElement("div"), { textContent: "Milliseconds: " + ms + " · UTC: " + new Date(ms).toUTCString() })
+  );
+}
+
+$("cronIn").addEventListener("input", renderCron);
+$("presetChips").addEventListener("click", e => { const b = e.target.closest("button[data-c]"); if (b) { $("cronIn").value = b.dataset.c; renderCron(); } });
+$("saveCronBtn").addEventListener("click", () => {
+  const v = $("cronIn").value.trim();
+  if (!v) return;
+  const list = Suite.store.get(SAVED_KEY, []);
+  if (!list.includes(v)) Suite.store.set(SAVED_KEY, [v, ...list].slice(0, 12));
+  renderSaved();
+  Suite.ui.toast("Saved cron bookmark");
+});
+$("copyCronBtn").addEventListener("click", async () => { await Suite.copyText($("cronIn").value); Suite.ui.toast("Copied cron expression"); });
+$("epochIn").addEventListener("input", updateEpoch);
+$("isoIn").addEventListener("input", updateIso);
+$("nowBtn").addEventListener("click", () => {
+  const now = Date.now();
+  $("epochIn").value = String(Math.floor(now / 1000));
+  $("isoIn").value = new Date(now).toISOString();
+  updateEpoch(); updateIso();
+});
+
+$("nowBtn").click();
+renderCron();
+renderSaved();
+</script>
+</body>
+</html>

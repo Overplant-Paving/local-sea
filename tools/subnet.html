@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IPv4/IPv6 Subnet &amp; Port Workbench · Local Sea</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  .app-bar { background: var(--bar-util) 0 0 / 100% 4px no-repeat, var(--chrome-bg); padding-top: calc(var(--space-3) + 4px); }
+  :root[data-calm="on"] .app-bar { background: var(--chrome-bg); padding-top: var(--space-3); }
+
+  .card {
+    background: var(--card); border: 3px outset var(--bevel-mid); border-radius: var(--radius-md);
+    padding: var(--space-4); box-shadow: var(--shadow); margin-bottom: var(--space-4);
+  }
+  .card h2 { font-family: var(--font-display); font-size: var(--text-lg); margin: 0 0 0.65rem; color: var(--ink); display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+
+  .ctrl-row { display: flex; flex-wrap: wrap; gap: 0.55rem; align-items: flex-end; margin-bottom: 0.75rem; }
+  .field { flex: 1 1 160px; min-width: 0; }
+  .field label { display: block; font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: var(--muted); margin-bottom: 0.2rem; }
+  .field input, .field select {
+    width: 100%; padding: 0.44rem 0.56rem; background: var(--well-bg); color: var(--ink);
+    border: 2px inset var(--bevel-mid); border-radius: var(--radius-xs);
+    font-family: var(--font-mono); font-size: var(--text-sm);
+  }
+
+  .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 0.55rem; margin-bottom: 0.85rem; }
+  .st { background: var(--card-2); border: 1px solid var(--bevel-mid); border-radius: var(--radius-xs); padding: 0.55rem 0.7rem; font-family: var(--font-mono); }
+  .st small { display: block; font-size: 0.66rem; text-transform: uppercase; color: var(--muted); }
+  .st b { font-size: 1rem; color: var(--accent); word-break: break-all; }
+
+  .data-table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: var(--text-xs); }
+  .data-table th, .data-table td { padding: 0.42rem 0.48rem; border-bottom: 1px solid var(--bevel-mid); text-align: left; font-variant-numeric: tabular-nums; }
+  .data-table th { color: var(--muted); text-transform: uppercase; }
+  .readout {
+    background: var(--well-bg); border: 2px inset var(--bevel-mid); border-radius: var(--radius-sm);
+    padding: 0.75rem 0.9rem; font-family: var(--font-mono); font-size: var(--text-xs); line-height: 1.65; word-break: break-all;
+  }
+  :root[data-calm="on"] .card { border: 1px solid var(--border); box-shadow: none; }
+</style>
+</head>
+<body>
+<div class="tool-shell tool-shell--wide wrap">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← Local Sea</a>
+      <div class="app-bar-title">
+        <h1>IPv4/IPv6 Subnet &amp; Port Workbench</h1>
+      </div>
+      <div class="app-bar-actions">
+        <button type="button" class="theme-btn icon-btn" id="themeBtn" title="Toggle Abyssal dark / Sunlit Reef light theme" aria-label="Toggle Abyssal dark / Sunlit Reef light theme">◐</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag">Offline IPv4 CIDR/VLSM calculator with binary view, RFC 1918 detection &amp; subnet splitter, IPv6 expand/compress utility, and searchable TCP/UDP port reference.</p>
+      <span class="badge badge-ok"><span class="dot ok" aria-hidden="true"></span>100% offline</span>
+    </div>
+  </header>
+
+  <section class="card" aria-label="IPv4 CIDR subnet calculator">
+    <h2>IPv4 CIDR / VLSM Subnet Calculator</h2>
+    <div class="ctrl-row">
+      <div class="field" style="max-width:260px">
+        <label for="cidrIn">IPv4 Address / Prefix</label>
+        <input id="cidrIn" type="text" value="192.168.10.42/24" autocomplete="off">
+      </div>
+      <div class="field" style="max-width:190px">
+        <label for="splitSel">Split Into Subnets</label>
+        <select id="splitSel">
+          <option value="0">None</option>
+          <option value="1">2 Subnets (+1 bit)</option>
+          <option value="2" selected>4 Subnets (+2 bits)</option>
+          <option value="3">8 Subnets (+3 bits)</option>
+        </select>
+      </div>
+    </div>
+    <div class="stat-grid" id="v4Grid" aria-live="polite"></div>
+    <div class="readout" id="binOut" style="margin-bottom:0.8rem"></div>
+    <div style="overflow-x:auto" id="splitWrap">
+      <table class="data-table">
+        <thead><tr><th>Subnet CIDR</th><th>First Usable</th><th>Last Usable</th><th>Broadcast</th><th>Usable Hosts</th></tr></thead>
+        <tbody id="splitBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" aria-label="IPv6 expander and compressor">
+    <h2>IPv6 Expand &amp; RFC 5952 Compress</h2>
+    <div class="ctrl-row">
+      <div class="field">
+        <label for="v6In">IPv6 Address</label>
+        <input id="v6In" type="text" value="2001:db8:0:0:1::42" autocomplete="off">
+      </div>
+    </div>
+    <div class="readout" id="v6Out"></div>
+  </section>
+
+  <section class="card" aria-label="Well-known TCP and UDP ports">
+    <h2>Well-Known TCP / UDP Port Reference</h2>
+    <div class="ctrl-row">
+      <div class="field" style="max-width:280px">
+        <label for="portSearch">Filter Ports or Protocols</label>
+        <input id="portSearch" type="search" placeholder="443, ssh, postgres, dns…">
+      </div>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="data-table">
+        <thead><tr><th>Port</th><th>Proto</th><th>Service</th><th>Typical Use</th></tr></thead>
+        <tbody id="portBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer class="suite-footer">
+    <span>Local Sea · IPv4/IPv6 Subnet &amp; Port Workbench · Pure bitwise subnet math, zero network calls.</span>
+    <span><a href="dns.html">DNS Lookup</a> · <a href="network.html">Network Info</a> · <a href="index.html">Hub</a></span>
+  </footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+Suite.theme.init();
+
+const $ = id => document.getElementById(id);
+
+const PORTS = [
+  [20, "TCP", "FTP Data", "Legacy file transfer data channel"],
+  [21, "TCP", "FTP Control", "Legacy file transfer control"],
+  [22, "TCP", "SSH / SFTP", "Secure Shell remote admin & file transfer"],
+  [25, "TCP", "SMTP", "Mail server-to-server relay"],
+  [53, "TCP/UDP", "DNS", "Domain Name System queries & zone transfers"],
+  [67, "UDP", "DHCP Server", "Dynamic IP lease assignment"],
+  [80, "TCP", "HTTP", "Unencrypted web traffic"],
+  [123, "UDP", "NTP", "Network Time Protocol clock sync"],
+  [143, "TCP", "IMAP", "Email retrieval (STARTTLS / 993 TLS)"],
+  [161, "UDP", "SNMP", "Network device monitoring"],
+  [389, "TCP", "LDAP", "Directory services (636 LDAPS)"],
+  [443, "TCP/UDP", "HTTPS / QUIC", "Encrypted web (TLS / HTTP/3)"],
+  [445, "TCP", "SMB", "Windows / Samba file sharing"],
+  [587, "TCP", "SMTP Submit", "Authenticated outbound email submission"],
+  [1194, "UDP", "OpenVPN", "VPN tunnel default port"],
+  [3306, "TCP", "MySQL", "MySQL / MariaDB database"],
+  [3389, "TCP/UDP", "RDP", "Remote Desktop Protocol"],
+  [5353, "UDP", "mDNS", "Local network Bonjour / Avahi discovery"],
+  [5432, "TCP", "PostgreSQL", "PostgreSQL relational database"],
+  [6379, "TCP", "Redis", "In-memory key-value store"],
+  [8080, "TCP", "HTTP-Alt", "Dev servers & reverse proxies"],
+  [51820, "UDP", "WireGuard", "Modern WireGuard VPN tunnel"]
+];
+
+function ipToU32(ip) {
+  const p = ip.trim().split(".");
+  if (p.length !== 4) return null;
+  let n = 0;
+  for (const seg of p) {
+    if (!/^\d+$/.test(seg)) return null;
+    const v = Number(seg);
+    if (v < 0 || v > 255) return null;
+    n = ((n << 8) | v) >>> 0;
+  }
+  return n;
+}
+function u32ToIp(n) { return [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255].join("."); }
+function u32ToBin(n) { return [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255].map(b => b.toString(2).padStart(8, "0")).join("."); }
+
+function classifyIp(n) {
+  const a = (n >>> 24) & 255, b = (n >>> 16) & 255;
+  if (a === 10 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168)) return "Private (RFC 1918)";
+  if (a === 127) return "Loopback (127.0.0.0/8)";
+  if (a === 100 && b >= 64 && b <= 127) return "CGNAT (RFC 6598)";
+  if (a === 169 && b === 254) return "Link-Local (APIPA)";
+  if (a >= 224 && a <= 239) return "Multicast";
+  return "Public Routable";
+}
+
+function updateV4() {
+  const raw = $("cidrIn").value.trim();
+  const [ipStr, prefStr] = raw.split("/");
+  const ip = ipToU32(ipStr || "");
+  const pref = prefStr == null ? 24 : parseInt(prefStr, 10);
+  const grid = $("v4Grid"), splitBody = $("splitBody");
+  grid.replaceChildren(); splitBody.replaceChildren();
+
+  if (ip === null || !isFinite(pref) || pref < 0 || pref > 32) {
+    $("binOut").textContent = "Enter a valid IPv4 CIDR such as 10.0.4.15/22 or 192.168.1.0/24.";
+    return;
+  }
+  const mask = pref === 0 ? 0 : (0xffffffff << (32 - pref)) >>> 0;
+  const wild = (~mask) >>> 0;
+  const net = (ip & mask) >>> 0;
+  const bcast = (net | wild) >>> 0;
+  const total = Math.pow(2, 32 - pref);
+  const usable = pref >= 31 ? (pref === 32 ? 1 : 2) : Math.max(0, total - 2);
+  const first = pref >= 31 ? net : (net + 1) >>> 0;
+  const last = pref >= 31 ? bcast : (bcast - 1) >>> 0;
+
+  [
+    ["Network CIDR", u32ToIp(net) + "/" + pref],
+    ["Subnet Mask", u32ToIp(mask)],
+    ["Wildcard Mask", u32ToIp(wild)],
+    ["Broadcast", u32ToIp(bcast)],
+    ["Usable Range", u32ToIp(first) + " – " + u32ToIp(last)],
+    ["Usable / Total Hosts", usable.toLocaleString() + " / " + total.toLocaleString()],
+    ["Address Scope", classifyIp(ip)]
+  ].forEach(([l, v]) => {
+    const d = document.createElement("div"); d.className = "st";
+    d.append(Object.assign(document.createElement("small"), { textContent: l }), Object.assign(document.createElement("b"), { textContent: v }));
+    grid.append(d);
+  });
+
+  $("binOut").textContent = "IP:   " + u32ToBin(ip) + "\nMask: " + u32ToBin(mask) + "\nNet:  " + u32ToBin(net);
+  $("binOut").style.whiteSpace = "pre";
+
+  const extraBits = parseInt($("splitSel").value, 10) || 0;
+  const subPref = pref + extraBits;
+  $("splitWrap").hidden = extraBits === 0 || subPref > 32;
+  if (extraBits > 0 && subPref <= 32) {
+    const count = 1 << extraBits;
+    const step = Math.pow(2, 32 - subPref);
+    for (let i = 0; i < count; i++) {
+      const sn = (net + i * step) >>> 0;
+      const sb = (sn + step - 1) >>> 0;
+      const sf = subPref >= 31 ? sn : (sn + 1) >>> 0;
+      const sl = subPref >= 31 ? sb : (sb - 1) >>> 0;
+      const su = subPref >= 31 ? (subPref === 32 ? 1 : 2) : step - 2;
+      const tr = document.createElement("tr");
+      [u32ToIp(sn) + "/" + subPref, u32ToIp(sf), u32ToIp(sl), u32ToIp(sb), su.toLocaleString()].forEach(t => {
+        const td = document.createElement("td"); td.textContent = t; tr.append(td);
+      });
+      splitBody.append(tr);
+    }
+  }
+}
+
+function expandV6(raw) {
+  const s = raw.trim().toLowerCase().split("/")[0];
+  const halves = s.split("::");
+  if (halves.length > 2) return null;
+  const left = halves[0] ? halves[0].split(":") : [];
+  const right = halves.length === 2 && halves[1] ? halves[1].split(":") : [];
+  const missing = 8 - (left.length + right.length);
+  if ((halves.length === 1 && missing !== 0) || (halves.length === 2 && missing < 1)) return null;
+  const full = [...left, ...new Array(Math.max(0, missing)).fill("0"), ...right];
+  if (full.length !== 8 || full.some(g => !/^[0-9a-f]{1,4}$/.test(g))) return null;
+  return full.map(g => g.padStart(4, "0"));
+}
+function compressV6(groups) {
+  const short = groups.map(g => g.replace(/^0+/, "") || "0");
+  let bestStart = -1, bestLen = 0, curStart = -1, curLen = 0;
+  short.forEach((g, i) => {
+    if (g === "0") { if (curStart < 0) curStart = i; curLen++; if (curLen > bestLen) { bestStart = curStart; bestLen = curLen; } }
+    else { curStart = -1; curLen = 0; }
+  });
+  if (bestLen < 2) return short.join(":");
+  const pre = short.slice(0, bestStart).join(":");
+  const post = short.slice(bestStart + bestLen).join(":");
+  return pre + "::" + post;
+}
+
+function updateV6() {
+  const g = expandV6($("v6In").value);
+  if (!g) { $("v6Out").textContent = "Enter a valid IPv6 address (e.g. 2001:db8::1 or fe80::1)."; return; }
+  $("v6Out").textContent = "Expanded:   " + g.join(":") + "\nCompressed: " + compressV6(g);
+  $("v6Out").style.whiteSpace = "pre";
+}
+
+function renderPorts() {
+  const q = $("portSearch").value.trim().toLowerCase();
+  const body = $("portBody"); body.replaceChildren();
+  for (const [port, proto, svc, use] of PORTS) {
+    if (q && !(port + " " + proto + " " + svc + " " + use).toLowerCase().includes(q)) continue;
+    const tr = document.createElement("tr");
+    [String(port), proto, svc, use].forEach((t, i) => {
+      const td = document.createElement("td"); if (i === 0 || i === 2) td.style.fontWeight = "700"; td.textContent = t; tr.append(td);
+    });
+    body.append(tr);
+  }
+}
+
+$("cidrIn").addEventListener("input", updateV4);
+$("splitSel").addEventListener("change", updateV4);
+$("v6In").addEventListener("input", updateV6);
+$("portSearch").addEventListener("input", renderPorts);
+
+updateV4();
+updateV6();
+renderPorts();
+</script>
+</body>
+</html>

@@ -1,8 +1,8 @@
 # Local Sea — development instructions
 
-**Local Sea (v1.2.0)** is the Seapunk × 90's Maximalist Retrofuturist evolution of Local Suite 5. It contains
-138 manifest tools & curated offline guides (including 10 Option C guides) plus a generated Bento OS hub and one bundled Arcade game (140
-distributable HTML files, 144 PWA precached entries). The source is in `tools/`; committed, self-contained output is in `dist/`.
+**Local Sea (v1.3.0)** is the Seapunk × 90's Maximalist Retrofuturist evolution of Local Suite 5. It contains
+158 manifest tools & curated offline guides (including 10 Option C guides) plus a generated Bento OS hub and one bundled Arcade game (160
+distributable HTML files, 164 PWA precached entries). The source is in `tools/`; committed, self-contained output is in `dist/`.
 
 ## Read first
 
@@ -30,8 +30,18 @@ checkout; do not claim otherwise. Existing migration evidence remains under `tes
 - API keys are user-owned local data. Never commit, print, or place them in URLs when a provider
   supports header authentication.
 
-## Current project state (Local Sea v1.2.0, 2026-11-28)
+## Current project state (Local Sea v1.3.0, 2026-11-28)
 
+- **Local Sea v1.3.0 (2026-11-28)** adds Wave 3 ("Specialist Workbenches & Craft") (**158 manifest tools**,
+  **10 Option C offline guides**, **160 distributable HTML files**, **164 PWA precached entries**): 20 new
+  specialist workbenches & craft tools — 19 zero-network offline (`solarsystem`, `chemistry`, `compass`,
+  `packweight`, `evtrip`, `stats`, `morse`, `sourdough`, `diagram`, `kanban`, `timelog`, `cron`, `svgstudio`,
+  `audiotrim`, `jwt`, `subnet`, `diffmerge`, `barcode`, `life`) plus 1 live-verified keyless GBIF biodiversity
+  tool (`biodiversity`) — and 3 existing tool upgrades (`weather` multi-location cached glance strip, `recipes`
+  7-day meal planner + 1-click Checklists grocery push, `notes` search + `#tag` chips + pinning + `[[Wiki-Links]]`).
+  Service-worker cache prefix advances to `local-sea-v1.3-` (cleaning older `local-sea-v1*` caches while
+  preserving `suite-v3/v4/v5`). Release evidence: `tests/evidence/local-sea-v1.3/` and
+  `tests/evidence/v1.3-feasibility/`.
 - **Local Sea v1.2.0 (2026-11-28)** adds Wave 2 ("Civic, Science, Finance & Audio") (**138 manifest tools**,
   **10 Option C offline guides**, **140 distributable HTML files**, **144 PWA precached entries**): 2 curated
   offline guides (`homeguide`, `civicrights`), 4 offline finance & health tools (`networth`, `taxest`,

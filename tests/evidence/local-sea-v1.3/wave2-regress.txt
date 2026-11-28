@@ -1,0 +1,65 @@
+ok   Hub: renders 158 tools and 10 guides
+ok   Hub: Wave 2 RIVERS & RUNWAY summary items appear in ticker
+ok   Hub Option C: Guides & Resources filter shows 10 built-in guides
+ok   Hub: Ctrl+K keyword 'foia' matches Consumer Rights Playbook
+ok   Hub: Ctrl+K keyword 'synth' matches Seapunk Wave Synth 99
+ok   Hub v1.2: zero pageerrors/CSP & Abyssal dark default
+ok   Hub v1.2: mobile 390px zero horizontal overflow
+ok   Resource Atlas: updated to 10 LOCAL GUIDES including homeguide & civicrights
+ok   resources.html: zero pageerrors/CSP & Abyssal dark default
+ok   homeguide.html: Send to Checklists persists seasonal routine to suite.checklists.v1
+ok   homeguide.html: tire sidewall/DOT decoder & 12 inline SVG laundry care icons
+ok   homeguide.html: zero pageerrors/CSP & Abyssal dark default
+ok   homeguide.html: mobile 390px zero horizontal overflow
+ok   civicrights.html: displays Not Legal Advice disclaimer
+ok   civicrights.html: credit freeze persists & FOIA letter builder updates live
+ok   civicrights.html: zero pageerrors/CSP & Abyssal dark default
+ok   civicrights.html: mobile 390px zero horizontal overflow
+ok   networth.html: computes net worth ($20,000), 8.0 mo runway, and writes Suite.summary.networth
+ok   networth.html: zero pageerrors/CSP & Abyssal dark default
+ok   networth.html: mobile 390px zero horizontal overflow
+ok   taxest.html: computes 2026 federal W-2 / 1099 quarterly estimates & bracket breakdown
+ok   taxest.html: zero pageerrors/CSP & Abyssal dark default
+ok   taxest.html: mobile 390px zero horizontal overflow
+ok   subscriptions.html: calculates burn ($144/yr) & links + .ics deep-link to ics.html#...
+ok   subscriptions.html: zero pageerrors/CSP & Abyssal dark default
+ok   subscriptions.html: mobile 390px zero horizontal overflow
+ok   medschedule.html: adds medication & populates printable wallet card
+ok   medschedule.html: zero pageerrors/CSP & Abyssal dark default
+ok   medschedule.html: mobile 390px zero horizontal overflow
+ok   tuner.html: A4=432 calibration updates Hz, 6 guitar pegs render & trigger reference pitch
+ok   tuner.html: zero pageerrors/CSP & Abyssal dark default
+ok   tuner.html: mobile 390px zero horizontal overflow
+ok   synth99.html: preset + local bank saved + real offline 16-bit PCM .WAV export
+ok   synth99.html: zero pageerrors/CSP & Abyssal dark default
+ok   synth99.html: mobile 390px zero horizontal overflow
+ok   soil.html: renders freeze alert, soil depth KPIs & 24-crop germination matrix
+ok   soil.html: zero pageerrors/CSP & Abyssal dark default
+ok   soil.html: mobile 390px zero horizontal overflow
+ok   climate.html: renders CMIP6 decadal summary table & both SVG charts
+ok   climate.html: zero pageerrors/CSP & Abyssal dark default
+ok   climate.html: mobile 390px zero horizontal overflow
+ok   stargaze.html: Meeus planets (6 bodies), 20 Messier targets, polar radar & seeing bars
+ok   stargaze.html: zero pageerrors/CSP & Abyssal dark default
+ok   stargaze.html: mobile 390px zero horizontal overflow
+ok   hazards.html: plots NASA EONET events on inline SVG world map & cards
+ok   hazards.html: zero pageerrors/CSP & Abyssal dark default
+ok   hazards.html: mobile 390px zero horizontal overflow
+ok   waterquality.html: WQP stations + CSV chemistry drawer + 2-step EPA ECHO permits
+ok   waterquality.html: zero pageerrors/CSP & Abyssal dark default
+ok   waterquality.html: mobile 390px zero horizontal overflow
+ok   papers.html: OpenAlex abstract reconstruction, OA badge & reading queue
+ok   papers.html: zero pageerrors/CSP & Abyssal dark default
+ok   papers.html: mobile 390px zero horizontal overflow
+ok   homechem.html: 9 SVG GHS pictograms, live NFPA 704 diamond & PubChem lookup
+ok   homechem.html: zero pageerrors/CSP & Abyssal dark default
+ok   homechem.html: mobile 390px zero horizontal overflow
+ok   gutenberg.html: 30-classic offline starter shelf & Internet Archive Gutenberg search
+ok   gutenberg.html: zero pageerrors/CSP & Abyssal dark default
+ok   gutenberg.html: mobile 390px zero horizontal overflow
+ok   rivers.html upgrade: joins NOAA NWPS flood badge/forecast & writes Suite.summary.rivers
+ok   rivers.html: zero pageerrors/CSP & Abyssal dark default
+ok   ics.html upgrade: URL hash seed pre-fills composer & RFC 5545 .ics importer unfolds + loads into composer
+ok   ics.html: zero pageerrors/CSP & Abyssal dark default
+
+Local Sea v1.2 Wave 2 summary: 63 passed, 0 failed.

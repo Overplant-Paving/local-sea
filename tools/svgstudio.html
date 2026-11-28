@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SVG Optimizer &amp; Data-URI Studio · Local Sea</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  .app-bar { background: var(--bar-media) 0 0 / 100% 4px no-repeat, var(--chrome-bg); padding-top: calc(var(--space-3) + 4px); }
+  :root[data-calm="on"] .app-bar { background: var(--chrome-bg); padding-top: var(--space-3); }
+
+  .card {
+    background: var(--card); border: 3px outset var(--bevel-mid); border-radius: var(--radius-md);
+    padding: var(--space-4); box-shadow: var(--shadow); margin-bottom: var(--space-4);
+  }
+  .card h2 { font-family: var(--font-display); font-size: var(--text-lg); margin: 0 0 0.65rem; color: var(--ink); display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+
+  .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: var(--space-4); }
+  .ctrl-row { display: flex; flex-wrap: wrap; gap: 0.55rem; align-items: flex-end; margin-bottom: 0.75rem; }
+  .field { flex: 1 1 150px; min-width: 0; }
+  .field label { display: block; font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: var(--muted); margin-bottom: 0.2rem; }
+  .field textarea, .field input, .field select {
+    width: 100%; padding: 0.44rem 0.56rem; background: var(--well-bg); color: var(--ink);
+    border: 2px inset var(--bevel-mid); border-radius: var(--radius-xs);
+    font-family: var(--font-mono); font-size: var(--text-xs);
+  }
+
+  .stage-row { display: flex; flex-wrap: wrap; gap: 0.85rem; align-items: center; padding: 0.9rem; border-radius: var(--radius-sm); border: 2px inset var(--bevel-mid); }
+  .stage-dark { background: #021820; }
+  .stage-light { background: #f2fbfc; }
+  .stage-check { background: repeating-conic-gradient(#1b3a4b 0% 25%, #0c2330 0% 50%) 50% / 16px 16px; }
+  .preview-slot { display: inline-flex; flex-direction: column; align-items: center; gap: 0.25rem; font-family: var(--font-mono); font-size: 0.68rem; color: var(--muted); }
+  .preview-box { display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .preview-box svg { width: 100%; height: 100%; display: block; }
+
+  .palette-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.5rem 0; }
+  .pal-item { display: inline-flex; align-items: center; gap: 0.35rem; background: var(--card-2); border: 1px solid var(--bevel-mid); padding: 0.28rem 0.5rem; border-radius: var(--radius-xs); font-family: var(--font-mono); font-size: var(--text-xs); }
+  .pal-item input[type="color"] { width: 24px; height: 24px; padding: 0; border: 0; background: none; cursor: pointer; }
+
+  .stats-strip { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--ok); margin-bottom: 0.6rem; }
+  :root[data-calm="on"] .card { border: 1px solid var(--border); box-shadow: none; }
+</style>
+</head>
+<body>
+<div class="tool-shell tool-shell--wide wrap">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← Local Sea</a>
+      <div class="app-bar-title">
+        <h1>SVG Optimizer &amp; Data-URI Studio</h1>
+      </div>
+      <div class="app-bar-actions">
+        <button type="button" class="btn btn-sm btn-primary" id="dlSvgBtn">⬇ Minified .SVG</button>
+        <button type="button" class="btn btn-sm" id="dlPngBtn">⬇ Raster .PNG</button>
+        <button type="button" class="theme-btn icon-btn" id="themeBtn" title="Toggle Abyssal dark / Sunlit Reef light theme" aria-label="Toggle Abyssal dark / Sunlit Reef light theme">◐</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag">Strip editor cruft, comments &amp; metadata from SVGs locally, swap palette colors live, inspect multi-size crispness, and export minified SVG, CSS data-URI, or raster PNG.</p>
+      <span class="badge badge-ok"><span class="dot ok" aria-hidden="true"></span>100% offline</span>
+    </div>
+  </header>
+
+  <div class="two-col">
+    <section class="card" aria-label="SVG input and upload">
+      <h2>Source SVG</h2>
+      <div class="ctrl-row">
+        <div class="field">
+          <label for="svgFile">Open Local .SVG File</label>
+          <input id="svgFile" type="file" accept=".svg,image/svg+xml">
+        </div>
+        <div class="field" style="max-width:165px">
+          <label for="pngSize">PNG Export Size (px)</label>
+          <input id="pngSize" type="number" min="16" max="2048" value="256">
+        </div>
+      </div>
+      <div class="field">
+        <label for="svgIn">Paste SVG Markup</label>
+        <textarea id="svgIn" rows="9">&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;!-- Sample Local Sea Icon --&gt;
+&lt;svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"&gt;
+  &lt;metadata&gt;Created in demo editor&lt;/metadata&gt;
+  &lt;rect x="4" y="4" width="56" height="56" rx="12" fill="#042533" stroke="#00f5d4" stroke-width="3"/&gt;
+  &lt;path d="M12 40c8-14 22-20 38-12-5 3-8 6-6 11-8-4-17-2-23 5-3 3-7 2-9-4z" fill="#00bbf9" stroke="#ff2a85" stroke-width="2"/&gt;
+  &lt;circle cx="38" cy="28" r="2.5" fill="#b5ff00"/&gt;
+&lt;/svg&gt;</textarea>
+      </div>
+    </section>
+
+    <section class="card" aria-label="Multi-size preview and color swap">
+      <h2>Live Preview &amp; Palette Swapper</h2>
+      <div class="ctrl-row">
+        <div class="field" style="max-width:190px">
+          <label for="bgSel">Stage Backdrop</label>
+          <select id="bgSel">
+            <option value="stage-dark">Abyssal Dark</option>
+            <option value="stage-light">Light Paper</option>
+            <option value="stage-check">Checkerboard</option>
+          </select>
+        </div>
+      </div>
+      <div class="stage-row stage-dark" id="stageRow" aria-live="polite"></div>
+      <div style="margin-top:0.75rem">
+        <span style="font-family:var(--font-mono);font-size:0.7rem;text-transform:uppercase;color:var(--muted)">Detected Hex Colors (Click to Replace):</span>
+        <div class="palette-row" id="paletteRow"></div>
+      </div>
+    </section>
+  </div>
+
+  <section class="card" aria-label="Optimized SVG and CSS data URI output">
+    <h2>Optimized Output &amp; CSS Data-URI</h2>
+    <div class="stats-strip" id="statsStrip"></div>
+    <div class="two-col">
+      <div class="field">
+        <label for="minOut">Minified SVG</label>
+        <textarea id="minOut" rows="5" readonly></textarea>
+        <button type="button" class="btn btn-sm" id="copyMinBtn" style="margin-top:0.4rem">Copy Minified SVG</button>
+      </div>
+      <div class="field">
+        <label for="uriOut">CSS Data-URI (url("data:image/svg+xml,..."))</label>
+        <textarea id="uriOut" rows="5" readonly></textarea>
+        <button type="button" class="btn btn-sm" id="copyUriBtn" style="margin-top:0.4rem">Copy CSS Data-URI</button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="suite-footer">
+    <span>Local Sea · SVG Optimizer &amp; Data-URI Studio · Strips scripts/event-handlers on preview, zero uploads.</span>
+    <span><a href="image.html">Image Toolbox</a> · <a href="color.html">Color Studio</a> · <a href="index.html">Hub</a></span>
+  </footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+Suite.theme.init();
+
+const $ = id => document.getElementById(id);
+
+function optimizeSvg(raw) {
+  let s = String(raw || "");
+  s = s.replace(/<\?xml[\s\S]*?\?>/gi, "");
+  s = s.replace(/<!DOCTYPE[\s\S]*?>/gi, "");
+  s = s.replace(/<!--[\s\S]*?-->/g, "");
+  s = s.replace(/<metadata[\s\S]*?<\/metadata>/gi, "");
+  s = s.replace(/<script[\s\S]*?<\/script>/gi, "");
+  s = s.replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*')/gi, "");
+  s = s.replace(/\s+(?:xmlns:(?:inkscape|sodipodi|sketch|dc|cc|rdf)|(?:inkscape|sodipodi):[a-zA-Z0-9_-]+)="[^"]*"/g, "");
+  s = s.replace(/>\s+</g, "><").replace(/\s{2,}/g, " ").trim();
+  return s;
+}
+
+function parseSafeSvg(markup) {
+  const doc = new DOMParser().parseFromString(markup, "image/svg+xml");
+  const svg = doc.documentElement;
+  if (!svg || svg.nodeName.toLowerCase() !== "svg" || doc.querySelector("parsererror")) return null;
+  svg.querySelectorAll("script, foreignObject").forEach(n => n.remove());
+  svg.querySelectorAll("*").forEach(el => {
+    for (const attr of Array.from(el.attributes)) {
+      if (/^on/i.test(attr.name) || /javascript:/i.test(attr.value)) el.removeAttribute(attr.name);
+    }
+  });
+  return svg;
+}
+
+function toDataUri(minSvg) {
+  const enc = encodeURIComponent(minSvg).replace(/'/g, "%27").replace(/"/g, "%22");
+  return 'url("data:image/svg+xml,' + enc + '")';
+}
+
+function renderAll() {
+  const raw = $("svgIn").value;
+  const min = optimizeSvg(raw);
+  const rawBytes = new TextEncoder().encode(raw).length;
+  const minBytes = new TextEncoder().encode(min).length;
+  const pct = rawBytes > 0 ? Math.round(((rawBytes - minBytes) / rawBytes) * 100) : 0;
+
+  $("minOut").value = min;
+  $("uriOut").value = min ? toDataUri(min) : "";
+  $("statsStrip").textContent = "Original: " + rawBytes + " B → Minified: " + minBytes + " B (" + (pct >= 0 ? "−" + pct : "+" + (-pct)) + "%)";
+
+  const stage = $("stageRow");
+  stage.className = "stage-row " + $("bgSel").value;
+  stage.replaceChildren();
+  const parsed = parseSafeSvg(min);
+  if (!parsed) {
+    stage.textContent = "Invalid SVG markup — check opening/closing <svg> tags.";
+    return;
+  }
+  [24, 48, 96, 160].forEach(sz => {
+    const slot = document.createElement("div"); slot.className = "preview-slot";
+    const box = document.createElement("div"); box.className = "preview-box";
+    box.style.width = sz + "px"; box.style.height = sz + "px";
+    box.append(document.importNode(parsed, true));
+    slot.append(box, Object.assign(document.createElement("span"), { textContent: sz + "px" }));
+    stage.append(slot);
+  });
+
+  /* Color palette detector */
+  const hexes = [...new Set((raw.match(/#[0-9a-fA-F]{6}\b/g) || []).map(h => h.toLowerCase()))].slice(0, 12);
+  const pal = $("paletteRow"); pal.replaceChildren();
+  hexes.forEach(hex => {
+    const item = document.createElement("label"); item.className = "pal-item";
+    const inp = document.createElement("input"); inp.type = "color"; inp.value = hex;
+    inp.setAttribute("aria-label", "Replace color " + hex);
+    inp.addEventListener("change", () => {
+      const re = new RegExp(hex.replace("#", "#"), "gi");
+      $("svgIn").value = $("svgIn").value.replace(re, inp.value);
+      renderAll();
+    });
+    item.append(inp, document.createTextNode(hex));
+    pal.append(item);
+  });
+}
+
+$("svgIn").addEventListener("input", renderAll);
+$("bgSel").addEventListener("change", renderAll);
+$("svgFile").addEventListener("change", async e => {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  $("svgIn").value = await f.text();
+  renderAll();
+});
+$("copyMinBtn").addEventListener("click", async () => { await Suite.copyText($("minOut").value); Suite.ui.toast("Copied minified SVG"); });
+$("copyUriBtn").addEventListener("click", async () => { await Suite.copyText($("uriOut").value); Suite.ui.toast("Copied CSS data-URI"); });
+$("dlSvgBtn").addEventListener("click", () => {
+  if (!$("minOut").value) return;
+  Suite.downloadText("optimized.svg", $("minOut").value, "image/svg+xml;charset=utf-8");
+});
+$("dlPngBtn").addEventListener("click", () => {
+  const min = $("minOut").value;
+  if (!min) return;
+  const sz = Math.min(2048, Math.max(16, parseInt($("pngSize").value, 10) || 256));
+  const dataUrl = "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(min)));
+  const img = new Image();
+  img.onload = () => {
+    const c = document.createElement("canvas");
+    c.width = sz; c.height = sz;
+    c.getContext("2d").drawImage(img, 0, 0, sz, sz);
+    c.toBlob(blob => {
+      if (blob) { Suite.downloadBlob("svg-" + sz + "px.png", blob); Suite.ui.toast("Exported " + sz + "px PNG"); }
+    }, "image/png");
+  };
+  img.src = dataUrl;
+});
+
+renderAll();
+</script>
+</body>
+</html>

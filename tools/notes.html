@@ -325,6 +325,16 @@
       border-top: 2px solid var(--bevel-mid);
     }
   }
+  .side-search { padding: 0.45rem var(--space-3) 0.35rem; border-bottom: 1px solid var(--border-subtle); }
+  .side-search input { width: 100%; padding: 0.34rem 0.5rem; font-family: var(--font-mono); font-size: var(--text-xs); background: var(--well-bg); color: var(--text-primary); border: 1px inset var(--bevel-mid); border-radius: var(--radius-xs); }
+  .tag-strip { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-top: 0.35rem; }
+  .tag-strip:empty { display: none; }
+  .tag-pill { border: 1px solid var(--bevel-mid); background: var(--well-bg); color: var(--accent); border-radius: 3px; padding: 0.1rem 0.35rem; font-family: var(--font-mono); font-size: 0.68rem; cursor: pointer; }
+  .tag-pill.active { background: var(--accent); color: var(--on-accent); font-weight: 700; }
+  .pin-btn { background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 0.82rem; padding: 0 0.15rem; opacity: 0.55; }
+  .pin-btn.on { color: var(--warn); opacity: 1; }
+  .wiki-link { color: var(--accent); text-decoration: underline dotted; font-weight: 700; cursor: pointer; }
+  .md-tag { display: inline-block; padding: 0.05rem 0.32rem; border-radius: 3px; background: var(--accent-soft); color: var(--accent); font-family: var(--font-mono); font-size: 0.82em; }
 </style>
 </head>
 <body>
@@ -354,6 +364,10 @@
   <aside class="sidebar" aria-label="Saved notes">
     <div class="side-top">
       <button type="button" class="btn btn-primary btn-sm" id="newNote">+ New note</button>
+    </div>
+    <div class="side-search">
+      <input type="search" id="noteSearch" placeholder="Search notes or #tag…" aria-label="Search notes and tags" autocomplete="off">
+      <div class="tag-strip" id="tagStrip"></div>
     </div>
     <ul class="note-list" id="noteList"></ul>
   </aside>
@@ -406,17 +420,27 @@ function welcomeText() {
 const esc = Suite.esc;
 function inlineMd(s) {
   let t = esc(s);
-  const codes = [];
-  t = t.replace(/`([^`]+)`/g, (m, c) => { codes.push(c); return "" + (codes.length - 1) + ""; });
+  const codes = [], links = [], wikis = [];
+  t = t.replace(/`([^`]+)`/g, (m, c) => { codes.push(c); return "\uE000" + (codes.length - 1) + "\uE000"; });
   t = t.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, txt, url) => {
     const safe = /^(https?:|mailto:)/i.test(url.replace(/&amp;/g, "&"));
     if (!safe) return m;
-    return '<a href="' + url + '" target="_blank" rel="noopener noreferrer">' + txt + '</a>';
+    links.push('<a href="' + url + '" target="_blank" rel="noopener noreferrer">' + txt + '</a>');
+    return "\uE001" + (links.length - 1) + "\uE001";
   });
+  t = t.replace(/\[\[([^\]\n]{1,80})\]\]/g, (m, target) => {
+    const clean = target.trim();
+    if (!clean) return m;
+    wikis.push('<a href="#wiki" class="wiki-link" data-wiki="' + clean + '">' + clean + '</a>');
+    return "\uE002" + (wikis.length - 1) + "\uE002";
+  });
+  t = t.replace(/(^|[\s(])#([a-zA-Z][a-zA-Z0-9_-]{0,30})\b/g, '$1<span class="md-tag" data-tag="$2">#$2</span>');
   t = t.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
   t = t.replace(/(^|[^*])\*([^*]+)\*/g, "$1<em>$2</em>");
   t = t.replace(/__([^_]+)__/g, "<strong>$1</strong>");
-  t = t.replace(/(\d+)/g, (m, i) => "<code>" + codes[+i] + "</code>");
+  t = t.replace(/\uE002(\d+)\uE002/g, (m, i) => wikis[+i]);
+  t = t.replace(/\uE001(\d+)\uE001/g, (m, i) => links[+i]);
+  t = t.replace(/\uE000(\d+)\uE000/g, (m, i) => "<code>" + codes[+i] + "</code>");
   return t;
 }
 function renderMd(src) {
@@ -470,15 +494,84 @@ function renderMd(src) {
 
 /* ---- DOM ---- */
 const noteList = document.getElementById("noteList");
+const noteSearch = document.getElementById("noteSearch");
+const tagStrip = document.getElementById("tagStrip");
 const editor = document.getElementById("editor");
 const noteTitle = document.getElementById("noteTitle");
 const preview = document.getElementById("preview");
 const wordCount = document.getElementById("wordCount");
 const savedEl = Suite.liveRegion(document.getElementById("saved"));
 
+let searchQ = "";
+let activeTag = "";
+
+function extractTags(n) {
+  const txt = (n.title || "") + "\n" + (n.body || "");
+  const set = new Set();
+  const re = /(?:^|[\s(])#([a-zA-Z][a-zA-Z0-9_-]{0,30})\b/g;
+  let m;
+  while ((m = re.exec(txt)) !== null) set.add(m[1].toLowerCase());
+  return Array.from(set);
+}
+
+function renderTags() {
+  if (!tagStrip) return;
+  const counts = new Map();
+  for (const n of notes) {
+    for (const tg of extractTags(n)) counts.set(tg, (counts.get(tg) || 0) + 1);
+  }
+  if (activeTag && !counts.has(activeTag)) activeTag = "";
+  tagStrip.textContent = "";
+  const sortedTags = Array.from(counts.keys()).sort();
+  for (const tg of sortedTags) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "tag-pill" + (activeTag === tg ? " active" : "");
+    b.textContent = "#" + tg;
+    b.setAttribute("aria-pressed", String(activeTag === tg));
+    b.addEventListener("click", () => {
+      activeTag = activeTag === tg ? "" : tg;
+      renderList();
+    });
+    tagStrip.append(b);
+  }
+}
+
+function openOrCreateWiki(target) {
+  const clean = String(target || "").trim();
+  if (!clean) return;
+  const found = notes.find(n => (n.title || "").trim().toLowerCase() === clean.toLowerCase());
+  if (found) {
+    selectNote(found.id);
+    return;
+  }
+  flushSave();
+  searchQ = "";
+  activeTag = "";
+  if (noteSearch) noteSearch.value = "";
+  const n = { id: uid(), title: clean, body: "# " + clean + "\n\n", updated: Date.now(), pinned: false };
+  notes.push(n);
+  currentId = n.id;
+  editor.value = n.body;
+  noteTitle.value = n.title;
+  save();
+  updateView();
+  renderList();
+  editor.focus();
+  Suite.ui.toast('Created note "' + clean + '"');
+}
+
 function renderList() {
+  renderTags();
   noteList.textContent = "";
-  const sorted = notes.slice().sort((a, b) => b.updated - a.updated);
+  const q = searchQ.trim().toLowerCase();
+  const sorted = notes.slice()
+    .filter(n => {
+      if (activeTag && !extractTags(n).includes(activeTag)) return false;
+      if (!q) return true;
+      return (n.title || "").toLowerCase().includes(q) || (n.body || "").toLowerCase().includes(q);
+    })
+    .sort((a, b) => ((b.pinned ? 1 : 0) - (a.pinned ? 1 : 0)) || (b.updated - a.updated));
   for (const n of sorted) {
     const li = document.createElement("li");
     li.className = n.id === currentId ? "on" : "";
@@ -487,12 +580,25 @@ function renderList() {
     nm.className = "nm"; nm.textContent = n.title || "Untitled note";
     const wc = document.createElement("span");
     wc.className = "wc"; wc.textContent = countWords(n.body) + "w";
+    const pin = document.createElement("button");
+    pin.type = "button";
+    pin.className = "pin-btn" + (n.pinned ? " on" : "");
+    pin.textContent = "📌";
+    pin.title = n.pinned ? "Unpin note" : "Pin note";
+    pin.setAttribute("aria-label", (n.pinned ? "Unpin " : "Pin ") + 'note "' + (n.title || "Untitled note") + '"');
+    pin.setAttribute("aria-pressed", String(!!n.pinned));
+    pin.addEventListener("click", (e) => {
+      e.stopPropagation();
+      n.pinned = !n.pinned;
+      save();
+      renderList();
+    });
     const del = document.createElement("button");
     del.type = "button";
     del.className = "del"; del.textContent = "×"; del.title = "Delete note";
     del.setAttribute("aria-label", 'Delete note "' + (n.title || "Untitled note") + '"');
     del.addEventListener("click", (e) => { e.stopPropagation(); deleteNote(n.id); });
-    li.append(nm, wc, del);
+    li.append(nm, wc, pin, del);
     li.addEventListener("click", () => selectNote(n.id));
     li.addEventListener("keydown", (e) => {
       if ((e.key === "Enter" || e.key === " ") && e.target === li) { e.preventDefault(); selectNote(n.id); }
@@ -500,6 +606,28 @@ function renderList() {
     noteList.append(li);
   }
 }
+
+if (noteSearch) {
+  noteSearch.addEventListener("input", () => {
+    searchQ = noteSearch.value;
+    renderList();
+  });
+}
+
+preview.addEventListener("click", (e) => {
+  const wiki = e.target.closest("a.wiki-link");
+  if (wiki) {
+    e.preventDefault();
+    openOrCreateWiki(wiki.dataset.wiki);
+    return;
+  }
+  const tagEl = e.target.closest(".md-tag");
+  if (tagEl && tagEl.dataset.tag) {
+    const tg = tagEl.dataset.tag.toLowerCase();
+    activeTag = activeTag === tg ? "" : tg;
+    renderList();
+  }
+});
 function countWords(s) {
   const w = (s.trim().match(/\S+/g) || []).length;
   return w;
@@ -567,7 +695,10 @@ window.addEventListener("beforeunload", flushSave);
 /* ---- toolbar actions ---- */
 document.getElementById("newNote").addEventListener("click", () => {
   flushSave();
-  const n = { id: uid(), title: "Untitled note", body: "", updated: Date.now() };
+  searchQ = "";
+  activeTag = "";
+  if (noteSearch) noteSearch.value = "";
+  const n = { id: uid(), title: "Untitled note", body: "", updated: Date.now(), pinned: false };
   notes.push(n); currentId = n.id;
   editor.value = ""; noteTitle.value = "";
   save(); updateView(); renderList(); editor.focus();
@@ -612,6 +743,7 @@ document.getElementById("importFile").addEventListener("change", (e) => {
             title: (typeof it.title === "string" ? it.title : "") || firstLineTitle(it.body),
             body: it.body,
             updated: typeof it.updated === "number" ? it.updated : Date.now(),
+            pinned: !!it.pinned,
           });
           added++;
         }

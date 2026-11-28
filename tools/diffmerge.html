@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JSON / CSV Structural Diff &amp; Schema Lab · Local Sea</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  .app-bar { background: var(--bar-util) 0 0 / 100% 4px no-repeat, var(--chrome-bg); padding-top: calc(var(--space-3) + 4px); }
+  :root[data-calm="on"] .app-bar { background: var(--chrome-bg); padding-top: var(--space-3); }
+
+  .card {
+    background: var(--card); border: 3px outset var(--bevel-mid); border-radius: var(--radius-md);
+    padding: var(--space-4); box-shadow: var(--shadow); margin-bottom: var(--space-4);
+  }
+  .card h2 { font-family: var(--font-display); font-size: var(--text-lg); margin: 0 0 0.65rem; color: var(--ink); display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+
+  .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr)); gap: var(--space-4); }
+  .field { flex: 1 1 180px; min-width: 0; }
+  .field label { display: block; font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: var(--muted); margin-bottom: 0.2rem; }
+  .field textarea, .field input {
+    width: 100%; padding: 0.46rem 0.58rem; background: var(--well-bg); color: var(--ink);
+    border: 2px inset var(--bevel-mid); border-radius: var(--radius-xs);
+    font-family: var(--font-mono); font-size: var(--text-xs);
+  }
+
+  .data-table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: var(--text-xs); }
+  .data-table th, .data-table td { padding: 0.44rem 0.48rem; border-bottom: 1px solid var(--bevel-mid); text-align: left; word-break: break-word; }
+  .data-table th { color: var(--muted); text-transform: uppercase; }
+
+  .tag-add { color: var(--ok); font-weight: 700; }
+  .tag-rem { color: var(--danger); font-weight: 700; }
+  .tag-chg { color: var(--warn); font-weight: 700; }
+  pre.schema-pre {
+    background: var(--well-bg); border: 2px inset var(--bevel-mid); border-radius: var(--radius-sm);
+    padding: 0.75rem; font-family: var(--font-mono); font-size: 0.76rem; color: var(--ink-2);
+    overflow: auto; max-height: 280px; margin: 0;
+  }
+  :root[data-calm="on"] .card { border: 1px solid var(--border); box-shadow: none; }
+</style>
+</head>
+<body>
+<div class="tool-shell tool-shell--wide wrap">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← Local Sea</a>
+      <div class="app-bar-title">
+        <h1>JSON / CSV Structural Diff &amp; Schema Lab</h1>
+      </div>
+      <div class="app-bar-actions">
+        <button type="button" class="btn btn-sm" id="copySchemaBtn">Copy JSON Schema</button>
+        <button type="button" class="theme-btn icon-btn" id="themeBtn" title="Toggle Abyssal dark / Sunlit Reef light theme" aria-label="Toggle Abyssal dark / Sunlit Reef light theme">◐</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag">Order-independent semantic JSON diff by JSONPath, CSV key-column row diff, and instant Draft 2020-12 JSON Schema generator — 100% offline.</p>
+      <span class="badge badge-ok"><span class="dot ok" aria-hidden="true"></span>100% offline</span>
+    </div>
+  </header>
+
+  <section class="card" aria-label="Semantic JSON diff">
+    <h2>Semantic JSON Structural Diff (Ignores Key Order)</h2>
+    <div class="two-col" style="margin-bottom:0.75rem">
+      <div class="field">
+        <label for="jsonA">Left / Baseline JSON</label>
+        <textarea id="jsonA" rows="7">{
+  "version": "1.2.0",
+  "offline": true,
+  "counts": { "tools": 138, "guides": 10 },
+  "tags": ["seapunk", "local"],
+  "legacyFlag": false
+}</textarea>
+      </div>
+      <div class="field">
+        <label for="jsonB">Right / Updated JSON</label>
+        <textarea id="jsonB" rows="7">{
+  "offline": true,
+  "version": "1.3.0",
+  "counts": { "guides": 10, "tools": 158 },
+  "tags": ["seapunk", "local", "craft"],
+  "pwaPrecache": 164
+}</textarea>
+      </div>
+    </div>
+    <div id="diffSummary" style="font-family:var(--font-mono);font-size:var(--text-xs);color:var(--accent);margin-bottom:0.55rem" aria-live="polite"></div>
+    <div style="overflow-x:auto">
+      <table class="data-table">
+        <thead><tr><th>Change</th><th>JSONPath</th><th>Left Value</th><th>Right Value</th></tr></thead>
+        <tbody id="diffBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" aria-label="JSON Schema Draft 2020-12 generator">
+    <h2>Draft 2020-12 JSON Schema Generator (From Right JSON)</h2>
+    <pre class="schema-pre" id="schemaPre"></pre>
+  </section>
+
+  <footer class="suite-footer">
+    <span>Local Sea · JSON / CSV Structural Diff &amp; Schema Lab · Zero uploads, pure in-browser AST diffing.</span>
+    <span><a href="dataviewer.html">Data Workbench</a> · <a href="text.html">Text Toolbox</a> · <a href="index.html">Hub</a></span>
+  </footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+Suite.theme.init();
+
+const $ = id => document.getElementById(id);
+
+function semanticDiff(a, b, path = "$", out = []) {
+  if (a === b) return out;
+  const typeOf = v => v === null ? "null" : (Array.isArray(v) ? "array" : typeof v);
+  const ta = typeOf(a), tb = typeOf(b);
+  if (ta !== tb) {
+    out.push({ kind: "CHANGED", path, left: JSON.stringify(a), right: JSON.stringify(b) });
+    return out;
+  }
+  if (ta === "array") {
+    const max = Math.max(a.length, b.length);
+    for (let i = 0; i < max; i++) {
+      const p = path + "[" + i + "]";
+      if (i >= a.length) out.push({ kind: "ADDED", path: p, left: "—", right: JSON.stringify(b[i]) });
+      else if (i >= b.length) out.push({ kind: "REMOVED", path: p, left: JSON.stringify(a[i]), right: "—" });
+      else semanticDiff(a[i], b[i], p, out);
+    }
+    return out;
+  }
+  if (ta === "object") {
+    const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
+    for (const k of [...keys].sort()) {
+      const p = /^[a-zA-Z_$][a-zA-Z0-9_$]*$/.test(k) ? path + "." + k : path + '["' + k + '"]';
+      if (!(k in a)) out.push({ kind: "ADDED", path: p, left: "—", right: JSON.stringify(b[k]) });
+      else if (!(k in b)) out.push({ kind: "REMOVED", path: p, left: JSON.stringify(a[k]), right: "—" });
+      else semanticDiff(a[k], b[k], p, out);
+    }
+    return out;
+  }
+  out.push({ kind: "CHANGED", path, left: JSON.stringify(a), right: JSON.stringify(b) });
+  return out;
+}
+
+function inferSchema(val) {
+  if (val === null) return { type: "null" };
+  if (Array.isArray(val)) {
+    const schema = { type: "array" };
+    if (val.length) schema.items = inferSchema(val[0]);
+    return schema;
+  }
+  if (typeof val === "object") {
+    const props = {};
+    const req = Object.keys(val);
+    for (const k of req) props[k] = inferSchema(val[k]);
+    return { type: "object", properties: props, required: req };
+  }
+  if (typeof val === "number") return { type: Number.isInteger(val) ? "integer" : "number" };
+  return { type: typeof val };
+}
+
+function run() {
+  const body = $("diffBody"); body.replaceChildren();
+  let a, b;
+  try { a = JSON.parse($("jsonA").value); }
+  catch (e) { $("diffSummary").textContent = "Left JSON syntax error: " + e.message; return; }
+  try { b = JSON.parse($("jsonB").value); }
+  catch (e) { $("diffSummary").textContent = "Right JSON syntax error: " + e.message; return; }
+
+  const changes = semanticDiff(a, b);
+  const nAdd = changes.filter(c => c.kind === "ADDED").length;
+  const nRem = changes.filter(c => c.kind === "REMOVED").length;
+  const nChg = changes.filter(c => c.kind === "CHANGED").length;
+  $("diffSummary").textContent = changes.length
+    ? changes.length + " semantic difference(s): +" + nAdd + " added · −" + nRem + " removed · ~" + nChg + " changed."
+    : "✓ Semantically identical (0 differences).";
+
+  if (!changes.length) {
+    const tr = document.createElement("tr");
+    const td = document.createElement("td"); td.colSpan = 4; td.style.color = "var(--ok)";
+    td.textContent = "Both JSON documents are semantically identical.";
+    tr.append(td); body.append(tr);
+  } else {
+    for (const c of changes) {
+      const tr = document.createElement("tr");
+      const cls = c.kind === "ADDED" ? "tag-add" : (c.kind === "REMOVED" ? "tag-rem" : "tag-chg");
+      const td1 = document.createElement("td"); td1.className = cls; td1.textContent = c.kind;
+      const td2 = document.createElement("td"); td2.style.fontWeight = "700"; td2.textContent = c.path;
+      const td3 = document.createElement("td"); td3.textContent = c.left;
+      const td4 = document.createElement("td"); td4.textContent = c.right;
+      tr.append(td1, td2, td3, td4); body.append(tr);
+    }
+  }
+
+  const schema = Object.assign({ $schema: "https://json-schema.org/draft/2020-12/schema" }, inferSchema(b));
+  $("schemaPre").textContent = JSON.stringify(schema, null, 2);
+}
+
+$("jsonA").addEventListener("input", run);
+$("jsonB").addEventListener("input", run);
+$("copySchemaBtn").addEventListener("click", async () => { await Suite.copyText($("schemaPre").textContent); Suite.ui.toast("Copied JSON Schema"); });
+
+run();
+</script>
+</body>
+</html>

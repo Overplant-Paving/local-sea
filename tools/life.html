@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cellular Automata &amp; Reef Lab · Local Sea</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  .app-bar { background: var(--bar-games) 0 0 / 100% 4px no-repeat, var(--chrome-bg); padding-top: calc(var(--space-3) + 4px); }
+  :root[data-calm="on"] .app-bar { background: var(--chrome-bg); padding-top: var(--space-3); }
+
+  .card {
+    background: var(--card); border: 3px outset var(--bevel-mid); border-radius: var(--radius-md);
+    padding: var(--space-4); box-shadow: var(--shadow); margin-bottom: var(--space-4);
+  }
+  .ctrl-row { display: flex; flex-wrap: wrap; gap: 0.55rem; align-items: flex-end; margin-bottom: 0.75rem; }
+  .field { flex: 1 1 150px; min-width: 0; }
+  .field label { display: block; font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: var(--muted); margin-bottom: 0.2rem; }
+  .field select, .field input[type="range"] {
+    width: 100%; padding: 0.42rem 0.52rem; background: var(--well-bg); color: var(--ink);
+    border: 2px inset var(--bevel-mid); border-radius: var(--radius-xs);
+    font-family: var(--font-mono); font-size: var(--text-xs);
+  }
+  .field input[type="range"] { padding: 0.32rem 0; border: 0; background: transparent; }
+
+  .stamp-row { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.75rem; }
+  .life-canvas {
+    width: 100%; max-width: 760px; height: auto; display: block; margin: 0 auto;
+    background: #010e15; border: 2px inset var(--bevel-mid); border-radius: var(--radius-sm);
+    cursor: crosshair; touch-action: none;
+  }
+  .hud { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.6rem; font-family: var(--font-mono); font-size: var(--text-xs); color: var(--muted); margin-top: 0.6rem; }
+  .hud strong { color: var(--accent); }
+  :root[data-calm="on"] .card { border: 1px solid var(--border); box-shadow: none; }
+</style>
+</head>
+<body>
+<div class="tool-shell tool-shell--wide wrap">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← Local Sea</a>
+      <div class="app-bar-title">
+        <h1>Cellular Automata &amp; Reef Lab</h1>
+      </div>
+      <div class="app-bar-actions">
+        <button type="button" class="btn btn-sm btn-primary" id="playBtn" aria-pressed="false">▶ Run</button>
+        <button type="button" class="btn btn-sm" id="stepBtn">Step +1</button>
+        <button type="button" class="theme-btn icon-btn" id="themeBtn" title="Toggle Abyssal dark / Sunlit Reef light theme" aria-label="Toggle Abyssal dark / Sunlit Reef light theme">◐</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag">Conway's Game of Life, HighLife, Brian's Brain &amp; Seapunk Coral cellular automata with classic pattern stamps, click-to-draw grid, and strict pause-on-load Calm Mode safety.</p>
+      <span class="badge badge-ok"><span class="dot ok" aria-hidden="true"></span>100% offline · Paused on load</span>
+    </div>
+  </header>
+
+  <section class="card" aria-label="Simulation controls and canvas">
+    <div class="ctrl-row">
+      <div class="field" style="max-width:240px">
+        <label for="ruleSel">Automaton Rule</label>
+        <select id="ruleSel">
+          <option value="life">Conway's Game of Life (B3/S23)</option>
+          <option value="highlife">HighLife Replicator (B36/S23)</option>
+          <option value="brain">Brian's Brain (3-State Trails)</option>
+          <option value="coral">Seapunk Coral Reef (B3/S45678)</option>
+        </select>
+      </div>
+      <div class="field" style="max-width:190px">
+        <label for="speedRange">Speed: <span id="speedVal">10 gen/s</span></label>
+        <input id="speedRange" type="range" min="1" max="24" value="10">
+      </div>
+      <button type="button" class="btn btn-sm" id="savePatBtn">💾 Save Pattern</button>
+      <button type="button" class="btn btn-sm btn-ghost" id="loadPatBtn">Load Saved</button>
+      <button type="button" class="btn btn-sm btn-ghost" id="clearBtn">Clear</button>
+    </div>
+
+    <div class="stamp-row" id="stampRow">
+      <button type="button" class="btn btn-sm btn-ghost" data-s="glider">Glider</button>
+      <button type="button" class="btn btn-sm btn-ghost" data-s="pulsar">Pulsar</button>
+      <button type="button" class="btn btn-sm btn-ghost" data-s="gun">Gosper Glider Gun</button>
+      <button type="button" class="btn btn-sm btn-ghost" data-s="lwss">Spaceship (LWSS)</button>
+      <button type="button" class="btn btn-sm btn-ghost" data-s="soup">Random Reef Soup</button>
+    </div>
+
+    <canvas id="lifeCanvas" class="life-canvas" width="760" height="440" role="img" aria-label="Interactive cellular automata grid canvas"></canvas>
+
+    <div class="hud" aria-live="polite">
+      <span>Generation: <strong id="genCnt">0</strong> · Live Cells: <strong id="aliveCnt">0</strong></span>
+      <span id="statusTxt">Paused on load — click cells to toggle, pick a stamp, or press Run / Step +1.</span>
+    </div>
+  </section>
+
+  <footer class="suite-footer">
+    <span>Local Sea · Cellular Automata &amp; Reef Lab · Toroidal wrap-around canvas, zero network.</span>
+    <span><a href="puzzles.html">Puzzle Pack</a> · <a href="arcade.html">Arcade</a> · <a href="index.html">Hub</a></span>
+  </footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+Suite.theme.init();
+
+const $ = id => document.getElementById(id);
+const PAT_KEY = "suite.life.patterns";
+const COLS = 76, ROWS = 44, CELL = 10;
+
+let grid = new Uint8Array(COLS * ROWS);
+let next = new Uint8Array(COLS * ROWS);
+let gen = 0;
+let timer = null;
+
+const idx = (r, c) => ((r + ROWS) % ROWS) * COLS + ((c + COLS) % COLS);
+
+const STAMPS = {
+  glider: [[0,1],[1,2],[2,0],[2,1],[2,2]],
+  lwss:   [[0,1],[0,4],[1,0],[2,0],[2,4],[3,0],[3,1],[3,2],[3,3]],
+  pulsar: (() => {
+    const q = [[0,2],[0,3],[0,4],[2,0],[3,0],[4,0],[2,5],[3,5],[4,5],[5,2],[5,3],[5,4]];
+    const out = [];
+    for (const [r, c] of q) { out.push([r, c], [r, 12 - c], [12 - r, c], [12 - r, 12 - c]); }
+    return out;
+  })(),
+  gun: [
+    [4,0],[4,1],[5,0],[5,1],[4,10],[5,10],[6,10],[3,11],[7,11],[2,12],[8,12],[2,13],[8,13],
+    [5,14],[3,15],[7,15],[4,16],[5,16],[6,16],[5,17],[2,20],[3,20],[4,20],[2,21],[3,21],[4,21],
+    [1,22],[5,22],[0,24],[1,24],[5,24],[6,24],[2,34],[3,34],[2,35],[3,35]
+  ]
+};
+
+function placeStamp(name) {
+  grid.fill(0); gen = 0;
+  if (name === "soup") {
+    for (let i = 0; i < grid.length; i++) grid[i] = Math.random() < 0.28 ? 1 : 0;
+  } else {
+    const pts = STAMPS[name] || STAMPS.glider;
+    const r0 = Math.floor(ROWS / 2) - 6, c0 = Math.floor(COLS / 2) - 16;
+    for (const [dr, dc] of pts) grid[idx(r0 + dr, c0 + dc)] = 1;
+  }
+  draw();
+}
+
+function stepGen() {
+  const rule = $("ruleSel").value;
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      let n = 0;
+      for (let dr = -1; dr <= 1; dr++) {
+        for (let dc = -1; dc <= 1; dc++) {
+          if (dr === 0 && dc === 0) continue;
+          if (grid[idx(r + dr, c + dc)] === 1) n++;
+        }
+      }
+      const cur = grid[r * COLS + c];
+      let out = 0;
+      if (rule === "life") out = cur === 1 ? (n === 2 || n === 3 ? 1 : 0) : (n === 3 ? 1 : 0);
+      else if (rule === "highlife") out = cur === 1 ? (n === 2 || n === 3 ? 1 : 0) : (n === 3 || n === 6 ? 1 : 0);
+      else if (rule === "coral") out = cur === 1 ? (n >= 4 ? 1 : 0) : (n === 3 ? 1 : 0);
+      else if (rule === "brain") out = cur === 1 ? 2 : (cur === 2 ? 0 : (n === 2 ? 1 : 0));
+      next[r * COLS + c] = out;
+    }
+  }
+  const tmp = grid; grid = next; next = tmp;
+  gen++;
+  draw();
+}
+
+function draw() {
+  const canvas = $("lifeCanvas"), ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#010e15";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  let alive = 0;
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      const v = grid[r * COLS + c];
+      if (v === 1) {
+        alive++;
+        ctx.fillStyle = "#00f5d4";
+        ctx.fillRect(c * CELL + 1, r * CELL + 1, CELL - 2, CELL - 2);
+      } else if (v === 2) {
+        ctx.fillStyle = "#ff2a85";
+        ctx.fillRect(c * CELL + 2, r * CELL + 2, CELL - 4, CELL - 4);
+      }
+    }
+  }
+  $("genCnt").textContent = String(gen);
+  $("aliveCnt").textContent = String(alive);
+}
+
+function stopRun() {
+  if (timer) { clearInterval(timer); timer = null; }
+  $("playBtn").textContent = "▶ Run";
+  $("playBtn").setAttribute("aria-pressed", "false");
+  $("statusTxt").textContent = "Paused.";
+}
+
+function startRun() {
+  if (timer) { stopRun(); return; }
+  const fps = Number($("speedRange").value) || 10;
+  $("playBtn").textContent = "⏸ Pause";
+  $("playBtn").setAttribute("aria-pressed", "true");
+  $("statusTxt").textContent = "Running at " + fps + " gen/s.";
+  timer = setInterval(stepGen, Math.round(1000 / fps));
+}
+
+$("lifeCanvas").addEventListener("click", e => {
+  const rect = $("lifeCanvas").getBoundingClientRect();
+  const c = Math.floor(((e.clientX - rect.left) / rect.width) * COLS);
+  const r = Math.floor(((e.clientY - rect.top) / rect.height) * ROWS);
+  if (r >= 0 && r < ROWS && c >= 0 && c < COLS) {
+    const i = r * COLS + c;
+    grid[i] = grid[i] ? 0 : 1;
+    draw();
+  }
+});
+
+$("playBtn").addEventListener("click", startRun);
+$("stepBtn").addEventListener("click", () => { stopRun(); stepGen(); });
+$("clearBtn").addEventListener("click", () => { stopRun(); grid.fill(0); gen = 0; draw(); });
+$("speedRange").addEventListener("input", e => {
+  $("speedVal").textContent = e.target.value + " gen/s";
+  if (timer) { stopRun(); startRun(); }
+});
+$("stampRow").addEventListener("click", e => {
+  const b = e.target.closest("button[data-s]");
+  if (b) { stopRun(); placeStamp(b.dataset.s); }
+});
+$("savePatBtn").addEventListener("click", () => {
+  const coords = [];
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (grid[r * COLS + c] === 1) coords.push([r, c]);
+  Suite.store.set(PAT_KEY, { rule: $("ruleSel").value, coords });
+  Suite.ui.toast("Saved " + coords.length + " live cells locally");
+});
+$("loadPatBtn").addEventListener("click", () => {
+  const saved = Suite.store.get(PAT_KEY, null);
+  if (!saved || !Array.isArray(saved.coords)) { Suite.ui.toast("No saved pattern yet", { kind: "warn" }); return; }
+  stopRun(); grid.fill(0); gen = 0;
+  if (saved.rule) $("ruleSel").value = saved.rule;
+  for (const [r, c] of saved.coords) if (r >= 0 && r < ROWS && c >= 0 && c < COLS) grid[r * COLS + c] = 1;
+  draw();
+  Suite.ui.toast("Loaded saved pattern");
+});
+window.addEventListener("suite:calmchange", e => { if (e.detail && e.detail.calm) stopRun(); });
+window.addEventListener("pagehide", stopRun);
+
+placeStamp("gun");
+</script>
+</body>
+</html>

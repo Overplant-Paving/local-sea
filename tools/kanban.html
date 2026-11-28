@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Local Kanban &amp; Project Board · Local Sea</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  .app-bar { background: var(--bar-work) 0 0 / 100% 4px no-repeat, var(--chrome-bg); padding-top: calc(var(--space-3) + 4px); }
+  :root[data-calm="on"] .app-bar { background: var(--chrome-bg); padding-top: var(--space-3); }
+
+  .card {
+    background: var(--card); border: 3px outset var(--bevel-mid); border-radius: var(--radius-md);
+    padding: var(--space-4); box-shadow: var(--shadow); margin-bottom: var(--space-4);
+  }
+  .ctrl-row { display: flex; flex-wrap: wrap; gap: 0.55rem; align-items: flex-end; }
+  .field { flex: 1 1 130px; min-width: 0; }
+  .field label { display: block; font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: var(--muted); margin-bottom: 0.2rem; }
+  .field input, .field select {
+    width: 100%; padding: 0.44rem 0.56rem; background: var(--well-bg); color: var(--ink);
+    border: 2px inset var(--bevel-mid); border-radius: var(--radius-xs);
+    font-family: var(--font-mono); font-size: var(--text-sm);
+  }
+
+  .board { display: grid; grid-template-columns: repeat(4, minmax(230px, 1fr)); gap: 0.75rem; align-items: start; }
+  @media (max-width: 980px) { .board { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 580px) { .board { grid-template-columns: 1fr; } }
+
+  .col {
+    background: var(--card); border: 2px outset var(--bevel-mid); border-radius: var(--radius-md);
+    padding: 0.75rem; display: flex; flex-direction: column; gap: 0.55rem; min-height: 220px;
+  }
+  .col-head {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-bottom: 0.45rem; border-bottom: 2px dashed var(--bevel-mid);
+    font-family: var(--font-display); font-size: var(--text-md); color: var(--ink);
+  }
+  .col-cnt { font-family: var(--font-mono); font-size: 0.72rem; color: var(--accent); padding: 0.1rem 0.42rem; border: 1px solid var(--bevel-mid); border-radius: 3px; background: var(--well-bg); }
+  .col-cnt.wip-over { border-color: var(--warn); color: var(--warn); }
+
+  .k-card {
+    background: var(--card-2); border: 2px outset var(--bevel-mid); border-radius: var(--radius-sm);
+    padding: 0.65rem 0.75rem; display: flex; flex-direction: column; gap: 0.35rem;
+  }
+  .k-card.pri-high { border-left: 4px solid var(--danger); }
+  .k-card.pri-low { border-left: 4px solid var(--muted); }
+  .k-title { font-weight: 700; font-size: var(--text-sm); color: var(--ink); line-height: 1.3; }
+  .k-meta { display: flex; flex-wrap: wrap; gap: 0.35rem; font-family: var(--font-mono); font-size: 0.68rem; color: var(--muted); }
+  .k-tag { padding: 0.08rem 0.36rem; border-radius: 3px; background: var(--accent-soft); color: var(--accent); border: 1px solid var(--bevel-mid); }
+  .k-acts { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.15rem; }
+  .k-acts button { padding: 0.18rem 0.42rem; font-family: var(--font-mono); font-size: 0.7rem; }
+  :root[data-calm="on"] .card, :root[data-calm="on"] .col, :root[data-calm="on"] .k-card { border: 1px solid var(--border); box-shadow: none; }
+</style>
+</head>
+<body>
+<div class="tool-shell tool-shell--wide wrap">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← Local Sea</a>
+      <div class="app-bar-title">
+        <h1>Local Kanban &amp; Project Board</h1>
+      </div>
+      <div class="app-bar-actions">
+        <button type="button" class="btn btn-sm" id="mdBtn">Export Markdown</button>
+        <button type="button" class="btn btn-sm" id="jsonBtn">Export JSON</button>
+        <button type="button" class="theme-btn icon-btn" id="themeBtn" title="Toggle Abyssal dark / Sunlit Reef light theme" aria-label="Toggle Abyssal dark / Sunlit Reef light theme">◐</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag">Calm, zero-account Kanban planner (Backlog · In Progress · Waiting · Done) with full keyboard move controls, WIP limit indicator, tags, and Markdown/JSON export.</p>
+      <span class="badge badge-ok"><span class="dot ok" aria-hidden="true"></span>100% offline · Saved locally</span>
+    </div>
+  </header>
+
+  <section class="card" aria-label="Add task card and filter">
+    <form id="addForm" class="ctrl-row" style="margin-bottom:0.7rem">
+      <div class="field" style="flex:2 1 190px"><label for="tTitle">New Task Card</label><input id="tTitle" type="text" placeholder="e.g. Renew passport before spring trip" required></div>
+      <div class="field" style="max-width:145px">
+        <label for="tCol">Column</label>
+        <select id="tCol">
+          <option value="backlog">Backlog</option>
+          <option value="active">In Progress</option>
+          <option value="waiting">Waiting</option>
+          <option value="done">Done</option>
+        </select>
+      </div>
+      <div class="field" style="max-width:125px">
+        <label for="tPri">Priority</label>
+        <select id="tPri"><option value="normal">Normal</option><option value="high">High</option><option value="low">Low</option></select>
+      </div>
+      <div class="field" style="max-width:130px"><label for="tTag">Tag</label><input id="tTag" type="text" placeholder="home, work…"></div>
+      <div class="field" style="max-width:145px"><label for="tDue">Due Date</label><input id="tDue" type="date"></div>
+      <button type="submit" class="btn btn-sm btn-primary">+ Add Card</button>
+    </form>
+    <div class="ctrl-row">
+      <div class="field" style="max-width:260px"><label for="filterIn">Filter Board</label><input id="filterIn" type="search" placeholder="Search title or tag…"></div>
+      <div class="field" style="max-width:170px"><label for="wipIn">In-Progress WIP Soft Limit</label><input id="wipIn" type="number" min="1" max="20" value="3"></div>
+    </div>
+  </section>
+
+  <div class="board" id="boardMount" aria-live="polite"></div>
+
+  <footer class="suite-footer">
+    <span>Local Sea · Local Kanban &amp; Project Board · Keyboard-friendly card movement, zero cloud sync.</span>
+    <span><a href="checklists.html">Checklists</a> · <a href="timelog.html">Time Tracker</a> · <a href="index.html">Hub</a></span>
+  </footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+Suite.theme.init();
+
+const $ = id => document.getElementById(id);
+const KEY = "suite.kanban.v1";
+const COLS = [
+  ["backlog", "Backlog"],
+  ["active", "In Progress"],
+  ["waiting", "Waiting"],
+  ["done", "Done"]
+];
+
+let state = (() => {
+  const s = Suite.store.get(KEY, null);
+  if (s && typeof s === "object" && Array.isArray(s.cards)) return { wip: Number(s.wip) || 3, cards: s.cards };
+  return {
+    wip: 3,
+    cards: [
+      { id: "k1", title: "Audit recurring subscriptions", col: "backlog", pri: "normal", tag: "money", due: "" },
+      { id: "k2", title: "Back up Local Sea encrypted JSON", col: "active", pri: "high", tag: "ops", due: "" },
+      { id: "k3", title: "Wait for clinic prescription refill", col: "waiting", pri: "normal", tag: "health", due: "" }
+    ]
+  };
+})();
+
+$("wipIn").value = state.wip;
+function save() { Suite.store.set(KEY, state); }
+
+function render() {
+  const q = $("filterIn").value.trim().toLowerCase();
+  const mount = $("boardMount");
+  mount.replaceChildren();
+
+  COLS.forEach(([colId, colName], colIdx) => {
+    const colEl = document.createElement("section");
+    colEl.className = "col";
+    colEl.setAttribute("aria-label", colName + " column");
+
+    const list = state.cards.filter(c => c.col === colId && (!q || (c.title + " " + c.tag).toLowerCase().includes(q)));
+    const head = document.createElement("div"); head.className = "col-head";
+    const h = document.createElement("span"); h.textContent = colName;
+    const cnt = document.createElement("span");
+    const overWip = colId === "active" && list.length > state.wip;
+    cnt.className = "col-cnt" + (overWip ? " wip-over" : "");
+    cnt.textContent = colId === "active" ? (list.length + " / " + state.wip + " WIP") : String(list.length);
+    head.append(h, cnt);
+    colEl.append(head);
+
+    list.forEach(c => {
+      const card = document.createElement("article");
+      card.className = "k-card pri-" + (c.pri || "normal");
+      const title = document.createElement("div"); title.className = "k-title"; title.textContent = c.title;
+      const meta = document.createElement("div"); meta.className = "k-meta";
+      if (c.tag) meta.append(Object.assign(document.createElement("span"), { className: "k-tag", textContent: "#" + c.tag }));
+      if (c.pri === "high") meta.append(Object.assign(document.createElement("span"), { textContent: "HIGH" }));
+      if (c.due) meta.append(Object.assign(document.createElement("span"), { textContent: "Due " + c.due }));
+
+      const acts = document.createElement("div"); acts.className = "k-acts";
+      if (colIdx > 0) {
+        const b = document.createElement("button"); b.type = "button"; b.className = "btn btn-sm btn-ghost";
+        b.textContent = "← " + COLS[colIdx - 1][1].split(" ")[0];
+        b.addEventListener("click", () => { c.col = COLS[colIdx - 1][0]; save(); render(); });
+        acts.append(b);
+      }
+      if (colIdx < COLS.length - 1) {
+        const b = document.createElement("button"); b.type = "button"; b.className = "btn btn-sm btn-primary";
+        b.textContent = COLS[colIdx + 1][1].split(" ")[0] + " →";
+        b.addEventListener("click", () => { c.col = COLS[colIdx + 1][0]; save(); render(); });
+        acts.append(b);
+      }
+      const del = document.createElement("button"); del.type = "button"; del.className = "btn btn-sm btn-ghost";
+      del.textContent = "×"; del.setAttribute("aria-label", "Delete " + c.title);
+      del.addEventListener("click", () => { state.cards = state.cards.filter(x => x.id !== c.id); save(); render(); });
+      acts.append(del);
+
+      card.append(title, meta, acts);
+      colEl.append(card);
+    });
+    mount.append(colEl);
+  });
+}
+
+$("addForm").addEventListener("submit", e => {
+  e.preventDefault();
+  state.cards.unshift({
+    id: "k" + Date.now(),
+    title: $("tTitle").value.trim(),
+    col: $("tCol").value,
+    pri: $("tPri").value,
+    tag: $("tTag").value.trim().replace(/^#/, ""),
+    due: $("tDue").value
+  });
+  $("tTitle").value = ""; $("tTag").value = ""; $("tDue").value = "";
+  save(); render();
+});
+$("filterIn").addEventListener("input", render);
+$("wipIn").addEventListener("input", e => { state.wip = Math.max(1, parseInt(e.target.value, 10) || 3); save(); render(); });
+$("mdBtn").addEventListener("click", () => {
+  const lines = ["# Local Sea Kanban Board\n"];
+  for (const [id, name] of COLS) {
+    lines.push("## " + name);
+    state.cards.filter(c => c.col === id).forEach(c => {
+      lines.push("- [" + (id === "done" ? "x" : " ") + "] " + c.title + (c.tag ? " #" + c.tag : "") + (c.due ? " (due " + c.due + ")" : ""));
+    });
+    lines.push("");
+  }
+  Suite.downloadText("local-sea-kanban.md", lines.join("\n"), "text/markdown;charset=utf-8");
+});
+$("jsonBtn").addEventListener("click", () => {
+  Suite.downloadText("local-sea-kanban.json", JSON.stringify(state, null, 2), "application/json;charset=utf-8");
+});
+
+render();
+</script>
+</body>
+</html>

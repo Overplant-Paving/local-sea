@@ -1,4 +1,4 @@
-/* Local Sea (v1.2.0) — core/suite.js
+/* Local Sea (v1.3.0) — core/suite.js
    One IIFE, one global (Suite). Zero external dependencies.
    Preserves 100% suite.* localStorage compatibility + adds Abyssal Seapunk default,
    Sunlit Reef 99 light toggle, Calm Mode (suite.calm), pure-CSS atmospheric layers,
@@ -1112,7 +1112,7 @@ if (isHostedOrigin) {
   }
 }
 
-window.Suite = { version: "1.2.0", theme, calm, fetchJSON, store, esc, liveRegion,
+window.Suite = { version: "1.3.0", theme, calm, fetchJSON, store, esc, liveRegion,
   location: loc, locations, favorites, favs: favorites, recents, key, relay, ui,
   copyText, downloadText, downloadBlob, summary, prefs, pwa };
 })();

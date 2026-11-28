@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baker's Math &amp; Sourdough Planner · Local Sea</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  .app-bar { background: var(--bar-work) 0 0 / 100% 4px no-repeat, var(--chrome-bg); padding-top: calc(var(--space-3) + 4px); }
+  :root[data-calm="on"] .app-bar { background: var(--chrome-bg); padding-top: var(--space-3); }
+
+  .card {
+    background: var(--card); border: 3px outset var(--bevel-mid); border-radius: var(--radius-md);
+    padding: var(--space-4); box-shadow: var(--shadow); margin-bottom: var(--space-4);
+  }
+  .card h2 { font-family: var(--font-display); font-size: var(--text-lg); margin: 0 0 0.65rem; color: var(--ink); display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+
+  .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: var(--space-4); }
+  .ctrl-row { display: flex; flex-wrap: wrap; gap: 0.55rem; align-items: flex-end; margin-bottom: 0.75rem; }
+  .field { flex: 1 1 125px; min-width: 0; }
+  .field label { display: block; font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: var(--muted); margin-bottom: 0.2rem; }
+  .field input, .field select {
+    width: 100%; padding: 0.44rem 0.54rem; background: var(--well-bg); color: var(--ink);
+    border: 2px inset var(--bevel-mid); border-radius: var(--radius-xs);
+    font-family: var(--font-mono); font-size: var(--text-sm);
+  }
+
+  .chip-row { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.7rem; }
+  .data-table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: var(--text-xs); }
+  .data-table th, .data-table td { padding: 0.45rem 0.48rem; border-bottom: 1px solid var(--bevel-mid); text-align: left; font-variant-numeric: tabular-nums; }
+  .data-table th { color: var(--muted); text-transform: uppercase; }
+  .data-table td.num, .data-table th.num { text-align: right; }
+
+  .readout {
+    background: var(--well-bg); border: 2px inset var(--bevel-mid); border-radius: var(--radius-sm);
+    padding: 0.75rem 0.9rem; font-family: var(--font-mono); font-size: var(--text-xs); line-height: 1.6;
+  }
+  .readout strong { color: var(--accent); font-size: var(--text-md); }
+  :root[data-calm="on"] .card { border: 1px solid var(--border); box-shadow: none; }
+</style>
+</head>
+<body>
+<div class="tool-shell tool-shell--wide wrap">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← Local Sea</a>
+      <div class="app-bar-title">
+        <h1>Baker's Math &amp; Sourdough Planner</h1>
+      </div>
+      <div class="app-bar-actions">
+        <button type="button" class="btn btn-sm" id="copyBtn">Copy Formula</button>
+        <button type="button" class="theme-btn icon-btn" id="themeBtn" title="Toggle Abyssal dark / Sunlit Reef light theme" aria-label="Toggle Abyssal dark / Sunlit Reef light theme">◐</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag">True-hydration baker's percentage scaler (accounting for levain flour &amp; water), Desired Dough Temperature (DDT) water-temp solver, and backward bake-timeline planner.</p>
+      <span class="badge badge-ok"><span class="dot ok" aria-hidden="true"></span>100% offline</span>
+    </div>
+  </header>
+
+  <section class="card" aria-label="Bakers percentage formula scaler">
+    <h2>Baker's Percentage Formula</h2>
+    <div class="chip-row" id="presetChips">
+      <button type="button" class="btn btn-sm btn-ghost" data-p="900,75,20,100,2,20,0">Country Boule (75%)</button>
+      <button type="button" class="btn btn-sm btn-ghost" data-p="800,82,20,100,2.2,10,2">Ciabatta (82%)</button>
+      <button type="button" class="btn btn-sm btn-ghost" data-p="1000,65,15,100,2.5,0,2">Neapolitan Pizza (65%)</button>
+      <button type="button" class="btn btn-sm btn-ghost" data-p="950,68,20,100,2,30,6">Sandwich Loaf (68%)</button>
+    </div>
+
+    <div class="ctrl-row">
+      <div class="field"><label for="loaves">Loaves / Pieces</label><input id="loaves" type="number" min="1" max="50" value="2"></div>
+      <div class="field"><label for="loafG">Weight / Loaf (g)</label><input id="loafG" type="number" min="100" max="5000" step="25" value="900"></div>
+      <div class="field"><label for="hydPct">Target Hydration (%)</label><input id="hydPct" type="number" min="45" max="110" step="1" value="75"></div>
+      <div class="field"><label for="levPct">Levain Inoculation (%)</label><input id="levPct" type="number" min="0" max="50" step="1" value="20"></div>
+      <div class="field"><label for="levHyd">Levain Hydration (%)</label><input id="levHyd" type="number" min="50" max="150" step="5" value="100"></div>
+      <div class="field"><label for="saltPct">Salt (%)</label><input id="saltPct" type="number" min="0" max="4" step="0.1" value="2"></div>
+      <div class="field"><label for="wwPct">Whole Wheat (% of flour)</label><input id="wwPct" type="number" min="0" max="100" step="5" value="20"></div>
+      <div class="field"><label for="enrichPct">Oil / Sugar / Add-ins (%)</label><input id="enrichPct" type="number" min="0" max="40" step="1" value="0"></div>
+    </div>
+
+    <div style="overflow-x:auto">
+      <table class="data-table">
+        <thead><tr><th>Ingredient (Mix Bowl)</th><th class="num">Total Batch (g)</th><th class="num">Per Loaf (g)</th><th class="num">True Baker's %</th></tr></thead>
+        <tbody id="formulaBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="two-col">
+    <section class="card" aria-label="Desired dough temperature solver">
+      <h2>Desired Dough Temp (DDT) Water Solver</h2>
+      <div class="ctrl-row">
+        <div class="field"><label for="ddtTarget">Target DDT (°F)</label><input id="ddtTarget" type="number" min="65" max="88" value="78"></div>
+        <div class="field"><label for="roomF">Room Temp (°F)</label><input id="roomF" type="number" min="50" max="95" value="70"></div>
+        <div class="field"><label for="flourF">Flour Temp (°F)</label><input id="flourF" type="number" min="50" max="95" value="68"></div>
+        <div class="field"><label for="levF">Levain Temp (°F)</label><input id="levF" type="number" min="50" max="95" value="74"></div>
+        <div class="field">
+          <label for="fricF">Mixing Method</label>
+          <select id="fricF">
+            <option value="0">Hand Mix / Stretch &amp; Fold (0°F)</option>
+            <option value="6">Stand Mixer Spiral (6°F)</option>
+            <option value="12">High-Speed Mixer (12°F)</option>
+          </select>
+        </div>
+      </div>
+      <div class="readout" id="ddtOut" aria-live="polite"></div>
+    </section>
+
+    <section class="card" aria-label="Backward sourdough schedule">
+      <h2>Backward Bake-Timeline Planner</h2>
+      <div class="ctrl-row">
+        <div class="field"><label for="bakeTime">Target Bake-Out Time</label><input id="bakeTime" type="time" value="09:00"></div>
+        <div class="field"><label for="coldHrs">Cold Proof (hrs)</label><input id="coldHrs" type="number" min="0" max="36" value="14"></div>
+        <div class="field"><label for="bulkHrs">Bulk Ferment (hrs)</label><input id="bulkHrs" type="number" min="1" max="12" step="0.5" value="4.5"></div>
+      </div>
+      <div class="readout" id="schedOut"></div>
+    </section>
+  </div>
+
+  <footer class="suite-footer">
+    <span>Local Sea · Baker's Math &amp; Sourdough Planner · Exact hydration includes flour &amp; water inside your levain.</span>
+    <span><a href="kitchenref.html">Kitchen Reference</a> · <a href="recipes.html">Recipe Box</a> · <a href="index.html">Hub</a></span>
+  </footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+Suite.theme.init();
+
+const $ = id => document.getElementById(id);
+const KEY = "suite.sourdough.formulas";
+let lastCopyText = "";
+
+function calcAll() {
+  const loaves = Math.max(1, parseInt($("loaves").value, 10) || 1);
+  const loafG = Math.max(50, Number($("loafG").value) || 900);
+  const hyd = Math.max(40, Number($("hydPct").value) || 75);
+  const lev = Math.max(0, Number($("levPct").value) || 0);
+  const levHyd = Math.max(40, Number($("levHyd").value) || 100);
+  const salt = Math.max(0, Number($("saltPct").value) || 2);
+  const ww = Math.min(100, Math.max(0, Number($("wwPct").value) || 0));
+  const enr = Math.max(0, Number($("enrichPct").value) || 0);
+
+  const totalDough = loaves * loafG;
+  const totalPct = 100 + hyd + salt + enr;
+  const totalFlour = (totalDough / totalPct) * 100;
+  const totalWater = totalFlour * (hyd / 100);
+  const saltG = totalFlour * (salt / 100);
+  const enrG = totalFlour * (enr / 100);
+
+  const levG = totalFlour * (lev / 100);
+  const levFlour = levG / (1 + levHyd / 100);
+  const levWater = levG - levFlour;
+
+  const addedFlour = Math.max(0, totalFlour - levFlour);
+  const addedWw = addedFlour * (ww / 100);
+  const addedWhite = addedFlour - addedWw;
+  const addedWater = Math.max(0, totalWater - levWater);
+
+  const rows = [
+    ["Bread / White Flour", addedWhite, (addedWhite / totalFlour) * 100],
+    ...(addedWw > 0.5 ? [["Whole Wheat / Grain Flour", addedWw, (addedWw / totalFlour) * 100]] : []),
+    ["Mixing Water", addedWater, (addedWater / totalFlour) * 100],
+    ...(levG > 0.5 ? [["Active Levain (" + levHyd + "% hyd)", levG, lev]] : []),
+    ["Fine Sea Salt", saltG, salt],
+    ...(enrG > 0.5 ? [["Oil / Sugar / Enrichments", enrG, enr]] : []),
+    ["TOTAL DOUGH (" + loaves + " × " + loafG + " g)", totalDough, totalPct]
+  ];
+
+  const body = $("formulaBody");
+  body.replaceChildren();
+  const txtLines = ["Local Sea Sourdough Formula (" + loaves + " × " + loafG + "g, " + hyd + "% true hydration)"];
+  rows.forEach(([name, g, pct], i) => {
+    const tr = document.createElement("tr");
+    if (i === rows.length - 1) tr.style.fontWeight = "700";
+    const c1 = document.createElement("td"); c1.textContent = name;
+    const c2 = document.createElement("td"); c2.className = "num"; c2.textContent = Math.round(g) + " g";
+    const c3 = document.createElement("td"); c3.className = "num"; c3.textContent = Math.round(g / loaves) + " g";
+    const c4 = document.createElement("td"); c4.className = "num"; c4.textContent = pct.toFixed(1) + "%";
+    tr.append(c1, c2, c3, c4);
+    body.append(tr);
+    txtLines.push(name + ": " + Math.round(g) + "g (" + pct.toFixed(1) + "%)");
+  });
+  lastCopyText = txtLines.join("\n");
+
+  /* DDT */
+  const ddt = Number($("ddtTarget").value) || 78;
+  const rm = Number($("roomF").value) || 70;
+  const fl = Number($("flourF").value) || 68;
+  const lv = Number($("levF").value) || 74;
+  const fr = Number($("fricF").value) || 0;
+  const waterF = lev > 0 ? (ddt * 4) - (rm + fl + lv + fr) : (ddt * 3) - (rm + fl + fr);
+  const waterC = (waterF - 32) * 5 / 9;
+  $("ddtOut").replaceChildren(
+    document.createTextNode("Use Mixing Water at: "),
+    Object.assign(document.createElement("strong"), { textContent: waterF.toFixed(1) + "°F (" + waterC.toFixed(1) + "°C)" }),
+    Object.assign(document.createElement("div"), { textContent: "Formula: " + (lev > 0 ? "4×DDT − (Room + Flour + Levain + Friction)" : "3×DDT − (Room + Flour + Friction)") })
+  );
+
+  /* Backward schedule */
+  const [bh, bm] = ($("bakeTime").value || "09:00").split(":").map(Number);
+  const bakeEndMin = bh * 60 + bm;
+  const cold = (Number($("coldHrs").value) || 14) * 60;
+  const bulk = (Number($("bulkHrs").value) || 4.5) * 60;
+  const fmtT = mins => {
+    const dayShift = mins < 0 ? Math.floor(mins / 1440) : 0;
+    const mod = ((mins % 1440) + 1440) % 1440;
+    const h = Math.floor(mod / 60), m = Math.round(mod % 60);
+    const ap = h < 12 ? "AM" : "PM", h12 = h % 12 || 12;
+    const dayTag = dayShift === -1 ? "Day −1 · " : (dayShift < -1 ? "Day " + dayShift + " · " : "Bake Day · ");
+    return dayTag + h12 + ":" + String(m).padStart(2, "0") + " " + ap;
+  };
+  const steps = [
+    ["Build Levain (5h before mix)", bakeEndMin - 45 - cold - bulk - 45 - 300],
+    ["Autolyse Flour + Water", bakeEndMin - 45 - cold - bulk - 45],
+    ["Mix Dough + Salt & Start Bulk", bakeEndMin - 45 - cold - bulk],
+    ["Shape & Cold Retard in Fridge", bakeEndMin - 45 - cold],
+    ["Preheat Dutch Oven (475°F)", bakeEndMin - 90],
+    ["Score & Bake (45 min)", bakeEndMin - 45],
+    ["Out of Oven (cool 1h before slicing)", bakeEndMin]
+  ];
+  const sc = $("schedOut"); sc.replaceChildren();
+  steps.forEach(([lbl, m]) => {
+    const d = document.createElement("div");
+    d.textContent = fmtT(m) + " — " + lbl;
+    sc.append(d);
+  });
+
+  Suite.store.set(KEY, { loaves, loafG, hyd, lev, levHyd, salt, ww, enr });
+}
+
+$("presetChips").addEventListener("click", e => {
+  const b = e.target.closest("button[data-p]");
+  if (!b) return;
+  const [g, h, lv, lh, sa, w, en] = b.dataset.p.split(",");
+  $("loafG").value = g; $("hydPct").value = h; $("levPct").value = lv; $("levHyd").value = lh;
+  $("saltPct").value = sa; $("wwPct").value = w; $("enrichPct").value = en;
+  calcAll();
+});
+$("copyBtn").addEventListener("click", async () => { await Suite.copyText(lastCopyText); Suite.ui.toast("Copied baker's formula"); });
+["loaves","loafG","hydPct","levPct","levHyd","saltPct","wwPct","enrichPct","ddtTarget","roomF","flourF","levF","fricF","bakeTime","coldHrs","bulkHrs"].forEach(id => {
+  $(id).addEventListener("input", calcAll);
+  $(id).addEventListener("change", calcAll);
+});
+calcAll();
+</script>
+</body>
+</html>

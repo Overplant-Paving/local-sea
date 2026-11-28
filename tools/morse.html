@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Morse Code Trainer &amp; Decoder · Local Sea</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  .app-bar { background: var(--bar-media) 0 0 / 100% 4px no-repeat, var(--chrome-bg); padding-top: calc(var(--space-3) + 4px); }
+  :root[data-calm="on"] .app-bar { background: var(--chrome-bg); padding-top: var(--space-3); }
+
+  .card {
+    background: var(--card); border: 3px outset var(--bevel-mid); border-radius: var(--radius-md);
+    padding: var(--space-4); box-shadow: var(--shadow); margin-bottom: var(--space-4);
+  }
+  .card h2 { font-family: var(--font-display); font-size: var(--text-lg); margin: 0 0 0.65rem; color: var(--ink); display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+
+  .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr)); gap: var(--space-4); }
+  .ctrl-row { display: flex; flex-wrap: wrap; gap: 0.55rem; align-items: flex-end; margin-bottom: 0.75rem; }
+  .field { flex: 1 1 135px; min-width: 0; }
+  .field label { display: block; font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: var(--muted); margin-bottom: 0.2rem; }
+  .field textarea, .field input {
+    width: 100%; padding: 0.48rem 0.6rem; background: var(--well-bg); color: var(--ink);
+    border: 2px inset var(--bevel-mid); border-radius: var(--radius-xs);
+    font-family: var(--font-mono); font-size: var(--text-sm);
+  }
+
+  .lamp-row { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin: 0.6rem 0; }
+  .cw-lamp {
+    width: 34px; height: 34px; border-radius: 50%; background: var(--well-bg);
+    border: 2px solid var(--bevel-mid); transition: background 40ms linear;
+  }
+  .cw-lamp.lit { background: var(--ok); border-color: var(--bevel-light); box-shadow: 0 0 14px var(--ok); }
+  :root[data-calm="on"] .cw-lamp.lit { box-shadow: none; }
+
+  .key-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
+  .ref-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 0.45rem; }
+  .ref-tile {
+    background: var(--card-2); border: 1px solid var(--bevel-mid); border-radius: var(--radius-xs);
+    padding: 0.42rem 0.55rem; font-family: var(--font-mono); font-size: var(--text-xs);
+    display: flex; justify-content: space-between; align-items: center; cursor: pointer; color: var(--ink);
+  }
+  .ref-tile:hover { border-color: var(--accent); color: var(--accent); }
+  .ref-tile b { font-size: var(--text-md); color: var(--accent); }
+  :root[data-calm="on"] .card { border: 1px solid var(--border); box-shadow: none; }
+</style>
+</head>
+<body>
+<div class="tool-shell tool-shell--wide wrap">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← Local Sea</a>
+      <div class="app-bar-title">
+        <h1>Morse Code Trainer &amp; Decoder</h1>
+      </div>
+      <div class="app-bar-actions">
+        <button type="button" class="btn btn-sm btn-primary" id="playBtn">▶ Play CW Audio</button>
+        <button type="button" class="btn btn-sm" id="stopBtn">⏹ Stop</button>
+        <button type="button" class="btn btn-sm" id="wavBtn">⬇ Export .WAV</button>
+        <button type="button" class="theme-btn icon-btn" id="themeBtn" title="Toggle Abyssal dark / Sunlit Reef light theme" aria-label="Toggle Abyssal dark / Sunlit Reef light theme">◐</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag">Bidirectional ITU Morse translator, live WebAudio CW keyer with WPM/pitch control, visual signal lamp, tap-key input, offline 16-bit PCM .WAV export, and interactive ITU reference.</p>
+      <span class="badge badge-ok"><span class="dot ok" aria-hidden="true"></span>100% offline · WebAudio</span>
+    </div>
+  </header>
+
+  <section class="card" aria-label="Text and Morse bidirectional translator">
+    <h2>Bidirectional Translator &amp; CW Keyer</h2>
+    <div class="two-col">
+      <div class="field">
+        <label for="plainIn">Plain Text (A–Z, 0–9, punctuation)</label>
+        <textarea id="plainIn" rows="4">LOCAL SEA CQ DE 73</textarea>
+      </div>
+      <div class="field">
+        <label for="morseIn">ITU Morse (. - separated by space, / for words)</label>
+        <textarea id="morseIn" rows="4"></textarea>
+      </div>
+    </div>
+
+    <div class="ctrl-row" style="margin-top:0.75rem">
+      <div class="field" style="max-width:190px">
+        <label for="wpmRange">Speed: <span id="wpmVal">18 WPM</span></label>
+        <input id="wpmRange" type="range" min="6" max="35" step="1" value="18">
+      </div>
+      <div class="field" style="max-width:190px">
+        <label for="hzRange">Tone Pitch: <span id="hzVal">650 Hz</span></label>
+        <input id="hzRange" type="range" min="400" max="950" step="10" value="650">
+      </div>
+      <button type="button" class="btn btn-sm" id="copyMorseBtn">Copy Morse</button>
+      <button type="button" class="btn btn-sm btn-ghost" id="sosBtn">Load SOS</button>
+    </div>
+
+    <div class="lamp-row">
+      <div class="cw-lamp" id="cwLamp" aria-hidden="true"></div>
+      <span id="cwStatus" style="font-family:var(--font-mono);font-size:var(--text-xs);color:var(--muted)" aria-live="polite">Ready. Press Play CW Audio or tap Dit / Dah below.</span>
+    </div>
+
+    <div class="key-row">
+      <button type="button" class="btn btn-sm" id="ditBtn">• Dit (.)</button>
+      <button type="button" class="btn btn-sm" id="dahBtn">▬ Dah (-)</button>
+      <button type="button" class="btn btn-sm btn-ghost" id="chGapBtn">Letter Space</button>
+      <button type="button" class="btn btn-sm btn-ghost" id="wdGapBtn">Word Space (/)</button>
+      <button type="button" class="btn btn-sm btn-ghost" id="clrBtn">Clear</button>
+    </div>
+  </section>
+
+  <section class="card" aria-label="ITU Morse code chart">
+    <h2>Interactive ITU Morse &amp; Prosigns Reference (Click to Audition)</h2>
+    <div class="ref-grid" id="refGrid"></div>
+  </section>
+
+  <footer class="suite-footer">
+    <span>Local Sea · Morse Code Trainer &amp; Decoder · Standard ITU PARIS timing (1 dit = 1.2 / WPM sec).</span>
+    <span><a href="fieldguide.html">Field Guide</a> · <a href="tuner.html">Tuner</a> · <a href="index.html">Hub</a></span>
+  </footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+Suite.theme.init();
+
+const $ = id => document.getElementById(id);
+const PREFS_KEY = "suite.morse.prefs";
+
+const ITU = {
+  A:".-",B:"-...",C:"-.-.",D:"-..",E:".",F:"..-.",G:"--.",H:"....",I:"..",J:".---",
+  K:"-.-",L:".-..",M:"--",N:"-.",O:"---",P:".--.",Q:"--.-",R:".-.",S:"...",T:"-",
+  U:"..-",V:"...-",W:".--",X:"-..-",Y:"-.--",Z:"--..",
+  0:"-----",1:".----",2:"..---",3:"...--",4:"....-",5:".....",
+  6:"-....",7:"--...",8:"---..",9:"----.",
+  ".":".-.-.-",",":"--..--","?":"..--..","/":"-..-.","-":"-....-","@":".--.-."
+};
+const REV = Object.fromEntries(Object.entries(ITU).map(([k, v]) => [v, k]));
+
+let audioCtx = null;
+let stopFlag = false;
+let lampTimers = [];
+
+const saved = Suite.store.get(PREFS_KEY, {});
+if (saved && isFinite(saved.wpm)) $("wpmRange").value = saved.wpm;
+if (saved && isFinite(saved.hz)) $("hzRange").value = saved.hz;
+
+function getParams() {
+  const wpm = Number($("wpmRange").value) || 18;
+  const hz = Number($("hzRange").value) || 650;
+  $("wpmVal").textContent = wpm + " WPM";
+  $("hzVal").textContent = hz + " Hz";
+  Suite.store.set(PREFS_KEY, { wpm, hz });
+  return { wpm, hz, dit: 1.2 / wpm };
+}
+
+function encodeText(txt) {
+  return String(txt || "").toUpperCase().trim().split(/\s+/).map(word =>
+    [...word].map(ch => ITU[ch] || "").filter(Boolean).join(" ")
+  ).filter(Boolean).join(" / ");
+}
+
+function decodeMorse(code) {
+  return String(code || "").trim().split(/\s*\/\s*|\s{3,}/).map(word =>
+    word.trim().split(/\s+/).map(tok => REV[tok] || (tok ? "?" : "")).join("")
+  ).join(" ");
+}
+
+function buildSchedule(morse, dit) {
+  const events = [];
+  let t = 0.04;
+  const tokens = morse.trim().split(/\s+/);
+  for (let i = 0; i < tokens.length; i++) {
+    const tok = tokens[i];
+    if (tok === "/") { t += dit * 4; continue; }
+    for (let j = 0; j < tok.length; j++) {
+      const dur = tok[j] === "-" ? dit * 3 : (tok[j] === "." ? dit : 0);
+      if (dur > 0) {
+        events.push([t, dur]);
+        t += dur + dit;
+      }
+    }
+    t += dit * 2;
+  }
+  return { events, total: t + 0.15 };
+}
+
+function stopPlayback() {
+  stopFlag = true;
+  lampTimers.forEach(clearTimeout);
+  lampTimers = [];
+  $("cwLamp").classList.remove("lit");
+  if (audioCtx) { try { audioCtx.close(); } catch (e) {} audioCtx = null; }
+}
+
+function playMorse(morseStr) {
+  stopPlayback();
+  stopFlag = false;
+  const { hz, dit } = getParams();
+  const { events, total } = buildSchedule(morseStr, dit);
+  if (!events.length) return;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  audioCtx = new AC();
+  const base = audioCtx.currentTime;
+  const calm = document.documentElement.dataset.calm === "on";
+
+  for (const [start, dur] of events) {
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(hz, base + start);
+    g.gain.setValueAtTime(0.0001, base + start);
+    g.gain.linearRampToValueAtTime(0.28, base + start + 0.005);
+    g.gain.setValueAtTime(0.28, base + start + Math.max(0.006, dur - 0.005));
+    g.gain.linearRampToValueAtTime(0.0001, base + start + dur);
+    osc.connect(g); g.connect(audioCtx.destination);
+    osc.start(base + start); osc.stop(base + start + dur + 0.01);
+
+    if (!calm) {
+      lampTimers.push(setTimeout(() => { if (!stopFlag) $("cwLamp").classList.add("lit"); }, start * 1000));
+      lampTimers.push(setTimeout(() => { $("cwLamp").classList.remove("lit"); }, (start + dur) * 1000));
+    }
+  }
+  $("cwStatus").textContent = "Transmitting CW (" + events.length + " elements, " + total.toFixed(1) + " s)…";
+  lampTimers.push(setTimeout(() => { if (!stopFlag) $("cwStatus").textContent = "Transmission complete."; }, total * 1000));
+}
+
+function encodeWavMono(buf) {
+  const sr = buf.sampleRate, len = buf.length, d = buf.getChannelData(0);
+  const ab = new ArrayBuffer(44 + len * 2);
+  const v = new DataView(ab);
+  const s = (o, str) => { for (let i = 0; i < str.length; i++) v.setUint8(o + i, str.charCodeAt(i)); };
+  s(0, "RIFF"); v.setUint32(4, 36 + len * 2, true); s(8, "WAVE"); s(12, "fmt ");
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+  s(36, "data"); v.setUint32(40, len * 2, true);
+  for (let i = 0; i < len; i++) {
+    const x = Math.max(-1, Math.min(1, d[i]));
+    v.setInt16(44 + i * 2, x < 0 ? x * 0x8000 : x * 0x7FFF, true);
+  }
+  return new Blob([ab], { type: "audio/wav" });
+}
+
+async function exportWav() {
+  const { hz, dit } = getParams();
+  const { events, total } = buildSchedule($("morseIn").value, dit);
+  if (!events.length) { Suite.ui.toast("Enter Morse or text first", { kind: "warn" }); return; }
+  const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  const sr = 22050;
+  const off = new OAC(1, Math.ceil(sr * Math.min(60, total)), sr);
+  for (const [start, dur] of events) {
+    if (start > 59) break;
+    const osc = off.createOscillator(), g = off.createGain();
+    osc.type = "sine"; osc.frequency.setValueAtTime(hz, start);
+    g.gain.setValueAtTime(0.0001, start);
+    g.gain.linearRampToValueAtTime(0.35, start + 0.005);
+    g.gain.setValueAtTime(0.35, start + Math.max(0.006, dur - 0.005));
+    g.gain.linearRampToValueAtTime(0.0001, start + dur);
+    osc.connect(g); g.connect(off.destination);
+    osc.start(start); osc.stop(start + dur + 0.01);
+  }
+  const rendered = await off.startRendering();
+  Suite.downloadBlob("local-sea-morse.wav", encodeWavMono(rendered));
+  Suite.ui.toast("Exported CW .WAV audio");
+}
+
+function renderRef() {
+  const g = $("refGrid");
+  g.replaceChildren();
+  for (const [ch, code] of Object.entries(ITU)) {
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.className = "ref-tile";
+    btn.append(Object.assign(document.createElement("b"), { textContent: ch }), document.createTextNode(code));
+    btn.addEventListener("click", () => playMorse(code));
+    g.append(btn);
+  }
+}
+
+$("plainIn").addEventListener("input", () => { $("morseIn").value = encodeText($("plainIn").value); });
+$("morseIn").addEventListener("input", () => { $("plainIn").value = decodeMorse($("morseIn").value); });
+["wpmRange", "hzRange"].forEach(id => $(id).addEventListener("input", getParams));
+$("playBtn").addEventListener("click", () => playMorse($("morseIn").value));
+$("stopBtn").addEventListener("click", () => { stopPlayback(); $("cwStatus").textContent = "Stopped."; });
+$("wavBtn").addEventListener("click", exportWav);
+$("copyMorseBtn").addEventListener("click", async () => { await Suite.copyText($("morseIn").value); Suite.ui.toast("Copied Morse code"); });
+$("sosBtn").addEventListener("click", () => { $("plainIn").value = "SOS"; $("morseIn").value = encodeText("SOS"); });
+
+const appendTap = s => {
+  $("morseIn").value += s;
+  $("plainIn").value = decodeMorse($("morseIn").value);
+  if (s === "." || s === "-") playMorse(s);
+};
+$("ditBtn").addEventListener("click", () => appendTap("."));
+$("dahBtn").addEventListener("click", () => appendTap("-"));
+$("chGapBtn").addEventListener("click", () => appendTap(" "));
+$("wdGapBtn").addEventListener("click", () => appendTap(" / "));
+$("clrBtn").addEventListener("click", () => { stopPlayback(); $("plainIn").value = ""; $("morseIn").value = ""; });
+
+window.addEventListener("pagehide", stopPlayback);
+getParams();
+$("morseIn").value = encodeText($("plainIn").value);
+renderRef();
+</script>
+</body>
+</html>

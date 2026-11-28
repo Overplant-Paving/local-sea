@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "version": "1.2.0",
+  "version": "1.3.0",
   "categories": [
     {
       "id": "sky",
@@ -129,7 +129,8 @@
         "suite.location.auto",
         "suite.location.autoDenied",
         "suite.units",
-        "suite.cache.weather.*"
+        "suite.cache.weather.*",
+        "suite.locations"
       ],
       "cacheTtlMin": 10,
       "since": "v1",
@@ -2123,7 +2124,9 @@
       "endpoints": [],
       "storage": [
         "suite.theme",
-        "suite.recipes.v1"
+        "suite.recipes.v1",
+        "suite.recipes.mealplan",
+        "suite.checklists.v1"
       ],
       "cacheTtlMin": null,
       "since": "v4",
@@ -3637,6 +3640,605 @@
         "reading",
         "literature",
         "archive"
+      ]
+    },
+    {
+      "id": "biodiversity",
+      "file": "biodiversity.html",
+      "name": "Local Biodiversity & Species Explorer",
+      "cat": "earth",
+      "cx": "M",
+      "desc": "Search the global GBIF Backbone Taxonomy, explore bounded nearby wildlife sightings around your saved location, and maintain an offline Field Life List with CSV export.",
+      "network": "cors-open",
+      "key": null,
+      "endpoints": [
+        "https://api.gbif.org",
+        "https://api.zippopotam.us"
+      ],
+      "storage": [
+        "suite.theme",
+        "suite.location",
+        "suite.biodiversity.list",
+        "suite.cache.gbif.*"
+      ],
+      "cacheTtlMin": 1440,
+      "since": "v1.3",
+      "flags": [],
+      "keywords": [
+        "wildlife",
+        "species",
+        "gbif",
+        "nature",
+        "birds",
+        "plants",
+        "insects",
+        "taxonomy",
+        "biodiversity",
+        "field guide"
+      ]
+    },
+    {
+      "id": "solarsystem",
+      "file": "solarsystem.html",
+      "name": "Solar System Orrery & Planetary Lab",
+      "cat": "space",
+      "cx": "M",
+      "desc": "100% offline J2000 heliocentric SVG orrery (paused on load, Calm-safe), live Earth-to-planet distances & light-time table, and planetary weight/age/escape-velocity calculator.",
+      "network": "offline",
+      "key": null,
+      "endpoints": [],
+      "storage": [
+        "suite.theme"
+      ],
+      "cacheTtlMin": null,
+      "since": "v1.3",
+      "flags": [],
+      "keywords": [
+        "planets",
+        "orrery",
+        "orbit",
+        "astronomy",
+        "solar system",
+        "weight",
+        "gravity",
+        "mars",
+        "jupiter",
+        "saturn"
+      ]
+    },
+    {
+      "id": "chemistry",
+      "file": "chemistry.html",
+      "name": "Chemistry & Stoichiometry Workbench",
+      "cat": "ref",
+      "cx": "M",
+      "desc": "118-element IUPAC molar-mass formula parser (parentheses & hydrates), Molarity & C1V1=C2V2 dilution solver, Ideal Gas Law PV=nRT, and Henderson-Hasselbalch buffer pH.",
+      "network": "offline",
+      "key": null,
+      "endpoints": [],
+      "storage": [
+        "suite.theme"
+      ],
+      "cacheTtlMin": null,
+      "since": "v1.3",
+      "flags": [],
+      "keywords": [
+        "molar mass",
+        "stoichiometry",
+        "molarity",
+        "dilution",
+        "ideal gas",
+        "ph",
+        "buffer",
+        "chemistry",
+        "formula",
+        "lab"
+      ]
+    },
+    {
+      "id": "compass",
+      "file": "compass.html",
+      "name": "Solar Compass & Field Navigation",
+      "cat": "travel",
+      "cx": "M",
+      "desc": "Offline solar-azimuth SVG compass rose for your saved location, True-to-Magnetic declination & back-azimuth/mils converter, pace-count distance, and Naismith's Rule trail time.",
+      "network": "offline",
+      "key": null,
+      "endpoints": [],
+      "storage": [
+        "suite.theme",
+        "suite.location",
+        "suite.compass.prefs"
+      ],
+      "cacheTtlMin": null,
+      "since": "v1.3",
+      "flags": [],
+      "keywords": [
+        "compass",
+        "declination",
+        "azimuth",
+        "bearing",
+        "sun",
+        "hiking",
+        "navigation",
+        "naismith",
+        "pace",
+        "backcountry"
+      ]
+    },
+    {
+      "id": "packweight",
+      "file": "packweight.html",
+      "name": "Backpacking & Gear Pack Weight",
+      "cat": "travel",
+      "cx": "M",
+      "desc": "Ultralight packing ledger separating Base Weight, Worn, and Consumables with category breakdown bars, lb/oz-to-kg/g toggle, 3-season starter kit, and CSV export.",
+      "network": "offline",
+      "key": null,
+      "endpoints": [],
+      "storage": [
+        "suite.theme",
+        "suite.packweight.v1"
+      ],
+      "cacheTtlMin": null,
+      "since": "v1.3",
+      "flags": [],
+      "keywords": [
+        "backpacking",
+        "camping",
+        "ultralight",
+        "gear",
+        "base weight",
+        "lighterpack",
+        "hiking",
+        "pack",
+        "travel"
+      ]
+    },
+    {
+      "id": "evtrip",
+      "file": "evtrip.html",
+      "name": "EV Charging & Road-Trip Planner",
+      "cat": "travel",
+      "cx": "M",
+      "desc": "Estimate Level 1/2/DCFC charging time and cost, compare annual EV vs. Gas fuel savings, and plan road-trip charge stops with cold-weather range derating.",
+      "network": "offline",
+      "key": null,
+      "endpoints": [],
+      "storage": [
+        "suite.theme",
+        "suite.evtrip.v1"
+      ],
+      "cacheTtlMin": null,
+      "since": "v1.3",
+      "flags": [],
+      "keywords": [
+        "ev",
+        "electric vehicle",
+        "charging",
+        "kwh",
+        "tesla",
+        "road trip",
+        "gas savings",
+        "range",
+        "dcfc",
+        "charger"
+      ]
+    },
+    {
+      "id": "stats",
+      "file": "stats.html",
+      "name": "Quick Stats, Regression & A/B Lab",
+      "cat": "work",
+      "cx": "M",
+      "desc": "Paste numbers for mean, median, quartiles, std dev & SVG histogram; run OLS linear regression with R² scatter plot; or compute two-proportion A/B z-tests and sample size.",
+      "network": "offline",
+      "key": null,
+      "endpoints": [],
+      "storage": [
+        "suite.theme"
+      ],
+      "cacheTtlMin": null,
+      "since": "v1.3",
+      "flags": [],
+      "keywords": [
+        "statistics",
+        "mean",
+        "median",
+        "stdev",
+        "regression",
+        "histogram",
+        "ab test",
+        "p-value",
+        "z-test",
+        "sample size"
+      ]
+    },
+    {
+      "id": "morse",
+      "file": "morse.html",
+      "name": "Morse Code & CW Signal Trainer",
+      "cat": "media",
+      "cx": "M",
+      "desc": "Bidirectional ITU Text-to-Morse translator, WebAudio CW keyer with WPM & pitch controls, Calm-safe signal lamp, tap keyer pad, and true offline 16-bit PCM .WAV export.",
+      "network": "offline",
+      "key": null,
+      "endpoints": [],
+      "storage": [
+        "suite.theme",
+        "suite.morse.prefs"
+      ],
+      "cacheTtlMin": null,
+      "since": "v1.3",
+      "flags": [],
+      "keywords": [
+        "morse",
+        "cw",
+        "ham",
+        "radio",
+        "telegraph",
+        "sos",
+        "wav",
+        "webaudio",
+        "signal",
+        "itu"
+      ]
+    },
+    {
+      "id": "sourdough",
+      "file": "sourdough.html",
+      "name": "Sourdough & Baker's Percentage",
+      "cat": "work",
+      "cx": "M",
+      "desc": "True-hydration bread formula scaler accounting for levain flour and water, 4 artisan presets, Desired Dough Temperature (DDT) water solver, and backward bake-timeline planner.",
+      "network": "offline",
+      "key": null,
+      "endpoints": [],
+      "storage": [
+        "suite.theme",
+        "suite.sourdough.formulas"
+      ],
+      "cacheTtlMin": null,
+      "since": "v1.3",
+      "flags": [],
+      "keywords": [
+        "sourdough",
+        "bread",
+        "baking",
+        "hydration",
+        "bakers percentage",
+        "levain",
+        "starter",
+        "ddt",
+        "pizza",
+        "dough"
+      ]
+    },
+    {
+      "id": "diagram",
+      "file": "diagram.html",
+      "name": "ASCII & Unicode Box Diagram Studio",
+      "cat": "work",
+      "cx": "M",
+      "desc": "Draw crisp Unicode box-drawing architecture diagrams, arrows, and folder trees on a monospace grid — copy plain text for READMEs/code comments or export standalone .SVG.",
+      "network": "offline",
+      "key": null,
+      "endpoints": [],
+      "storage": [
+        "suite.theme",
+        "suite.diagram.saved"
+      ],
+      "cacheTtlMin": null,
+      "since": "v1.3",
+      "flags": [],
+      "keywords": [
+        "ascii",
+        "unicode",
+        "diagram",
+        "box drawing",
+        "flowchart",
+        "architecture",
+        "tree",
+        "svg",
+        "markdown",
+        "monospace"
+      ]
+    },
+    {
+      "id": "kanban",
+      "file": "kanban.html",
+      "name": "Local Kanban Board",
+      "cat": "work",
+      "cx": "M",
+      "desc": "Private 4-column task board (Backlog, Doing, Waiting, Done) with keyboard move controls, WIP limit badge, priority/due/tags, local persistence, and Markdown/JSON export.",
+      "network": "offline",
+      "key": null,
+      "endpoints": [],
+      "storage": [
+        "suite.theme",
+        "suite.kanban.v1"
+      ],
+      "cacheTtlMin": null,
+      "since": "v1.3",
+      "flags": [],
+      "keywords": [
+        "kanban",
+        "board",
+        "tasks",
+        "trello",
+        "project",
+        "todo",
+        "wip",
+        "sprint",
+        "workflow",
+        "backlog"
+      ]
+    },
+    {
+      "id": "timelog",
+      "file": "timelog.html",
+      "name": "Project Time Tracker & Billing Sheet",
+      "cat": "time",
+      "cx": "M",
+      "desc": "Persistent live start/stop project stopwatch and manual log with 1/6/15-minute billing rounding, hourly rate totals, CSV export, and a clean printable client timesheet.",
+      "network": "offline",
+      "key": null,
+      "endpoints": [],
+      "storage": [
+        "suite.theme",
+        "suite.timelog.v1"
+      ],
+      "cacheTtlMin": null,
+      "since": "v1.3",
+      "flags": [
+        "print-css"
+      ],
+      "keywords": [
+        "timesheet",
+        "time tracker",
+        "freelance",
+        "billing",
+        "invoice",
+        "hours",
+        "timer",
+        "csv",
+        "projects",
+        "work"
+      ]
+    },
+    {
+      "id": "cron",
+      "file": "cron.html",
+      "name": "Cron Expression & Epoch Workbench",
+      "cat": "time",
+      "cx": "S",
+      "desc": "Plain-English 5-field POSIX cron parser with exact next 20 Local/UTC execution timestamps, saved schedule bookmarks, and bidirectional Unix Epoch (s/ms/µs) to ISO-8601 math.",
+      "network": "offline",
+      "key": null,
+      "endpoints": [],
+      "storage": [
+        "suite.theme",
+        "suite.cron.saved"
+      ],
+      "cacheTtlMin": null,
+      "since": "v1.3",
+      "flags": [],
+      "keywords": [
+        "cron",
+        "schedule",
+        "posix",
+        "epoch",
+        "unix",
+        "timestamp",
+        "iso8601",
+        "utc",
+        "devops",
+        "crontab"
+      ]
+    },
+    {
+      "id": "svgstudio",
+      "file": "svgstudio.html",
+      "name": "SVG Optimizer & PNG Exporter",
+      "cat": "media",
+      "cx": "M",
+      "desc": "Inspect, sanitize, and minify inline SVGs with live multi-size checkerboard previews, interactive hex color swapping, CSS data-URI output, and local canvas PNG export.",
+      "network": "offline",
+      "key": null,
+      "endpoints": [],
+      "storage": [
+        "suite.theme"
+      ],
+      "cacheTtlMin": null,
+      "since": "v1.3",
+      "flags": [],
+      "keywords": [
+        "svg",
+        "vector",
+        "minify",
+        "optimize",
+        "data uri",
+        "png",
+        "icon",
+        "colors",
+        "graphics",
+        "css"
+      ]
+    },
+    {
+      "id": "audiotrim",
+      "file": "audiotrim.html",
+      "name": "Offline Audio Trimmer & Normalizer",
+      "cat": "media",
+      "cx": "M",
+      "desc": "Drop local WAV/MP3/OGG/M4A clips to inspect waveform, peak dBFS & RMS, trim start/end, apply fade-in/out and -0.5 dBFS normalization, and export 16-bit PCM .WAV locally.",
+      "network": "offline",
+      "key": null,
+      "endpoints": [],
+      "storage": [
+        "suite.theme"
+      ],
+      "cacheTtlMin": null,
+      "since": "v1.3",
+      "flags": [],
+      "keywords": [
+        "audio",
+        "trim",
+        "cut",
+        "wav",
+        "normalize",
+        "fade",
+        "waveform",
+        "mp3",
+        "voice",
+        "sound"
+      ]
+    },
+    {
+      "id": "jwt",
+      "file": "jwt.html",
+      "name": "JWT, X.509 PEM & URL Inspector",
+      "cat": "util",
+      "cx": "M",
+      "desc": "Zero-storage ephemeral JWT decoder & WebCrypto HS256 verifier, pure-JS ASN.1 DER X.509 .pem certificate inspector with SHA-256 fingerprint, and URL query-string parser.",
+      "network": "offline",
+      "key": null,
+      "endpoints": [],
+      "storage": [
+        "suite.theme"
+      ],
+      "cacheTtlMin": null,
+      "since": "v1.3",
+      "flags": [],
+      "keywords": [
+        "jwt",
+        "token",
+        "hs256",
+        "x509",
+        "pem",
+        "certificate",
+        "ssl",
+        "tls",
+        "asn1",
+        "url"
+      ]
+    },
+    {
+      "id": "subnet",
+      "file": "subnet.html",
+      "name": "IPv4/IPv6 Subnet & Port Workbench",
+      "cat": "util",
+      "cx": "S",
+      "desc": "IPv4 CIDR & VLSM subnet calculator with binary view, RFC scope, and 2/4/8-way subnet splitter — plus RFC 5952 IPv6 compressor/expander and searchable TCP/UDP port table.",
+      "network": "offline",
+      "key": null,
+      "endpoints": [],
+      "storage": [
+        "suite.theme"
+      ],
+      "cacheTtlMin": null,
+      "since": "v1.3",
+      "flags": [],
+      "keywords": [
+        "cidr",
+        "subnet",
+        "ipv4",
+        "ipv6",
+        "vlsm",
+        "netmask",
+        "ports",
+        "tcp",
+        "udp",
+        "networking"
+      ]
+    },
+    {
+      "id": "diffmerge",
+      "file": "diffmerge.html",
+      "name": "JSON Semantic Diff & Schema Gen",
+      "cat": "util",
+      "cx": "M",
+      "desc": "Order-independent semantic JSON comparison listing exact JSONPath added/removed/changed keys and values, paired with a Draft 2020-12 JSON Schema generator.",
+      "network": "offline",
+      "key": null,
+      "endpoints": [],
+      "storage": [
+        "suite.theme"
+      ],
+      "cacheTtlMin": null,
+      "since": "v1.3",
+      "flags": [],
+      "keywords": [
+        "json",
+        "diff",
+        "compare",
+        "jsonpath",
+        "schema",
+        "merge",
+        "patch",
+        "api",
+        "developer"
+      ]
+    },
+    {
+      "id": "barcode",
+      "file": "barcode.html",
+      "name": "Barcode & Inventory Label Maker",
+      "cat": "util",
+      "cx": "M",
+      "desc": "Pure-JS vector SVG barcode generator for Code 128B, Code 39, EAN-13, and UPC-A with automatic check-digit calculation/validation, .SVG export, and printable label sheets.",
+      "network": "offline",
+      "key": null,
+      "endpoints": [],
+      "storage": [
+        "suite.theme",
+        "suite.barcode.presets"
+      ],
+      "cacheTtlMin": null,
+      "since": "v1.3",
+      "flags": [
+        "print-css"
+      ],
+      "keywords": [
+        "barcode",
+        "code128",
+        "code39",
+        "ean13",
+        "upc",
+        "labels",
+        "inventory",
+        "print",
+        "svg",
+        "sku"
+      ]
+    },
+    {
+      "id": "life",
+      "file": "life.html",
+      "name": "Cellular Automata Sandbox",
+      "cat": "games",
+      "cx": "M",
+      "desc": "Zero-network HTML5 Canvas cellular automata (Conway's Life, HighLife, Brian's Brain, Seapunk Coral) with classic pattern stamps, click-to-draw, and local pattern saving — paused on load & Calm-safe.",
+      "network": "offline",
+      "key": null,
+      "endpoints": [],
+      "storage": [
+        "suite.theme",
+        "suite.life.patterns"
+      ],
+      "cacheTtlMin": null,
+      "since": "v1.3",
+      "flags": [],
+      "keywords": [
+        "conway",
+        "game of life",
+        "cellular automata",
+        "simulation",
+        "glider",
+        "sandbox",
+        "brians brain",
+        "highlife",
+        "coral"
       ]
     }
   ]

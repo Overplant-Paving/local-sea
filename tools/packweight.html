@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Backpacking Gear &amp; Base Weight · Local Sea</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  .app-bar { background: var(--bar-travel) 0 0 / 100% 4px no-repeat, var(--chrome-bg); padding-top: calc(var(--space-3) + 4px); }
+  :root[data-calm="on"] .app-bar { background: var(--chrome-bg); padding-top: var(--space-3); }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr)); gap: 0.65rem; margin-bottom: var(--space-4); }
+  .kpi { background: var(--card); border: 2px outset var(--bevel-mid); border-radius: var(--radius-sm); padding: 0.72rem 0.85rem; }
+  .kpi small { display: block; font-family: var(--font-mono); font-size: 0.68rem; text-transform: uppercase; color: var(--muted); }
+  .kpi b { display: block; font-family: var(--font-display); font-size: 1.42rem; color: var(--accent); margin-top: 0.1rem; font-variant-numeric: tabular-nums; }
+  .kpi b.ok { color: var(--ok); }
+  .kpi b.warn { color: var(--warn); }
+  .kpi span { display: block; font-size: var(--text-xs); color: var(--ink-2); margin-top: 0.1rem; }
+
+  .card {
+    background: var(--card); border: 3px outset var(--bevel-mid); border-radius: var(--radius-md);
+    padding: var(--space-4); box-shadow: var(--shadow); margin-bottom: var(--space-4);
+  }
+  .card h2 { font-family: var(--font-display); font-size: var(--text-lg); margin: 0 0 0.65rem; color: var(--ink); display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+
+  .ctrl-row { display: flex; flex-wrap: wrap; gap: 0.55rem; align-items: flex-end; margin-bottom: 0.75rem; }
+  .field { flex: 1 1 125px; min-width: 0; }
+  .field label { display: block; font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: var(--muted); margin-bottom: 0.2rem; }
+  .field input, .field select {
+    width: 100%; padding: 0.44rem 0.54rem; background: var(--well-bg); color: var(--ink);
+    border: 2px inset var(--bevel-mid); border-radius: var(--radius-xs);
+    font-family: var(--font-mono); font-size: var(--text-sm);
+  }
+
+  .bar-track { display: flex; height: 22px; border-radius: var(--radius-xs); overflow: hidden; border: 1px solid var(--bevel-mid); background: var(--well-bg); margin: 0.45rem 0; }
+  .legend { display: flex; flex-wrap: wrap; gap: 0.65rem; font-family: var(--font-mono); font-size: var(--text-xs); color: var(--ink-2); }
+  .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 0.3rem; vertical-align: -1px; }
+
+  .data-table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: var(--text-xs); }
+  .data-table th, .data-table td { padding: 0.44rem 0.46rem; border-bottom: 1px solid var(--bevel-mid); text-align: left; font-variant-numeric: tabular-nums; }
+  .data-table th { color: var(--muted); text-transform: uppercase; }
+  .data-table td.num, .data-table th.num { text-align: right; }
+  :root[data-calm="on"] .card, :root[data-calm="on"] .kpi { border: 1px solid var(--border); box-shadow: none; }
+</style>
+</head>
+<body>
+<div class="tool-shell tool-shell--wide wrap">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← Local Sea</a>
+      <div class="app-bar-title">
+        <h1>Backpacking Gear &amp; Base Weight</h1>
+      </div>
+      <div class="app-bar-actions">
+        <button type="button" class="btn btn-sm" id="unitBtn">Display: lb / oz</button>
+        <button type="button" class="btn btn-sm" id="csvBtn">Export CSV</button>
+        <button type="button" class="theme-btn icon-btn" id="themeBtn" title="Toggle Abyssal dark / Sunlit Reef light theme" aria-label="Toggle Abyssal dark / Sunlit Reef light theme">◐</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag">LighterPack-style offline backpacking ledger separating Base Weight, Worn Gear, and Consumables — with visual category breakdown and CSV export.</p>
+      <span class="badge badge-ok"><span class="dot ok" aria-hidden="true"></span>100% offline · Saved locally</span>
+    </div>
+  </header>
+
+  <div class="kpi-grid" id="kpiGrid" aria-live="polite"></div>
+
+  <section class="card" aria-label="Category weight breakdown">
+    <h2>Base Weight Breakdown</h2>
+    <div class="bar-track" id="barTrack"></div>
+    <div class="legend" id="barLegend"></div>
+  </section>
+
+  <section class="card" aria-label="Add gear item">
+    <h2>Add Gear Item <button type="button" class="btn btn-sm btn-ghost" id="sampleBtn" style="margin-left:auto">Load 3-Season Starter Kit</button></h2>
+    <form id="gearForm" class="ctrl-row">
+      <div class="field" style="flex:1.8 1 170px"><label for="gName">Item Name</label><input id="gName" type="text" placeholder="e.g. 20°F Down Quilt" required></div>
+      <div class="field">
+        <label for="gCat">Category</label>
+        <select id="gCat">
+          <option value="shelter">Shelter &amp; Sleep</option>
+          <option value="pack">Pack &amp; Carry</option>
+          <option value="cook">Cooking &amp; Water</option>
+          <option value="clothing">Packed Clothing</option>
+          <option value="safety">Nav, First Aid &amp; Tech</option>
+          <option value="worn">Worn (Excl. Base)</option>
+          <option value="consumable">Consumable (Food/Fuel/Water)</option>
+        </select>
+      </div>
+      <div class="field" style="max-width:110px"><label for="gWt">Weight</label><input id="gWt" type="number" min="0" step="0.1" placeholder="21.5" required></div>
+      <div class="field" style="max-width:95px">
+        <label for="gUnit">Unit</label>
+        <select id="gUnit"><option value="oz">oz</option><option value="g">g</option><option value="lb">lb</option></select>
+      </div>
+      <div class="field" style="max-width:85px"><label for="gQty">Qty</label><input id="gQty" type="number" min="1" max="99" value="1" required></div>
+      <button type="submit" class="btn btn-sm btn-primary">+ Add Gear</button>
+    </form>
+
+    <div style="overflow-x:auto">
+      <table class="data-table">
+        <thead><tr><th>Item</th><th>Category</th><th class="num">Qty</th><th class="num">Total Weight</th><th></th></tr></thead>
+        <tbody id="gearBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer class="suite-footer">
+    <span>Local Sea · Backpacking Gear &amp; Base Weight · Ultralight &lt;10 lb · Lightweight 10–15 lb.</span>
+    <span><a href="compass.html">Field Compass</a> · <a href="fieldguide.html">Field Guide</a> · <a href="index.html">Hub</a></span>
+  </footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+Suite.theme.init();
+
+const $ = id => document.getElementById(id);
+const KEY = "suite.packweight.v1";
+const CATS = {
+  shelter:    { label: "Shelter & Sleep", col: "#00f5d4", base: true },
+  pack:       { label: "Pack & Carry", col: "#00bbf9", base: true },
+  cook:       { label: "Cooking & Water", col: "#ffbe0b", base: true },
+  clothing:   { label: "Packed Clothing", col: "#ff2a85", base: true },
+  safety:     { label: "Nav & Safety", col: "#b5ff00", base: true },
+  worn:       { label: "Worn", col: "#9ad8e6", base: false },
+  consumable: { label: "Consumable", col: "#c77dff", base: false }
+};
+
+const STARTER = [
+  { id: "s1", name: "Ultralight 1P Tent + Stakes", cat: "shelter", grams: 820, qty: 1 },
+  { id: "s2", name: "20°F Down Quilt", cat: "shelter", grams: 610, qty: 1 },
+  { id: "s3", name: "Insulated Sleeping Pad", cat: "shelter", grams: 430, qty: 1 },
+  { id: "s4", name: "45L Frameless Pack", cat: "pack", grams: 680, qty: 1 },
+  { id: "s5", name: "Titanium Pot + Canister Stove", cat: "cook", grams: 175, qty: 1 },
+  { id: "s6", name: "Hollow-Fiber Water Filter", cat: "cook", grams: 85, qty: 1 },
+  { id: "s7", name: "Down Puffy + Rain Shell", cat: "clothing", grams: 520, qty: 1 },
+  { id: "s8", name: "Headlamp, First Aid & Powerbank", cat: "safety", grams: 390, qty: 1 },
+  { id: "s9", name: "Trail Runners + Trekking Poles", cat: "worn", grams: 980, qty: 1 },
+  { id: "s10", name: "2 Days Food + 2L Water + Fuel", cat: "consumable", grams: 3150, qty: 1 }
+];
+
+let state = (() => {
+  const s = Suite.store.get(KEY, null);
+  if (s && typeof s === "object" && Array.isArray(s.items)) return { metric: !!s.metric, items: s.items };
+  return { metric: false, items: STARTER.slice() };
+})();
+
+function save() { Suite.store.set(KEY, state); }
+function toGrams(val, unit) {
+  if (unit === "oz") return val * 28.349523;
+  if (unit === "lb") return val * 453.59237;
+  return val;
+}
+function fmtW(g) {
+  if (state.metric) return g >= 1000 ? (g / 1000).toFixed(2) + " kg" : Math.round(g) + " g";
+  const oz = g / 28.349523;
+  return oz >= 16 ? (oz / 16).toFixed(2) + " lb" : oz.toFixed(1) + " oz";
+}
+
+function render() {
+  $("unitBtn").textContent = state.metric ? "Display: kg / g" : "Display: lb / oz";
+  let baseG = 0, wornG = 0, consG = 0;
+  const byCat = {};
+  for (const it of state.items) {
+    const tot = (Number(it.grams) || 0) * Math.max(1, Number(it.qty) || 1);
+    const meta = CATS[it.cat] || CATS.safety;
+    if (it.cat === "worn") wornG += tot;
+    else if (it.cat === "consumable") consG += tot;
+    else { baseG += tot; byCat[it.cat] = (byCat[it.cat] || 0) + tot; }
+  }
+  const baseLb = baseG / 453.59237;
+  const tier = baseLb < 10 ? "Ultralight (<10 lb)" : (baseLb <= 15 ? "Lightweight (10–15 lb)" : "Traditional (>15 lb)");
+
+  const kGrid = $("kpiGrid");
+  kGrid.replaceChildren();
+  [
+    ["Base Weight", fmtW(baseG), tier, baseLb < 10 ? "ok" : (baseLb > 15 ? "warn" : "")],
+    ["Consumables", fmtW(consG), "Food, water & fuel", ""],
+    ["Worn Weight", fmtW(wornG), "Shoes, poles, worn clothes", ""],
+    ["Total Skin-Out", fmtW(baseG + wornG + consG), state.items.length + " gear items", ""]
+  ].forEach(([l, v, s, cls]) => {
+    const k = document.createElement("div"); k.className = "kpi";
+    k.append(
+      Object.assign(document.createElement("small"), { textContent: l }),
+      Object.assign(document.createElement("b"), { textContent: v, className: cls }),
+      Object.assign(document.createElement("span"), { textContent: s })
+    );
+    kGrid.append(k);
+  });
+
+  const bar = $("barTrack"), leg = $("barLegend");
+  bar.replaceChildren(); leg.replaceChildren();
+  const denom = Math.max(1, baseG);
+  for (const [k, meta] of Object.entries(CATS)) {
+    if (!meta.base || !byCat[k]) continue;
+    const pct = (byCat[k] / denom) * 100;
+    const seg = document.createElement("div");
+    seg.style.width = pct.toFixed(2) + "%";
+    seg.style.background = meta.col;
+    bar.append(seg);
+    const sp = document.createElement("span");
+    const sw = document.createElement("span"); sw.className = "sw"; sw.style.background = meta.col;
+    sp.append(sw, document.createTextNode(meta.label + " " + Math.round(pct) + "% (" + fmtW(byCat[k]) + ")"));
+    leg.append(sp);
+  }
+
+  const body = $("gearBody");
+  body.replaceChildren();
+  state.items.forEach((it, idx) => {
+    const meta = CATS[it.cat] || CATS.safety;
+    const tot = (Number(it.grams) || 0) * Math.max(1, Number(it.qty) || 1);
+    const tr = document.createElement("tr");
+    const td1 = document.createElement("td"); td1.style.fontWeight = "700"; td1.textContent = it.name;
+    const td2 = document.createElement("td"); td2.style.color = meta.col; td2.textContent = meta.label;
+    const td3 = document.createElement("td"); td3.className = "num"; td3.textContent = String(it.qty || 1);
+    const td4 = document.createElement("td"); td4.className = "num"; td4.textContent = fmtW(tot);
+    const td5 = document.createElement("td");
+    const del = document.createElement("button");
+    del.type = "button"; del.className = "btn btn-sm btn-ghost"; del.textContent = "×";
+    del.setAttribute("aria-label", "Remove " + it.name);
+    del.addEventListener("click", () => { state.items.splice(idx, 1); save(); render(); });
+    td5.append(del);
+    tr.append(td1, td2, td3, td4, td5);
+    body.append(tr);
+  });
+}
+
+$("gearForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const grams = toGrams(Math.max(0, Number($("gWt").value) || 0), $("gUnit").value);
+  state.items.push({
+    id: "g" + Date.now(),
+    name: $("gName").value.trim(),
+    cat: $("gCat").value,
+    grams,
+    qty: Math.max(1, parseInt($("gQty").value, 10) || 1)
+  });
+  $("gName").value = ""; $("gWt").value = ""; $("gQty").value = "1";
+  save(); render();
+});
+$("unitBtn").addEventListener("click", () => { state.metric = !state.metric; save(); render(); });
+$("sampleBtn").addEventListener("click", () => { state.items = STARTER.map(x => Object.assign({}, x)); save(); render(); Suite.ui.toast("Loaded 3-season starter kit"); });
+$("csvBtn").addEventListener("click", () => {
+  const rows = [["Item", "Category", "Qty", "Grams_Each", "Total_Grams"]];
+  state.items.forEach(it => rows.push([
+    '"' + String(it.name || "").replace(/"/g, '""') + '"', it.cat, it.qty || 1,
+    Number(it.grams).toFixed(1), (Number(it.grams) * (it.qty || 1)).toFixed(1)
+  ]));
+  Suite.downloadText("local-sea-packweight.csv", rows.map(r => r.join(",")).join("\n"), "text/csv;charset=utf-8");
+});
+
+render();
+</script>
+</body>
+</html>

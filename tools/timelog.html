@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Time Tracker &amp; Timesheet Ledger · Local Sea</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  .app-bar { background: var(--bar-time) 0 0 / 100% 4px no-repeat, var(--chrome-bg); padding-top: calc(var(--space-3) + 4px); }
+  :root[data-calm="on"] .app-bar { background: var(--chrome-bg); padding-top: var(--space-3); }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr)); gap: 0.65rem; margin-bottom: var(--space-4); }
+  .kpi { background: var(--card); border: 2px outset var(--bevel-mid); border-radius: var(--radius-sm); padding: 0.72rem 0.85rem; }
+  .kpi small { display: block; font-family: var(--font-mono); font-size: 0.68rem; text-transform: uppercase; color: var(--muted); }
+  .kpi b { display: block; font-family: var(--font-display); font-size: 1.42rem; color: var(--accent); margin-top: 0.1rem; font-variant-numeric: tabular-nums; }
+  .kpi b.ok { color: var(--ok); }
+  .kpi span { display: block; font-size: var(--text-xs); color: var(--ink-2); margin-top: 0.1rem; }
+
+  .card {
+    background: var(--card); border: 3px outset var(--bevel-mid); border-radius: var(--radius-md);
+    padding: var(--space-4); box-shadow: var(--shadow); margin-bottom: var(--space-4);
+  }
+  .card h2 { font-family: var(--font-display); font-size: var(--text-lg); margin: 0 0 0.65rem; color: var(--ink); display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+
+  .ctrl-row { display: flex; flex-wrap: wrap; gap: 0.55rem; align-items: flex-end; margin-bottom: 0.75rem; }
+  .field { flex: 1 1 130px; min-width: 0; }
+  .field label { display: block; font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: var(--muted); margin-bottom: 0.2rem; }
+  .field input, .field select {
+    width: 100%; padding: 0.44rem 0.56rem; background: var(--well-bg); color: var(--ink);
+    border: 2px inset var(--bevel-mid); border-radius: var(--radius-xs);
+    font-family: var(--font-mono); font-size: var(--text-sm);
+  }
+
+  .timer-readout {
+    font-family: var(--font-mono); font-size: 1.7rem; font-weight: 800; color: var(--ok);
+    background: var(--well-bg); border: 2px inset var(--bevel-mid); border-radius: var(--radius-sm);
+    padding: 0.45rem 0.85rem; font-variant-numeric: tabular-nums;
+  }
+
+  .data-table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: var(--text-xs); }
+  .data-table th, .data-table td { padding: 0.45rem 0.48rem; border-bottom: 1px solid var(--bevel-mid); text-align: left; font-variant-numeric: tabular-nums; }
+  .data-table th { color: var(--muted); text-transform: uppercase; }
+  .data-table td.num, .data-table th.num { text-align: right; }
+
+  :root[data-calm="on"] .card, :root[data-calm="on"] .kpi { border: 1px solid var(--border); box-shadow: none; }
+  @media print {
+    .app-bar, .no-print, .suite-footer, .caustic-bg, .wireframe-floor, .scanlines { display: none !important; }
+    body, .card, .kpi { background: #fff !important; color: #000 !important; border: 1px solid #888 !important; box-shadow: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="tool-shell tool-shell--wide wrap">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← Local Sea</a>
+      <div class="app-bar-title">
+        <h1>Time Tracker &amp; Timesheet Ledger</h1>
+      </div>
+      <div class="app-bar-actions">
+        <button type="button" class="btn btn-sm" id="csvBtn">Export CSV</button>
+        <button type="button" class="btn btn-sm" id="printBtn">🖨 Print Sheet</button>
+        <button type="button" class="theme-btn icon-btn" id="themeBtn" title="Toggle Abyssal dark / Sunlit Reef light theme" aria-label="Toggle Abyssal dark / Sunlit Reef light theme">◐</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag">Multi-project start/stop timer, manual duration logging, 6-min / 15-min billing rounding, hourly rate math, CSV export, and printable client timesheets.</p>
+      <span class="badge badge-ok"><span class="dot ok" aria-hidden="true"></span>100% offline · Saved locally</span>
+    </div>
+  </header>
+
+  <div class="kpi-grid" id="kpiGrid" aria-live="polite"></div>
+
+  <section class="card no-print" aria-label="Live timer and manual entry">
+    <h2>Live Timer &amp; Entry</h2>
+    <div class="ctrl-row">
+      <div class="field" style="flex:1.4 1 150px"><label for="pName">Project / Client</label><input id="pName" type="text" value="Client Website"></div>
+      <div class="field" style="flex:1.8 1 180px"><label for="pTask">Task Description</label><input id="pTask" type="text" placeholder="e.g. Responsive layout QA"></div>
+      <div class="field" style="max-width:110px"><label for="pRate">Rate ($/hr)</label><input id="pRate" type="number" min="0" step="5" value="85"></div>
+      <div class="field" style="max-width:165px">
+        <label for="roundSel">Billing Rounding</label>
+        <select id="roundSel">
+          <option value="1">Exact (1 min)</option>
+          <option value="6">6-min (0.1 hr)</option>
+          <option value="15" selected>15-min (0.25 hr)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="ctrl-row" style="align-items:center">
+      <div class="timer-readout" id="timerDisp">00:00:00</div>
+      <button type="button" class="btn btn-sm btn-primary" id="startStopBtn">▶ Start Timer</button>
+      <div class="field" style="max-width:140px"><label for="manMin">Or Log Minutes</label><input id="manMin" type="number" min="1" max="1440" value="45"></div>
+      <button type="button" class="btn btn-sm" id="addManBtn">+ Log Manual</button>
+    </div>
+  </section>
+
+  <section class="card" aria-label="Logged timesheet entries">
+    <h2>Timesheet Entries</h2>
+    <div style="overflow-x:auto">
+      <table class="data-table">
+        <thead><tr><th>Date</th><th>Project</th><th>Task</th><th class="num">Raw Min</th><th class="num">Billed Hrs</th><th class="num">Rate</th><th class="num">Amount</th><th class="no-print"></th></tr></thead>
+        <tbody id="logBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer class="suite-footer">
+    <span>Local Sea · Time Tracker &amp; Timesheet Ledger · Active timer survives page reloads locally.</span>
+    <span><a href="kanban.html">Kanban Board</a> · <a href="taxest.html">1099 Tax Estimator</a> · <a href="index.html">Hub</a></span>
+  </footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+Suite.theme.init();
+
+const $ = id => document.getElementById(id);
+const KEY = "suite.timelog.v1";
+
+let state = (() => {
+  const s = Suite.store.get(KEY, null);
+  if (s && typeof s === "object" && Array.isArray(s.entries)) return { active: s.active || null, roundMin: Number(s.roundMin) || 15, entries: s.entries };
+  return { active: null, roundMin: 15, entries: [] };
+})();
+
+$("roundSel").value = String(state.roundMin);
+function save() { Suite.store.set(KEY, state); }
+
+function billedHours(rawMin, roundMin) {
+  const r = Math.max(1, Number(roundMin) || 1);
+  const rounded = Math.ceil(rawMin / r) * r;
+  return rounded / 60;
+}
+
+function fmtHMS(sec) {
+  const s = Math.max(0, Math.floor(sec));
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
+  return [h, m, r].map(n => String(n).padStart(2, "0")).join(":");
+}
+
+function tickDisplay() {
+  if (!state.active) {
+    $("timerDisp").textContent = "00:00:00";
+    $("startStopBtn").textContent = "▶ Start Timer";
+    return;
+  }
+  const sec = (Date.now() - state.active.startMs) / 1000;
+  $("timerDisp").textContent = fmtHMS(sec);
+  $("startStopBtn").textContent = "⏹ Stop & Log";
+}
+
+function render() {
+  const rMin = Number($("roundSel").value) || 1;
+  state.roundMin = rMin;
+  let totMin = 0, totHrs = 0, totAmt = 0;
+  const byProj = new Map();
+  const body = $("logBody");
+  body.replaceChildren();
+
+  state.entries.forEach((en, idx) => {
+    const bHrs = billedHours(en.minutes, rMin);
+    const amt = bHrs * (Number(en.rate) || 0);
+    totMin += en.minutes; totHrs += bHrs; totAmt += amt;
+    byProj.set(en.project, (byProj.get(en.project) || 0) + bHrs);
+
+    const tr = document.createElement("tr");
+    [en.date, en.project, en.task || "—", String(Math.round(en.minutes)) + " m", bHrs.toFixed(2) + " h", "$" + Number(en.rate).toFixed(0), "$" + amt.toFixed(2)].forEach((txt, i) => {
+      const td = document.createElement("td"); if (i >= 3) td.className = "num"; if (i === 1) td.style.fontWeight = "700"; td.textContent = txt; tr.append(td);
+    });
+    const tdDel = document.createElement("td"); tdDel.className = "no-print";
+    const del = document.createElement("button"); del.type = "button"; del.className = "btn btn-sm btn-ghost"; del.textContent = "×";
+    del.setAttribute("aria-label", "Delete entry " + en.project);
+    del.addEventListener("click", () => { state.entries.splice(idx, 1); save(); render(); });
+    tdDel.append(del); tr.append(tdDel);
+    body.append(tr);
+  });
+
+  if (!state.entries.length) {
+    const tr = document.createElement("tr");
+    const td = document.createElement("td"); td.colSpan = 8; td.style.color = "var(--muted)";
+    td.textContent = "No time entries logged yet. Start the live timer or log manual minutes above.";
+    tr.append(td); body.append(tr);
+  }
+
+  const kGrid = $("kpiGrid");
+  kGrid.replaceChildren();
+  [
+    ["Billable Total", "$" + totAmt.toFixed(2), rMin + "-min rounding applied", "ok"],
+    ["Billed Hours", totHrs.toFixed(2) + " hrs", Math.round(totMin) + " raw minutes", ""],
+    ["Active Projects", String(byProj.size), state.entries.length + " logged sessions", ""],
+    ["Timer State", state.active ? "RUNNING" : "IDLE", state.active ? state.active.project : "Ready to track", state.active ? "ok" : ""]
+  ].forEach(([l, v, s, cls]) => {
+    const k = document.createElement("div"); k.className = "kpi";
+    k.append(
+      Object.assign(document.createElement("small"), { textContent: l }),
+      Object.assign(document.createElement("b"), { textContent: v, className: cls }),
+      Object.assign(document.createElement("span"), { textContent: s })
+    );
+    kGrid.append(k);
+  });
+  tickDisplay();
+}
+
+$("startStopBtn").addEventListener("click", () => {
+  if (!state.active) {
+    state.active = {
+      startMs: Date.now(),
+      project: $("pName").value.trim() || "General",
+      task: $("pTask").value.trim(),
+      rate: Math.max(0, Number($("pRate").value) || 0)
+    };
+    save(); render();
+  } else {
+    const elapsedMin = Math.max(1, (Date.now() - state.active.startMs) / 60000);
+    state.entries.unshift({
+      date: new Date().toISOString().slice(0, 10),
+      project: state.active.project,
+      task: state.active.task || "Timed session",
+      minutes: elapsedMin,
+      rate: state.active.rate
+    });
+    state.active = null;
+    save(); render();
+    Suite.ui.toast("Logged " + Math.round(elapsedMin) + " min session");
+  }
+});
+
+$("addManBtn").addEventListener("click", () => {
+  const m = Math.max(1, Number($("manMin").value) || 30);
+  state.entries.unshift({
+    date: new Date().toISOString().slice(0, 10),
+    project: $("pName").value.trim() || "General",
+    task: $("pTask").value.trim() || "Manual entry",
+    minutes: m,
+    rate: Math.max(0, Number($("pRate").value) || 0)
+  });
+  $("pTask").value = "";
+  save(); render();
+});
+
+$("roundSel").addEventListener("change", () => { save(); render(); });
+$("printBtn").addEventListener("click", () => window.print());
+$("csvBtn").addEventListener("click", () => {
+  const rMin = state.roundMin;
+  const rows = [["Date", "Project", "Task", "Raw_Minutes", "Billed_Hours", "Rate", "Amount"]];
+  state.entries.forEach(en => {
+    const bh = billedHours(en.minutes, rMin);
+    rows.push([en.date, '"' + en.project.replace(/"/g, '""') + '"', '"' + String(en.task || "").replace(/"/g, '""') + '"', Math.round(en.minutes), bh.toFixed(2), en.rate, (bh * en.rate).toFixed(2)]);
+  });
+  Suite.downloadText("local-sea-timesheet.csv", rows.map(r => r.join(",")).join("\n"), "text/csv;charset=utf-8");
+});
+
+setInterval(tickDisplay, 1000);
+render();
+</script>
+</body>
+</html>

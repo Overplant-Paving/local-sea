@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Field Compass, Bearing &amp; Pace Lab · Local Sea</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  .app-bar { background: var(--bar-travel) 0 0 / 100% 4px no-repeat, var(--chrome-bg); padding-top: calc(var(--space-3) + 4px); }
+  :root[data-calm="on"] .app-bar { background: var(--chrome-bg); padding-top: var(--space-3); }
+
+  .card {
+    background: var(--card); border: 3px outset var(--bevel-mid); border-radius: var(--radius-md);
+    padding: var(--space-4); box-shadow: var(--shadow); margin-bottom: var(--space-4);
+  }
+  .card h2 { font-family: var(--font-display); font-size: var(--text-lg); margin: 0 0 0.65rem; color: var(--ink); display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+
+  .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: var(--space-4); align-items: start; }
+  .ctrl-row { display: flex; flex-wrap: wrap; gap: 0.55rem; align-items: flex-end; margin-bottom: 0.75rem; }
+  .field { flex: 1 1 135px; min-width: 0; }
+  .field label { display: block; font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: var(--muted); margin-bottom: 0.2rem; }
+  .field input, .field select {
+    width: 100%; padding: 0.44rem 0.56rem; background: var(--well-bg); color: var(--ink);
+    border: 2px inset var(--bevel-mid); border-radius: var(--radius-xs);
+    font-family: var(--font-mono); font-size: var(--text-sm);
+  }
+
+  .rose-svg { width: 100%; max-width: 310px; height: auto; display: block; margin: 0 auto; background: #010f17; border: 2px inset var(--bevel-mid); border-radius: 50%; }
+  .readout {
+    background: var(--well-bg); border: 2px inset var(--bevel-mid); border-radius: var(--radius-sm);
+    padding: 0.75rem 0.9rem; font-family: var(--font-mono); font-size: var(--text-xs); line-height: 1.65;
+  }
+  .readout strong { color: var(--accent); font-size: var(--text-md); }
+  :root[data-calm="on"] .card { border: 1px solid var(--border); box-shadow: none; }
+</style>
+</head>
+<body>
+<div class="tool-shell tool-shell--wide wrap">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← Local Sea</a>
+      <div class="app-bar-title">
+        <h1>Field Compass, Bearing &amp; Pace Lab</h1>
+      </div>
+      <div class="app-bar-actions">
+        <button type="button" class="theme-btn icon-btn" id="themeBtn" title="Toggle Abyssal dark / Sunlit Reef light theme" aria-label="Toggle Abyssal dark / Sunlit Reef light theme">◐</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag">100% offline solar-azimuth compass rose, True ↔ Magnetic declination &amp; back-azimuth converter, pace-count distance calculator, and Naismith's Rule trail-time estimator.</p>
+      <span class="badge badge-ok"><span class="dot ok" aria-hidden="true"></span>100% offline · Field Nav</span>
+    </div>
+  </header>
+
+  <div class="two-col">
+    <section class="card" aria-label="Solar compass rose">
+      <h2>Solar &amp; Declination Compass Rose</h2>
+      <svg id="roseSvg" class="rose-svg" viewBox="0 0 300 300" role="img" aria-label="Compass rose showing True North, Magnetic North, target bearing, and current solar azimuth"></svg>
+      <p style="font-family:var(--font-mono);font-size:0.71rem;color:var(--muted);text-align:center;margin:0.55rem 0 0">Cyan = Target True Bearing · Magenta = Magnetic North · Gold = Current Sun Azimuth</p>
+    </section>
+
+    <section class="card" aria-label="True and magnetic bearing converter">
+      <h2>True ↔ Magnetic Bearing &amp; Back-Azimuth</h2>
+      <div class="ctrl-row">
+        <div class="field">
+          <label for="bearingIn">Entered Bearing (0–359°)</label>
+          <input id="bearingIn" type="number" min="0" max="359.9" step="0.5" value="45">
+        </div>
+        <div class="field">
+          <label for="bearingType">Bearing Reference</label>
+          <select id="bearingType">
+            <option value="true">True North (Map)</option>
+            <option value="mag">Magnetic North (Compass)</option>
+          </select>
+        </div>
+      </div>
+      <div class="ctrl-row">
+        <div class="field">
+          <label for="declDeg">Magnetic Declination (°)</label>
+          <input id="declDeg" type="number" min="0" max="45" step="0.5" value="11.5">
+        </div>
+        <div class="field">
+          <label for="declDir">Declination Direction</label>
+          <select id="declDir">
+            <option value="E">East (+E · West US)</option>
+            <option value="W">West (−W · East US)</option>
+          </select>
+        </div>
+      </div>
+      <div class="readout" id="bearingOut" aria-live="polite"></div>
+    </section>
+  </div>
+
+  <div class="two-col">
+    <section class="card" aria-label="Pace count distance calculator">
+      <h2>Pace-Count Distance Estimator</h2>
+      <div class="ctrl-row">
+        <div class="field"><label for="paceCal">Your Double-Paces / 100 m</label><input id="paceCal" type="number" min="30" max="120" value="62"></div>
+        <div class="field"><label for="paceCount">Counted Double-Paces</label><input id="paceCount" type="number" min="0" step="1" value="310"></div>
+      </div>
+      <div class="readout" id="paceOut"></div>
+    </section>
+
+    <section class="card" aria-label="Naismith trail hiking time estimator">
+      <h2>Naismith's Rule Trail-Time Estimator</h2>
+      <div class="ctrl-row">
+        <div class="field"><label for="trailMi">Trail Distance (miles)</label><input id="trailMi" type="number" min="0" step="0.25" value="6.5"></div>
+        <div class="field"><label for="trailGain">Elevation Gain (ft)</label><input id="trailGain" type="number" min="0" step="100" value="1800"></div>
+        <div class="field">
+          <label for="packFactor">Pack / Fitness Pace</label>
+          <select id="packFactor">
+            <option value="1.0">Standard Daypack (3.0 mph)</option>
+            <option value="1.2">Heavy Overnight Pack (+20%)</option>
+            <option value="0.85">Fast / Light Trail Pace (−15%)</option>
+          </select>
+        </div>
+      </div>
+      <div class="readout" id="trailOut"></div>
+    </section>
+  </div>
+
+  <footer class="suite-footer">
+    <span>Local Sea · Field Compass, Bearing &amp; Pace Lab · East is least, West is best (True → Magnetic).</span>
+    <span><a href="packweight.html">Pack Weight</a> · <a href="fieldguide.html">Field Guide</a> · <a href="index.html">Hub</a></span>
+  </footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+Suite.theme.init();
+
+const $ = id => document.getElementById(id);
+const SVG_NS = "http://www.w3.org/2000/svg";
+const PREFS_KEY = "suite.compass.prefs";
+const RAD = Math.PI / 180, DEG = 180 / Math.PI;
+const DIRS16 = ["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"];
+
+const norm360 = x => ((x % 360) + 360) % 360;
+const card16 = deg => DIRS16[Math.round(norm360(deg) / 22.5) % 16];
+
+function sunAltAzNow(lat, lon) {
+  const now = new Date();
+  const d = (now.getTime() / 86400000) - 10957.5;
+  const g = norm360(357.529 + 0.98560028 * d) * RAD;
+  const q = norm360(280.459 + 0.98564736 * d);
+  const L = norm360(q + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g)) * RAD;
+  const e = 23.439 * RAD;
+  const ra = norm360(Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L)) * DEG);
+  const dec = Math.asin(Math.sin(e) * Math.sin(L));
+  const gmst = norm360(280.46061837 + 360.98564736629 * d);
+  const ha = (norm360(gmst + lon) - ra) * RAD;
+  const la = lat * RAD;
+  const alt = Math.asin(Math.max(-1, Math.min(1, Math.sin(dec) * Math.sin(la) + Math.cos(dec) * Math.cos(la) * Math.cos(ha)))) * DEG;
+  const cosAz = (Math.sin(dec) - Math.sin(alt * RAD) * Math.sin(la)) / (Math.cos(alt * RAD) * Math.cos(la) || 1e-9);
+  let az = Math.acos(Math.max(-1, Math.min(1, cosAz))) * DEG;
+  if (Math.sin(ha) > 0) az = 360 - az;
+  return { alt, az };
+}
+
+function svgEl(tag, attrs, text) {
+  const n = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs || {})) n.setAttribute(k, String(v));
+  if (text != null) n.textContent = String(text);
+  return n;
+}
+
+function drawRose(trueBrg, signedDecl, sun) {
+  const svg = $("roseSvg");
+  svg.replaceChildren();
+  const cx = 150, cy = 150, R = 118;
+  svg.append(svgEl("circle", { cx, cy, r: R, fill: "none", stroke: "#1d6f82", "stroke-width": 2 }));
+  svg.append(svgEl("circle", { cx, cy, r: R - 24, fill: "none", stroke: "#1d6f82", "stroke-dasharray": "3 3", opacity: 0.6 }));
+
+  for (let deg = 0; deg < 360; deg += 15) {
+    const rad = (deg - 90) * RAD;
+    const major = deg % 90 === 0;
+    const len = major ? 14 : (deg % 45 === 0 ? 10 : 6);
+    svg.append(svgEl("line", {
+      x1: (cx + R * Math.cos(rad)).toFixed(1), y1: (cy + R * Math.sin(rad)).toFixed(1),
+      x2: (cx + (R - len) * Math.cos(rad)).toFixed(1), y2: (cy + (R - len) * Math.sin(rad)).toFixed(1),
+      stroke: major ? "#00f5d4" : "#9ad8e6", "stroke-width": major ? 2 : 1
+    }));
+  }
+  [["N", 0], ["E", 90], ["S", 180], ["W", 270]].forEach(([lbl, deg]) => {
+    const rad = (deg - 90) * RAD;
+    svg.append(svgEl("text", {
+      x: (cx + (R + 14) * Math.cos(rad)).toFixed(1), y: (cy + (R + 14) * Math.sin(rad) + 4).toFixed(1),
+      fill: lbl === "N" ? "#00f5d4" : "#ebffff", "font-size": 12, "font-family": "monospace", "font-weight": "700", "text-anchor": "middle"
+    }, lbl));
+  });
+
+  const drawRay = (deg, rLen, col, w, dash) => {
+    const rad = (deg - 90) * RAD;
+    const x2 = cx + rLen * Math.cos(rad), y2 = cy + rLen * Math.sin(rad);
+    svg.append(svgEl("line", { x1: cx, y1: cy, x2: x2.toFixed(1), y2: y2.toFixed(1), stroke: col, "stroke-width": w, "stroke-dasharray": dash || "", "stroke-linecap": "round" }));
+    svg.append(svgEl("circle", { cx: x2.toFixed(1), cy: y2.toFixed(1), r: 4, fill: col }));
+  };
+  drawRay(norm360(signedDecl), R - 18, "#ff2a85", 2, "4 3");
+  if (sun.alt > -6) drawRay(sun.az, R - 28, "#ffbe0b", 2.2, "");
+  drawRay(trueBrg, R - 10, "#00f5d4", 3.2, "");
+  svg.append(svgEl("circle", { cx, cy, r: 5, fill: "#ebffff" }));
+}
+
+function updateAll() {
+  const bIn = norm360(Number($("bearingIn").value) || 0);
+  const type = $("bearingType").value;
+  const dMag = Math.abs(Number($("declDeg").value) || 0);
+  const dir = $("declDir").value;
+  const signedDecl = dir === "E" ? dMag : -dMag;
+  Suite.store.set(PREFS_KEY, { declDeg: dMag, declDir: dir, paceCal: Number($("paceCal").value) || 62 });
+
+  const trueBrg = type === "true" ? bIn : norm360(bIn + signedDecl);
+  const magBrg = type === "mag" ? bIn : norm360(bIn - signedDecl);
+  const backTrue = norm360(trueBrg + 180);
+  const mils = Math.round((trueBrg / 360) * 6400);
+
+  const loc = Suite.location.get() || { lat: 40.0, lon: -98.0, label: "US Center (default)" };
+  const sun = sunAltAzNow(loc.lat, loc.lon);
+  drawRose(trueBrg, signedDecl, sun);
+
+  $("bearingOut").replaceChildren(
+    Object.assign(document.createElement("div"), { textContent: "True Bearing (Map): " + trueBrg.toFixed(1) + "° (" + card16(trueBrg) + ") · " + mils + " NATO mils" }),
+    Object.assign(document.createElement("div"), { textContent: "Magnetic Bearing (Compass): " + magBrg.toFixed(1) + "° (" + card16(magBrg) + ") with " + dMag + "° " + dir + " decl." }),
+    Object.assign(document.createElement("div"), { textContent: "Reciprocal Back-Azimuth: " + backTrue.toFixed(1) + "° True (" + card16(backTrue) + ")" }),
+    Object.assign(document.createElement("div"), { textContent: "Sun right now (" + (loc.label || "loc") + "): Azimuth " + sun.az.toFixed(0) + "° " + card16(sun.az) + " · Alt " + sun.alt.toFixed(0) + "°" + (sun.alt <= 0 ? " (below horizon)" : "") })
+  );
+
+  /* Pace */
+  const cal = Math.max(10, Number($("paceCal").value) || 62);
+  const cnt = Math.max(0, Number($("paceCount").value) || 0);
+  const meters = (cnt / cal) * 100;
+  const miles = meters / 1609.344;
+  $("paceOut").replaceChildren(
+    Object.assign(document.createElement("strong"), { textContent: (meters >= 1000 ? (meters / 1000).toFixed(2) + " km" : Math.round(meters) + " m") + " (" + miles.toFixed(2) + " mi)" }),
+    Object.assign(document.createElement("div"), { textContent: "Calibration: " + cal + " double-paces/100 m (~" + (100 / cal).toFixed(2) + " m per double-pace)." })
+  );
+
+  /* Naismith */
+  const mi = Math.max(0, Number($("trailMi").value) || 0);
+  const gain = Math.max(0, Number($("trailGain").value) || 0);
+  const mult = Number($("packFactor").value) || 1;
+  const hrs = ((mi / 3) + (gain / 2000)) * mult;
+  const hh = Math.floor(hrs), mm = Math.round((hrs - hh) * 60);
+  $("trailOut").replaceChildren(
+    Object.assign(document.createElement("strong"), { textContent: hh + "h " + String(mm).padStart(2, "0") + "m estimated moving time" }),
+    Object.assign(document.createElement("div"), { textContent: "Base: " + (mi / 3).toFixed(2) + " hr flat + " + (gain / 2000).toFixed(2) + " hr climb × " + mult + " pace factor." })
+  );
+}
+
+const saved = Suite.store.get(PREFS_KEY, null);
+if (saved && typeof saved === "object") {
+  if (isFinite(saved.declDeg)) $("declDeg").value = saved.declDeg;
+  if (saved.declDir === "E" || saved.declDir === "W") $("declDir").value = saved.declDir;
+  if (isFinite(saved.paceCal)) $("paceCal").value = saved.paceCal;
+}
+
+["bearingIn", "bearingType", "declDeg", "declDir", "paceCal", "paceCount", "trailMi", "trailGain", "packFactor"].forEach(id => {
+  $(id).addEventListener("input", updateAll);
+  $(id).addEventListener("change", updateAll);
+});
+updateAll();
+</script>
+</body>
+</html>

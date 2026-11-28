@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Wgbrw5lXE2O1L9SK8OsjWVJRzIqAFMQS3bHYwRtIy64=' 'sha256-MnOWpXA3txHdQVLwXy0fLptV2/GmdObFwfH5oKaTCfI='; style-src 'unsafe-inline'; img-src 'self' data:; media-src 'none'; connect-src 'none'; worker-src 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7A9FxDnXsZ+GoQPRmYoLuesdwD8DJT3V5xmqsPIUF6A=' 'sha256-zlZAbwph0vOAO/YYdx32HjqU0j5sPTZG30OM+5fEB/o='; style-src 'unsafe-inline'; img-src 'self' data:; media-src 'none'; connect-src 'none'; worker-src 'self'; manifest-src 'self'">
 <meta name="theme-color" content="#00f5d4">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" sizes="192x192">
@@ -2185,6 +2185,16 @@ textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
     #vSteps input[type=checkbox] { display: none; }
     #vSteps label { display: inline; }
   }
+  .meal-plan {
+    margin-top: var(--space-5); background: var(--bg-elevated); border: 2px outset var(--bevel-mid);
+    border-radius: var(--radius-md); padding: var(--space-4); box-shadow: var(--shadow-sm);
+  }
+  .meal-plan-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.7rem; }
+  .meal-plan-head h2 { font-family: var(--font-display); font-size: var(--text-md); margin: 0; color: var(--text-primary); }
+  .meal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.5rem; }
+  .meal-day label { display: block; font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.18rem; }
+  .meal-day select { width: 100%; padding: 0.36rem 0.45rem; background: var(--well-bg); color: var(--text-primary); border: 2px inset var(--bevel-mid); border-radius: var(--radius-xs); font-family: var(--font-mono); font-size: var(--text-xs); }
+  :root[data-calm="on"] .meal-plan { border: 1px solid var(--border); box-shadow: none; }
 </style>
 </head>
 <body>
@@ -2219,6 +2229,17 @@ textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
     </div>
     <div class="grid" id="cards"></div>
     <p class="empty" id="emptyMsg" hidden>No recipes yet — add your first with <strong>+ New recipe</strong>, or import a JSON backup.</p>
+
+    <section class="meal-plan noprint" id="mealPlanSec" aria-label="Weekly meal plan and grocery export">
+      <div class="meal-plan-head">
+        <h2>Weekly Meal Grid &amp; Grocery Export</h2>
+        <div style="display:flex;gap:0.4rem;flex-wrap:wrap">
+          <button type="button" class="btn primary" id="pushGroceryBtn">🛒 Push Groceries to Checklists</button>
+          <button type="button" class="btn" id="clearMealBtn">Clear Week</button>
+        </div>
+      </div>
+      <div class="meal-grid" id="mealGrid"></div>
+    </section>
   </section>
 
   <section id="editView" hidden>
@@ -2295,7 +2316,7 @@ textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
 </div>
 
 <script>
-/* Local Sea (v1.2.0) — core/suite.js
+/* Local Sea (v1.3.0) — core/suite.js
    One IIFE, one global (Suite). Zero external dependencies.
    Preserves 100% suite.* localStorage compatibility + adds Abyssal Seapunk default,
    Sunlit Reef 99 light toggle, Calm Mode (suite.calm), pure-CSS atmospheric layers,
@@ -3409,7 +3430,7 @@ if (isHostedOrigin) {
   }
 }
 
-window.Suite = { version: "1.2.0", theme, calm, fetchJSON, store, esc, liveRegion,
+window.Suite = { version: "1.3.0", theme, calm, fetchJSON, store, esc, liveRegion,
   location: loc, locations, favorites, favs: favorites, recents, key, relay, ui,
   copyText, downloadText, downloadBlob, summary, prefs, pwa };
 })();
@@ -3420,7 +3441,11 @@ Suite.theme.init();
 
 /* ---------- storage ---------- */
 const KEY = "suite.recipes.v1";
+const MEAL_KEY = "suite.recipes.mealplan";
+const CHECKLISTS_KEY = "suite.checklists.v1";
+const MEAL_DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 let recipes = [];        // {id, title, servings, ingredients:[], steps:[], source, updated}
+let mealPlan = {};       // {Mon: recipeId, ...}
 let editingId = null;    // recipe currently in the editor (null = new)
 let viewingId = null;    // recipe open in the viewer
 let viewServings = 0;    // stepper state (ephemeral)
@@ -3455,12 +3480,17 @@ function starterRecipe() {
 }
 
 function load() {
+  const mp = Suite.store.get(MEAL_KEY);
+  mealPlan = (mp && typeof mp === "object" && !Array.isArray(mp)) ? mp : {};
   const v = Suite.store.get(KEY);
   if (Array.isArray(v)) { recipes = v.map(normalizeRecipe).filter(Boolean); return; }
   /* first run only: seed the example so the tool demos itself. If the user
      deletes everything, the stored empty array stays empty. */
   recipes = [starterRecipe()];
   persist();
+}
+function saveMealPlan() {
+  Suite.store.set(MEAL_KEY, mealPlan);
 }
 function persist() {
   if (!Suite.store.set(KEY, recipes)) {
@@ -3598,8 +3628,98 @@ function renderList() {
   } else {
     emptyMsg.hidden = true;
   }
+  renderMealPlan();
 }
 recipeSearch.addEventListener("input", renderList);
+
+/* ---------- weekly meal plan & grocery export ---------- */
+function renderMealPlan() {
+  const grid = $("mealGrid");
+  if (!grid) return;
+  grid.textContent = "";
+  const sorted = recipes.slice().sort((a, b) => a.title.localeCompare(b.title));
+  for (const day of MEAL_DAYS) {
+    const wrap = document.createElement("div");
+    wrap.className = "meal-day";
+    const id = "mp" + day;
+    const lab = document.createElement("label");
+    lab.setAttribute("for", id);
+    lab.textContent = day;
+    const sel = document.createElement("select");
+    sel.id = id;
+    const none = document.createElement("option");
+    none.value = "";
+    none.textContent = "— none —";
+    sel.append(none);
+    const assigned = mealPlan[day] && byId(mealPlan[day]) ? mealPlan[day] : "";
+    for (const r of sorted) {
+      const opt = document.createElement("option");
+      opt.value = r.id;
+      opt.textContent = r.title;
+      if (r.id === assigned) opt.selected = true;
+      sel.append(opt);
+    }
+    sel.addEventListener("change", () => {
+      if (sel.value) mealPlan[day] = sel.value;
+      else delete mealPlan[day];
+      saveMealPlan();
+    });
+    wrap.append(lab, sel);
+    grid.append(wrap);
+  }
+}
+
+$("clearMealBtn").addEventListener("click", () => {
+  mealPlan = {};
+  saveMealPlan();
+  renderMealPlan();
+  setStatus("Cleared the weekly meal plan.");
+  Suite.ui.toast("Weekly meal plan cleared");
+});
+
+$("pushGroceryBtn").addEventListener("click", () => {
+  const counts = new Map();
+  const labels = new Map();
+  let plannedDays = 0;
+  for (const day of MEAL_DAYS) {
+    const r = mealPlan[day] ? byId(mealPlan[day]) : null;
+    if (!r) continue;
+    plannedDays++;
+    for (const line of r.ingredients) {
+      const clean = String(line || "").trim();
+      if (!clean) continue;
+      const k = clean.toLowerCase();
+      counts.set(k, (counts.get(k) || 0) + 1);
+      if (!labels.has(k)) labels.set(k, clean);
+    }
+  }
+  if (!plannedDays) {
+    setStatus("Pick at least one recipe in the weekly meal grid first.");
+    Suite.ui.toast("Assign a recipe to a day first");
+    return;
+  }
+  const items = Array.from(counts.entries()).map(([k, n]) => ({
+    id: uid(),
+    text: (n > 1 ? labels.get(k) + " (×" + n + ")" : labels.get(k)).slice(0, 200),
+    done: false,
+  }));
+  const raw = Suite.store.get(CHECKLISTS_KEY);
+  const store = (raw && typeof raw === "object" && Array.isArray(raw.lists))
+    ? { lists: raw.lists.slice(), active: raw.active || null }
+    : { lists: [], active: null };
+  const baseName = "Weekly Groceries (" + new Date().toISOString().slice(0, 10) + ")";
+  let name = baseName, suffix = 2;
+  while (store.lists.some(l => l && l.name === name)) name = baseName + " " + suffix++;
+  const newList = { id: uid(), name, items };
+  store.lists.unshift(newList);
+  store.active = newList.id;
+  if (!Suite.store.set(CHECKLISTS_KEY, store)) {
+    setStatus("⚠ Storage is full — could not push groceries to Checklists.");
+    return;
+  }
+  setStatus('Pushed ' + items.length + ' grocery item' + (items.length === 1 ? '' : 's') + ' from ' + plannedDays + ' day' + (plannedDays === 1 ? '' : 's') + ' to "' + name + '" in Checklists.');
+  Suite.ui.toast('Pushed ' + items.length + ' items to Checklists');
+});
 
 /* ---------- viewer ---------- */
 function openViewer(id) {

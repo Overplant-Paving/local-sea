@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Wgbrw5lXE2O1L9SK8OsjWVJRzIqAFMQS3bHYwRtIy64=' 'sha256-RY/fTm9JbRryWuA45bdpNn84vIAGU6DN8zaWqmk+JfQ='; style-src 'unsafe-inline'; img-src 'self' data: https://api.weather.gov https://api.zippopotam.us https://radar.weather.gov; media-src https://api.weather.gov https://api.zippopotam.us https://radar.weather.gov; connect-src https://api.weather.gov https://api.zippopotam.us https://radar.weather.gov; worker-src 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7A9FxDnXsZ+GoQPRmYoLuesdwD8DJT3V5xmqsPIUF6A=' 'sha256-u0gAs2MsjFuHR3XNyXq9rMC1pPUT0e+WDZ0caAQrAyQ='; style-src 'unsafe-inline'; img-src 'self' data: https://api.weather.gov https://api.zippopotam.us https://radar.weather.gov; media-src https://api.weather.gov https://api.zippopotam.us https://radar.weather.gov; connect-src https://api.weather.gov https://api.zippopotam.us https://radar.weather.gov; worker-src 'self'; manifest-src 'self'">
 <meta name="theme-color" content="#00f5d4">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" sizes="192x192">
@@ -2266,6 +2266,21 @@ textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
   :root[data-calm="on"] .hour.now {
     border: 1px solid var(--accent);
   }
+  .loc-glance {
+    display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center;
+    margin: 0.75rem 0 0.25rem; padding: 0.5rem 0.65rem;
+    background: var(--card); border: 2px outset var(--bevel-mid); border-radius: var(--radius-sm);
+  }
+  .loc-glance[hidden] { display: none; }
+  .loc-glance-lbl { font-family: var(--font-mono); font-size: 0.68rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; margin-right: 0.25rem; }
+  .loc-pill {
+    display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.3rem 0.62rem;
+    background: var(--well-bg); color: var(--text-primary); border: 2px outset var(--bevel-mid);
+    border-radius: var(--radius-xs); font-family: var(--font-mono); font-size: 0.74rem; cursor: pointer;
+  }
+  .loc-pill.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+  .loc-pill small { color: var(--text-muted); font-weight: 400; }
+  :root[data-calm="on"] .loc-glance { border: 1px solid var(--border); }
 </style>
 </head>
 <body>
@@ -2290,6 +2305,7 @@ textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
     </div>
   </header>
 
+  <section class="loc-glance" id="locGlance" aria-label="Saved locations glance strip" hidden></section>
   <div class="alerts" id="alerts"></div>
 
   <div class="grid">
@@ -2382,7 +2398,7 @@ textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
 </div>
 
 <script>
-/* Local Sea (v1.2.0) — core/suite.js
+/* Local Sea (v1.3.0) — core/suite.js
    One IIFE, one global (Suite). Zero external dependencies.
    Preserves 100% suite.* localStorage compatibility + adds Abyssal Seapunk default,
    Sunlit Reef 99 light toggle, Calm Mode (suite.calm), pure-CSS atmospheric layers,
@@ -3496,7 +3512,7 @@ if (isHostedOrigin) {
   }
 }
 
-window.Suite = { version: "1.2.0", theme, calm, fetchJSON, store, esc, liveRegion,
+window.Suite = { version: "1.3.0", theme, calm, fetchJSON, store, esc, liveRegion,
   location: loc, locations, favorites, favs: favorites, recents, key, relay, ui,
   copyText, downloadText, downloadBlob, summary, prefs, pwa };
 })();
@@ -3532,6 +3548,7 @@ const cfg = {
 /* ---------- element refs ---------- */
 const statusDot = $("#statusDot");
 const stationInfo = $("#stationInfo");
+const locGlanceEl = $("#locGlance");
 const updatedEl = Suite.liveRegion($("#updated"));
 const alertsEl = Suite.liveRegion($("#alerts"));
 const currentBody = Suite.liveRegion($("#currentBody"));
@@ -3605,10 +3622,69 @@ async function getCached(key, url){
 
 function setStatus(state){ statusDot.className = "dot" + (state === "ok" ? "" : " " + state); }
 
+/* ---------- saved locations glance strip (zero extra fetches — reads cache only) ---------- */
+function readCachedGlance(lat, lon){
+  const suffix = `_${lat.toFixed(3)}_${lon.toFixed(3)}`;
+  const h = Suite.store.get("suite.cache.weather.hourly" + suffix);
+  const f = Suite.store.get("suite.cache.weather.forecast" + suffix);
+  const src = (h && h.v && h.v.properties && Array.isArray(h.v.properties.periods) && h.v.properties.periods[0])
+    ? h.v.properties.periods[0]
+    : (f && f.v && f.v.properties && Array.isArray(f.v.properties.periods) && f.v.properties.periods[0])
+      ? f.v.properties.periods[0] : null;
+  if (!src) return { tempStr: "—", cond: "tap to load" };
+  const cVal = src.temperatureUnit === "F" ? (src.temperature - 32) * 5 / 9 : src.temperature;
+  return { tempStr: temp(cVal) + U(), cond: src.shortForecast || "cached" };
+}
+
+function renderLocGlance(){
+  if (!locGlanceEl) return;
+  const raw = Suite.store.get("suite.locations");
+  if (!raw || !Array.isArray(raw.items) || raw.items.length < 2){
+    locGlanceEl.hidden = true;
+    locGlanceEl.textContent = "";
+    return;
+  }
+  const items = Suite.locations.all();
+  if (items.length < 2){
+    locGlanceEl.hidden = true;
+    locGlanceEl.textContent = "";
+    return;
+  }
+  const active = Suite.locations.active();
+  const activeId = active ? active.id : null;
+  locGlanceEl.hidden = false;
+  locGlanceEl.innerHTML = items.map(it => {
+    const isActive = it.id === activeId;
+    const g = readCachedGlance(it.lat, it.lon);
+    const label = it.label || `${it.lat.toFixed(2)}, ${it.lon.toFixed(2)}`;
+    return `<button type="button" class="loc-pill${isActive ? " active" : ""}" data-loc-id="${esc(it.id)}" aria-pressed="${isActive ? "true" : "false"}">` +
+      `<span class="lp-name">${esc(label)}</span>` +
+      `<span class="lp-temp">${esc(g.tempStr)}</span>` +
+      `<span class="lp-cond">${esc(g.cond)}</span>` +
+    `</button>`;
+  }).join("");
+}
+
+if (locGlanceEl){
+  locGlanceEl.addEventListener("click", e => {
+    const btn = e.target.closest("button[data-loc-id]");
+    if (!btn) return;
+    try {
+      Suite.locations.activate(btn.dataset.locId);
+      cfg.loc = Suite.location.get();
+      load();
+    } catch (err) {}
+  });
+}
+window.addEventListener("storage", e => {
+  if (e.key === "suite.locations") renderLocGlance();
+});
+
 /* ---------- main load ---------- */
 let refreshTimer = null;
 
 async function load(){
+  renderLocGlance();
   if (!cfg.loc){ openSettings(); return; }
   loadUsedCache = false; oldestT = null;
   const { lat, lon, label } = cfg.loc;
@@ -3654,6 +3730,7 @@ async function load(){
       setStatus("ok");
       updatedEl.innerHTML = `updated ${esc(fmtStamp(oldestT || Date.now()))}`;
     }
+    renderLocGlance();
   } catch(e){
     setStatus("err");
     updatedEl.textContent = "";
