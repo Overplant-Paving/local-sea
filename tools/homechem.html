@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Household Chemical Safety &amp; PubChem · Local Sea</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  .app-bar { background: var(--bar-health) 0 0 / 100% 4px no-repeat, var(--chrome-bg); padding-top: calc(var(--space-3) + 4px); }
+  :root[data-calm="on"] .app-bar { background: var(--chrome-bg); padding-top: var(--space-3); }
+
+  .card {
+    background: var(--card); border: 3px outset var(--bevel-mid); border-radius: var(--radius-md);
+    padding: var(--space-4); box-shadow: var(--shadow); margin-bottom: var(--space-4);
+  }
+  .card h2 { font-family: var(--font-display); font-size: var(--text-lg); margin: 0 0 0.65rem; color: var(--ink); display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+
+  .emerg-strip {
+    background: var(--danger-soft); border: 2px solid var(--danger); border-radius: var(--radius-sm);
+    padding: 0.65rem 0.9rem; margin-bottom: var(--space-4); font-family: var(--font-mono);
+    font-size: var(--text-xs); color: var(--ink); line-height: 1.45;
+  }
+
+  .mix-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(275px, 100%), 1fr)); gap: 0.7rem; }
+  .mix-card {
+    background: var(--card-2); border: 2px solid var(--danger); border-radius: var(--radius-sm);
+    padding: 0.8rem 0.9rem;
+  }
+  .mix-card h3 { font-family: var(--font-display); font-size: var(--text-md); color: var(--danger); margin: 0 0 0.3rem; }
+  .mix-gas { font-family: var(--font-mono); font-size: var(--text-xs); font-weight: 700; color: var(--warn); margin-bottom: 0.35rem; }
+  .mix-desc { font-size: var(--text-xs); color: var(--ink-2); margin: 0; line-height: 1.45; }
+
+  .ghs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 0.65rem; }
+  .ghs-tile {
+    background: var(--card-2); border: 2px outset var(--bevel-mid); border-radius: var(--radius-sm);
+    padding: 0.7rem; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 0.35rem;
+  }
+  .ghs-tile svg { width: 64px; height: 64px; display: block; }
+  .ghs-tile strong { font-family: var(--font-display); font-size: var(--text-sm); color: var(--ink); }
+  .ghs-tile p { font-size: 0.74rem; color: var(--ink-2); margin: 0; line-height: 1.35; }
+
+  .nfpa-wrap { display: grid; grid-template-columns: minmax(180px, 230px) minmax(0, 1fr); gap: var(--space-4); align-items: center; }
+  @media (max-width: 720px) { .nfpa-wrap { grid-template-columns: 1fr; } }
+  .nfpa-svg { width: 100%; max-width: 220px; height: auto; display: block; margin: 0 auto; }
+
+  .ctrl-row { display: flex; flex-wrap: wrap; gap: 0.55rem; align-items: flex-end; margin-bottom: 0.75rem; }
+  .field { flex: 1 1 150px; min-width: 0; }
+  .field label { display: block; font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: var(--muted); margin-bottom: 0.2rem; }
+  .field input, .field select {
+    width: 100%; padding: 0.44rem 0.58rem; background: var(--well-bg); color: var(--ink);
+    border: 2px inset var(--bevel-mid); border-radius: var(--radius-xs);
+    font-family: var(--font-mono); font-size: var(--text-sm);
+  }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.7rem; }
+  .pubchem-box {
+    background: var(--well-bg); border: 2px inset var(--bevel-mid); border-radius: var(--radius-sm);
+    padding: 0.9rem; font-family: var(--font-mono); font-size: var(--text-xs); line-height: 1.55;
+  }
+  :root[data-calm="on"] .card, :root[data-calm="on"] .ghs-tile { border: 1px solid var(--border); box-shadow: none; }
+</style>
+</head>
+<body>
+<div class="tool-shell tool-shell--wide wrap">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← Local Sea</a>
+      <div class="app-bar-title">
+        <h1>Household Chemical Safety &amp; PubChem</h1>
+      </div>
+      <div class="app-bar-actions">
+        <button type="button" class="theme-btn icon-btn" id="themeBtn" title="Toggle Abyssal dark / Sunlit Reef light theme" aria-label="Toggle Abyssal dark / Sunlit Reef light theme">◐</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag">Offline "Never Mix" household cleaner danger matrix, all 9 GHS hazard pictograms, interactive NFPA 704 Fire Diamond decoder, and live keyless NIH PubChem compound lookup.</p>
+      <span id="freshSlot"><span class="badge badge-ok"><span class="dot ok" aria-hidden="true"></span>Offline Safety Core + PubChem</span></span>
+    </div>
+  </header>
+
+  <div class="emerg-strip" role="note">
+    <strong>EMERGENCY EXPOSURE?</strong> In the US, call <strong>Poison Control 1-800-222-1222</strong> (free, 24/7, confidential) or <strong>911</strong> if anyone has trouble breathing, collapses, or has chemical burns. Move immediately to fresh air. Educational reference only.
+  </div>
+
+  <section class="card" aria-label="Never Mix household chemical matrix">
+    <h2>☢ "Never Mix" Household Chemical Matrix (100% Offline)</h2>
+    <div class="ctrl-row">
+      <div class="field" style="max-width:280px">
+        <label for="mixSearch">Filter by Chemical or Product</label>
+        <input id="mixSearch" type="search" placeholder="bleach, vinegar, ammonia, drain…">
+      </div>
+    </div>
+    <div class="mix-grid" id="mixGrid"></div>
+  </section>
+
+  <section class="card" aria-label="Live PubChem compound lookup">
+    <h2>Live NIH PubChem Chemical Lookup</h2>
+    <div class="chip-row" id="chemChips">
+      <button type="button" class="btn btn-sm btn-ghost" data-c="sodium hypochlorite">Bleach (Sodium hypochlorite)</button>
+      <button type="button" class="btn btn-sm btn-ghost" data-c="ammonia">Ammonia</button>
+      <button type="button" class="btn btn-sm btn-ghost" data-c="acetic acid">Vinegar (Acetic acid)</button>
+      <button type="button" class="btn btn-sm btn-ghost" data-c="isopropyl alcohol">Rubbing Alcohol</button>
+      <button type="button" class="btn btn-sm btn-ghost" data-c="hydrogen peroxide">Hydrogen Peroxide</button>
+      <button type="button" class="btn btn-sm btn-ghost" data-c="sodium hydroxide">Lye / Drain Cleaner</button>
+      <button type="button" class="btn btn-sm btn-ghost" data-c="acetone">Acetone</button>
+    </div>
+    <form id="pubForm" class="ctrl-row">
+      <div class="field" style="flex:2 1 220px">
+        <label for="chemInput">Chemical Name (IUPAC or common compound)</label>
+        <input id="chemInput" type="search" placeholder="e.g. sodium hypochlorite, citric acid, ethanol" required>
+      </div>
+      <button type="submit" class="btn btn-sm btn-primary">Look Up PubChem</button>
+    </form>
+    <div id="pubResult"></div>
+  </section>
+
+  <section class="card" aria-label="Interactive NFPA 704 Fire Diamond decoder">
+    <h2>Interactive NFPA 704 Fire Diamond Decoder (100% Offline)</h2>
+    <div class="nfpa-wrap">
+      <svg id="nfpaSvg" class="nfpa-svg" viewBox="0 0 220 220" role="img" aria-label="NFPA 704 four-quadrant safety diamond">
+        <polygon points="110,12 159,61 110,110 61,61" fill="#e63946" stroke="#011017" stroke-width="3"/>
+        <polygon points="61,61 110,110 61,159 12,110" fill="#1d70b8" stroke="#011017" stroke-width="3"/>
+        <polygon points="159,61 208,110 159,159 110,110" fill="#ffb703" stroke="#011017" stroke-width="3"/>
+        <polygon points="110,110 159,159 110,208 61,159" fill="#ffffff" stroke="#011017" stroke-width="3"/>
+        <text id="nfpaF" x="110" y="75" text-anchor="middle" font-family="Arial Black, sans-serif" font-size="38" fill="#ffffff">0</text>
+        <text id="nfpaH" x="61" y="124" text-anchor="middle" font-family="Arial Black, sans-serif" font-size="38" fill="#ffffff">3</text>
+        <text id="nfpaI" x="159" y="124" text-anchor="middle" font-family="Arial Black, sans-serif" font-size="38" fill="#011017">1</text>
+        <text id="nfpaS" x="110" y="171" text-anchor="middle" font-family="Arial Black, sans-serif" font-size="26" fill="#011017">OX</text>
+      </svg>
+      <div>
+        <div class="ctrl-row">
+          <div class="field">
+            <label for="selH">Health (Blue · 0–4)</label>
+            <select id="selH">
+              <option value="0">0 — Normal material</option>
+              <option value="1">1 — Slight irritation</option>
+              <option value="2">2 — Temporary / moderate injury</option>
+              <option value="3" selected>3 — Serious / corrosive injury</option>
+              <option value="4">4 — Lethal on brief exposure</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="selF">Flammability (Red · 0–4)</label>
+            <select id="selF">
+              <option value="0" selected>0 — Will not burn</option>
+              <option value="1">1 — Must preheat (&gt;200°F)</option>
+              <option value="2">2 — Moderate heat (&gt;100°F)</option>
+              <option value="3">3 — Ignites at ambient (&lt;100°F)</option>
+              <option value="4">4 — Flash point &lt;73°F / gas</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="selI">Instability (Yellow · 0–4)</label>
+            <select id="selI">
+              <option value="0">0 — Stable</option>
+              <option value="1" selected>1 — Unstable if heated</option>
+              <option value="2">2 — Violent chemical change</option>
+              <option value="3">3 — Shock/heat may detonate</option>
+              <option value="4">4 — May detonate at room temp</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="selS">Special Notice (White)</label>
+            <select id="selS">
+              <option value="">None</option>
+              <option value="OX" selected>OX — Oxidizer</option>
+              <option value="W">W̶ — Reacts with Water</option>
+              <option value="SA">SA — Simple Asphyxiant</option>
+            </select>
+          </div>
+        </div>
+        <div class="pubchem-box" id="nfpaExplain"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" aria-label="GHS Hazard Pictograms">
+    <h2>9 Standard GHS Label Pictograms (100% Offline)</h2>
+    <div class="ghs-grid" id="ghsGrid"></div>
+  </section>
+
+  <footer class="suite-footer">
+    <span>Local Sea · Household Chemical Safety · Offline GHS/NFPA/Never-Mix Core + NIH PubChem PUG REST.</span>
+    <span><a href="firstaid.html">First Aid Guide</a> · <a href="medicine.html">FDA Drug Labels</a> · <a href="index.html">Hub</a></span>
+  </footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+Suite.theme.init();
+
+const $ = id => document.getElementById(id);
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+const NEVER_MIX = [
+  ["Bleach + Ammonia", "Chloramine Gas (NH₂Cl)", "Produces toxic vapors causing coughing, chest pain, fluid in lungs, and eye burns. Many glass cleaners and pet stain sprays contain ammonia."],
+  ["Bleach + Vinegar (or Any Acid)", "Chlorine Gas (Cl₂)", "Mixing sodium hypochlorite with vinegar, lemon juice, or acidic toilet bowl cleaners releases choking chlorine gas that damages lungs and eyes."],
+  ["Bleach + Rubbing Alcohol", "Chloroform & Hydrochloric Acid", "Can cause dizziness, nausea, loss of consciousness, and liver/nervous system toxicity in enclosed bathrooms."],
+  ["Hydrogen Peroxide + Vinegar", "Peracetic Acid", "Corrosive acid that irritates and burns skin, eyes, throat, and respiratory tract. Never combine in the same bottle."],
+  ["Two Different Drain Cleaners", "Exothermic Eruption & Toxic Fumes", "Acidic and caustic lye drain openers react violently, boiling caustic liquid back out of pipes and releasing hazardous gas."],
+  ["Bleach + Hydrogen Peroxide", "Rapid Oxygen Burst & Heat", "Violent bubbling reaction that splashes corrosive bleach and can rupture closed containers."],
+  ["Baking Soda + Vinegar (Sealed)", "Pressurized CO₂ Rupture", "Harmless in open bowls (they just neutralize each other into salt water), but sealed bottles can burst violently."],
+  ["Pool Chlorine (HTH) + Brake Fluid / Oil", "Spontaneous Fire / Explosion", "Calcium hypochlorite oxidizers ignite violently on contact with petroleum oils, glycols, or organic solvents."]
+];
+
+const GHS_PICTOS = [
+  ["Flame", "Flammable liquids, gases, aerosols, or solids (acetone, rubbing alcohol, lighter fluid).", "M32 16c4 6 9 10 9 17a9 9 0 0 1-18 0c0-4 2-7 4-9 0 3 2 5 4 5-1-5 0-9 1-13z"],
+  ["Corrosion", "Severe skin burns, eye damage, or corrodes metals (lye drain openers, muriatic acid, oven cleaner).", "M19 25l8 5-2 4-8-5zm26 0l-8 5 2 4 8-5zM20 42h24v4H20z"],
+  ["Skull & Crossbones", "Acute toxicity — fatal or severely toxic if swallowed, inhaled, or absorbed (pesticides, methanol).", "M32 18a9 9 0 0 0-9 9c0 3 2 6 4 7v4h10v-4c2-1 4-4 4-7a9 9 0 0 0-9-9zm-9 24l18 6m0-6l-18 6"],
+  ["Exclamation Mark", "Irritant, skin sensitizer, harmful if swallowed, or narcotic vapors (bleach, detergents, paint thinners).", "M32 18v17M32 41v3"],
+  ["Health Hazard", "Carcinogen, respiratory sensitizer, aspiration hazard, or organ toxicity (solvents, mineral spirits).", "M32 18a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm-9 26c0-7 4-12 9-12s9 5 9 12M32 29l2 4 4 1-3 3 1 4-4-2-4 2 1-4-3-3 4-1z"],
+  ["Oxidizer", "Intensifies fires even without air (pool shock, concentrated peroxide, potassium permanganate).", "M32 34a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm0-16c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"],
+  ["Gas Cylinder", "Pressurized gas — may explode if heated or cause frostbite (propane, compressed air, CO₂).", "M22 32c0-4 3-6 7-6h14c3 0 5 2 5 6s-2 6-5 6H29c-4 0-7-2-7-6zm-4 0h4"],
+  ["Exploding Bomb", "Explosive, self-reactive, or organic peroxides — extreme shock/heat sensitivity.", "M30 33a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm4-4l8-8m-10 4l-6-9m12 13l10-1m-4 6l8 6"],
+  ["Environment", "Toxic to aquatic life — never pour down storm drains (pesticides, motor oil, pool chemicals).", "M22 42c3-5 8-7 16-7 4 0 7 2 8 4-3 3-8 5-14 5-4 0-8-1-10-2zm4-20v12m-5-9l5 5 5-5"]
+];
+
+const COMMON_SYNONYMS = {
+  bleach: "sodium hypochlorite",
+  vinegar: "acetic acid",
+  lye: "sodium hydroxide",
+  "baking soda": "sodium bicarbonate",
+  "rubbing alcohol": "isopropyl alcohol",
+  "muriatic acid": "hydrochloric acid"
+};
+
+function renderNeverMix() {
+  const q = $("mixSearch").value.trim().toLowerCase();
+  const grid = $("mixGrid");
+  grid.replaceChildren();
+  for (const [pair, gas, desc] of NEVER_MIX) {
+    if (q && !(pair + " " + gas + " " + desc).toLowerCase().includes(q)) continue;
+    const card = document.createElement("article"); card.className = "mix-card";
+    const h3 = document.createElement("h3"); h3.textContent = pair;
+    const g = document.createElement("div"); g.className = "mix-gas"; g.textContent = "Produces: " + gas;
+    const p = document.createElement("p"); p.className = "mix-desc"; p.textContent = desc;
+    card.append(h3, g, p);
+    grid.append(card);
+  }
+}
+
+function renderGhs() {
+  const grid = $("ghsGrid");
+  grid.replaceChildren();
+  for (const [name, desc, pathD] of GHS_PICTOS) {
+    const tile = document.createElement("div"); tile.className = "ghs-tile";
+    const svg = document.createElementNS(SVG_NS, "svg");
+    svg.setAttribute("viewBox", "0 0 64 64");
+    svg.setAttribute("aria-hidden", "true");
+    const poly = document.createElementNS(SVG_NS, "polygon");
+    poly.setAttribute("points", "32,4 60,32 32,60 4,32");
+    poly.setAttribute("fill", "#ffffff");
+    poly.setAttribute("stroke", "#d90429");
+    poly.setAttribute("stroke-width", "5");
+    const path = document.createElementNS(SVG_NS, "path");
+    path.setAttribute("d", pathD);
+    path.setAttribute("fill", "none");
+    path.setAttribute("stroke", "#011017");
+    path.setAttribute("stroke-width", "2.6");
+    path.setAttribute("stroke-linecap", "round");
+    path.setAttribute("stroke-linejoin", "round");
+    svg.append(poly, path);
+
+    const st = document.createElement("strong"); st.textContent = name;
+    const p = document.createElement("p"); p.textContent = desc;
+    tile.append(svg, st, p);
+    grid.append(tile);
+  }
+}
+
+function updateNfpa() {
+  const h = $("selH").value, f = $("selF").value, i = $("selI").value, s = $("selS").value;
+  $("nfpaH").textContent = h;
+  $("nfpaF").textContent = f;
+  $("nfpaI").textContent = i;
+  $("nfpaS").textContent = s === "W" ? "W̶" : s;
+  const hTxt = $("selH").selectedOptions[0].textContent;
+  const fTxt = $("selF").selectedOptions[0].textContent;
+  const iTxt = $("selI").selectedOptions[0].textContent;
+  const sTxt = $("selS").selectedOptions[0].textContent;
+  $("nfpaExplain").textContent =
+    "Blue Health: " + hTxt + "\nRed Flammability: " + fTxt + "\nYellow Instability: " + iTxt + "\nWhite Special: " + sTxt;
+  $("nfpaExplain").style.whiteSpace = "pre-line";
+}
+
+async function lookupPubChem(rawName) {
+  const cleaned = rawName.trim();
+  if (!cleaned) return;
+  const mapped = COMMON_SYNONYMS[cleaned.toLowerCase()] || cleaned;
+  const box = $("pubResult");
+  Suite.ui.state(box, { kind: "loading", title: "Querying NIH PubChem…", message: "Looking up \"" + mapped + "\"…" });
+
+  const url = "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/" + encodeURIComponent(mapped) +
+    "/property/Title,MolecularFormula,MolecularWeight,IUPACName,CanonicalSMILES/JSON";
+  const cacheKey = "homechem." + mapped.toLowerCase().replace(/[^a-z0-9]+/g, "_").slice(0, 40);
+  try {
+    const res = await Suite.fetchJSON(url, { cacheKey, ttl: 7 * 24 * 60 * 60 * 1000, timeout: 12000, fallbackToCache: true });
+    Suite.ui.freshness($("freshSlot"), res);
+    const props = res.v && res.v.PropertyTable && res.v.PropertyTable.Properties && res.v.PropertyTable.Properties[0];
+    if (!props) throw new Error("Compound not found");
+
+    const panel = document.createElement("div");
+    panel.className = "pubchem-box";
+    const h3 = document.createElement("h3");
+    h3.style.cssText = "margin:0 0 0.4rem;font-family:var(--font-display);font-size:var(--text-md);color:var(--accent)";
+    h3.textContent = (props.Title || mapped) + " (PubChem CID " + props.CID + ")";
+    const rows = [
+      ["Formula", props.MolecularFormula || "—"],
+      ["Molecular Weight", (props.MolecularWeight || "—") + " g/mol"],
+      ["IUPAC Name", props.IUPACName || "—"],
+      ["Canonical SMILES", props.CanonicalSMILES || "—"]
+    ];
+    panel.append(h3);
+    for (const [k, v] of rows) {
+      const div = document.createElement("div");
+      const b = document.createElement("strong"); b.textContent = k + ": ";
+      div.append(b, document.createTextNode(String(v)));
+      panel.append(div);
+    }
+    const linkRow = document.createElement("div");
+    linkRow.style.marginTop = "0.65rem";
+    const a = document.createElement("a");
+    a.className = "btn btn-sm btn-primary";
+    a.href = "https://pubchem.ncbi.nlm.nih.gov/compound/" + encodeURIComponent(String(props.CID)) + "#section=Safety-and-Hazards";
+    a.target = "_blank"; a.rel = "noopener noreferrer";
+    a.textContent = "Open Full GHS / LCSS Safety Sheet on PubChem ↗";
+    linkRow.append(a);
+    panel.append(linkRow);
+    box.replaceChildren(panel);
+  } catch (e) {
+    Suite.ui.state(box, {
+      kind: "error",
+      title: "Compound \"" + cleaned + "\" not found in PubChem",
+      message: "Commercial brand mixtures (like \"Windex\") aren't single molecules. Try the active chemical ingredient (e.g. sodium hypochlorite, ammonia, acetic acid, ethanol)."
+    });
+  }
+}
+
+$("mixSearch").addEventListener("input", renderNeverMix);
+["selH", "selF", "selI", "selS"].forEach(id => $(id).addEventListener("change", updateNfpa));
+$("pubForm").addEventListener("submit", e => { e.preventDefault(); lookupPubChem($("chemInput").value); });
+$("chemChips").addEventListener("click", e => {
+  const b = e.target.closest("button[data-c]");
+  if (!b) return;
+  $("chemInput").value = b.dataset.c;
+  lookupPubChem(b.dataset.c);
+});
+
+renderNeverMix();
+renderGhs();
+updateNfpa();
+</script>
+</body>
+</html>

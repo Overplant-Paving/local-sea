@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DRqDbBn+COjf+tfXgn2CJgX0jFh+Iv+/gmqwjJPoxCI=' 'sha256-jU7H/TOhGP8Lvx4xqPAgzO7kVJ0tYpAK6S3SHqJL9Qw='; style-src 'unsafe-inline'; img-src 'self' data: https://api.nasa.gov https://api.congress.gov https://api.nal.usda.gov https://api.eia.gov https://developer.nps.gov https://finnhub.io https://api.ebird.org https://api.bart.gov https://api.aviationstack.com; media-src https://api.nasa.gov https://api.congress.gov https://api.nal.usda.gov https://api.eia.gov https://developer.nps.gov https://finnhub.io https://api.ebird.org https://api.bart.gov https://api.aviationstack.com; connect-src https://api.nasa.gov https://api.congress.gov https://api.nal.usda.gov https://api.eia.gov https://developer.nps.gov https://finnhub.io https://api.ebird.org https://api.bart.gov https://api.aviationstack.com; worker-src 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Wgbrw5lXE2O1L9SK8OsjWVJRzIqAFMQS3bHYwRtIy64=' 'sha256-EDab8IQXLvXpXSQdcw7NaEiplbYT8zq3/sD9qlO4KlM='; style-src 'unsafe-inline'; img-src 'self' data: https://api.nasa.gov https://api.congress.gov https://api.nal.usda.gov https://api.eia.gov https://developer.nps.gov https://finnhub.io https://api.ebird.org https://api.bart.gov https://api.aviationstack.com; media-src https://api.nasa.gov https://api.congress.gov https://api.nal.usda.gov https://api.eia.gov https://developer.nps.gov https://finnhub.io https://api.ebird.org https://api.bart.gov https://api.aviationstack.com; connect-src https://api.nasa.gov https://api.congress.gov https://api.nal.usda.gov https://api.eia.gov https://developer.nps.gov https://finnhub.io https://api.ebird.org https://api.bart.gov https://api.aviationstack.com; worker-src 'self'; manifest-src 'self'">
 <meta name="theme-color" content="#00f5d4">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" sizes="192x192">
@@ -2524,7 +2524,7 @@ textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
 </div>
 
 <script>
-/* Local Sea (v1.1.0) — core/suite.js
+/* Local Sea (v1.2.0) — core/suite.js
    One IIFE, one global (Suite). Zero external dependencies.
    Preserves 100% suite.* localStorage compatibility + adds Abyssal Seapunk default,
    Sunlit Reef 99 light toggle, Calm Mode (suite.calm), pure-CSS atmospheric layers,
@@ -3638,7 +3638,7 @@ if (isHostedOrigin) {
   }
 }
 
-window.Suite = { version: "1.1.0", theme, calm, fetchJSON, store, esc, liveRegion,
+window.Suite = { version: "1.2.0", theme, calm, fetchJSON, store, esc, liveRegion,
   location: loc, locations, favorites, favs: favorites, recents, key, relay, ui,
   copyText, downloadText, downloadBlob, summary, prefs, pwa };
 })();
@@ -3685,7 +3685,7 @@ const storageMsg = Suite.liveRegion(document.getElementById("storageMsg"));
 /* ================= backup & restore (PWA.md §5: the file://<->hosted bridge) ================= */
 const FORMAT = "local-suite.backup.v2";
 const ENC_FORMAT = "local-sea.backup.encrypted.v1";
-const BUILD_META = /* @suite:build-meta */{"version": "1.1.0", "tools": 122, "schemaVersion": 2}/* /@suite:build-meta */;
+const BUILD_META = /* @suite:build-meta */{"version": "1.2.0", "tools": 138, "schemaVersion": 2}/* /@suite:build-meta */;
 const MANIFEST_KEYS = /* @suite:manifest-keys */[{"id": "eia", "signup": "https://www.eia.gov/opendata/register.php", "demo": false, "tools": ["tripcost", "gas"]}, {"id": "ebird", "signup": "https://ebird.org/api/keygen", "demo": false, "tools": ["wildlife"]}, {"id": "nasa", "signup": "https://api.nasa.gov", "demo": true, "tools": ["asteroids", "apod"]}, {"id": "usda", "signup": "https://fdc.nal.usda.gov/api-key-signup", "demo": true, "tools": ["nutrition"]}, {"id": "congress", "signup": "https://api.congress.gov/sign-up/", "demo": false, "tools": ["congress"]}, {"id": "nps", "signup": "https://www.nps.gov/subjects/developer/get-started.htm", "demo": false, "tools": ["parks"]}, {"id": "finnhub", "signup": "https://finnhub.io/register", "demo": false, "tools": ["markets"]}, {"id": "aviationstack", "signup": "https://aviationstack.com/signup/free", "demo": false, "tools": ["flight"]}, {"id": "bart", "signup": "https://api.bart.gov/api/register.aspx", "demo": true, "tools": ["transit"]}]/* /@suite:manifest-keys */;
 const backupText = document.getElementById("backupText");
 const downloadBtn = document.getElementById("downloadBtn");

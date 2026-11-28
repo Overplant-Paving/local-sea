@@ -239,6 +239,15 @@
     color: var(--text-muted);
   }
 
+  .importer-card { margin-top: var(--space-4); }
+  .imp-row { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: flex-end; margin-top: 0.4rem; }
+  .imp-row > div { flex: 1 1 180px; min-width: 0; }
+  .imp-table-wrap { overflow-x: auto; margin-top: var(--space-3); }
+  .imp-table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: var(--text-xs); }
+  .imp-table th, .imp-table td { padding: 0.45rem 0.5rem; border-bottom: 1px solid var(--bevel-mid); text-align: left; vertical-align: top; }
+  .imp-table th { color: var(--text-muted); text-transform: uppercase; }
+  .imp-count { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--accent-text); margin-left: 0.5rem; }
+
   :root[data-calm="on"] .card {
     background: var(--bg-elevated);
     border: 1px solid var(--border);
@@ -380,7 +389,35 @@
     </div>
   </div>
 
-  <footer>No network — the .ics file (RFC 5545 iCalendar) is generated entirely in your browser
+  <section class="card importer-card" id="importerCard" aria-label="Local .ics agenda importer">
+    <h2>Local .ics Agenda Importer <span class="imp-count" id="impCount"></span></h2>
+    <p class="hint">Open or paste any RFC 5545 <code>.ics</code> file (single invite or full calendar export) to inspect events offline, filter by keyword, export CSV, or load any event into the composer above.</p>
+    <div class="imp-row">
+      <div>
+        <label for="icsFile">Open .ics File</label>
+        <input type="file" id="icsFile" accept=".ics,text/calendar">
+      </div>
+      <div>
+        <label for="icsFilter">Filter Imported Events</label>
+        <input type="search" id="icsFilter" placeholder="Filter by summary, location, or date…">
+      </div>
+    </div>
+    <label for="icsPaste">Or Paste Raw .ics Text</label>
+    <textarea id="icsPaste" rows="3" placeholder="BEGIN:VCALENDAR&#10;BEGIN:VEVENT&#10;SUMMARY:Sample Event&#10;DTSTART:20270415T140000&#10;END:VEVENT&#10;END:VCALENDAR"></textarea>
+    <div class="btnrow">
+      <button type="button" id="parseIcsBtn" class="btn">Parse .ics</button>
+      <button type="button" id="exportAgendaBtn" class="btn ghost" disabled>Export Agenda CSV</button>
+      <button type="button" id="clearImpBtn" class="btn ghost">Clear Imported</button>
+    </div>
+    <div class="imp-table-wrap" id="impTableWrap" hidden>
+      <table class="imp-table">
+        <thead><tr><th>Start</th><th>End</th><th>Summary</th><th>Location / Repeat</th><th>Action</th></tr></thead>
+        <tbody id="impBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>No network — the .ics file (RFC 5545 iCalendar) is generated and parsed entirely in your browser
     and never leaves your machine. The draft lives in local storage only.</footer>
 </div>
 
@@ -725,12 +762,183 @@ function defaults() {
 }
 $("clearDraft").addEventListener("click", () => {
   Suite.store.remove(DRAFT_KEY);
-  document.querySelectorAll("input, textarea").forEach(el => {
+  document.querySelectorAll(".grid input, .grid textarea").forEach(el => {
     if (el.type === "checkbox") el.checked = false; else el.value = "";
   });
   F.alarm.value = ""; F.freq.value = "none"; F.ends.value = "never"; F.count.value = "10";
   defaults();
   render();
+});
+
+/* ---------------- URL hash seed (from Subscriptions / Dates / Holidays) ---------------- */
+function applyHashSeed() {
+  if (!location.hash || location.hash.length < 2) return false;
+  const params = new URLSearchParams(location.hash.slice(1));
+  const keys = ["title", "start", "end", "allday", "freq", "loc", "desc", "url", "alarm"];
+  if (!keys.some(k => params.has(k))) return false;
+  defaults();
+  F.title.value = params.get("title") || "";
+  F.loc.value = params.get("loc") || "";
+  F.desc.value = params.get("desc") || "";
+  F.url.value = params.get("url") || "";
+  const allday = params.get("allday");
+  F.allDay.checked = allday === "1" || allday === "true";
+  const st = params.get("start");
+  if (st && /^\d{4}-\d{2}-\d{2}$/.test(st)) {
+    F.startDate.value = st;
+    const en = params.get("end");
+    F.endDate.value = (en && /^\d{4}-\d{2}-\d{2}$/.test(en)) ? en : st;
+  }
+  const freq = (params.get("freq") || "").toLowerCase();
+  if (["none", "daily", "weekly", "monthly", "yearly"].includes(freq)) F.freq.value = freq;
+  const alarm = params.get("alarm") || "";
+  if (["", "5", "15", "30", "60"].includes(alarm)) F.alarm.value = alarm;
+  return true;
+}
+
+/* ---------------- Local .ics Agenda Importer (RFC 5545 reader) ---------------- */
+let importedEvents = [];
+
+function unescIcsText(s) {
+  return String(s || "").replace(/\\n/gi, "\n").replace(/\\,/g, ",").replace(/\\;/g, ";").replace(/\\\\/g, "\\");
+}
+
+function parseIcsDateVal(raw) {
+  if (!raw) return { display: "", ymd: "", hm: "", allDay: false };
+  const s = String(raw).trim();
+  const mDate = s.match(/^(\d{4})(\d{2})(\d{2})$/);
+  if (mDate) {
+    const ymd = mDate[1] + "-" + mDate[2] + "-" + mDate[3];
+    return { display: fmtDate(ymd) + " (All day)", ymd, hm: "09:00", allDay: true };
+  }
+  const mDt = s.match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})/);
+  if (mDt) {
+    const ymd = mDt[1] + "-" + mDt[2] + "-" + mDt[3];
+    const hm = mDt[4] + ":" + mDt[5];
+    return { display: fmtDate(ymd) + ", " + fmtTime(hm) + (s.endsWith("Z") ? " UTC" : ""), ymd, hm, allDay: false };
+  }
+  return { display: s, ymd: "", hm: "", allDay: false };
+}
+
+function parseICSContent(text) {
+  const unfolded = String(text || "").replace(/\r\n/g, "\n").replace(/\r/g, "\n").replace(/\n[ \t]/g, "");
+  const lines = unfolded.split("\n");
+  const events = [];
+  let cur = null;
+  let inAlarm = false;
+  for (const line of lines) {
+    const t = line.trim();
+    if (!t) continue;
+    if (t === "BEGIN:VEVENT") { cur = { summary: "", dtstart: "", dtend: "", location: "", desc: "", rrule: "", url: "" }; inAlarm = false; continue; }
+    if (t === "END:VEVENT") { if (cur) events.push(cur); cur = null; continue; }
+    if (!cur) continue;
+    if (t === "BEGIN:VALARM") { inAlarm = true; continue; }
+    if (t === "END:VALARM") { inAlarm = false; continue; }
+    if (inAlarm) continue;
+    const colon = t.indexOf(":");
+    if (colon < 0) continue;
+    const prop = t.slice(0, colon).split(";")[0].toUpperCase();
+    const val = t.slice(colon + 1);
+    if (prop === "SUMMARY") cur.summary = unescIcsText(val);
+    else if (prop === "DTSTART") cur.dtstart = val;
+    else if (prop === "DTEND") cur.dtend = val;
+    else if (prop === "LOCATION") cur.location = unescIcsText(val);
+    else if (prop === "DESCRIPTION") cur.desc = unescIcsText(val);
+    else if (prop === "RRULE") cur.rrule = val;
+    else if (prop === "URL") cur.url = val;
+  }
+  return events;
+}
+
+function renderImported() {
+  const q = $("icsFilter").value.trim().toLowerCase();
+  const list = importedEvents.filter(ev =>
+    !q || (ev.summary + " " + ev.location + " " + ev.dtstart + " " + ev.desc).toLowerCase().includes(q)
+  );
+  $("impCount").textContent = importedEvents.length ? importedEvents.length + " event" + (importedEvents.length === 1 ? "" : "s") + " parsed" : "";
+  $("exportAgendaBtn").disabled = !importedEvents.length;
+  $("impTableWrap").hidden = !importedEvents.length;
+  const body = $("impBody");
+  body.replaceChildren();
+  for (const ev of list) {
+    const st = parseIcsDateVal(ev.dtstart);
+    const en = parseIcsDateVal(ev.dtend);
+    const tr = document.createElement("tr");
+    const td1 = document.createElement("td"); td1.textContent = st.display || "—";
+    const td2 = document.createElement("td"); td2.textContent = en.display || "—";
+    const td3 = document.createElement("td"); td3.style.fontWeight = "700"; td3.textContent = ev.summary || "(Untitled)";
+    const td4 = document.createElement("td"); td4.textContent = [ev.location, ev.rrule ? "Repeats: " + ev.rrule : ""].filter(Boolean).join(" · ") || "—";
+    const td5 = document.createElement("td");
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.className = "btn ghost"; btn.style.padding = "0.2rem 0.5rem"; btn.style.fontSize = "0.72rem";
+    btn.textContent = "Load";
+    btn.addEventListener("click", () => {
+      defaults();
+      F.title.value = ev.summary || "";
+      F.loc.value = ev.location || "";
+      F.desc.value = ev.desc || "";
+      F.url.value = /^https?:\/\//i.test(ev.url || "") ? ev.url : "";
+      F.allDay.checked = st.allDay;
+      if (st.ymd) {
+        F.startDate.value = st.ymd;
+        F.startTime.value = st.hm || "09:00";
+        if (st.allDay && en.ymd) {
+          const exclMs = ymdToUTC(en.ymd) - 86400000;
+          F.endDate.value = exclMs >= ymdToUTC(st.ymd) ? utcToYMD(exclMs) : st.ymd;
+        } else {
+          F.endDate.value = en.ymd || st.ymd;
+          F.endTime.value = en.hm || F.startTime.value;
+        }
+      }
+      const fm = (ev.rrule || "").match(/FREQ=(DAILY|WEEKLY|MONTHLY|YEARLY)/i);
+      F.freq.value = fm ? fm[1].toLowerCase() : "none";
+      render(); saveDraft();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      Suite.ui.toast("Loaded event into composer");
+    });
+    td5.append(btn);
+    tr.append(td1, td2, td3, td4, td5);
+    body.append(tr);
+  }
+}
+
+$("parseIcsBtn").addEventListener("click", () => {
+  const txt = $("icsPaste").value;
+  if (!txt.trim()) { Suite.ui.toast("Choose an .ics file or paste .ics text first", { kind: "warn" }); return; }
+  importedEvents = parseICSContent(txt);
+  renderImported();
+  Suite.ui.toast(importedEvents.length ? "Parsed " + importedEvents.length + " calendar event(s)" : "No VEVENT blocks found");
+});
+
+$("icsFile").addEventListener("change", async e => {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  const txt = await f.text();
+  $("icsPaste").value = txt;
+  importedEvents = parseICSContent(txt);
+  renderImported();
+  Suite.ui.toast("Imported " + importedEvents.length + " event(s) from " + f.name);
+});
+
+$("icsFilter").addEventListener("input", renderImported);
+$("clearImpBtn").addEventListener("click", () => {
+  importedEvents = [];
+  $("icsPaste").value = "";
+  $("icsFile").value = "";
+  $("icsFilter").value = "";
+  renderImported();
+});
+$("exportAgendaBtn").addEventListener("click", () => {
+  if (!importedEvents.length) return;
+  const rows = [["Start", "End", "Summary", "Location", "RRULE"]];
+  importedEvents.forEach(ev => rows.push([
+    '"' + parseIcsDateVal(ev.dtstart).display.replace(/"/g, '""') + '"',
+    '"' + parseIcsDateVal(ev.dtend).display.replace(/"/g, '""') + '"',
+    '"' + String(ev.summary || "").replace(/"/g, '""') + '"',
+    '"' + String(ev.location || "").replace(/"/g, '""') + '"',
+    '"' + String(ev.rrule || "").replace(/"/g, '""') + '"'
+  ]));
+  Suite.downloadText("local-sea-agenda.csv", rows.map(r => r.join(",")).join("\n"), "text/csv;charset=utf-8");
 });
 
 /* ---------------- wire up ---------------- */
@@ -740,7 +948,9 @@ $("clearDraft").addEventListener("click", () => {
     render(); saveDraft();
   }));
 
-if (!restoreDraft()) defaults();
+window.addEventListener("hashchange", () => { if (applyHashSeed()) render(); });
+
+if (!applyHashSeed() && !restoreDraft()) defaults();
 render();
 </script>
 </body>

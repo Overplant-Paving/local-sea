@@ -67,8 +67,8 @@ VALID_CATEGORIES = (
     "sky", "earth", "space", "travel", "money", "health", "civic",
     "ref", "work", "time", "media", "util", "games", "beta",
 )
-SUITE_VERSION = "1.1.0"
-RELEASE_TOOL_COUNT = 122  # 106 v1.0 tools + 16 v1.1 Wave 1 tools/resources
+SUITE_VERSION = "1.2.0"
+RELEASE_TOOL_COUNT = 138  # 106 v1.0 + 16 v1.1 Wave 1 + 16 v1.2 Wave 2 tools/resources
 
 # Per-tool CSP additions are deliberately limited to non-network browser schemes
 # needed by self-contained local tools. Network hosts must remain visible in the
@@ -434,7 +434,7 @@ def render_pwa(rendered):
             h.update((ROOT / "assets" / "arcade" / name).read_bytes())
         else:
             h.update(rendered[name].encode("utf-8"))
-    cache_name = f"local-sea-v1.1-{h.hexdigest()[:12]}"
+    cache_name = f"local-sea-v1.2-{h.hexdigest()[:12]}"
     sw = SW_TEMPLATE % {"cache": json.dumps(cache_name),
                         "precache": json.dumps(precache, indent=2)}
     return webmanifest, sw, precache, cache_name

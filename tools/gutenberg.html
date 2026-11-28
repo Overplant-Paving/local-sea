@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Classic Books &amp; Gutenberg Library · Local Sea</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  .app-bar { background: var(--bar-ref) 0 0 / 100% 4px no-repeat, var(--chrome-bg); padding-top: calc(var(--space-3) + 4px); }
+  :root[data-calm="on"] .app-bar { background: var(--chrome-bg); padding-top: var(--space-3); }
+
+  .card {
+    background: var(--card); border: 3px outset var(--bevel-mid); border-radius: var(--radius-md);
+    padding: var(--space-4); box-shadow: var(--shadow); margin-bottom: var(--space-4);
+  }
+  .card h2 { font-family: var(--font-display); font-size: var(--text-lg); margin: 0 0 0.65rem; color: var(--ink); display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+
+  .ctrl-row { display: flex; flex-wrap: wrap; gap: 0.55rem; align-items: flex-end; margin-bottom: 0.75rem; }
+  .field { flex: 1 1 160px; min-width: 0; }
+  .field label { display: block; font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: var(--muted); margin-bottom: 0.2rem; }
+  .field input, .field select {
+    width: 100%; padding: 0.44rem 0.58rem; background: var(--well-bg); color: var(--ink);
+    border: 2px inset var(--bevel-mid); border-radius: var(--radius-xs);
+    font-family: var(--font-mono); font-size: var(--text-sm);
+  }
+
+  .chip-row { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.75rem; }
+  .book-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 0.7rem; }
+  .book-card {
+    background: var(--card-2); border: 2px outset var(--bevel-mid); border-radius: var(--radius-sm);
+    padding: 0.85rem 0.95rem; display: flex; flex-direction: column; gap: 0.35rem;
+  }
+  .book-title { font-family: var(--font-display); font-size: var(--text-md); color: var(--ink); margin: 0; line-height: 1.25; }
+  .book-author { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--accent); }
+  .book-meta { font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); }
+  .book-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: auto; padding-top: 0.4rem; }
+
+  .tabs { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 0.85rem; }
+  .tab-btn {
+    padding: 0.44rem 0.82rem; background: var(--card-2); color: var(--ink);
+    border: 2px outset var(--bevel-mid); border-radius: var(--radius-xs); cursor: pointer;
+    font-family: var(--font-mono); font-size: var(--text-xs); font-weight: 700;
+  }
+  .tab-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  :root[data-calm="on"] .card, :root[data-calm="on"] .book-card { border: 1px solid var(--border); box-shadow: none; }
+</style>
+</head>
+<body>
+<div class="tool-shell tool-shell--wide wrap">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← Local Sea</a>
+      <div class="app-bar-title">
+        <h1>Classic Books &amp; Gutenberg Library</h1>
+      </div>
+      <div class="app-bar-actions">
+        <button type="button" class="btn btn-sm" id="exportCsvBtn">Export Shelf CSV</button>
+        <button type="button" class="theme-btn icon-btn" id="themeBtn" title="Toggle Abyssal dark / Sunlit Reef light theme" aria-label="Toggle Abyssal dark / Sunlit Reef light theme">◐</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag">Search 70,000+ free public-domain Project Gutenberg &amp; Open Library classics with direct EPUB/HTML/TXT/PDF links, a 30-classic offline starter shelf, and your personal reading list.</p>
+      <span id="freshSlot"><span class="badge badge-ok"><span class="dot ok" aria-hidden="true"></span>Offline 30 Classics + Live Archive</span></span>
+    </div>
+  </header>
+
+  <section class="card" aria-label="Search public domain books">
+    <h2>Search Project Gutenberg &amp; Open Library</h2>
+    <form id="searchForm" class="ctrl-row">
+      <div class="field" style="flex:2 1 220px">
+        <label for="qInput">Title or Author</label>
+        <input id="qInput" type="search" placeholder="e.g. Jules Verne, Jane Austen, Moby Dick, Marcus Aurelius" required>
+      </div>
+      <div class="field" style="max-width:210px">
+        <label for="srcSel">Live Catalog</label>
+        <select id="srcSel">
+          <option value="archive">Internet Archive (Gutenberg Collection)</option>
+          <option value="openlib">Open Library Classics</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-sm btn-primary">Search Classics</button>
+    </form>
+
+    <div class="chip-row" id="subjChips">
+      <button type="button" class="btn btn-sm btn-ghost" data-subj="science_fiction">Sci-Fi</button>
+      <button type="button" class="btn btn-sm btn-ghost" data-subj="adventure">Adventure</button>
+      <button type="button" class="btn btn-sm btn-ghost" data-subj="philosophy">Philosophy</button>
+      <button type="button" class="btn btn-sm btn-ghost" data-subj="mystery">Mystery</button>
+      <button type="button" class="btn btn-sm btn-ghost" data-subj="poetry">Poetry</button>
+      <button type="button" class="btn btn-sm btn-ghost" data-subj="history">History</button>
+    </div>
+
+    <div id="liveState"></div>
+    <div class="book-grid" id="liveGrid"></div>
+  </section>
+
+  <section class="card" aria-label="Offline starter classics and saved reading shelf">
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab-btn active" id="tabStarter" role="tab" aria-selected="true">📚 30-Classic Offline Starter Shelf</button>
+      <button type="button" class="tab-btn" id="tabShelf" role="tab" aria-selected="false">★ My Reading Shelf (<span id="shelfCount">0</span>)</button>
+    </div>
+
+    <div id="starterPane">
+      <div class="ctrl-row">
+        <div class="field" style="max-width:240px">
+          <label for="starterFilter">Filter Offline Classics</label>
+          <input id="starterFilter" type="search" placeholder="Filter by title, author, genre…">
+        </div>
+        <div class="field" style="max-width:200px">
+          <label for="genreSel">Genre</label>
+          <select id="genreSel">
+            <option value="all">All Genres (30)</option>
+            <option value="Fiction">Fiction</option>
+            <option value="Sci-Fi & Adventure">Sci-Fi &amp; Adventure</option>
+            <option value="Philosophy & Science">Philosophy &amp; Science</option>
+            <option value="Poetry & Drama">Poetry &amp; Drama</option>
+            <option value="History & Essays">History &amp; Essays</option>
+          </select>
+        </div>
+      </div>
+      <div class="book-grid" id="starterGrid"></div>
+    </div>
+
+    <div id="shelfPane" hidden>
+      <div class="book-grid" id="shelfGrid"></div>
+    </div>
+  </section>
+
+  <footer class="suite-footer">
+    <span>Local Sea · Classic Books &amp; Gutenberg Library · Public-domain texts via Internet Archive, Open Library &amp; Project Gutenberg.</span>
+    <span><a href="papers.html">Academic Papers</a> · <a href="books.html">Book Lookup</a> · <a href="index.html">Hub</a></span>
+  </footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+Suite.theme.init();
+
+const $ = id => document.getElementById(id);
+const SHELF_KEY = "suite.gutenberg.shelf";
+
+const STARTER_CLASSICS = [
+  { id: "pg-164", title: "Twenty Thousand Leagues Under the Seas", author: "Jules Verne", year: "1870", genre: "Sci-Fi & Adventure", pg: 164 },
+  { id: "pg-2701", title: "Moby-Dick; or, The Whale", author: "Herman Melville", year: "1851", genre: "Fiction", pg: 2701 },
+  { id: "pg-1342", title: "Pride and Prejudice", author: "Jane Austen", year: "1813", genre: "Fiction", pg: 1342 },
+  { id: "pg-84", title: "Frankenstein; Or, The Modern Prometheus", author: "Mary Wollstonecraft Shelley", year: "1818", genre: "Sci-Fi & Adventure", pg: 84 },
+  { id: "pg-345", title: "Dracula", author: "Bram Stoker", year: "1897", genre: "Fiction", pg: 345 },
+  { id: "pg-1661", title: "The Adventures of Sherlock Holmes", author: "Arthur Conan Doyle", year: "1892", genre: "Fiction", pg: 1661 },
+  { id: "pg-11", title: "Alice's Adventures in Wonderland", author: "Lewis Carroll", year: "1865", genre: "Fiction", pg: 11 },
+  { id: "pg-35", title: "The Time Machine", author: "H. G. Wells", year: "1895", genre: "Sci-Fi & Adventure", pg: 35 },
+  { id: "pg-36", title: "The War of the Worlds", author: "H. G. Wells", year: "1898", genre: "Sci-Fi & Adventure", pg: 36 },
+  { id: "pg-120", title: "Treasure Island", author: "Robert Louis Stevenson", year: "1883", genre: "Sci-Fi & Adventure", pg: 120 },
+  { id: "pg-1184", title: "The Count of Monte Cristo", author: "Alexandre Dumas", year: "1844", genre: "Sci-Fi & Adventure", pg: 1184 },
+  { id: "pg-1727", title: "The Odyssey", author: "Homer", year: "8th c. BCE", genre: "Poetry & Drama", pg: 1727 },
+  { id: "pg-6130", title: "The Iliad", author: "Homer", year: "8th c. BCE", genre: "Poetry & Drama", pg: 6130 },
+  { id: "pg-2680", title: "Meditations", author: "Marcus Aurelius", year: "180 CE", genre: "Philosophy & Science", pg: 2680 },
+  { id: "pg-1497", title: "The Republic", author: "Plato", year: "375 BCE", genre: "Philosophy & Science", pg: 1497 },
+  { id: "pg-1228", title: "On the Origin of Species", author: "Charles Darwin", year: "1859", genre: "Philosophy & Science", pg: 1228 },
+  { id: "pg-132", title: "The Art of War", author: "Sun Tzu", year: "5th c. BCE", genre: "History & Essays", pg: 132 },
+  { id: "pg-205", title: "Walden, and On The Duty Of Civil Disobedience", author: "Henry David Thoreau", year: "1854", genre: "History & Essays", pg: 205 },
+  { id: "pg-23", title: "Narrative of the Life of Frederick Douglass", author: "Frederick Douglass", year: "1845", genre: "History & Essays", pg: 23 },
+  { id: "pg-1404", title: "The Federalist Papers", author: "Hamilton, Madison & Jay", year: "1788", genre: "History & Essays", pg: 1404 },
+  { id: "pg-2600", title: "War and Peace", author: "Leo Tolstoy", year: "1869", genre: "Fiction", pg: 2600 },
+  { id: "pg-2554", title: "Crime and Punishment", author: "Fyodor Dostoevsky", year: "1866", genre: "Fiction", pg: 2554 },
+  { id: "pg-1260", title: "Jane Eyre", author: "Charlotte Brontë", year: "1847", genre: "Fiction", pg: 1260 },
+  { id: "pg-768", title: "Wuthering Heights", author: "Emily Brontë", year: "1847", genre: "Fiction", pg: 768 },
+  { id: "pg-1400", title: "Great Expectations", author: "Charles Dickens", year: "1861", genre: "Fiction", pg: 1400 },
+  { id: "pg-174", title: "The Picture of Dorian Gray", author: "Oscar Wilde", year: "1890", genre: "Fiction", pg: 174 },
+  { id: "pg-1524", title: "Hamlet", author: "William Shakespeare", year: "1603", genre: "Poetry & Drama", pg: 1524 },
+  { id: "pg-1322", title: "Leaves of Grass", author: "Walt Whitman", year: "1855", genre: "Poetry & Drama", pg: 1322 },
+  { id: "pg-8800", title: "The Divine Comedy", author: "Dante Alighieri", year: "1320", genre: "Poetry & Drama", pg: 8800 },
+  { id: "pg-996", title: "Don Quixote", author: "Miguel de Cervantes", year: "1605", genre: "Fiction", pg: 996 }
+];
+
+function getShelf() {
+  const s = Suite.store.get(SHELF_KEY, []);
+  return Array.isArray(s) ? s : [];
+}
+function inShelf(id) { return getShelf().some(b => b.id === id); }
+function toggleShelf(book) {
+  const cur = getShelf();
+  const next = cur.some(b => b.id === book.id) ? cur.filter(b => b.id !== book.id) : [book, ...cur].slice(0, 100);
+  Suite.store.set(SHELF_KEY, next);
+  renderShelf();
+}
+
+function buildBookCard(b) {
+  const card = document.createElement("article"); card.className = "book-card";
+  const h3 = document.createElement("h3"); h3.className = "book-title"; h3.textContent = b.title;
+  const auth = document.createElement("div"); auth.className = "book-author"; auth.textContent = b.author || "Unknown Author";
+  const meta = document.createElement("div"); meta.className = "book-meta";
+  meta.textContent = [b.year, b.genre, b.source].filter(Boolean).join(" · ");
+
+  const acts = document.createElement("div"); acts.className = "book-actions";
+  if (b.pg) {
+    const a1 = document.createElement("a");
+    a1.className = "btn btn-sm btn-primary";
+    a1.href = "https://www.gutenberg.org/ebooks/" + b.pg;
+    a1.target = "_blank"; a1.rel = "noopener noreferrer";
+    a1.textContent = "Read / EPUB ↗";
+    const a2 = document.createElement("a");
+    a2.className = "btn btn-sm btn-ghost";
+    a2.href = "https://www.gutenberg.org/cache/epub/" + b.pg + "/pg" + b.pg + "-images.html";
+    a2.target = "_blank"; a2.rel = "noopener noreferrer";
+    a2.textContent = "HTML ↗";
+    acts.append(a1, a2);
+  } else if (b.readUrl) {
+    const a = document.createElement("a");
+    a.className = "btn btn-sm btn-primary";
+    a.href = b.readUrl; a.target = "_blank"; a.rel = "noopener noreferrer";
+    a.textContent = b.readLabel || "Read Online ↗";
+    acts.append(a);
+    if (b.dlUrl) {
+      const d = document.createElement("a");
+      d.className = "btn btn-sm btn-ghost";
+      d.href = b.dlUrl; d.target = "_blank"; d.rel = "noopener noreferrer";
+      d.textContent = "Files / EPUB ↗";
+      acts.append(d);
+    }
+  }
+
+  const saveBtn = document.createElement("button");
+  saveBtn.type = "button"; saveBtn.className = "btn btn-sm btn-ghost";
+  saveBtn.textContent = inShelf(b.id) ? "★ On Shelf" : "☆ Save";
+  saveBtn.addEventListener("click", () => {
+    toggleShelf(b);
+    saveBtn.textContent = inShelf(b.id) ? "★ On Shelf" : "☆ Save";
+  });
+  acts.append(saveBtn);
+  card.append(h3, auth, meta, acts);
+  return card;
+}
+
+function renderStarter() {
+  const q = $("starterFilter").value.trim().toLowerCase();
+  const g = $("genreSel").value;
+  const grid = $("starterGrid");
+  grid.replaceChildren();
+  STARTER_CLASSICS.forEach(b => {
+    if (g !== "all" && b.genre !== g) return;
+    if (q && !(b.title + " " + b.author + " " + b.genre).toLowerCase().includes(q)) return;
+    grid.append(buildBookCard(Object.assign({ source: "Gutenberg #" + b.pg }, b)));
+  });
+}
+
+function renderShelf() {
+  const list = getShelf();
+  $("shelfCount").textContent = String(list.length);
+  const grid = $("shelfGrid");
+  grid.replaceChildren();
+  if (!list.length) {
+    const p = document.createElement("p");
+    p.style.cssText = "color:var(--muted);font-family:var(--font-mono);font-size:var(--text-xs)";
+    p.textContent = "Your reading shelf is empty. Click ☆ Save on any classic to keep it here offline.";
+    grid.append(p);
+    return;
+  }
+  list.forEach(b => grid.append(buildBookCard(b)));
+}
+
+async function searchLive(q, src) {
+  const query = q.trim();
+  if (!query) return;
+  Suite.ui.state($("liveState"), { kind: "loading", title: "Searching public-domain catalog…", message: "Looking up \"" + query + "\"…" });
+  $("liveGrid").replaceChildren();
+
+  try {
+    let books = [];
+    let meta;
+    if (src === "archive") {
+      const iaQ = 'collection:gutenberg AND mediatype:texts AND (title:("' + query.replace(/"/g, "") + '") OR creator:("' + query.replace(/"/g, "") + '"))';
+      const url = "https://archive.org/advancedsearch.php?q=" + encodeURIComponent(iaQ) +
+        "&fl[]=identifier&fl[]=title&fl[]=creator&fl[]=date&fl[]=downloads&sort[]=downloads+desc&rows=20&page=1&output=json";
+      const cacheKey = "gutenberg.ia_" + query.toLowerCase().replace(/[^a-z0-9]+/g, "_").slice(0, 32);
+      const res = await Suite.fetchJSON(url, { cacheKey, ttl: 24 * 60 * 60 * 1000, timeout: 14000, fallbackToCache: true });
+      meta = res;
+      const docs = (res.v && res.v.response && Array.isArray(res.v.response.docs)) ? res.v.response.docs : [];
+      books = docs.map(d => ({
+        id: "ia-" + d.identifier,
+        title: Array.isArray(d.title) ? d.title[0] : (d.title || d.identifier),
+        author: Array.isArray(d.creator) ? d.creator.join(", ") : (d.creator || "Project Gutenberg"),
+        year: d.date ? String(d.date).slice(0, 4) : "",
+        genre: d.downloads ? Number(d.downloads).toLocaleString() + " downloads" : "Public Domain",
+        source: "Archive / Gutenberg",
+        readUrl: "https://archive.org/details/" + encodeURIComponent(d.identifier),
+        readLabel: "Read on Archive ↗",
+        dlUrl: "https://archive.org/download/" + encodeURIComponent(d.identifier)
+      }));
+    } else {
+      const url = "https://openlibrary.org/search.json?q=" + encodeURIComponent(query) + "&has_fulltext=true&limit=20";
+      const cacheKey = "gutenberg.ol_" + query.toLowerCase().replace(/[^a-z0-9]+/g, "_").slice(0, 32);
+      const res = await Suite.fetchJSON(url, { cacheKey, ttl: 24 * 60 * 60 * 1000, timeout: 14000, fallbackToCache: true });
+      meta = res;
+      const docs = Array.isArray(res.v && res.v.docs) ? res.v.docs : [];
+      books = docs.map(d => ({
+        id: "ol-" + (d.key || d.title),
+        title: d.title || "Untitled",
+        author: Array.isArray(d.author_name) ? d.author_name.slice(0, 2).join(", ") : "Unknown",
+        year: d.first_publish_year ? String(d.first_publish_year) : "",
+        genre: d.edition_count ? d.edition_count + " editions" : "Full text",
+        source: "Open Library",
+        readUrl: "https://openlibrary.org" + (d.key || ""),
+        readLabel: "Open Library ↗"
+      }));
+    }
+    Suite.ui.freshness($("freshSlot"), meta);
+    if (!books.length) {
+      Suite.ui.state($("liveState"), { kind: "empty", title: "No matches found for \"" + query + "\"", message: "Try a shorter title or author surname, or switch between Internet Archive and Open Library." });
+      return;
+    }
+    $("liveState").replaceChildren();
+    books.forEach(b => $("liveGrid").append(buildBookCard(b)));
+  } catch (e) {
+    Suite.ui.freshness($("freshSlot"), { error: true, label: "OFFLINE · 30 CLASSICS" });
+    Suite.ui.state($("liveState"), {
+      kind: "offline",
+      title: "Live catalog unreachable",
+      message: (e && e.message) || "Network unavailable. Browse the 30-classic offline starter shelf and your saved list below."
+    });
+  }
+}
+
+async function browseSubject(subj) {
+  Suite.ui.state($("liveState"), { kind: "loading", title: "Browsing Open Library subject…", message: "Loading public-domain works in " + subj.replace(/_/g, " ") + "…" });
+  $("liveGrid").replaceChildren();
+  const url = "https://openlibrary.org/subjects/" + encodeURIComponent(subj) + ".json?limit=18";
+  try {
+    const res = await Suite.fetchJSON(url, { cacheKey: "gutenberg.subj_" + subj, ttl: 24 * 60 * 60 * 1000, timeout: 14000, fallbackToCache: true });
+    Suite.ui.freshness($("freshSlot"), res);
+    const works = Array.isArray(res.v && res.v.works) ? res.v.works : [];
+    if (!works.length) {
+      Suite.ui.state($("liveState"), { kind: "empty", title: "No works found for subject", message: "" });
+      return;
+    }
+    $("liveState").replaceChildren();
+    works.forEach(w => {
+      const auth = Array.isArray(w.authors) ? w.authors.map(a => a.name).join(", ") : "Classic Author";
+      $("liveGrid").append(buildBookCard({
+        id: "ol-" + (w.key || w.title),
+        title: w.title || "Untitled",
+        author: auth,
+        year: w.first_publish_year ? String(w.first_publish_year) : "",
+        genre: subj.replace(/_/g, " "),
+        source: "Open Library",
+        readUrl: "https://openlibrary.org" + (w.key || ""),
+        readLabel: "Open Library ↗"
+      }));
+    });
+  } catch (e) {
+    Suite.ui.state($("liveState"), { kind: "offline", title: "Could not load subject", message: (e && e.message) || "Offline — use the 30-classic starter shelf below." });
+  }
+}
+
+$("searchForm").addEventListener("submit", e => { e.preventDefault(); searchLive($("qInput").value, $("srcSel").value); });
+$("subjChips").addEventListener("click", e => {
+  const b = e.target.closest("button[data-subj]");
+  if (b) browseSubject(b.dataset.subj);
+});
+$("starterFilter").addEventListener("input", renderStarter);
+$("genreSel").addEventListener("change", renderStarter);
+
+$("tabStarter").addEventListener("click", () => {
+  $("tabStarter").classList.add("active"); $("tabShelf").classList.remove("active");
+  $("tabStarter").setAttribute("aria-selected", "true"); $("tabShelf").setAttribute("aria-selected", "false");
+  $("starterPane").hidden = false; $("shelfPane").hidden = true;
+});
+$("tabShelf").addEventListener("click", () => {
+  $("tabShelf").classList.add("active"); $("tabStarter").classList.remove("active");
+  $("tabShelf").setAttribute("aria-selected", "true"); $("tabStarter").setAttribute("aria-selected", "false");
+  $("starterPane").hidden = true; $("shelfPane").hidden = false;
+  renderShelf();
+});
+
+$("exportCsvBtn").addEventListener("click", () => {
+  const list = getShelf();
+  if (!list.length) { Suite.ui.toast("Save books to your shelf first", { kind: "warn" }); return; }
+  const rows = [["Title", "Author", "Year", "Source", "URL"]];
+  list.forEach(b => rows.push([
+    '"' + String(b.title || "").replace(/"/g, '""') + '"',
+    '"' + String(b.author || "").replace(/"/g, '""') + '"',
+    b.year || "", b.source || "",
+    b.pg ? "https://www.gutenberg.org/ebooks/" + b.pg : (b.readUrl || "")
+  ]));
+  Suite.downloadText("local-sea-bookshelf.csv", rows.map(r => r.join(",")).join("\n"), "text/csv;charset=utf-8");
+});
+
+renderStarter();
+renderShelf();
+</script>
+</body>
+</html>

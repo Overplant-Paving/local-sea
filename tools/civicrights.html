@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Civic &amp; Consumer Rights Kit · Local Sea</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  .app-bar { background: var(--bar-civic) 0 0 / 100% 4px no-repeat, var(--chrome-bg); padding-top: calc(var(--space-3) + 4px); }
+  :root[data-calm="on"] .app-bar { background: var(--chrome-bg); padding-top: var(--space-3); }
+
+  .disclaimer {
+    padding: 0.7rem 0.95rem; border-radius: var(--radius-sm); margin-bottom: var(--space-4);
+    background: var(--warn-soft); border: 2px solid var(--warn-border); border-left: 5px solid var(--warn);
+    font-size: var(--text-sm); color: var(--ink);
+  }
+  .tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: var(--space-4); }
+  .tab-btn {
+    padding: 0.48rem 0.9rem; border-radius: var(--radius-sm); border: 2px outset var(--bevel-mid);
+    background: var(--surface-2); color: var(--ink-2); font-family: var(--font-mono);
+    font-size: var(--text-xs); font-weight: 700; cursor: pointer;
+  }
+  .tab-btn[aria-selected="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+
+  .card {
+    background: var(--card); border: 3px outset var(--bevel-mid); border-radius: var(--radius-md);
+    padding: var(--space-4); box-shadow: var(--shadow); margin-bottom: var(--space-4);
+  }
+  .card h2 { font-family: var(--font-display); font-size: var(--text-lg); margin: 0 0 0.6rem; color: var(--ink); }
+
+  .bureau-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 0.75rem; }
+  .bureau-card {
+    background: var(--surface-2); border: 1px solid var(--bevel-mid); border-radius: var(--radius-sm);
+    padding: 0.8rem; display: flex; flex-direction: column; gap: 0.4rem;
+  }
+  .bureau-card.frozen { border-color: var(--ok); border-left: 5px solid var(--ok); }
+  .bureau-card label { display: flex; align-items: center; gap: 0.45rem; font-family: var(--font-mono); font-size: var(--text-xs); font-weight: 700; cursor: pointer; color: var(--ink); }
+  .bureau-card input[type="checkbox"] { accent-color: var(--ok); }
+  .bureau-card a { color: var(--accent); font-family: var(--font-mono); font-size: var(--text-xs); font-weight: 700; text-decoration: none; }
+  .bureau-card a:hover { text-decoration: underline; }
+
+  .play-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr)); gap: 0.85rem; }
+  .play-box { background: var(--surface-2); border: 1px solid var(--bevel-mid); border-radius: var(--radius-sm); padding: 0.85rem; }
+  .play-box h3 { font-family: var(--font-display); font-size: 1rem; margin: 0 0 0.45rem; color: var(--accent); }
+  .play-box ol, .play-box ul { margin: 0; padding-left: 1.2rem; font-size: var(--text-sm); color: var(--ink-2); line-height: 1.55; }
+  .play-box li { margin-bottom: 0.3rem; }
+
+  .builder-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: var(--space-4); align-items: start; }
+  @media (max-width: 820px) { .builder-grid { grid-template-columns: 1fr; } }
+  .field { margin-bottom: 0.6rem; }
+  .field label { display: block; font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--muted); margin-bottom: 0.22rem; }
+  .field input, .field select, .field textarea {
+    width: 100%; padding: 0.48rem 0.65rem; background: var(--well-bg); color: var(--ink);
+    border: 2px inset var(--bevel-mid); border-radius: var(--radius-xs);
+    font-family: var(--font-mono); font-size: var(--text-sm);
+  }
+  .letter-preview {
+    white-space: pre-wrap; font-family: var(--font-mono); font-size: 0.84rem; line-height: 1.58;
+    background: var(--well-bg); color: var(--ink); border: 2px inset var(--bevel-mid);
+    border-radius: var(--radius-sm); padding: 1rem; min-height: 360px;
+  }
+
+  :root[data-calm="on"] .card { border: 1px solid var(--border); box-shadow: none; }
+  @media print {
+    body { background: #fff !important; color: #000 !important; }
+    .app-bar, .disclaimer, .tabs, .no-print, footer { display: none !important; }
+    .card { border: none !important; box-shadow: none !important; background: #fff !important; padding: 0 !important; }
+    .letter-preview { border: none !important; background: #fff !important; color: #000 !important; font-family: Georgia, serif; font-size: 11.5pt; padding: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="tool-shell tool-shell--wide wrap">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← Local Sea</a>
+      <div class="app-bar-title">
+        <h1>Civic &amp; Consumer Rights Kit</h1>
+      </div>
+      <div class="app-bar-actions">
+        <a class="btn btn-sm" href="consumercheck.html">Bank Check</a>
+        <a class="btn btn-sm" href="congress.html">Congress</a>
+        <button type="button" class="theme-btn icon-btn" id="themeBtn" title="Toggle Abyssal dark / Sunlit Reef light theme" aria-label="Toggle Abyssal dark / Sunlit Reef light theme">◐</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag">Offline 5-bureau credit freeze tracker, billing/airline/tenant dispute checklists, and printable FOIA, FDCPA, security-deposit, and constituent letter builders.</p>
+      <span class="badge badge-resource">GUIDE · 100% OFFLINE</span>
+    </div>
+  </header>
+
+  <div class="disclaimer">
+    <strong>Educational Reference — Not Legal Advice:</strong> Federal rights and letter templates here follow public U.S. agency guidance (FTC, CFPB, DOT, DOJ FOIA). State deadlines and statutes vary; consult a licensed attorney or local legal aid (<a href="https://www.lawhelp.org/" target="_blank" rel="noopener noreferrer">LawHelp.org</a>) for binding legal advice.
+  </div>
+
+  <div class="tabs no-print" role="tablist" aria-label="Civic kit tabs">
+    <button type="button" role="tab" class="tab-btn" id="tabFreeze" aria-selected="true">🧊 Credit Freeze Tracker</button>
+    <button type="button" role="tab" class="tab-btn" id="tabPlaybooks" aria-selected="false">📋 Consumer &amp; Tenant Playbooks</button>
+    <button type="button" role="tab" class="tab-btn" id="tabLetters" aria-selected="false">✉️ Printable Letter Builder</button>
+  </div>
+
+  <!-- CREDIT FREEZE -->
+  <section id="paneFreeze" class="card">
+    <h2>5-Bureau Credit &amp; Banking Freeze Checklist <span id="freezeStatus" style="font-family:var(--font-mono);font-size:var(--text-xs);color:var(--ok);margin-left:0.5rem"></span></h2>
+    <p style="font-size:var(--text-sm);color:var(--ink-2);margin:0 0 0.85rem">Under federal law, placing and lifting a security freeze is <strong>100% free</strong> at all bureaus and does not affect your credit score. Track which bureaus you have frozen (saved locally only — never store PINs/passwords here).</p>
+    <div class="bureau-grid" id="bureauGrid"></div>
+  </section>
+
+  <!-- PLAYBOOKS -->
+  <section id="panePlaybooks" class="card" hidden>
+    <h2>Everyday Consumer, Medical &amp; Tenant Checklists</h2>
+    <div class="play-grid">
+      <article class="play-box">
+        <h3>🏥 Medical Itemized Bill &amp; No Surprises Act</h3>
+        <ol>
+          <li>Never pay a summary statement immediately — request an <strong>itemized bill with CPT/HCPCS billing codes</strong> and your insurer's EOB.</li>
+          <li>Verify emergency care &amp; out-of-network providers at in-network hospitals (federal No Surprises Act bars surprise balance billing).</li>
+          <li>Check hospital <strong>Charity Care / Financial Assistance Policy</strong> (501(c)(3) nonprofit hospitals must publish eligibility criteria under IRS 501(r)).</li>
+          <li>Ask for a billing hold while disputing duplicate charges or upcoding in writing.</li>
+        </ol>
+      </article>
+      <article class="play-box">
+        <h3>✈️ Airline Cancellation &amp; Delay Rights (US DOT)</h3>
+        <ol>
+          <li>If an airline cancels or significantly changes your flight (≥3 hr domestic / ≥6 hr international) and you choose not to travel, you are entitled to a <strong>cash/card refund</strong> — not just a voucher.</li>
+          <li>Check DOT's enforceable commitments dashboard (<a href="https://www.transportation.gov/airconsumer/airline-cancellation-delay-dashboard" target="_blank" rel="noopener noreferrer">transportation.gov ↗</a>) for meals and hotels during controllable delays.</li>
+          <li>Paid bag fees must be refunded if checked bags are significantly delayed (12+ hrs domestic).</li>
+        </ol>
+      </article>
+      <article class="play-box">
+        <h3>🏠 Tenant Move-In / Move-Out Protection</h3>
+        <ol>
+          <li>Take timestamped wide &amp; close-up photos/video of every room, appliance, flooring, and meter reading on move-in AND move-out day.</li>
+          <li>Email your signed move-in condition checklist to the landlord/manager to create a dated paper trail.</li>
+          <li>Before leaving, provide your forwarding address in writing and photograph the clean unit + key return.</li>
+          <li>Normal wear and tear (minor scuffs, carpet traffic, faded paint) generally cannot be deducted from a security deposit.</li>
+        </ol>
+      </article>
+      <article class="play-box">
+        <h3>💳 Card Chargeback &amp; Billing Disputes (FCBA)</h3>
+        <ol>
+          <li>Credit cards carry stronger federal dispute rights (Fair Credit Billing Act) than debit cards — dispute within <strong>60 days</strong> of the statement date.</li>
+          <li>Document merchant outreach (order #, screenshots, delivery tracking, cancellation confirmation) before filing.</li>
+          <li>For unauthorized debit/ATM transfers, notify your bank within <strong>2 business days</strong> to cap liability at $50 under Reg E.</li>
+        </ol>
+      </article>
+    </div>
+  </section>
+
+  <!-- LETTER BUILDER -->
+  <section id="paneLetters" class="card" hidden>
+    <h2 class="no-print">Offline Plain-Text &amp; Printable Letter Builder</h2>
+    <div class="builder-grid">
+      <div class="no-print">
+        <div class="field">
+          <label for="ltrKind">Letter Template</label>
+          <select id="ltrKind">
+            <option value="foia">FOIA / Public Records Request</option>
+            <option value="fdcpa">FDCPA Debt Validation Request (30-Day)</option>
+            <option value="deposit">Security Deposit Return Request</option>
+            <option value="congress">Congressional Constituent Letter</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="ltrSender">Your Full Name</label>
+          <input id="ltrSender" type="text" placeholder="Alex Rivera">
+        </div>
+        <div class="field">
+          <label for="ltrSenderAddr">Your Mailing Address / Email</label>
+          <input id="ltrSenderAddr" type="text" placeholder="123 Main St, City, ST 12345 · alex@example.com">
+        </div>
+        <div class="field">
+          <label for="ltrRecip">Recipient / Agency / Company</label>
+          <input id="ltrRecip" type="text" placeholder="FOIA Officer / Property Manager / Collector">
+        </div>
+        <div class="field">
+          <label for="ltrRef">Account / Case / Property / Bill #</label>
+          <input id="ltrRef" type="text" placeholder="e.g. Apt 4B / Ref #12345 / H.R. 100">
+        </div>
+        <div class="field">
+          <label for="ltrDetails">Specific Records, Dates, or Position Details</label>
+          <textarea id="ltrDetails" rows="4" placeholder="Describe the specific records, dates, amounts, or issue concisely…"></textarea>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:0.45rem">
+          <button type="button" class="btn btn-primary btn-sm" id="copyLtrBtn">Copy Letter</button>
+          <button type="button" class="btn btn-sm" id="dlLtrBtn">Download .txt</button>
+          <button type="button" class="btn btn-sm" id="printLtrBtn">🖨 Print Letter</button>
+        </div>
+      </div>
+      <div>
+        <div class="letter-preview" id="ltrPreview" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer>100% offline — credit-freeze checkmarks stored only in <code>suite.civicrights.v1</code>; letter drafts are not uploaded anywhere.</footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+Suite.theme.init();
+
+const KEY = "suite.civicrights.v1";
+
+function el(tag, attrs, ...children) {
+  const n = document.createElement(tag);
+  if (attrs) {
+    for (const [k, v] of Object.entries(attrs)) {
+      if (v == null || v === false) continue;
+      if (k === "class") n.className = v;
+      else if (k === "text") n.textContent = v;
+      else n.setAttribute(k, String(v));
+    }
+  }
+  for (const c of children) {
+    if (c == null || c === false) continue;
+    n.append(typeof c === "string" ? document.createTextNode(c) : c);
+  }
+  return n;
+}
+
+const BUREAUS = [
+  { id: "equifax", name: "Equifax", phone: "1-888-298-0045", url: "https://www.equifax.com/personal/credit-report-services/credit-freeze/", note: "Major bureau #1 — required for most credit cards, auto loans & mortgages." },
+  { id: "experian", name: "Experian", phone: "1-888-397-3742", url: "https://www.experian.com/freeze/center.html", note: "Major bureau #2 — select the free Security Freeze (skip paid 'CreditLock')." },
+  { id: "transunion", name: "TransUnion", phone: "1-800-916-8800", url: "https://www.transunion.com/credit-freeze", note: "Major bureau #3 — choose the statutory free Freeze (not paid TrueIdentity)." },
+  { id: "innovis", name: "Innovis", phone: "1-866-712-4546", url: "https://www.innovis.com/personal/securityFreeze", note: "Fourth nationwide consumer credit bureau used by select lenders & utilities." },
+  { id: "chex", name: "ChexSystems", phone: "1-800-887-7652", url: "https://www.chexsystems.com/security-freeze/place-freeze", note: "Banking deposit bureau — blocks fraudulent checking & savings account openings." },
+  { id: "acr", name: "AnnualCreditReport.com", phone: "1-877-322-8228", url: "https://www.annualcreditreport.com/", note: "Pull free weekly credit reports from Equifax, Experian, and TransUnion to audit accounts." }
+];
+
+function getState() {
+  const v = Suite.store.get(KEY, {});
+  return (v && typeof v === "object") ? v : {};
+}
+function renderBureaus() {
+  const st = getState();
+  const grid = document.getElementById("bureauGrid");
+  grid.replaceChildren();
+  let done = 0;
+  for (const b of BUREAUS) {
+    const checked = !!st[b.id];
+    if (checked) done++;
+    const cb = el("input", { type: "checkbox" });
+    cb.checked = checked;
+    cb.addEventListener("change", () => {
+      const cur = getState();
+      cur[b.id] = cb.checked;
+      Suite.store.set(KEY, cur);
+      renderBureaus();
+    });
+    grid.append(el("article", { class: "bureau-card" + (checked ? " frozen" : "") },
+      el("label", null, cb, el("span", { text: b.name + (checked ? " — DONE ✓" : "") })),
+      el("div", { style: "font-size:var(--text-xs);color:var(--ink-2);line-height:1.45", text: b.note }),
+      el("div", { style: "font-family:var(--font-mono);font-size:0.74rem;color:var(--muted)", text: "Phone: " + b.phone }),
+      el("a", { href: b.url, target: "_blank", rel: "noopener noreferrer", text: "Open official page ↗" })
+    ));
+  }
+  document.getElementById("freezeStatus").textContent = done + " / " + BUREAUS.length + " completed";
+}
+
+/* ---- Letter Builder ---- */
+function buildLetter() {
+  const kind = document.getElementById("ltrKind").value;
+  const sender = document.getElementById("ltrSender").value.trim() || "[Your Full Name]";
+  const addr = document.getElementById("ltrSenderAddr").value.trim() || "[Your Street Address, City, State ZIP / Email]";
+  const recip = document.getElementById("ltrRecip").value.trim() || "[Recipient Name & Address]";
+  const ref = document.getElementById("ltrRef").value.trim() || "[Reference / Account / Property]";
+  const det = document.getElementById("ltrDetails").value.trim() || "[Describe specific records, dates, amounts, or concerns here]";
+  const today = new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+
+  let txt = "";
+  if (kind === "foia") {
+    txt = `${today}\n\nTo: FOIA / Public Records Officer\n${recip}\n\nRe: Freedom of Information Act / Public Records Request (${ref})\n\nDear FOIA Officer,\n\nPursuant to the Freedom of Information Act (5 U.S.C. § 552) and/or applicable state public records law, I hereby request electronic copies of the following public records:\n\n${det}\n\nI request that these records be provided in electronic format (PDF or CSV) to minimize duplication costs. If the estimated fees for searching or copying exceed $25.00, please notify me in writing before incurring charges. If any portion of this request is denied, please cite the specific statutory exemption(s) relied upon and release all reasonably segregable non-exempt portions.\n\nThank you for your prompt attention within the statutory response period.\n\nSincerely,\n${sender}\n${addr}`;
+  } else if (kind === "fdcpa") {
+    txt = `${today}\n\nSent via Certified Mail — Return Receipt Requested\n\nTo: ${recip}\nRe: Debt Validation Request — Reference / Account: ${ref}\n\nTo Whom It May Concern,\n\nI am writing in response to your communication regarding the above-referenced alleged debt. Under the Fair Debt Collection Practices Act (15 U.S.C. § 1692g), I formally dispute this alleged debt and request written validation, including:\n\n1. The exact amount allegedly owed and an itemized accounting of principal, interest, and fees;\n2. The name and address of the original creditor;\n3. Documentation showing your legal authority to collect or ownership of this obligation.\n\nAdditional details / dispute notes:\n${det}\n\nUntil you provide complete written validation, please cease all collection activity as required by federal law, and communicate with me solely in writing at the address below.\n\nSincerely,\n${sender}\n${addr}`;
+  } else if (kind === "deposit") {
+    txt = `${today}\n\nTo: ${recip}\nRe: Request for Return of Security Deposit — ${ref}\n\nDear Landlord / Property Manager,\n\nI vacated the rental property at ${ref} and returned the keys in clean condition, subject only to ordinary wear and tear. Please remit my full security deposit (or an itemized written statement with receipts for any lawful deductions as required by state landlord-tenant law) to my forwarding address below:\n\nForwarding Address: ${addr}\n\nMove-out notes & documentation:\n${det}\n\nThank you for handling this promptly within the statutory deadline.\n\nSincerely,\n${sender}\n${addr}`;
+  } else {
+    txt = `${today}\n\nThe Honorable ${recip}\nRe: Constituent View Regarding ${ref}\n\nDear Representative / Senator,\n\nAs a constituent residing at ${addr}, I am writing to share my perspective regarding ${ref}.\n\n${det}\n\nI respectfully ask that you keep this concern in mind during upcoming committee work and floor votes. I would appreciate a brief reply outlining your position on this issue.\n\nRespectfully,\n${sender}\n${addr}`;
+  }
+  document.getElementById("ltrPreview").textContent = txt;
+  return txt;
+}
+
+["ltrKind", "ltrSender", "ltrSenderAddr", "ltrRecip", "ltrRef", "ltrDetails"].forEach(id => {
+  document.getElementById(id).addEventListener("input", buildLetter);
+  document.getElementById(id).addEventListener("change", buildLetter);
+});
+document.getElementById("copyLtrBtn").addEventListener("click", async () => {
+  const ok = await Suite.copyText(buildLetter());
+  Suite.ui.toast(ok ? "Copied letter text" : "Copy failed");
+});
+document.getElementById("dlLtrBtn").addEventListener("click", () => {
+  Suite.downloadText(document.getElementById("ltrKind").value + "-letter.txt", buildLetter());
+  Suite.ui.toast("Downloaded .txt draft");
+});
+document.getElementById("printLtrBtn").addEventListener("click", () => window.print());
+
+const TABS = {
+  freeze: [document.getElementById("tabFreeze"), document.getElementById("paneFreeze")],
+  playbooks: [document.getElementById("tabPlaybooks"), document.getElementById("panePlaybooks")],
+  letters: [document.getElementById("tabLetters"), document.getElementById("paneLetters")]
+};
+function switchTab(id) {
+  for (const [k, [b, p]] of Object.entries(TABS)) {
+    b.setAttribute("aria-selected", String(k === id));
+    p.hidden = k !== id;
+  }
+}
+document.getElementById("tabFreeze").addEventListener("click", () => switchTab("freeze"));
+document.getElementById("tabPlaybooks").addEventListener("click", () => switchTab("playbooks"));
+document.getElementById("tabLetters").addEventListener("click", () => switchTab("letters"));
+
+renderBureaus();
+buildLetter();
+</script>
+</body>
+</html>

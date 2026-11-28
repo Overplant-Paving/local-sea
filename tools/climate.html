@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Local Climate Normals &amp; 2050 Projections · Local Sea</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  .app-bar { background: var(--bar-earth) 0 0 / 100% 4px no-repeat, var(--chrome-bg); padding-top: calc(var(--space-3) + 4px); }
+  :root[data-calm="on"] .app-bar { background: var(--chrome-bg); padding-top: var(--space-3); }
+
+  .card {
+    background: var(--card); border: 3px outset var(--bevel-mid); border-radius: var(--radius-md);
+    padding: var(--space-4); box-shadow: var(--shadow); margin-bottom: var(--space-4);
+  }
+  .card h2 { font-family: var(--font-display); font-size: var(--text-lg); margin: 0 0 0.65rem; color: var(--ink); display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+
+  .loc-row { display: flex; flex-wrap: wrap; gap: 0.55rem; align-items: flex-end; margin-bottom: 0.75rem; }
+  .field { flex: 1 1 150px; max-width: 220px; }
+  .field label { display: block; font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: var(--muted); margin-bottom: 0.2rem; }
+  .field input {
+    width: 100%; padding: 0.44rem 0.58rem; background: var(--well-bg); color: var(--ink);
+    border: 2px inset var(--bevel-mid); border-radius: var(--radius-xs);
+    font-family: var(--font-mono); font-size: var(--text-sm);
+  }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(185px, 100%), 1fr)); gap: 0.65rem; margin-bottom: var(--space-4); }
+  .kpi { background: var(--card-2); border: 2px outset var(--bevel-mid); border-radius: var(--radius-sm); padding: 0.75rem 0.85rem; }
+  .kpi small { display: block; font-family: var(--font-mono); font-size: 0.68rem; text-transform: uppercase; color: var(--muted); }
+  .kpi b { display: block; font-family: var(--font-display); font-size: 1.4rem; color: var(--accent); margin-top: 0.12rem; font-variant-numeric: tabular-nums; }
+  .kpi b.warn { color: var(--warn); }
+  .kpi b.danger { color: var(--danger); }
+  .kpi span { display: block; font-size: var(--text-xs); color: var(--ink-2); margin-top: 0.12rem; }
+
+  .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: var(--space-4); }
+  .chart-svg { width: 100%; height: auto; display: block; background: var(--well-bg); border: 2px inset var(--bevel-mid); border-radius: var(--radius-sm); padding: 0.35rem; }
+
+  .data-table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: var(--text-xs); }
+  .data-table th, .data-table td { padding: 0.46rem 0.5rem; border-bottom: 1px solid var(--bevel-mid); text-align: left; font-variant-numeric: tabular-nums; }
+  .data-table th { color: var(--muted); text-transform: uppercase; }
+  .data-table td.num, .data-table th.num { text-align: right; }
+
+  .method-note { font-size: var(--text-xs); color: var(--ink-2); background: var(--well-bg); border-left: 3px solid var(--info); padding: 0.6rem 0.8rem; border-radius: var(--radius-xs); margin-top: 0.75rem; line-height: 1.45; }
+  :root[data-calm="on"] .card, :root[data-calm="on"] .kpi { border: 1px solid var(--border); box-shadow: none; }
+</style>
+</head>
+<body>
+<div class="tool-shell tool-shell--wide wrap">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← Local Sea</a>
+      <div class="app-bar-title">
+        <h1>Local Climate Normals &amp; 2050</h1>
+      </div>
+      <div class="app-bar-actions">
+        <button type="button" class="btn btn-sm btn-primary" id="refreshBtn">↻ Refresh</button>
+        <button type="button" class="btn btn-sm" id="csvBtn" disabled>Export CSV</button>
+        <button type="button" class="theme-btn icon-btn" id="themeBtn" title="Toggle Abyssal dark / Sunlit Reef light theme" aria-label="Toggle Abyssal dark / Sunlit Reef light theme">◐</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag">Compare your saved location's 1971–2000 climate baseline against CMIP6 EC-Earth3P-HR 2035s &amp; 2050s projections: extreme heat days, frost days, summer highs, and annual rain.</p>
+      <span id="freshSlot"><span class="badge badge-info"><span class="dot ok" aria-hidden="true"></span>CMIP6 · Open-Meteo</span></span>
+    </div>
+  </header>
+
+  <section class="card" aria-label="Location selection">
+    <h2>Location <span style="font-size:var(--text-xs);color:var(--muted);font-family:var(--font-mono)" id="locLabel">Not set</span></h2>
+    <form id="zipForm" class="loc-row">
+      <div class="field">
+        <label for="zipInput">US ZIP Code</label>
+        <input id="zipInput" type="text" inputmode="numeric" maxlength="5" placeholder="e.g. 85004">
+      </div>
+      <button type="submit" class="btn btn-sm btn-primary">Look Up ZIP</button>
+      <a class="btn btn-sm btn-ghost" href="settings.html#prefsCard">Shared Locations</a>
+    </form>
+    <div id="stateSlot"></div>
+  </section>
+
+  <div id="resultsWrap" hidden>
+    <div class="kpi-grid" id="kpiGrid" aria-live="polite"></div>
+
+    <div class="charts-grid">
+      <section class="card" aria-label="Extreme temperature days chart">
+        <h2>Days ≥ 95°F vs. Frost Days (≤ 32°F) / Year</h2>
+        <svg id="daysSvg" class="chart-svg" viewBox="0 0 420 220" role="img" aria-label="Grouped bar chart comparing extreme heat days and frost days across 1971-2000, 2031-2040, and 2041-2050"></svg>
+      </section>
+      <section class="card" aria-label="Monthly high shift chart">
+        <h2>Monthly Mean High (°F): 1971–2000 vs. 2041–2050</h2>
+        <svg id="monthSvg" class="chart-svg" viewBox="0 0 420 220" role="img" aria-label="Line chart comparing monthly average daily high temperature in 1971-2000 versus 2041-2050"></svg>
+      </section>
+    </div>
+
+    <section class="card" aria-label="Climate projection comparison table">
+      <h2>Decadal Summary Table</h2>
+      <div style="overflow-x:auto">
+        <table class="data-table">
+          <thead>
+            <tr><th>Metric (Annual Mean)</th><th class="num">1971–2000 Baseline</th><th class="num">2031–2040 (2035s)</th><th class="num">2041–2050 (2050s)</th><th class="num">Shift by 2050s</th></tr>
+          </thead>
+          <tbody id="summaryBody"></tbody>
+        </table>
+      </div>
+      <div class="method-note">
+        <strong>Methodology &amp; Source:</strong> Keyless CMIP6 high-resolution projection via <code>climate-api.open-meteo.com</code> using model <code>EC_Earth3P_HR</code> (daily max/min °F and precipitation inches, cached 7 days locally as compact summaries). Climate model normals capture long-term statistical shifts, not individual weather days.
+      </div>
+    </section>
+  </div>
+
+  <footer class="suite-footer">
+    <span>Local Sea · Local Climate Normals &amp; 2050 · Keyless Open-Meteo CMIP6 API.</span>
+    <span><a href="soil.html">Soil &amp; Frost</a> · <a href="normals.html">Almanac Normals</a> · <a href="index.html">Hub</a></span>
+  </footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+Suite.theme.init();
+
+const $ = id => document.getElementById(id);
+const SVG_NS = "http://www.w3.org/2000/svg";
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+let lastSummary = null;
+
+function summarizeSlice(daily, yStart, yEnd) {
+  const times = daily.time || [];
+  const tmax = daily.temperature_2m_max || [];
+  const tmin = daily.temperature_2m_min || [];
+  const prcp = daily.precipitation_sum || [];
+
+  let hot95 = 0, frost32 = 0, summerSum = 0, summerN = 0, rainSum = 0;
+  const yearsSeen = new Set();
+  const mSum = new Array(12).fill(0), mCnt = new Array(12).fill(0);
+
+  for (let i = 0; i < times.length; i++) {
+    const dt = times[i];
+    if (!dt || dt.length < 7) continue;
+    const yr = Number(dt.slice(0, 4));
+    if (yr < yStart || yr > yEnd) continue;
+    yearsSeen.add(yr);
+    const mo = Number(dt.slice(5, 7)) - 1;
+    const hi = tmax[i], lo = tmin[i], pr = prcp[i];
+    if (isFinite(hi)) {
+      if (hi >= 95) hot95++;
+      if (mo >= 5 && mo <= 7) { summerSum += hi; summerN++; }
+      if (mo >= 0 && mo < 12) { mSum[mo] += hi; mCnt[mo]++; }
+    }
+    if (isFinite(lo) && lo <= 32) frost32++;
+    if (isFinite(pr)) rainSum += pr;
+  }
+  const nYrs = Math.max(1, yearsSeen.size);
+  return {
+    hot95: +(hot95 / nYrs).toFixed(1),
+    frost32: +(frost32 / nYrs).toFixed(1),
+    frostFree: +(365.25 - frost32 / nYrs).toFixed(0),
+    summerHigh: summerN ? +(summerSum / summerN).toFixed(1) : null,
+    annualRain: +(rainSum / nYrs).toFixed(1),
+    monthlyHigh: mSum.map((s, idx) => mCnt[idx] ? +(s / mCnt[idx]).toFixed(1) : null)
+  };
+}
+
+function svgEl(tag, attrs, text) {
+  const n = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs || {})) n.setAttribute(k, String(v));
+  if (text != null) n.textContent = String(text);
+  return n;
+}
+
+function drawDaysChart(s) {
+  const svg = $("daysSvg");
+  svg.replaceChildren();
+  const periods = [
+    ["1971–2000", s.base],
+    ["2031–2040", s.p2035],
+    ["2041–2050", s.p2050]
+  ];
+  const maxVal = Math.max(20, ...periods.flatMap(([, d]) => [d.hot95, d.frost32]));
+  const baseY = 180, topY = 44, h = baseY - topY;
+
+  svg.append(svgEl("line", { x1: 38, y1: baseY, x2: 400, y2: baseY, stroke: "var(--bevel-mid)", "stroke-width": 1.2 }));
+  periods.forEach(([label, d], idx) => {
+    const gx = 62 + idx * 116;
+    const hHot = (d.hot95 / maxVal) * h;
+    const hFr = (d.frost32 / maxVal) * h;
+
+    svg.append(svgEl("rect", { x: gx, y: baseY - hHot, width: 32, height: Math.max(2, hHot), fill: "#ff2a85", rx: 2 }));
+    svg.append(svgEl("text", { x: gx + 16, y: baseY - hHot - 5, fill: "#ebffff", "font-size": 10, "font-family": "monospace", "text-anchor": "middle" }, d.hot95));
+
+    svg.append(svgEl("rect", { x: gx + 38, y: baseY - hFr, width: 32, height: Math.max(2, hFr), fill: "#00bbf9", rx: 2 }));
+    svg.append(svgEl("text", { x: gx + 54, y: baseY - hFr - 5, fill: "#ebffff", "font-size": 10, "font-family": "monospace", "text-anchor": "middle" }, d.frost32));
+
+    svg.append(svgEl("text", { x: gx + 35, y: 198, fill: "#9ad8e6", "font-size": 11, "font-family": "monospace", "text-anchor": "middle" }, label));
+  });
+  svg.append(svgEl("rect", { x: 42, y: 8, width: 10, height: 10, fill: "#ff2a85" }));
+  svg.append(svgEl("text", { x: 56, y: 17, fill: "#ebffff", "font-size": 10, "font-family": "monospace" }, "Days ≥95°F"));
+  svg.append(svgEl("rect", { x: 145, y: 8, width: 10, height: 10, fill: "#00bbf9" }));
+  svg.append(svgEl("text", { x: 159, y: 17, fill: "#ebffff", "font-size": 10, "font-family": "monospace" }, "Frost Days ≤32°F"));
+}
+
+function drawMonthChart(s) {
+  const svg = $("monthSvg");
+  svg.replaceChildren();
+  const all = [...s.base.monthlyHigh, ...s.p2050.monthlyHigh].filter(isFinite);
+  const minT = Math.floor((Math.min(...all) - 5) / 10) * 10;
+  const maxT = Math.ceil((Math.max(...all) + 5) / 10) * 10;
+  const span = Math.max(20, maxT - minT);
+  const x0 = 40, x1 = 400, y0 = 180, y1 = 28;
+  const px = i => x0 + (i / 11) * (x1 - x0);
+  const py = t => y0 - ((t - minT) / span) * (y0 - y1);
+
+  for (let g = 0; g <= 4; g++) {
+    const val = minT + (span * g) / 4;
+    const y = py(val);
+    svg.append(svgEl("line", { x1: x0, y1: y, x2: x1, y2: y, stroke: "var(--bevel-mid)", "stroke-dasharray": "2 3", opacity: 0.55 }));
+    svg.append(svgEl("text", { x: 34, y: y + 4, fill: "#9ad8e6", "font-size": 10, "font-family": "monospace", "text-anchor": "end" }, Math.round(val) + "°"));
+  }
+  const pathOf = arr => arr.map((v, i) => (i === 0 ? "M" : "L") + px(i).toFixed(1) + "," + py(v).toFixed(1)).join(" ");
+  svg.append(svgEl("path", { d: pathOf(s.base.monthlyHigh), fill: "none", stroke: "#00f5d4", "stroke-width": 2.2, "stroke-dasharray": "5 4" }));
+  svg.append(svgEl("path", { d: pathOf(s.p2050.monthlyHigh), fill: "none", stroke: "#ff2a85", "stroke-width": 2.6 }));
+
+  MONTHS.forEach((m, i) => {
+    svg.append(svgEl("text", { x: px(i), y: 198, fill: "#9ad8e6", "font-size": 9.5, "font-family": "monospace", "text-anchor": "middle" }, m));
+  });
+  svg.append(svgEl("line", { x1: 44, y1: 13, x2: 64, y2: 13, stroke: "#00f5d4", "stroke-width": 2.2, "stroke-dasharray": "4 3" }));
+  svg.append(svgEl("text", { x: 70, y: 17, fill: "#ebffff", "font-size": 10, "font-family": "monospace" }, "1971–2000"));
+  svg.append(svgEl("line", { x1: 155, y1: 13, x2: 175, y2: 13, stroke: "#ff2a85", "stroke-width": 2.6 }));
+  svg.append(svgEl("text", { x: 181, y: 17, fill: "#ebffff", "font-size": 10, "font-family": "monospace" }, "2041–2050"));
+}
+
+function renderSummary(summary, meta) {
+  lastSummary = summary;
+  $("resultsWrap").hidden = false;
+  $("csvBtn").disabled = false;
+  $("stateSlot").replaceChildren();
+  Suite.ui.freshness($("freshSlot"), meta);
+
+  const dHot = +(summary.p2050.hot95 - summary.base.hot95).toFixed(1);
+  const dSum = +(summary.p2050.summerHigh - summary.base.summerHigh).toFixed(1);
+  const dFrost = +(summary.p2050.frost32 - summary.base.frost32).toFixed(1);
+  const dRain = +(summary.p2050.annualRain - summary.base.annualRain).toFixed(1);
+
+  const kpis = [
+    ["2050s Days ≥ 95°F", summary.p2050.hot95 + " d/yr", (dHot >= 0 ? "+" : "") + dHot + " vs. 1971–2000 (" + summary.base.hot95 + ")", dHot >= 10 ? "danger" : "warn"],
+    ["2050s Summer Mean High", summary.p2050.summerHigh + "°F", (dSum >= 0 ? "+" : "") + dSum + "°F vs. " + summary.base.summerHigh + "°F", "warn"],
+    ["2050s Frost Days ≤ 32°F", summary.p2050.frost32 + " d/yr", (dFrost >= 0 ? "+" : "") + dFrost + " d vs. " + summary.base.frost32 + " d", ""],
+    ["2050s Annual Precip", summary.p2050.annualRain + " in", (dRain >= 0 ? "+" : "") + dRain + " in vs. " + summary.base.annualRain + " in", ""]
+  ];
+  const grid = $("kpiGrid");
+  grid.replaceChildren();
+  for (const [lbl, val, sub, cls] of kpis) {
+    const box = document.createElement("div"); box.className = "kpi";
+    const sm = document.createElement("small"); sm.textContent = lbl;
+    const b = document.createElement("b"); b.textContent = val; if (cls) b.className = cls;
+    const sp = document.createElement("span"); sp.textContent = sub;
+    box.append(sm, b, sp);
+    grid.append(box);
+  }
+
+  const rows = [
+    ["Extreme Heat Days (≥ 95°F)", summary.base.hot95 + " d", summary.p2035.hot95 + " d", summary.p2050.hot95 + " d", (dHot >= 0 ? "+" : "") + dHot + " d"],
+    ["Frost Days (≤ 32°F)", summary.base.frost32 + " d", summary.p2035.frost32 + " d", summary.p2050.frost32 + " d", (dFrost >= 0 ? "+" : "") + dFrost + " d"],
+    ["Frost-Free Season", summary.base.frostFree + " d", summary.p2035.frostFree + " d", summary.p2050.frostFree + " d", (summary.p2050.frostFree - summary.base.frostFree >= 0 ? "+" : "") + (summary.p2050.frostFree - summary.base.frostFree) + " d"],
+    ["Summer Mean High (Jun–Aug)", summary.base.summerHigh + "°F", summary.p2035.summerHigh + "°F", summary.p2050.summerHigh + "°F", (dSum >= 0 ? "+" : "") + dSum + "°F"],
+    ["Annual Precipitation", summary.base.annualRain + " in", summary.p2035.annualRain + " in", summary.p2050.annualRain + " in", (dRain >= 0 ? "+" : "") + dRain + " in"]
+  ];
+  const tbody = $("summaryBody");
+  tbody.replaceChildren();
+  for (const r of rows) {
+    const tr = document.createElement("tr");
+    r.forEach((cell, i) => {
+      const td = document.createElement("td");
+      if (i > 0) td.className = "num";
+      td.textContent = cell;
+      tr.append(td);
+    });
+    tbody.append(tr);
+  }
+
+  drawDaysChart(summary);
+  drawMonthChart(summary);
+}
+
+async function loadClimate(force = false) {
+  const loc = Suite.location.get();
+  if (!loc) {
+    $("locLabel").textContent = "Not set";
+    $("resultsWrap").hidden = true;
+    Suite.ui.state($("stateSlot"), {
+      kind: "location",
+      title: "Choose a location to inspect 2050 climate projections",
+      message: "Enter a 5-digit US ZIP code above or pick a shared location in Local Sea Settings."
+    });
+    return;
+  }
+  $("locLabel").textContent = (loc.label || (loc.lat.toFixed(2) + ", " + loc.lon.toFixed(2)));
+  const cacheKey = "suite.cache.climate." + loc.lat.toFixed(2) + "_" + loc.lon.toFixed(2);
+  const ttlMs = 7 * 24 * 60 * 60 * 1000;
+  const cached = Suite.store.get(cacheKey, null);
+  if (!force && cached && cached.v && (Date.now() - cached.t < ttlMs)) {
+    renderSummary(cached.v, { t: cached.t, fromCache: true, stale: false });
+    return;
+  }
+
+  Suite.ui.state($("stateSlot"), {
+    kind: "loading",
+    title: "Fetching CMIP6 climate normals…",
+    message: "Comparing 1971–2000 baseline vs. 2031–2050 EC-Earth3P-HR daily simulations…"
+  });
+
+  const baseParams = "latitude=" + encodeURIComponent(loc.lat.toFixed(4)) +
+    "&longitude=" + encodeURIComponent(loc.lon.toFixed(4)) +
+    "&models=EC_Earth3P_HR&daily=temperature_2m_max,temperature_2m_min,precipitation_sum" +
+    "&temperature_unit=fahrenheit&precipitation_unit=inch";
+  const urlBase = "https://climate-api.open-meteo.com/v1/climate?" + baseParams + "&start_date=1971-01-01&end_date=2000-12-31";
+  const urlFut  = "https://climate-api.open-meteo.com/v1/climate?" + baseParams + "&start_date=2031-01-01&end_date=2050-12-31";
+
+  try {
+    const [rBase, rFut] = await Promise.all([
+      Suite.fetchJSON(urlBase, { timeout: 15000 }),
+      Suite.fetchJSON(urlFut, { timeout: 15000 })
+    ]);
+    const summary = {
+      label: loc.label || (loc.lat.toFixed(2) + ", " + loc.lon.toFixed(2)),
+      base: summarizeSlice(rBase.v.daily || {}, 1971, 2000),
+      p2035: summarizeSlice(rFut.v.daily || {}, 2031, 2040),
+      p2050: summarizeSlice(rFut.v.daily || {}, 2041, 2050)
+    };
+    const now = Date.now();
+    Suite.store.set(cacheKey, { t: now, v: summary });
+    renderSummary(summary, { t: now, fromCache: false, stale: false });
+  } catch (e) {
+    if (cached && cached.v) {
+      renderSummary(cached.v, { t: cached.t, fromCache: true, stale: true });
+      Suite.ui.toast("Showing cached climate summary (network unavailable)", { kind: "warn" });
+      return;
+    }
+    $("resultsWrap").hidden = true;
+    Suite.ui.freshness($("freshSlot"), { error: true });
+    Suite.ui.state($("stateSlot"), {
+      kind: "offline",
+      title: "Could not reach Open-Meteo Climate API",
+      message: (e && e.message ? e.message : "Network error") + ". Connect to fetch once; compact summaries cache locally for 7 days."
+    });
+  }
+}
+
+$("zipForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const z = $("zipInput").value.trim();
+  if (!/^\d{5}$/.test(z)) { Suite.ui.toast("Enter a 5-digit US ZIP code", { kind: "warn" }); return; }
+  try {
+    const res = await Suite.fetchJSON("https://api.zippopotam.us/us/" + z, { timeout: 8000 });
+    const p = res.v && res.v.places && res.v.places[0];
+    if (!p) throw new Error("ZIP not found");
+    Suite.location.set({ lat: +p.latitude, lon: +p.longitude, label: p["place name"] + ", " + p["state abbreviation"] });
+    $("zipInput").value = "";
+    loadClimate(false);
+  } catch (err) {
+    Suite.ui.toast("Could not look up ZIP " + z, { kind: "err" });
+  }
+});
+
+$("refreshBtn").addEventListener("click", () => loadClimate(true));
+$("csvBtn").addEventListener("click", () => {
+  if (!lastSummary) return;
+  const s = lastSummary;
+  const lines = [
+    "Metric,1971-2000,2031-2040,2041-2050",
+    "Days >= 95F," + s.base.hot95 + "," + s.p2035.hot95 + "," + s.p2050.hot95,
+    "Frost Days <= 32F," + s.base.frost32 + "," + s.p2035.frost32 + "," + s.p2050.frost32,
+    "Frost-Free Days," + s.base.frostFree + "," + s.p2035.frostFree + "," + s.p2050.frostFree,
+    "Summer Mean High F," + s.base.summerHigh + "," + s.p2035.summerHigh + "," + s.p2050.summerHigh,
+    "Annual Precip Inches," + s.base.annualRain + "," + s.p2035.annualRain + "," + s.p2050.annualRain
+  ];
+  Suite.downloadText("local-sea-climate-2050.csv", lines.join("\n"), "text/csv;charset=utf-8");
+});
+
+loadClimate(false);
+</script>
+</body>
+</html>

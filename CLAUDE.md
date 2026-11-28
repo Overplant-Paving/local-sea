@@ -1,8 +1,8 @@
 # Local Sea — development instructions
 
-**Local Sea (v1.1.0)** is the Seapunk × 90's Maximalist Retrofuturist evolution of Local Suite 5. It contains
-122 manifest tools & curated offline guides plus a generated Bento OS hub and one bundled Arcade game (124
-distributable HTML files). The source is in `tools/`; committed, self-contained output is in `dist/`.
+**Local Sea (v1.2.0)** is the Seapunk × 90's Maximalist Retrofuturist evolution of Local Suite 5. It contains
+138 manifest tools & curated offline guides (including 10 Option C guides) plus a generated Bento OS hub and one bundled Arcade game (140
+distributable HTML files, 144 PWA precached entries). The source is in `tools/`; committed, self-contained output is in `dist/`.
 
 ## Read first
 
@@ -30,8 +30,18 @@ checkout; do not claim otherwise. Existing migration evidence remains under `tes
 - API keys are user-owned local data. Never commit, print, or place them in URLs when a provider
   supports header authentication.
 
-## Current project state (Local Sea v1.1.0, 2026-11-27)
+## Current project state (Local Sea v1.2.0, 2026-11-28)
 
+- **Local Sea v1.2.0 (2026-11-28)** adds Wave 2 ("Civic, Science, Finance & Audio") (**138 manifest tools**,
+  **10 Option C offline guides**, **140 distributable HTML files**, **144 PWA precached entries**): 2 curated
+  offline guides (`homeguide`, `civicrights`), 4 offline finance & health tools (`networth`, `taxest`,
+  `subscriptions`, `medschedule`), 2 signature WebAudio tools (`tuner`, `synth99` with offline 16-bit PCM
+  `.wav` export), 8 keyless live/hybrid science, safety & culture tools (`soil`, `climate`, `stargaze`,
+  `hazards`, `waterquality`, `papers`, `homechem`, `gutenberg`), and 2 existing tool upgrades (`rivers` NOAA
+  NWPS flood stages + `Suite.summary.write("rivers")`, `ics` local RFC 5545 `.ics` importer + URL hash seed).
+  Service-worker cache prefix advances to `local-sea-v1.2-` (cleaning older `local-sea-v1*` caches while
+  preserving `suite-v3/v4/v5`). Release evidence: `tests/evidence/local-sea-v1.2/` and
+  `tests/evidence/v1.2-feasibility/`.
 - **Local Sea v1.1.0 (2026-11-27)** adds Wave 1 + Option C Hybrid Resource Architecture (**122 manifest tools**,
   124 distributable HTML files): core runtime helpers (`Suite.summary`, `Suite.prefs`, `Suite.copyText`,
   `Suite.downloadBlob`, hosted PWA telemetry), Hub `Ctrl+K` Command Palette + `📖 Guides & Resources` filter

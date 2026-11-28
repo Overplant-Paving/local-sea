@@ -1,7 +1,7 @@
 {
   "name": "Local Sea",
   "short_name": "Local Sea",
-  "description": "122 self-contained Seapunk single-file tools & offline guides. Zero tracking, local-first.",
+  "description": "138 self-contained Seapunk single-file tools & offline guides. Zero tracking, local-first.",
   "start_url": "index.html",
   "display": "standalone",
   "background_color": "#021820",

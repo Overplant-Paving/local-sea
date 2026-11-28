@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recurring Bills &amp; Subscriptions · Local Sea</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  .app-bar { background: var(--bar-money) 0 0 / 100% 4px no-repeat, var(--chrome-bg); padding-top: calc(var(--space-3) + 4px); }
+  :root[data-calm="on"] .app-bar { background: var(--chrome-bg); padding-top: var(--space-3); }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(175px, 100%), 1fr)); gap: 0.65rem; margin-bottom: var(--space-4); }
+  .kpi { background: var(--card); border: 2px outset var(--bevel-mid); border-radius: var(--radius-sm); padding: 0.7rem 0.85rem; box-shadow: var(--shadow-sm); }
+  .kpi small { display: block; font-family: var(--font-mono); font-size: 0.68rem; text-transform: uppercase; color: var(--muted); }
+  .kpi b { display: block; font-family: var(--font-display); font-size: 1.45rem; color: var(--accent); margin-top: 0.1rem; font-variant-numeric: tabular-nums; }
+  .kpi span { display: block; font-size: var(--text-xs); color: var(--ink-2); }
+
+  .card {
+    background: var(--card); border: 3px outset var(--bevel-mid); border-radius: var(--radius-md);
+    padding: var(--space-4); box-shadow: var(--shadow); margin-bottom: var(--space-4);
+  }
+  .card h2 { font-family: var(--font-display); font-size: var(--text-lg); margin: 0 0 0.65rem; color: var(--ink); display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+
+  .form-row { display: flex; flex-wrap: wrap; gap: 0.55rem; align-items: flex-end; }
+  .field { flex: 1 1 130px; }
+  .field label { display: block; font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: var(--muted); margin-bottom: 0.2rem; }
+  .field input, .field select {
+    width: 100%; padding: 0.45rem 0.6rem; background: var(--well-bg); color: var(--ink);
+    border: 2px inset var(--bevel-mid); border-radius: var(--radius-xs);
+    font-family: var(--font-mono); font-size: var(--text-sm);
+  }
+
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.75rem; align-items: center; }
+  .pill {
+    padding: 0.32rem 0.7rem; border-radius: var(--radius-sm); border: 2px outset var(--bevel-mid);
+    background: var(--surface-2); color: var(--ink-2); font-family: var(--font-mono); font-size: var(--text-xs); font-weight: 700; cursor: pointer;
+  }
+  .pill[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+
+  .data-table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: var(--text-xs); }
+  .data-table th, .data-table td { padding: 0.45rem 0.5rem; border-bottom: 1px solid var(--bevel-mid); text-align: left; font-variant-numeric: tabular-nums; }
+  .data-table td.num, .data-table th.num { text-align: right; }
+  .data-table th { color: var(--muted); text-transform: uppercase; }
+
+  .tag-keep { color: var(--ok); font-weight: 700; }
+  .tag-review { color: var(--warn); font-weight: 700; }
+  .tag-cancel { color: var(--danger); font-weight: 700; }
+
+  .due-strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 0.55rem; }
+  .due-item { background: var(--surface-2); border: 1px solid var(--bevel-mid); border-left: 4px solid var(--accent); border-radius: var(--radius-xs); padding: 0.55rem 0.7rem; font-family: var(--font-mono); font-size: var(--text-xs); }
+
+  :root[data-calm="on"] .card, :root[data-calm="on"] .kpi { border: 1px solid var(--border); box-shadow: none; }
+</style>
+</head>
+<body>
+<div class="tool-shell tool-shell--wide wrap">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← Local Sea</a>
+      <div class="app-bar-title">
+        <h1>Recurring Bills &amp; Subscriptions</h1>
+      </div>
+      <div class="app-bar-actions">
+        <button type="button" class="btn btn-sm" id="csvBtn">Export CSV</button>
+        <a class="btn btn-sm" href="ics.html">Calendar ICS</a>
+        <button type="button" class="theme-btn icon-btn" id="themeBtn" title="Toggle Abyssal dark / Sunlit Reef light theme" aria-label="Toggle Abyssal dark / Sunlit Reef light theme">◐</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag">Catalog monthly, quarterly, and annual recurring bills to see true annual burn, audit cancel-candidates, and push renewal reminders to Calendar ICS — 100% offline.</p>
+      <span class="badge badge-ok"><span class="dot ok" aria-hidden="true"></span>100% offline</span>
+    </div>
+  </header>
+
+  <div class="kpi-grid" id="kpiGrid" aria-live="polite"></div>
+
+  <section class="card" aria-label="Add recurring bill">
+    <h2>Add Subscription or Recurring Bill</h2>
+    <form id="subForm" class="form-row">
+      <div class="field" style="flex:1.5 1 150px">
+        <label for="sName">Service / Bill</label>
+        <input id="sName" type="text" placeholder="e.g. Fiber Internet" required>
+      </div>
+      <div class="field" style="flex:0.8 1 100px">
+        <label for="sCost">Amount ($)</label>
+        <input id="sCost" type="number" min="0" step="0.01" placeholder="65.00" required>
+      </div>
+      <div class="field">
+        <label for="sCycle">Billing Cycle</label>
+        <select id="sCycle">
+          <option value="monthly">Monthly</option>
+          <option value="yearly">Yearly</option>
+          <option value="quarterly">Quarterly</option>
+          <option value="weekly">Weekly</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="sDate">Next Renewal</label>
+        <input id="sDate" type="date" required>
+      </div>
+      <div class="field">
+        <label for="sAudit">Audit Status</label>
+        <select id="sAudit">
+          <option value="keep">Essential / Keep</option>
+          <option value="review">Review</option>
+          <option value="cancel">Cancel Watch</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary btn-sm">+ Add</button>
+    </form>
+  </section>
+
+  <section class="card" aria-label="Upcoming renewals">
+    <h2>Upcoming Renewals (Next 30 Days)</h2>
+    <div id="dueStrip" class="due-strip"></div>
+  </section>
+
+  <section class="card" aria-label="Subscription ledger">
+    <h2>Ledger</h2>
+    <div class="filter-bar">
+      <button type="button" class="pill" data-flt="all" aria-pressed="true">All</button>
+      <button type="button" class="pill" data-flt="keep" aria-pressed="false">Keep</button>
+      <button type="button" class="pill" data-flt="review" aria-pressed="false">Review</button>
+      <button type="button" class="pill" data-flt="cancel" aria-pressed="false">Cancel Watch</button>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="data-table">
+        <thead><tr><th>Service</th><th>Cycle</th><th class="num">Per Bill</th><th class="num">Annualized</th><th>Next Due</th><th>Audit</th><th>Actions</th></tr></thead>
+        <tbody id="subBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>100% offline — ledger stored only in <code>suite.subscriptions.v1</code>. Click “+ .ics” on any row to pre-fill a calendar reminder in Calendar ICS Maker.</footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+Suite.theme.init();
+
+const KEY = "suite.subscriptions.v1";
+const MULT = { weekly: 52, monthly: 12, quarterly: 4, yearly: 1 };
+const ICS_FREQ = { weekly: "weekly", monthly: "monthly", quarterly: "monthly", yearly: "yearly" };
+
+function el(tag, attrs, ...children) {
+  const n = document.createElement(tag);
+  if (attrs) {
+    for (const [k, v] of Object.entries(attrs)) {
+      if (v == null || v === false) continue;
+      if (k === "class") n.className = v;
+      else if (k === "text") n.textContent = v;
+      else if (k.startsWith("on") && typeof v === "function") n.addEventListener(k.slice(2), v);
+      else n.setAttribute(k, String(v));
+    }
+  }
+  for (const c of children) {
+    if (c == null || c === false) continue;
+    n.append(typeof c === "string" ? document.createTextNode(c) : c);
+  }
+  return n;
+}
+function fmt$(n) { return "$" + Number(n || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function daysFromNow(ymd) {
+  if (!ymd) return 999;
+  const target = new Date(ymd + "T00:00:00");
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  return Math.round((target - today) / 86400000);
+}
+function addDaysIso(n) {
+  const d = new Date(); d.setDate(d.getDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
+function loadList() {
+  const v = Suite.store.get(KEY, null);
+  if (Array.isArray(v)) return v;
+  return [
+    { id: "s1", name: "Home Fiber Internet", cost: 70, cycle: "monthly", date: addDaysIso(6), audit: "keep" },
+    { id: "s2", name: "Cloud Backup / Storage", cost: 99, cycle: "yearly", date: addDaysIso(19), audit: "keep" },
+    { id: "s3", name: "Streaming Video Bundle", cost: 18.99, cycle: "monthly", date: addDaysIso(12), audit: "cancel" }
+  ];
+}
+let items = loadList();
+let filter = "all";
+function saveList() { Suite.store.set(KEY, items); }
+
+function icsSeedHref(it) {
+  const params = new URLSearchParams({
+    title: "Renewal: " + it.name + " (" + fmt$(it.cost) + ")",
+    start: it.date || addDaysIso(7),
+    allday: "1",
+    freq: ICS_FREQ[it.cycle] || "monthly",
+    desc: `${it.name} (${it.cycle}, ${fmt$(it.cost)}) — audit status: ${it.audit}`
+  });
+  return "ics.html#" + params.toString();
+}
+
+function render() {
+  let annTotal = 0, cancelAnn = 0;
+  for (const it of items) {
+    const ann = (Number(it.cost) || 0) * (MULT[it.cycle] || 12);
+    annTotal += ann;
+    if (it.audit === "cancel") cancelAnn += ann;
+  }
+  const moAvg = annTotal / 12;
+
+  document.getElementById("kpiGrid").replaceChildren(
+    el("div", { class: "kpi" }, el("small", { text: "True Monthly Avg" }), el("b", { text: fmt$(moAvg) }), el("span", { text: items.length + " recurring bill(s)" })),
+    el("div", { class: "kpi" }, el("small", { text: "True Annual Burn" }), el("b", { text: fmt$(annTotal) }), el("span", { text: fmt$(annTotal / 365) + " / day" })),
+    el("div", { class: "kpi" }, el("small", { text: "Cancel-Watch Savings" }), el("b", { style: "color:var(--ok)", text: fmt$(cancelAnn) + "/yr" }), el("span", { text: fmt$(cancelAnn / 12) + "/mo reclaimable" }))
+  );
+
+  // Upcoming 30 days
+  const upcoming = items.map(it => ({ it, d: daysFromNow(it.date) })).filter(x => x.d >= 0 && x.d <= 30).sort((a, b) => a.d - b.d);
+  const dueEl = document.getElementById("dueStrip");
+  dueEl.replaceChildren();
+  if (!upcoming.length) {
+    dueEl.append(el("p", { style: "color:var(--muted);font-size:var(--text-sm);margin:0", text: "No renewals due in the next 30 days." }));
+  } else {
+    for (const { it, d } of upcoming) {
+      dueEl.append(el("div", { class: "due-item" },
+        el("strong", { style: "display:block;color:var(--ink)", text: it.name + " · " + fmt$(it.cost) }),
+        el("span", { style: "color:var(--muted)", text: it.date + " (" + (d === 0 ? "today" : "in " + d + "d") + ")" })
+      ));
+    }
+  }
+
+  // Table
+  const visible = filter === "all" ? items : items.filter(it => it.audit === filter);
+  const tb = document.getElementById("subBody");
+  tb.replaceChildren();
+  for (const it of visible) {
+    const ann = (Number(it.cost) || 0) * (MULT[it.cycle] || 12);
+    const auditSel = el("select", { "aria-label": "Audit status for " + it.name, style: "padding:0.2rem 0.35rem;background:var(--well-bg);color:var(--ink);border:1px inset var(--bevel-mid);font-family:var(--font-mono);font-size:var(--text-xs)" },
+      el("option", { value: "keep", text: "Keep" }),
+      el("option", { value: "review", text: "Review" }),
+      el("option", { value: "cancel", text: "Cancel" })
+    );
+    auditSel.value = it.audit;
+    auditSel.addEventListener("change", () => { it.audit = auditSel.value; saveList(); render(); });
+    tb.append(el("tr", null,
+      el("td", { style: "font-weight:700;color:var(--ink)", text: it.name }),
+      el("td", { text: it.cycle }),
+      el("td", { class: "num", text: fmt$(it.cost) }),
+      el("td", { class: "num", style: "color:var(--accent)", text: fmt$(ann) }),
+      el("td", { text: it.date || "—" }),
+      el("td", null, auditSel),
+      el("td", { style: "white-space:nowrap;display:flex;gap:0.3rem" },
+        el("a", { class: "btn btn-sm", href: icsSeedHref(it), title: "Open pre-filled reminder in Calendar ICS Maker", text: "+ .ics" }),
+        el("button", { type: "button", class: "btn btn-sm", text: "✕", "aria-label": "Remove " + it.name, onclick: () => { items = items.filter(x => x.id !== it.id); saveList(); render(); } })
+      )
+    ));
+  }
+}
+
+document.getElementById("sDate").value = addDaysIso(14);
+document.getElementById("subForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const name = document.getElementById("sName").value.trim();
+  const cost = Math.max(0, Number(document.getElementById("sCost").value) || 0);
+  const cycle = document.getElementById("sCycle").value;
+  const date = document.getElementById("sDate").value;
+  const audit = document.getElementById("sAudit").value;
+  if (!name) return;
+  items.push({ id: "s" + Date.now(), name, cost, cycle, date, audit });
+  document.getElementById("sName").value = "";
+  document.getElementById("sCost").value = "";
+  saveList(); render();
+});
+document.querySelectorAll(".pill[data-flt]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    filter = btn.dataset.flt;
+    document.querySelectorAll(".pill[data-flt]").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+    render();
+  });
+});
+document.getElementById("csvBtn").addEventListener("click", () => {
+  const lines = ["Service,Cycle,Cost,Annualized,NextRenewal,Audit"];
+  for (const it of items) {
+    const ann = ((Number(it.cost) || 0) * (MULT[it.cycle] || 12)).toFixed(2);
+    lines.push(`"${it.name.replace(/"/g, '""')}",${it.cycle},${it.cost},${ann},${it.date},${it.audit}`);
+  }
+  Suite.downloadText("subscriptions-local-sea.csv", lines.join("\n"), "text/csv;charset=utf-8");
+  Suite.ui.toast("Exported subscriptions CSV");
+});
+
+render();
+</script>
+</body>
+</html>

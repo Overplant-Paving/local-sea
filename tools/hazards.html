@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Global Natural Events (NASA EONET) · Local Sea</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  .app-bar { background: var(--bar-earth) 0 0 / 100% 4px no-repeat, var(--chrome-bg); padding-top: calc(var(--space-3) + 4px); }
+  :root[data-calm="on"] .app-bar { background: var(--chrome-bg); padding-top: var(--space-3); }
+
+  .card {
+    background: var(--card); border: 3px outset var(--bevel-mid); border-radius: var(--radius-md);
+    padding: var(--space-4); box-shadow: var(--shadow); margin-bottom: var(--space-4);
+  }
+  .card h2 { font-family: var(--font-display); font-size: var(--text-lg); margin: 0 0 0.65rem; color: var(--ink); display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+
+  .map-svg { width: 100%; height: auto; display: block; background: #01131b; border: 2px inset var(--bevel-mid); border-radius: var(--radius-sm); }
+
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; margin-bottom: 0.85rem; }
+  .pill-btn {
+    padding: 0.34rem 0.68rem; border: 2px outset var(--bevel-mid); border-radius: var(--radius-xs);
+    background: var(--card-2); color: var(--ink); font-family: var(--font-mono); font-size: var(--text-xs); cursor: pointer;
+  }
+  .pill-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 700; }
+
+  .controls-inline { display: flex; flex-wrap: wrap; gap: 0.55rem; align-items: flex-end; margin-bottom: 0.85rem; }
+  .field { flex: 1 1 160px; max-width: 240px; }
+  .field label { display: block; font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: var(--muted); margin-bottom: 0.2rem; }
+  .field input, .field select {
+    width: 100%; padding: 0.42rem 0.55rem; background: var(--well-bg); color: var(--ink);
+    border: 2px inset var(--bevel-mid); border-radius: var(--radius-xs);
+    font-family: var(--font-mono); font-size: var(--text-sm);
+  }
+
+  .events-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr)); gap: 0.7rem; }
+  .ev-card {
+    background: var(--card-2); border: 2px outset var(--bevel-mid); border-radius: var(--radius-sm);
+    padding: 0.8rem 0.9rem; display: flex; flex-direction: column; gap: 0.35rem;
+  }
+  .ev-card.selected { border: 2px solid var(--accent); background: var(--accent-soft); }
+  .ev-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; }
+  .ev-title { font-family: var(--font-display); font-size: var(--text-md); color: var(--ink); margin: 0; line-height: 1.25; }
+  .ev-cat { font-family: var(--font-mono); font-size: 0.68rem; font-weight: 700; padding: 0.14rem 0.42rem; border-radius: 3px; white-space: nowrap; }
+  .ev-meta { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--muted); }
+  .ev-links { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: auto; padding-top: 0.3rem; font-family: var(--font-mono); font-size: var(--text-xs); }
+  .ev-links a { color: var(--accent); }
+  :root[data-calm="on"] .card, :root[data-calm="on"] .ev-card { border: 1px solid var(--border); box-shadow: none; }
+</style>
+</head>
+<body>
+<div class="tool-shell tool-shell--wide wrap">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← Local Sea</a>
+      <div class="app-bar-title">
+        <h1>Global Natural Events (NASA EONET)</h1>
+      </div>
+      <div class="app-bar-actions">
+        <button type="button" class="btn btn-sm btn-primary" id="refreshBtn">↻ Refresh EONET</button>
+        <button type="button" class="btn btn-sm" id="csvBtn" disabled>Export CSV</button>
+        <button type="button" class="theme-btn icon-btn" id="themeBtn" title="Toggle Abyssal dark / Sunlit Reef light theme" aria-label="Toggle Abyssal dark / Sunlit Reef light theme">◐</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag">Live active global wildfires, severe storms, volcanoes, sea/lake ice, floods &amp; dust storms from NASA Earth Observatory (EONET v3) on an offline-rendered world map.</p>
+      <span id="freshSlot"><span class="badge badge-info"><span class="dot ok" aria-hidden="true"></span>NASA EONET v3</span></span>
+    </div>
+  </header>
+
+  <section class="card" aria-label="World natural events map">
+    <h2>Active Global Events Map <span style="font-size:var(--text-xs);color:var(--muted);font-family:var(--font-mono)" id="countBadge">Loading…</span></h2>
+    <svg id="worldSvg" class="map-svg" viewBox="0 0 720 360" role="img" aria-label="Equirectangular world map of active NASA EONET natural hazard events"></svg>
+  </section>
+
+  <section class="card" aria-label="Filter and browse events">
+    <div class="filter-bar" id="catBar" role="group" aria-label="Filter events by category"></div>
+    <div class="controls-inline">
+      <div class="field">
+        <label for="searchInput">Search Events</label>
+        <input id="searchInput" type="search" placeholder="Volcano, cyclone, wildfire…">
+      </div>
+      <div class="field" style="max-width:200px">
+        <label for="sortSel">Sort Order</label>
+        <select id="sortSel">
+          <option value="recent">Most Recent First</option>
+          <option value="near">Nearest to My Location</option>
+        </select>
+      </div>
+    </div>
+    <div id="stateSlot"></div>
+    <div class="events-grid" id="eventsGrid"></div>
+  </section>
+
+  <footer class="suite-footer">
+    <span>Local Sea · Global Natural Events · Keyless NASA EONET v3 API · 30-min local cache.</span>
+    <span><a href="wildfire.html">US Wildfires</a> · <a href="quakes.html">Earthquakes</a> · <a href="index.html">Hub</a></span>
+  </footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+Suite.theme.init();
+
+const $ = id => document.getElementById(id);
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+const CAT_COLORS = {
+  wildfires: "#ff6b8b",
+  severeStorms: "#00bbf9",
+  volcanoes: "#ffbe0b",
+  seaLakeIce: "#7ef9e8",
+  floods: "#48bfe3",
+  dustHaze: "#e9c46a",
+  landslides: "#f4a261",
+  default: "#b5ff00"
+};
+
+/* Simplified recognizable continent outlines in lon/lat pairs */
+const LAND_POLYS = [
+  [[-168,66],[-140,70],[-125,70],[-95,68],[-78,62],[-60,52],[-66,44],[-76,35],[-81,25],[-88,21],[-97,22],[-105,20],[-117,32],[-124,42],[-135,58],[-162,55]],
+  [[-80,9],[-62,10],[-50,0],[-35,-8],[-40,-22],[-56,-35],[-68,-54],[-74,-46],[-71,-18],[-81,-5]],
+  [[-10,36],[0,43],[-5,48],[2,51],[10,55],[20,60],[30,70],[55,70],[60,55],[40,45],[28,41],[14,38],[4,43],[-8,37]],
+  [[-17,15],[-12,28],[10,37],[32,31],[43,12],[51,11],[40,-10],[33,-26],[20,-35],[12,-18],[8,4],[-8,5]],
+  [[36,36],[60,55],[95,72],[140,70],[170,66],[160,55],[140,44],[122,30],[108,16],[100,14],[90,22],[77,8],[68,24],[52,25],[43,13]],
+  [[114,-22],[130,-12],[142,-11],[153,-28],[147,-38],[136,-35],[115,-34]],
+  [[-55,60],[-20,70],[-25,82],[-60,78]],
+  [[166,-46],[178,-37],[174,-42]]
+];
+
+let allEvents = [];
+let activeCat = "all";
+let selectedId = null;
+
+function haversineMi(lat1, lon1, lat2, lon2) {
+  const R = 3958.8;
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLon = (lon2 - lon1) * Math.PI / 180;
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function projX(lon) { return ((lon + 180) / 360) * 720; }
+function projY(lat) { return ((90 - lat) / 180) * 360; }
+
+function svgEl(tag, attrs, text) {
+  const n = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs || {})) n.setAttribute(k, String(v));
+  if (text != null) n.textContent = String(text);
+  return n;
+}
+
+function normalizeEvents(raw) {
+  const loc = Suite.location.get();
+  const list = Array.isArray(raw && raw.events) ? raw.events : [];
+  const out = [];
+  for (const ev of list) {
+    const geom = Array.isArray(ev.geometry) && ev.geometry.length ? ev.geometry[ev.geometry.length - 1] : null;
+    if (!geom || !Array.isArray(geom.coordinates)) continue;
+    let lon, lat;
+    if (geom.type === "Point") {
+      [lon, lat] = geom.coordinates;
+    } else if (geom.type === "Polygon" && Array.isArray(geom.coordinates[0]) && geom.coordinates[0][0]) {
+      [lon, lat] = geom.coordinates[0][0];
+    } else continue;
+    if (!isFinite(lat) || !isFinite(lon)) continue;
+    const catObj = Array.isArray(ev.categories) && ev.categories[0] ? ev.categories[0] : { id: "other", title: "Natural Event" };
+    const src = Array.isArray(ev.sources) && ev.sources[0] ? ev.sources[0] : null;
+    out.push({
+      id: ev.id || String(out.length),
+      title: ev.title || "Untitled event",
+      catId: catObj.id || "other",
+      catTitle: catObj.title || "Natural Event",
+      date: geom.date || "",
+      dateMs: Date.parse(geom.date || "") || 0,
+      lat, lon,
+      distMi: loc ? Math.round(haversineMi(loc.lat, loc.lon, lat, lon)) : null,
+      sourceUrl: src && /^https?:\/\//.test(src.url || "") ? src.url : null,
+      sourceId: src ? src.id : ""
+    });
+  }
+  return out;
+}
+
+function filteredEvents() {
+  const q = $("searchInput").value.trim().toLowerCase();
+  const sort = $("sortSel").value;
+  const list = allEvents.filter(ev => {
+    if (activeCat !== "all" && ev.catId !== activeCat) return false;
+    if (q && !ev.title.toLowerCase().includes(q) && !ev.catTitle.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  if (sort === "near") {
+    list.sort((a, b) => (a.distMi == null ? 9e9 : a.distMi) - (b.distMi == null ? 9e9 : b.distMi));
+  } else {
+    list.sort((a, b) => b.dateMs - a.dateMs);
+  }
+  return list;
+}
+
+function renderCatBar() {
+  const counts = new Map();
+  for (const ev of allEvents) counts.set(ev.catId, { title: ev.catTitle, n: (counts.get(ev.catId)?.n || 0) + 1 });
+  const bar = $("catBar");
+  bar.replaceChildren();
+  const makePill = (id, label) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "pill-btn" + (activeCat === id ? " active" : "");
+    b.textContent = label;
+    b.addEventListener("click", () => { activeCat = id; renderAll(); });
+    return b;
+  };
+  bar.append(makePill("all", "All (" + allEvents.length + ")"));
+  for (const [id, info] of counts.entries()) {
+    bar.append(makePill(id, info.title + " (" + info.n + ")"));
+  }
+}
+
+function renderMap(list) {
+  const svg = $("worldSvg");
+  svg.replaceChildren();
+  /* Graticule */
+  for (let lon = -150; lon <= 150; lon += 30) {
+    svg.append(svgEl("line", { x1: projX(lon), y1: 0, x2: projX(lon), y2: 360, stroke: "#1d6f82", opacity: 0.25 }));
+  }
+  for (let lat = -60; lat <= 60; lat += 30) {
+    svg.append(svgEl("line", { x1: 0, y1: projY(lat), x2: 720, y2: projY(lat), stroke: "#1d6f82", opacity: 0.25 }));
+  }
+  /* Continents */
+  for (const poly of LAND_POLYS) {
+    const pts = poly.map(([lo, la]) => projX(lo).toFixed(1) + "," + projY(la).toFixed(1)).join(" ");
+    svg.append(svgEl("polygon", { points: pts, fill: "#083040", stroke: "#1d6f82", "stroke-width": 1.1 }));
+  }
+  /* User saved location crosshair */
+  const loc = Suite.location.get();
+  if (loc) {
+    const ux = projX(loc.lon), uy = projY(loc.lat);
+    svg.append(svgEl("circle", { cx: ux, cy: uy, r: 7, fill: "none", stroke: "#00f5d4", "stroke-width": 1.6 }));
+    svg.append(svgEl("circle", { cx: ux, cy: uy, r: 2.5, fill: "#00f5d4" }));
+  }
+  /* Event dots */
+  for (const ev of list) {
+    const col = CAT_COLORS[ev.catId] || CAT_COLORS.default;
+    const x = projX(ev.lon), y = projY(ev.lat);
+    const isSel = ev.id === selectedId;
+    const c = svgEl("circle", {
+      cx: x.toFixed(1), cy: y.toFixed(1), r: isSel ? 7.5 : 4.8,
+      fill: col, stroke: isSel ? "#ffffff" : "#011017", "stroke-width": isSel ? 2 : 1,
+      style: "cursor:pointer"
+    });
+    const t = svgEl("title", {}, ev.title + " (" + ev.catTitle + ")");
+    c.append(t);
+    c.addEventListener("click", () => {
+      selectedId = ev.id;
+      renderAll();
+      const card = document.querySelector('[data-ev-id="' + ev.id + '"]');
+      if (card) card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+    svg.append(c);
+  }
+}
+
+function renderList(list) {
+  $("countBadge").textContent = list.length + " active event" + (list.length === 1 ? "" : "s") + " shown";
+  const grid = $("eventsGrid");
+  grid.replaceChildren();
+  if (!list.length) {
+    Suite.ui.state($("stateSlot"), { kind: "empty", title: "No matching active events", message: "Try clearing the category filter or search box." });
+    return;
+  }
+  $("stateSlot").replaceChildren();
+  for (const ev of list) {
+    const col = CAT_COLORS[ev.catId] || CAT_COLORS.default;
+    const card = document.createElement("article");
+    card.className = "ev-card" + (ev.id === selectedId ? " selected" : "");
+    card.dataset.evId = ev.id;
+
+    const head = document.createElement("div"); head.className = "ev-head";
+    const h3 = document.createElement("h3"); h3.className = "ev-title"; h3.textContent = ev.title;
+    const cat = document.createElement("span"); cat.className = "ev-cat";
+    cat.textContent = ev.catTitle;
+    cat.style.border = "1px solid " + col;
+    cat.style.color = col;
+    head.append(h3, cat);
+
+    const meta = document.createElement("div"); meta.className = "ev-meta";
+    const dateStr = ev.date ? ev.date.slice(0, 10) : "Recent";
+    meta.textContent = dateStr + " · " + ev.lat.toFixed(2) + "°, " + ev.lon.toFixed(2) + "°" +
+      (ev.distMi != null ? " · " + ev.distMi.toLocaleString() + " mi away" : "");
+
+    const links = document.createElement("div"); links.className = "ev-links";
+    const pinBtn = document.createElement("button");
+    pinBtn.type = "button"; pinBtn.className = "btn btn-sm btn-ghost";
+    pinBtn.textContent = "Highlight on Map";
+    pinBtn.addEventListener("click", () => { selectedId = ev.id; renderAll(); });
+    links.append(pinBtn);
+    if (ev.sourceUrl) {
+      const a = document.createElement("a");
+      a.href = ev.sourceUrl; a.target = "_blank"; a.rel = "noopener noreferrer";
+      a.className = "btn btn-sm btn-ghost";
+      a.textContent = "Source (" + (ev.sourceId || "NASA") + ") ↗";
+      links.append(a);
+    }
+    card.append(head, meta, links);
+    grid.append(card);
+  }
+}
+
+function renderAll() {
+  renderCatBar();
+  const list = filteredEvents();
+  renderMap(list);
+  renderList(list);
+}
+
+async function loadEonet(force = false) {
+  Suite.ui.state($("stateSlot"), { kind: "loading", title: "Loading NASA EONET v3…", message: "Fetching open global wildfires, storms, volcanoes, and ice events…" });
+  const url = "https://eonet.gsfc.nasa.gov/api/v3/events?status=open&limit=100";
+  try {
+    const res = await Suite.fetchJSON(url, { cacheKey: "hazards.eonet", ttl: force ? 0 : 30 * 60 * 1000, timeout: 14000, fallbackToCache: true });
+    allEvents = normalizeEvents(res.v);
+    $("csvBtn").disabled = !allEvents.length;
+    Suite.ui.freshness($("freshSlot"), res);
+    renderAll();
+  } catch (e) {
+    Suite.ui.freshness($("freshSlot"), { error: true });
+    Suite.ui.state($("stateSlot"), {
+      kind: "offline",
+      title: "Could not reach NASA EONET",
+      message: (e && e.message ? e.message : "Network error") + ". Connect once to cache active events for offline inspection."
+    });
+  }
+}
+
+$("searchInput").addEventListener("input", renderAll);
+$("sortSel").addEventListener("change", renderAll);
+$("refreshBtn").addEventListener("click", () => loadEonet(true));
+$("csvBtn").addEventListener("click", () => {
+  const rows = [["Title", "Category", "Date", "Lat", "Lon", "Distance_Mi"]];
+  filteredEvents().forEach(ev => rows.push([
+    '"' + ev.title.replace(/"/g, '""') + '"', '"' + ev.catTitle + '"', ev.date.slice(0, 10),
+    ev.lat.toFixed(4), ev.lon.toFixed(4), ev.distMi == null ? "" : ev.distMi
+  ]));
+  Suite.downloadText("local-sea-nasa-eonet.csv", rows.map(r => r.join(",")).join("\n"), "text/csv;charset=utf-8");
+});
+
+loadEonet(false);
+</script>
+</body>
+</html>

@@ -62,6 +62,12 @@
   .reading.none b{color:var(--text-muted);font-size:1.05rem}
   .g-time{font-family:var(--font-mono);font-size:.72rem;color:var(--text-secondary);font-variant-numeric:tabular-nums}
   .g-time.stale{color:var(--stale);font-weight:700}
+  .flood-row{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;font-family:var(--font-mono);font-size:.7rem}
+  .flood-badge{display:inline-flex;align-items:center;gap:.25rem;padding:.14rem .45rem;border-radius:3px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;text-decoration:none}
+  .flood-normal{background:var(--ok-soft);color:var(--ok);border:1px solid var(--ok)}
+  .flood-action{background:var(--warn-soft);color:var(--warn);border:1px solid var(--warn)}
+  .flood-minor,.flood-moderate,.flood-major{background:var(--danger-soft);color:var(--danger);border:1px solid var(--danger)}
+  .flood-fcst{color:var(--text-secondary)}
   .msg{padding:2.2rem 1rem;text-align:center;color:var(--text-secondary);
     background:var(--card);border:2px outset var(--bevel-mid);border-radius:var(--radius-md);box-shadow:var(--shadow-sm)}
   .msg .big{font-family:var(--font-display);font-size:1.05rem;font-weight:800;color:var(--text-primary);margin-bottom:.35rem}
@@ -117,7 +123,7 @@
   <div id="app"></div>
 
   <footer>
-    Data: USGS Water Data (OGC API) · api.waterdata.usgs.gov — discharge (param 00060) and gauge height (00065).
+    Data: USGS Water Data (OGC API) · api.waterdata.usgs.gov (discharge 00060 &amp; gauge height 00065) + NOAA NWPS flood stages · api.water.noaa.gov.
     Refreshes about every 15 minutes; favorites saved on this device. Shortcuts: <kbd>/</kbd> search · <kbd>R</kbd> refresh.
   </footer>
 </div>
@@ -244,9 +250,9 @@ function renderShell(){
     <div id="statsRow" class="stats-row"></div>
     <div id="favSec"></div>
     <div id="nearSec"></div>
-    <div class="note">Readings are provisional and unreviewed. This new USGS API serves live gauge height and
-      discharge; formal flood-stage categories (action/minor/major) live in NWS AHPS, not here — treat rising
-      gauge height as your flood cue and confirm with local warnings.</div>`;
+    <div class="note">Readings are provisional and unreviewed. Live gauge height and discharge come from the USGS Water Data
+      OGC API, joined with official NOAA National Water Prediction Service (NWPS) flood-stage categories (Action / Minor /
+      Moderate / Major) where a matching NWS forecast gauge exists — always confirm rising water with local NWS warnings.</div>`;
   appEl.innerHTML=shellHtml;
   document.getElementById("changeLoc").addEventListener("click", renderSetup);
   const sIn=document.getElementById("gaugeSearch");
@@ -266,26 +272,57 @@ function param(props){
   return {v:props.value, unit:props.unit_of_measure, time:props.time};
 }
 
+function normalizeNwpsCat(raw){
+  const s=String(raw||"").toLowerCase().trim();
+  if(s==="major"||s==="moderate"||s==="minor"||s==="action") return s;
+  if(s==="no_flooding") return "normal";
+  return "";
+}
+
 async function fetchNear(loc){
   const dLat=0.55, dLon=0.55/Math.max(0.3,Math.cos(loc.lat*Math.PI/180));
-  const bbox=[loc.lon-dLon, loc.lat-dLat, loc.lon+dLon, loc.lat+dLat].map(n=>n.toFixed(4)).join(",");
+  const xmin=(loc.lon-dLon).toFixed(4), ymin=(loc.lat-dLat).toFixed(4);
+  const xmax=(loc.lon+dLon).toFixed(4), ymax=(loc.lat+dLat).toFixed(4);
+  const bbox=`${xmin},${ymin},${xmax},${ymax}`;
   const url=`${BASE}/latest-continuous/items?bbox=${bbox}&parameter_code=00060,00065&limit=400&f=json`;
   const nameUrl=`${BASE}/monitoring-locations/items?bbox=${bbox}&limit=400&f=json`;
-  const [latest,names]=await Promise.allSettled([Suite.fetchJSON(url), Suite.fetchJSON(nameUrl)]);
+  const nwpsUrl=`https://api.water.noaa.gov/nwps/v1/gauges?bbox.xmin=${xmin}&bbox.ymin=${ymin}&bbox.xmax=${xmax}&bbox.ymax=${ymax}&srid=EPSG_4326&catfim=false`;
+  const [latest,names,nwps]=await Promise.allSettled([
+    Suite.fetchJSON(url),
+    Suite.fetchJSON(nameUrl),
+    Suite.fetchJSON(nwpsUrl, {timeout:9000})
+  ]);
   if(latest.status!=="fulfilled") throw (latest.reason||new Error("fetch failed"));
   const nameMap={};
   if(names.status==="fulfilled"){
     for(const f of (names.value.v.features||[])){ const p=f.properties; if(p&&p.id) nameMap[p.id]=p.monitoring_location_name; }
   }
-  return groupGauges(latest.value.v.features||[], nameMap, loc);
+  const nwpsMap={};
+  if(nwps.status==="fulfilled" && nwps.value && nwps.value.v && Array.isArray(nwps.value.v.gauges)){
+    for(const ng of nwps.value.v.gauges){
+      const uid=String(ng.usgsId||"").trim();
+      if(!uid) continue;
+      const obs=ng.status&&ng.status.observed||{};
+      const fcst=ng.status&&ng.status.forecast||{};
+      const obsCat=normalizeNwpsCat(obs.floodCategory);
+      const fcstCat=normalizeNwpsCat(fcst.floodCategory);
+      const fcstVal=(fcst.primary!=null && isFinite(parseFloat(fcst.primary)) && parseFloat(fcst.primary)>-900)
+        ? parseFloat(fcst.primary) : null;
+      if(ng.lid || obsCat || fcstCat){
+        nwpsMap[uid]={ lid:String(ng.lid||"").trim(), obsCat, fcstCat, fcstVal, unit:String(fcst.primaryUnit||obs.primaryUnit||"ft") };
+      }
+    }
+  }
+  return groupGauges(latest.value.v.features||[], nameMap, loc, nwpsMap);
 }
 
-function groupGauges(features, nameMap, loc){
+function groupGauges(features, nameMap, loc, nwpsMap){
   const by={};
   for(const f of features){
     const p=f.properties||{}; const id=p.monitoring_location_id; if(!id) continue;
     const g=f.geometry&&f.geometry.coordinates||[];
-    if(!by[id]) by[id]={id, name:titleCase(nameMap[id]||id.replace(/^USGS-/,"Gauge ")), lon:g[0], lat:g[1], q:null, h:null};
+    const num=id.replace(/^USGS-/,"");
+    if(!by[id]) by[id]={id, name:titleCase(nameMap[id]||id.replace(/^USGS-/,"Gauge ")), lon:g[0], lat:g[1], q:null, h:null, nwps:(nwpsMap&&nwpsMap[num])||null};
     if(p.parameter_code==="00060") by[id].q=param(p);
     else if(p.parameter_code==="00065") by[id].h=param(p);
   }
@@ -317,6 +354,24 @@ function readTime(g){
   const d=new Date(t);
   return `Read ${d.toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}`;
 }
+function floodLabel(cat){
+  return {normal:"NOAA · Normal", action:"NOAA · Action Stage", minor:"NOAA · Minor Flood", moderate:"NOAA · Moderate Flood", major:"NOAA · Major Flood"}[cat] || "";
+}
+function floodHtml(g){
+  const n=g.nwps;
+  if(!n || (!n.obsCat && !n.fcstCat)) return "";
+  const cat=n.obsCat||n.fcstCat||"normal";
+  const lbl=floodLabel(cat);
+  if(!lbl) return "";
+  const nwpsLink=n.lid?`https://water.noaa.gov/gauges/${encodeURIComponent(n.lid)}`:"";
+  const badge=nwpsLink
+    ? `<a class="flood-badge flood-${esc(cat)}" href="${esc(nwpsLink)}" target="_blank" rel="noopener noreferrer">${esc(lbl)} ↗</a>`
+    : `<span class="flood-badge flood-${esc(cat)}">${esc(lbl)}</span>`;
+  const fcst=(n.fcstVal!=null && n.fcstCat && n.fcstCat!=="normal")
+    ? `<span class="flood-fcst">Forecast: ${esc(fmtVal(n.fcstVal))} ${esc(n.unit||"ft")} (${esc(n.fcstCat)})</span>`
+    : "";
+  return `<div class="flood-row">${badge}${fcst}</div>`;
+}
 function gaugeCard(g){
   const num=g.id.replace(/^USGS-/,"");
   const url=`https://waterdata.usgs.gov/monitoring-location/${num}/`;
@@ -337,6 +392,7 @@ function gaugeCard(g){
       <button class="starbtn${on?" on":""}" data-id="${esc(g.id)}" title="${on?"Remove favorite":"Add favorite"}" aria-label="Toggle favorite" aria-pressed="${on?"true":"false"}">${on?"★":"☆"}</button>
     </div>
     <div class="g-sub">USGS ${esc(num)}${distTxt?" · "+esc(distTxt):""}</div>
+    ${floodHtml(g)}
     <div class="readings">${disch}${height}</div>
     <div class="g-time${stale?" stale":""}">${esc(timeTxt)}${stale&&!g.offline?" · stale":""}</div>
   </div>`;
@@ -453,6 +509,27 @@ function renderAll(){
   wireStars(document);
 }
 
+function writeRiverSummary(list){
+  if(!Array.isArray(list)||!list.length) return;
+  let floodN=0, actionN=0, worst="";
+  const rank={action:1, minor:2, moderate:3, major:4};
+  for(const g of list){
+    const c=g.nwps&&(g.nwps.obsCat||g.nwps.fcstCat);
+    if(c==="minor"||c==="moderate"||c==="major"){
+      floodN++;
+      if(!worst || rank[c]>rank[worst]) worst=c;
+    } else if(c==="action"){
+      actionN++;
+      if(!worst) worst="action";
+    }
+  }
+  const value=floodN
+    ? `${floodN} ${worst.toUpperCase()}`
+    : (actionN ? `${actionN} ACTION` : `${list.length} Normal`);
+  const status=floodN ? "danger" : (actionN ? "warn" : "ok");
+  Suite.summary.write("rivers", { value, detail: list[0]?list[0].name:"", status });
+}
+
 async function load(force=false){
   const loc=getLoc(); if(!loc) return;
   lastNear=null; renderAll();
@@ -467,6 +544,7 @@ async function load(force=false){
       cacheSet(ck,lastNear);
     }catch(e){ lastErr=e.message||String(e); if(lastNear===null) lastNear=cached?cached.v:[]; }
   }
+  writeRiverSummary(lastNear);
   renderAll();
   try{ lastFav=await fetchFavorites(); }catch(e){ /* keep prior */ }
   renderAll();

@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soil, Frost &amp; Garden Planner · Local Sea</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  .app-bar { background: var(--bar-earth) 0 0 / 100% 4px no-repeat, var(--chrome-bg); padding-top: calc(var(--space-3) + 4px); }
+  :root[data-calm="on"] .app-bar { background: var(--chrome-bg); padding-top: var(--space-3); }
+
+  .card {
+    background: var(--card); border: 3px outset var(--bevel-mid); border-radius: var(--radius-md);
+    padding: var(--space-4); box-shadow: var(--shadow); margin-bottom: var(--space-4);
+  }
+  .card h2 { font-family: var(--font-display); font-size: var(--text-lg); margin: 0 0 0.65rem; color: var(--ink); display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+
+  .loc-row, .form-row { display: flex; flex-wrap: wrap; gap: 0.55rem; align-items: flex-end; margin-bottom: 0.75rem; }
+  .field { flex: 1 1 140px; min-width: 0; }
+  .field label { display: block; font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: var(--muted); margin-bottom: 0.2rem; }
+  .field input, .field select {
+    width: 100%; padding: 0.44rem 0.58rem; background: var(--well-bg); color: var(--ink);
+    border: 2px inset var(--bevel-mid); border-radius: var(--radius-xs);
+    font-family: var(--font-mono); font-size: var(--text-sm);
+  }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(175px, 100%), 1fr)); gap: 0.6rem; margin-bottom: 0.85rem; }
+  .kpi {
+    background: var(--card-2); border: 2px outset var(--bevel-mid); border-radius: var(--radius-sm);
+    padding: 0.72rem 0.85rem;
+  }
+  .kpi small { display: block; font-family: var(--font-mono); font-size: 0.68rem; text-transform: uppercase; color: var(--muted); }
+  .kpi b { display: block; font-family: var(--font-display); font-size: 1.38rem; color: var(--accent); margin-top: 0.1rem; font-variant-numeric: tabular-nums; }
+  .kpi b.ok { color: var(--ok); }
+  .kpi b.warn { color: var(--warn); }
+  .kpi b.danger { color: var(--danger); }
+  .kpi span { display: block; font-size: var(--text-xs); color: var(--ink-2); margin-top: 0.1rem; }
+
+  .frost-banner {
+    padding: 0.7rem 0.9rem; border-radius: var(--radius-sm); font-family: var(--font-mono);
+    font-size: var(--text-sm); margin-bottom: 0.85rem; border: 2px solid var(--ok); background: var(--ok-soft); color: var(--ink);
+  }
+  .frost-banner.warn { border-color: var(--warn); background: var(--warn-soft); }
+  .frost-banner.danger { border-color: var(--danger); background: var(--danger-soft); }
+
+  .data-table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: var(--text-xs); }
+  .data-table th, .data-table td { padding: 0.45rem 0.48rem; border-bottom: 1px solid var(--bevel-mid); text-align: left; font-variant-numeric: tabular-nums; }
+  .data-table th { color: var(--muted); text-transform: uppercase; }
+
+  .pill-status { display: inline-block; padding: 0.14rem 0.42rem; border-radius: 3px; font-weight: 700; font-size: 0.68rem; }
+  .pill-ok { background: var(--ok-soft); color: var(--ok); border: 1px solid var(--ok); }
+  .pill-warn { background: var(--warn-soft); color: var(--warn); border: 1px solid var(--warn); }
+  .pill-cool { background: var(--info-soft); color: var(--info); border: 1px solid var(--info); }
+
+  .prog-track { height: 10px; background: var(--well-bg); border: 1px solid var(--bevel-mid); border-radius: 3px; overflow: hidden; min-width: 90px; }
+  .prog-fill { height: 100%; background: var(--ok); }
+
+  .zone-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.45rem; }
+  .zone-tile {
+    padding: 0.5rem 0.62rem; background: var(--card-2); border: 1px solid var(--bevel-mid);
+    border-radius: var(--radius-xs); font-family: var(--font-mono); font-size: var(--text-xs);
+  }
+  .zone-tile.hi { border: 2px solid var(--accent); background: var(--accent-soft); }
+  .zone-tile strong { color: var(--accent); font-size: var(--text-sm); display: block; }
+  :root[data-calm="on"] .card, :root[data-calm="on"] .kpi { border: 1px solid var(--border); box-shadow: none; }
+</style>
+</head>
+<body>
+<div class="tool-shell tool-shell--wide wrap">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← Local Sea</a>
+      <div class="app-bar-title">
+        <h1>Soil, Frost &amp; Garden Planner</h1>
+      </div>
+      <div class="app-bar-actions">
+        <button type="button" class="btn btn-sm btn-primary" id="refreshBtn">↻ Refresh Soil Telemetry</button>
+        <button type="button" class="theme-btn icon-btn" id="themeBtn" title="Toggle Abyssal dark / Sunlit Reef light theme" aria-label="Toggle Abyssal dark / Sunlit Reef light theme">◐</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag">Live Open-Meteo multi-depth soil temperatures, 7-day frost alerts &amp; ET₀ watering guidance — backed by a 100% offline 24-crop seed germination matrix, USDA zones, and GDD tracker.</p>
+      <span id="freshSlot"><span class="badge badge-ok"><span class="dot ok" aria-hidden="true"></span>Offline ready</span></span>
+    </div>
+  </header>
+
+  <section class="card" aria-label="Location and live soil telemetry">
+    <h2>Live Soil &amp; 7-Day Frost Telemetry <span style="font-size:var(--text-xs);color:var(--muted);font-family:var(--font-mono)" id="locLabel">No location saved</span></h2>
+    <form id="zipForm" class="loc-row">
+      <div class="field" style="max-width:170px">
+        <label for="zipInput">US ZIP Code</label>
+        <input id="zipInput" type="text" inputmode="numeric" maxlength="5" placeholder="e.g. 97209">
+      </div>
+      <button type="submit" class="btn btn-sm btn-primary">Set Location</button>
+      <a class="btn btn-sm btn-ghost" href="settings.html#prefsCard">Manage Saved Locations</a>
+    </form>
+
+    <div id="liveBanner" class="frost-banner" hidden></div>
+    <div id="liveKpis" class="kpi-grid"></div>
+    <div id="liveState"></div>
+  </section>
+
+  <section class="card" aria-label="Seed germination soil temperature matrix">
+    <h2>24-Crop Seed Germination Matrix (Offline)</h2>
+    <div class="form-row">
+      <div class="field" style="max-width:220px">
+        <label for="cropSearch">Filter Crops</label>
+        <input id="cropSearch" type="search" placeholder="Tomato, spinach, carrot…">
+      </div>
+      <div class="field" style="max-width:185px">
+        <label for="seasonFilter">Season Group</label>
+        <select id="seasonFilter">
+          <option value="all">All 24 Crops</option>
+          <option value="cool">Cool-Season / Frost-Hardy</option>
+          <option value="warm">Warm-Season / Frost-Tender</option>
+        </select>
+      </div>
+      <div class="field" style="max-width:210px">
+        <label for="soilTempSlider">Compare vs. Soil Temp: <span id="soilTempVal">60°F</span></label>
+        <input id="soilTempSlider" type="range" min="32" max="95" step="1" value="60">
+      </div>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="data-table">
+        <thead>
+          <tr><th>Crop</th><th>Season</th><th>Min °F</th><th>Optimal °F</th><th>Max °F</th><th>Days</th><th>Frost</th><th>Sow Status</th></tr>
+        </thead>
+        <tbody id="cropBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" aria-label="Growing degree days tracker">
+    <h2>Growing Degree Days (GDD) Planting Tracker</h2>
+    <form id="gddForm" class="form-row">
+      <div class="field" style="flex:1.4 1 150px">
+        <label for="gCrop">Crop / Bed</label>
+        <input id="gCrop" type="text" placeholder="e.g. Sungold Tomatoes (Bed 2)" required>
+      </div>
+      <div class="field" style="max-width:160px">
+        <label for="gDate">Planted Date</label>
+        <input id="gDate" type="date" required>
+      </div>
+      <div class="field" style="max-width:115px">
+        <label for="gBase">Base °F</label>
+        <input id="gBase" type="number" min="32" max="65" value="50" required>
+      </div>
+      <div class="field" style="max-width:130px">
+        <label for="gTarget">Target GDD</label>
+        <input id="gTarget" type="number" min="100" max="4000" step="50" value="1400" required>
+      </div>
+      <div class="field" style="max-width:130px">
+        <label for="gAvg">Est. Daily Avg °F</label>
+        <input id="gAvg" type="number" min="30" max="105" value="68" required>
+      </div>
+      <button type="submit" class="btn btn-sm btn-primary">+ Track Bed</button>
+    </form>
+    <div style="overflow-x:auto">
+      <table class="data-table">
+        <thead><tr><th>Planting</th><th>Planted</th><th>Base</th><th>Est. GDD</th><th>Target</th><th>Progress</th><th></th></tr></thead>
+        <tbody id="gddBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" aria-label="USDA Hardiness Zones reference">
+    <h2>USDA Plant Hardiness Zones Reference (Offline)</h2>
+    <div class="zone-grid" id="zoneGrid"></div>
+  </section>
+
+  <footer class="suite-footer">
+    <span>Local Sea · Soil, Frost &amp; Garden Planner · Open-Meteo Soil/ET₀ + Offline Agronomy Core.</span>
+    <span><a href="climate.html">Climate Normals</a> · <a href="weather.html">Weather</a> · <a href="index.html">Hub</a></span>
+  </footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+Suite.theme.init();
+
+const $ = id => document.getElementById(id);
+const CROPS_KEY = "suite.soil.crops";
+
+const SEED_DATA = [
+  ["Spinach", "cool", 35, "60–70", 75, "5–14", "Hardy (to 20°F)"],
+  ["Peas", "cool", 40, "65–75", 85, "7–14", "Hardy (to 22°F)"],
+  ["Lettuce", "cool", 35, "60–70", 75, "4–10", "Semi-hardy (26°F)"],
+  ["Kale", "cool", 40, "65–80", 85, "5–10", "Hardy (to 15°F)"],
+  ["Radish", "cool", 40, "65–85", 90, "3–7", "Hardy (to 25°F)"],
+  ["Carrot", "cool", 45, "65–80", 85, "10–21", "Hardy (to 22°F)"],
+  ["Beet", "cool", 45, "65–80", 85, "5–12", "Semi-hardy (26°F)"],
+  ["Broccoli", "cool", 45, "70–80", 85, "5–10", "Hardy (to 25°F)"],
+  ["Cabbage", "cool", 45, "70–80", 85, "5–10", "Hardy (to 22°F)"],
+  ["Onion", "cool", 40, "65–75", 85, "7–14", "Hardy (to 20°F)"],
+  ["Garlic (Clove)", "cool", 35, "45–60", 75, "14–30", "Very Hardy"],
+  ["Swiss Chard", "cool", 45, "65–80", 85, "5–12", "Semi-hardy (26°F)"],
+  ["Cilantro", "cool", 50, "60–70", 80, "7–14", "Semi-hardy (28°F)"],
+  ["Potato (Seed)", "cool", 45, "55–65", 75, "14–21", "Light frost ok"],
+  ["Bush Bean", "warm", 60, "70–85", 95, "6–10", "Tender (32°F kills)"],
+  ["Sweet Corn", "warm", 55, "75–85", 95, "5–10", "Tender"],
+  ["Tomato", "warm", 60, "75–85", 90, "5–10", "Tender"],
+  ["Pepper", "warm", 65, "80–85", 95, "8–21", "Very Tender"],
+  ["Cucumber", "warm", 60, "75–85", 95, "4–8", "Tender"],
+  ["Zucchini / Squash", "warm", 60, "75–85", 95, "5–10", "Tender"],
+  ["Pumpkin", "warm", 60, "75–85", 95, "6–10", "Tender"],
+  ["Basil", "warm", 65, "70–85", 90, "5–10", "Very Tender (<40°F)"],
+  ["Watermelon", "warm", 65, "80–90", 95, "5–12", "Very Tender"],
+  ["Okra", "warm", 65, "80–95", 100, "6–14", "Very Tender"]
+];
+
+const USDA_ZONES = [
+  ["Zone 3", "-40°F to -30°F", "Last frost: Mid–Late May · First: Mid Sep", 47],
+  ["Zone 4", "-30°F to -20°F", "Last frost: Early–Mid May · First: Late Sep", 45],
+  ["Zone 5", "-20°F to -10°F", "Last frost: Late Apr · First: Mid Oct", 42],
+  ["Zone 6", "-10°F to 0°F", "Last frost: Mid Apr · First: Late Oct", 39],
+  ["Zone 7", "0°F to 10°F", "Last frost: Early Apr · First: Early Nov", 36],
+  ["Zone 8", "10°F to 20°F", "Last frost: Mid Mar · First: Mid Nov", 33],
+  ["Zone 9", "20°F to 30°F", "Last frost: Feb · First: Dec", 29],
+  ["Zone 10", "30°F to 40°F", "Rare light frost · Year-round warm crops", 26],
+  ["Zone 11", "40°F+", "Frost-free tropical gardening", 21]
+];
+
+let liveSoil6cm = null;
+
+function renderZones(lat) {
+  const wrap = $("zoneGrid");
+  wrap.replaceChildren();
+  let bestIdx = -1;
+  if (isFinite(lat)) {
+    let bestD = 999;
+    USDA_ZONES.forEach((z, i) => {
+      const d = Math.abs(Math.abs(lat) - z[3]);
+      if (d < bestD) { bestD = d; bestIdx = i; }
+    });
+  }
+  USDA_ZONES.forEach(([zone, minT, frost], i) => {
+    const div = document.createElement("div");
+    div.className = "zone-tile" + (i === bestIdx ? " hi" : "");
+    const st = document.createElement("strong");
+    st.textContent = zone + (i === bestIdx ? " (Approx. lat)" : "");
+    const p1 = document.createElement("div"); p1.textContent = "Avg min: " + minT;
+    const p2 = document.createElement("div"); p2.style.color = "var(--muted)"; p2.textContent = frost;
+    div.append(st, p1, p2);
+    wrap.append(div);
+  });
+}
+
+function renderCrops() {
+  const q = $("cropSearch").value.trim().toLowerCase();
+  const grp = $("seasonFilter").value;
+  const soilT = Number($("soilTempSlider").value);
+  $("soilTempVal").textContent = soilT + "°F" + (liveSoil6cm != null ? " (live 6cm: " + Math.round(liveSoil6cm) + "°F)" : "");
+
+  const body = $("cropBody");
+  body.replaceChildren();
+  for (const [name, season, minF, opt, maxF, days, frost] of SEED_DATA) {
+    if (grp !== "all" && season !== grp) continue;
+    if (q && !name.toLowerCase().includes(q) && !frost.toLowerCase().includes(q)) continue;
+    const tr = document.createElement("tr");
+    const optLo = Number(opt.split("–")[0]);
+    const optHi = Number(opt.split("–")[1]);
+    let badgeText = "WAIT — COLD", badgeCls = "pill-cool";
+    if (soilT > maxF) { badgeText = "TOO HOT"; badgeCls = "pill-warn"; }
+    else if (soilT >= optLo && soilT <= optHi) { badgeText = "OPTIMAL SOW"; badgeCls = "pill-ok"; }
+    else if (soilT >= minF) { badgeText = "CAN SOW"; badgeCls = "pill-ok"; }
+
+    const cells = [name, season === "cool" ? "Cool" : "Warm", minF + "°F", opt + "°F", maxF + "°F", days + " d", frost];
+    cells.forEach((txt, idx) => {
+      const td = document.createElement("td");
+      td.textContent = txt;
+      if (idx === 0) td.style.fontWeight = "700";
+      tr.append(td);
+    });
+    const stTd = document.createElement("td");
+    const pill = document.createElement("span");
+    pill.className = "pill-status " + badgeCls;
+    pill.textContent = badgeText;
+    stTd.append(pill);
+    tr.append(stTd);
+    body.append(tr);
+  }
+}
+
+function renderGdd() {
+  const list = Suite.store.get(CROPS_KEY, []);
+  const body = $("gddBody");
+  body.replaceChildren();
+  if (!Array.isArray(list) || !list.length) {
+    const tr = document.createElement("tr");
+    const td = document.createElement("td");
+    td.colSpan = 7;
+    td.style.color = "var(--muted)";
+    td.textContent = "No plantings tracked yet. Add a crop above to track cumulative Growing Degree Days (GDD).";
+    tr.append(td);
+    body.append(tr);
+    return;
+  }
+  const nowMs = Date.now();
+  list.forEach((item, idx) => {
+    const startMs = Date.parse(item.date + "T12:00:00Z");
+    const days = isFinite(startMs) ? Math.max(0, Math.floor((nowMs - startMs) / 86400000)) : 0;
+    const dailyGdd = Math.max(0, Number(item.avg) - Number(item.base));
+    const total = Math.round(days * dailyGdd);
+    const pct = Math.min(100, Math.round((total / Math.max(1, item.target)) * 100));
+
+    const tr = document.createElement("tr");
+    const vals = [item.crop, item.date + " (" + days + "d)", item.base + "°F", total + " GDD", item.target + " GDD"];
+    vals.forEach((v, i) => {
+      const td = document.createElement("td");
+      td.textContent = v;
+      if (i === 0) td.style.fontWeight = "700";
+      tr.append(td);
+    });
+    const pTd = document.createElement("td");
+    const trk = document.createElement("div"); trk.className = "prog-track";
+    const fl = document.createElement("div"); fl.className = "prog-fill"; fl.style.width = pct + "%";
+    trk.append(fl);
+    const lbl = document.createElement("span"); lbl.textContent = " " + pct + "%";
+    pTd.append(trk, lbl);
+
+    const delTd = document.createElement("td");
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.className = "btn btn-sm btn-ghost"; btn.textContent = "×";
+    btn.setAttribute("aria-label", "Remove " + item.crop);
+    btn.addEventListener("click", () => {
+      Suite.store.set(CROPS_KEY, list.filter((_, j) => j !== idx));
+      renderGdd();
+    });
+    delTd.append(btn);
+    tr.append(pTd, delTd);
+    body.append(tr);
+  });
+}
+
+function renderTelemetry(data, meta) {
+  const h = data && data.hourly ? data.hourly : {};
+  const d = data && data.daily ? data.daily : {};
+  const nowIdx = 0;
+  const s0 = Array.isArray(h.soil_temperature_0cm) ? h.soil_temperature_0cm[nowIdx] : null;
+  const s6 = Array.isArray(h.soil_temperature_6cm) ? h.soil_temperature_6cm[nowIdx] : null;
+  const s18 = Array.isArray(h.soil_temperature_18cm) ? h.soil_temperature_18cm[nowIdx] : null;
+  const m0 = Array.isArray(h.soil_moisture_0_to_1cm) ? h.soil_moisture_0_to_1cm[nowIdx] : null;
+  const mins = Array.isArray(d.temperature_2m_min) ? d.temperature_2m_min.filter(isFinite) : [];
+  const et0s = Array.isArray(d.et0_fao_evapotranspiration) ? d.et0_fao_evapotranspiration.filter(isFinite) : [];
+  const rains = Array.isArray(d.precipitation_sum) ? d.precipitation_sum.filter(isFinite) : [];
+
+  const min7 = mins.length ? Math.min(...mins) : null;
+  const wkEt0 = et0s.reduce((a, b) => a + b, 0);
+  const wkRain = rains.reduce((a, b) => a + b, 0);
+  const netWater = Math.max(0, wkEt0 - wkRain);
+
+  if (isFinite(s6)) {
+    liveSoil6cm = s6;
+    $("soilTempSlider").value = String(Math.round(Math.max(32, Math.min(95, s6))));
+    renderCrops();
+  }
+
+  const banner = $("liveBanner");
+  banner.hidden = false;
+  if (min7 != null && min7 <= 32) {
+    banner.className = "frost-banner danger";
+    banner.textContent = "❄ FREEZE ALERT IN 7-DAY WINDOW: Forecast low of " + min7.toFixed(0) + "°F — cover tender crops and delay warm-season transplants.";
+  } else if (min7 != null && min7 <= 37) {
+    banner.className = "frost-banner warn";
+    banner.textContent = "⚠ LIGHT FROST RISK: Forecast low of " + min7.toFixed(0) + "°F — protect basil, tomatoes, and peppers overnight.";
+  } else {
+    banner.className = "frost-banner";
+    banner.textContent = "✓ FROST-FREE 7-DAY WINDOW: Lowest forecast temperature is " + (min7 != null ? min7.toFixed(0) + "°F" : "mild") + ".";
+  }
+
+  const kpis = [
+    ["Surface Soil (0 cm)", isFinite(s0) ? s0.toFixed(1) + "°F" : "—", "Seedbed surface", ""],
+    ["Root Zone (6 cm)", isFinite(s6) ? s6.toFixed(1) + "°F" : "—", "Primary germination depth", "ok"],
+    ["Deep Soil (18 cm)", isFinite(s18) ? s18.toFixed(1) + "°F" : "—", "Perennial & bulb depth", ""],
+    ["Topsoil Moisture", isFinite(m0) ? Math.round(m0 * 100) + "%" : "—", "Volumetric (0–1 cm)", ""],
+    ["7-Day Water Need", netWater.toFixed(2) + " in", "ET₀ " + wkEt0.toFixed(2) + "\" − Rain " + wkRain.toFixed(2) + "\"", netWater > 0.75 ? "warn" : "ok"]
+  ];
+  const grid = $("liveKpis");
+  grid.replaceChildren();
+  for (const [lbl, val, sub, cls] of kpis) {
+    const box = document.createElement("div"); box.className = "kpi";
+    const sm = document.createElement("small"); sm.textContent = lbl;
+    const b = document.createElement("b"); b.textContent = val; if (cls) b.className = cls;
+    const sp = document.createElement("span"); sp.textContent = sub;
+    box.append(sm, b, sp);
+    grid.append(box);
+  }
+  $("liveState").replaceChildren();
+  Suite.ui.freshness($("freshSlot"), meta);
+}
+
+async function loadLiveSoil(force = false) {
+  const loc = Suite.location.get();
+  if (!loc) {
+    $("locLabel").textContent = "No location set — offline agronomy tools active below";
+    $("liveKpis").replaceChildren();
+    $("liveBanner").hidden = true;
+    Suite.ui.state($("liveState"), {
+      kind: "location",
+      title: "Set a ZIP or shared location for live soil telemetry",
+      message: "Enter a US ZIP above to load Open-Meteo soil temperatures, 7-day frost alerts, and ET₀ irrigation guidance. All germination, USDA zone, and GDD tools below already work 100% offline."
+    });
+    renderZones(NaN);
+    return;
+  }
+  $("locLabel").textContent = (loc.label || (loc.lat.toFixed(2) + ", " + loc.lon.toFixed(2)));
+  renderZones(loc.lat);
+  Suite.ui.state($("liveState"), { kind: "loading", title: "Fetching soil telemetry…", message: "Querying Open-Meteo soil depths and 7-day ET₀…" });
+
+  const url = "https://api.open-meteo.com/v1/forecast?latitude=" + encodeURIComponent(loc.lat.toFixed(4)) +
+    "&longitude=" + encodeURIComponent(loc.lon.toFixed(4)) +
+    "&hourly=soil_temperature_0cm,soil_temperature_6cm,soil_temperature_18cm,soil_moisture_0_to_1cm" +
+    "&daily=temperature_2m_min,temperature_2m_max,precipitation_sum,et0_fao_evapotranspiration" +
+    "&temperature_unit=fahrenheit&precipitation_unit=inch&timezone=auto&forecast_days=7";
+  const cacheKey = "soil." + loc.lat.toFixed(2) + "_" + loc.lon.toFixed(2);
+  try {
+    const res = await Suite.fetchJSON(url, { cacheKey, ttl: force ? 0 : 30 * 60 * 1000, timeout: 12000, fallbackToCache: true });
+    renderTelemetry(res.v, res);
+  } catch (e) {
+    $("liveKpis").replaceChildren();
+    $("liveBanner").hidden = true;
+    Suite.ui.freshness($("freshSlot"), { error: true, label: "OFFLINE · LOCAL CORE" });
+    Suite.ui.state($("liveState"), {
+      kind: "offline",
+      title: "Live soil telemetry unreachable",
+      message: "Open-Meteo did not respond (" + (e && e.message ? e.message : "network error") + "). Use the soil-temperature slider below to evaluate all 24 crops offline."
+    });
+  }
+}
+
+$("zipForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const z = $("zipInput").value.trim();
+  if (!/^\d{5}$/.test(z)) { Suite.ui.toast("Enter a 5-digit US ZIP code", { kind: "warn" }); return; }
+  try {
+    const res = await Suite.fetchJSON("https://api.zippopotam.us/us/" + z, { timeout: 8000 });
+    const p = res.v && res.v.places && res.v.places[0];
+    if (!p) throw new Error("ZIP not found");
+    Suite.location.set({ lat: +p.latitude, lon: +p.longitude, label: p["place name"] + ", " + p["state abbreviation"] });
+    $("zipInput").value = "";
+    loadLiveSoil(true);
+  } catch (err) {
+    Suite.ui.toast("Could not look up ZIP " + z, { kind: "err" });
+  }
+});
+
+$("gddForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const list = Suite.store.get(CROPS_KEY, []);
+  list.unshift({
+    crop: $("gCrop").value.trim(),
+    date: $("gDate").value,
+    base: Number($("gBase").value) || 50,
+    target: Number($("gTarget").value) || 1400,
+    avg: Number($("gAvg").value) || 68
+  });
+  Suite.store.set(CROPS_KEY, list.slice(0, 40));
+  $("gCrop").value = "";
+  renderGdd();
+});
+
+$("gDate").value = new Date().toISOString().slice(0, 10);
+$("cropSearch").addEventListener("input", renderCrops);
+$("seasonFilter").addEventListener("change", renderCrops);
+$("soilTempSlider").addEventListener("input", renderCrops);
+$("refreshBtn").addEventListener("click", () => loadLiveSoil(true));
+
+renderCrops();
+renderGdd();
+loadLiveSoil(false);
+</script>
+</body>
+</html>

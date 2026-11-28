@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stargazing, Seeing &amp; Tonight's Planets · Local Sea</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  .app-bar { background: var(--bar-space) 0 0 / 100% 4px no-repeat, var(--chrome-bg); padding-top: calc(var(--space-3) + 4px); }
+  :root[data-calm="on"] .app-bar { background: var(--chrome-bg); padding-top: var(--space-3); }
+
+  .card {
+    background: var(--card); border: 3px outset var(--bevel-mid); border-radius: var(--radius-md);
+    padding: var(--space-4); box-shadow: var(--shadow); margin-bottom: var(--space-4);
+  }
+  .card h2 { font-family: var(--font-display); font-size: var(--text-lg); margin: 0 0 0.65rem; color: var(--ink); display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+
+  .ctrl-row { display: flex; flex-wrap: wrap; gap: 0.55rem; align-items: flex-end; margin-bottom: 0.75rem; }
+  .field { flex: 1 1 140px; min-width: 0; }
+  .field label { display: block; font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: var(--muted); margin-bottom: 0.2rem; }
+  .field input, .field select {
+    width: 100%; padding: 0.44rem 0.56rem; background: var(--well-bg); color: var(--ink);
+    border: 2px inset var(--bevel-mid); border-radius: var(--radius-xs);
+    font-family: var(--font-mono); font-size: var(--text-sm);
+  }
+
+  .two-col { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: var(--space-4); align-items: start; }
+  @media (max-width: 780px) { .two-col { grid-template-columns: 1fr; } }
+
+  .sky-svg { width: 100%; max-width: 340px; height: auto; display: block; margin: 0 auto; background: #010d14; border: 2px inset var(--bevel-mid); border-radius: 50%; }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(175px, 100%), 1fr)); gap: 0.6rem; margin-bottom: var(--space-4); }
+  .kpi { background: var(--card-2); border: 2px outset var(--bevel-mid); border-radius: var(--radius-sm); padding: 0.7rem 0.85rem; }
+  .kpi small { display: block; font-family: var(--font-mono); font-size: 0.68rem; text-transform: uppercase; color: var(--muted); }
+  .kpi b { display: block; font-family: var(--font-display); font-size: 1.35rem; color: var(--accent); margin-top: 0.1rem; font-variant-numeric: tabular-nums; }
+  .kpi span { display: block; font-size: var(--text-xs); color: var(--ink-2); margin-top: 0.1rem; }
+
+  .data-table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: var(--text-xs); }
+  .data-table th, .data-table td { padding: 0.44rem 0.46rem; border-bottom: 1px solid var(--bevel-mid); text-align: left; font-variant-numeric: tabular-nums; }
+  .data-table th { color: var(--muted); text-transform: uppercase; }
+
+  .vis-pill { display: inline-block; padding: 0.14rem 0.4rem; border-radius: 3px; font-weight: 700; font-size: 0.68rem; }
+  .vis-up { background: var(--ok-soft); color: var(--ok); border: 1px solid var(--ok); }
+  .vis-low { background: var(--warn-soft); color: var(--warn); border: 1px solid var(--warn); }
+  .vis-down { background: var(--well-bg); color: var(--muted); border: 1px solid var(--bevel-mid); }
+
+  .seeing-bars { display: grid; grid-template-columns: repeat(auto-fit, minmax(48px, 1fr)); gap: 0.35rem; margin-top: 0.5rem; }
+  .sbar {
+    background: var(--well-bg); border: 1px solid var(--bevel-mid); border-radius: var(--radius-xs);
+    padding: 0.4rem 0.25rem; text-align: center; font-family: var(--font-mono); font-size: 0.68rem;
+  }
+  .sbar-meter { height: 48px; display: flex; align-items: flex-end; justify-content: center; margin: 0.25rem 0; }
+  .sbar-fill { width: 18px; border-radius: 2px 2px 0 0; }
+  :root[data-calm="on"] .card, :root[data-calm="on"] .kpi { border: 1px solid var(--border); box-shadow: none; }
+</style>
+</head>
+<body>
+<div class="tool-shell tool-shell--wide wrap">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← Local Sea</a>
+      <div class="app-bar-title">
+        <h1>Stargazing &amp; Tonight's Planets</h1>
+      </div>
+      <div class="app-bar-actions">
+        <button type="button" class="btn btn-sm btn-primary" id="refreshSeeingBtn">↻ Refresh Clouds</button>
+        <button type="button" class="theme-btn icon-btn" id="themeBtn" title="Toggle Abyssal dark / Sunlit Reef light theme" aria-label="Toggle Abyssal dark / Sunlit Reef light theme">◐</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag">100% offline Meeus planetary ephemeris, sky radar, Bortle dark-sky filter &amp; 20 bright Messier targets — enhanced with live Open-Meteo cloud cover and dew-point transparency.</p>
+      <span id="freshSlot"><span class="badge badge-ok"><span class="dot ok" aria-hidden="true"></span>Offline ephemeris active</span></span>
+    </div>
+  </header>
+
+  <section class="card" aria-label="Observer location and sky settings">
+    <h2>Observer Sky Settings <span style="font-size:var(--text-xs);color:var(--muted);font-family:var(--font-mono)" id="locLabel">Default (40°N, 98°W)</span></h2>
+    <div class="ctrl-row">
+      <form id="zipForm" style="display:flex;gap:0.45rem;align-items:flex-end;flex:1 1 210px">
+        <div class="field" style="max-width:140px">
+          <label for="zipInput">US ZIP Code</label>
+          <input id="zipInput" type="text" inputmode="numeric" maxlength="5" placeholder="86001">
+        </div>
+        <button type="submit" class="btn btn-sm btn-primary">Set ZIP</button>
+      </form>
+      <div class="field" style="max-width:210px">
+        <label for="timeSel">Observation Time</label>
+        <select id="timeSel">
+          <option value="now">Right Now</option>
+          <option value="21">Tonight 9:00 PM Local</option>
+          <option value="23">Tonight 11:00 PM Local</option>
+          <option value="2">Late Night 2:00 AM Local</option>
+        </select>
+      </div>
+      <div class="field" style="max-width:260px">
+        <label for="bortleSel">Local Light Pollution (Bortle)</label>
+        <select id="bortleSel">
+          <option value="1">Bortle 1 — Excellent Dark Sky (NELM 7.6)</option>
+          <option value="2">Bortle 2 — Truly Dark Site (NELM 7.1)</option>
+          <option value="3">Bortle 3 — Rural Sky (NELM 6.6)</option>
+          <option value="4">Bortle 4 — Rural/Suburban (NELM 6.2)</option>
+          <option value="5">Bortle 5 — Suburban Sky (NELM 5.6)</option>
+          <option value="6">Bortle 6 — Bright Suburban (NELM 5.1)</option>
+          <option value="7">Bortle 7 — Suburban/Urban (NELM 4.6)</option>
+          <option value="8">Bortle 8 — City Sky (NELM 4.1)</option>
+          <option value="9">Bortle 9 — Inner-City Sky (NELM 3.6)</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <div class="kpi-grid" id="kpiGrid" aria-live="polite"></div>
+
+  <div class="two-col">
+    <section class="card" aria-label="All-sky horizon radar chart">
+      <h2>All-Sky Radar (Zenith Center)</h2>
+      <svg id="skySvg" class="sky-svg" viewBox="0 0 320 320" role="img" aria-label="Polar sky radar plot of visible planets and bright Messier targets"></svg>
+      <p style="font-size:var(--text-xs);color:var(--muted);text-align:center;margin:0.55rem 0 0;font-family:var(--font-mono)">Outer ring = horizon (0°) · Dashed rings = 30° &amp; 60° · Gold = Planets · Cyan = Messier targets</p>
+    </section>
+
+    <section class="card" aria-label="Naked-eye planets table">
+      <h2>Naked-Eye Planets (Meeus Ephemeris)</h2>
+      <div style="overflow-x:auto">
+        <table class="data-table">
+          <thead><tr><th>Body</th><th>Altitude</th><th>Azimuth</th><th>Elongation</th><th>Status</th></tr></thead>
+          <tbody id="planetBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <section class="card" aria-label="Tonight cloud cover and seeing forecast">
+    <h2>Tonight's Cloud Cover &amp; Transparency (Next 12 Hours)</h2>
+    <div id="seeingSlot"></div>
+  </section>
+
+  <section class="card" aria-label="Bright Messier deep-sky targets">
+    <h2>Seasonal Bright Messier &amp; Deep-Sky Targets</h2>
+    <div style="overflow-x:auto">
+      <table class="data-table">
+        <thead><tr><th>Object</th><th>Type</th><th>Mag</th><th>Altitude</th><th>Azimuth</th><th>Optics / Bortle Match</th></tr></thead>
+        <tbody id="dsoBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer class="suite-footer">
+    <span>Local Sea · Stargazing &amp; Tonight's Planets · Offline Meeus Ephemeris + Open-Meteo Cloud Transparency.</span>
+    <span><a href="moon.html">Moon Phase</a> · <a href="aurora.html">Aurora</a> · <a href="index.html">Hub</a></span>
+  </footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+Suite.theme.init();
+
+const $ = id => document.getElementById(id);
+const SVG_NS = "http://www.w3.org/2000/svg";
+const BORTLE_KEY = "suite.stargaze.bortle";
+const RAD = Math.PI / 180, DEG = 180 / Math.PI;
+const BORTLE_NELM = [0, 7.6, 7.1, 6.6, 6.2, 5.6, 5.1, 4.6, 4.1, 3.6];
+
+/* Mean J2000 Keplerian elements (Schlyter / Meeus low-precision planetary model, ~1° accuracy) */
+const PLANETS = [
+  { name: "Mercury", N: [48.3313, 3.24587e-5], i: [7.0047, 5e-8], w: [29.1241, 1.01444e-5], a: 0.387098, e: [0.205635, 5.59e-10], M: [168.6562, 4.0923344368] },
+  { name: "Venus",   N: [76.6799, 2.46590e-5], i: [3.3946, 2.75e-8], w: [54.8910, 1.38374e-5], a: 0.723330, e: [0.006773, -1.302e-9], M: [48.0052, 1.6021302244] },
+  { name: "Mars",    N: [49.5574, 2.11081e-5], i: [1.8497, -1.78e-8], w: [286.5016, 2.92961e-5], a: 1.523688, e: [0.093405, 2.516e-9], M: [18.6021, 0.5240207766] },
+  { name: "Jupiter", N: [100.4542, 2.76854e-5], i: [1.3030, -1.557e-7], w: [273.8777, 1.64505e-5], a: 5.20256, e: [0.048498, 4.469e-9], M: [19.8950, 0.0830853001] },
+  { name: "Saturn",  N: [113.6634, 2.38980e-5], i: [2.4886, -1.081e-7], w: [339.3939, 2.97661e-5], a: 9.55475, e: [0.055546, -9.499e-9], M: [316.9670, 0.0334442282] }
+];
+
+/* 20 Curated bright deep-sky targets (RA in hours, Dec in degrees, visual magnitude) */
+const DSO_LIST = [
+  ["M45 Pleiades", "Open Cluster", 1.6, 3.79, 24.12],
+  ["M31 Andromeda", "Spiral Galaxy", 3.4, 0.71, 41.27],
+  ["M44 Beehive", "Open Cluster", 3.7, 8.67, 19.67],
+  ["M42 Orion Nebula", "Emission Nebula", 4.0, 5.59, -5.39],
+  ["M7 Ptolemy Cluster", "Open Cluster", 3.3, 17.90, -34.79],
+  ["M6 Butterfly Cluster", "Open Cluster", 4.2, 17.67, -32.22],
+  ["NGC 869 Double Cluster", "Open Cluster", 4.3, 2.33, 57.15],
+  ["M22 Sagittarius Glob", "Globular Cluster", 5.1, 18.61, -23.90],
+  ["M35 Gemini Cluster", "Open Cluster", 5.3, 6.15, 24.33],
+  ["M13 Hercules Cluster", "Globular Cluster", 5.8, 16.70, 36.46],
+  ["M11 Wild Duck", "Open Cluster", 5.8, 18.85, -6.27],
+  ["M8 Lagoon Nebula", "Emission Nebula", 6.0, 18.06, -24.38],
+  ["M5 Serpens Globular", "Globular Cluster", 5.7, 15.31, 2.08],
+  ["M3 Canes Venatici", "Globular Cluster", 6.2, 13.70, 28.38],
+  ["M37 Auriga Cluster", "Open Cluster", 6.2, 5.87, 32.55],
+  ["M81 Bode's Galaxy", "Spiral Galaxy", 6.9, 9.93, 69.07],
+  ["M27 Dumbbell Nebula", "Planetary Nebula", 7.4, 19.99, 22.72],
+  ["M51 Whirlpool Galaxy", "Spiral Galaxy", 8.4, 13.50, 47.20],
+  ["M57 Ring Nebula", "Planetary Nebula", 8.8, 18.89, 33.03],
+  ["Albireo (β Cygni)", "Color Double Star", 3.1, 19.51, 27.96]
+];
+
+const norm360 = x => ((x % 360) + 360) % 360;
+const daysJ2000 = date => (date.getTime() / 86400000) - 10957.5;
+const compass = az => ["N", "NE", "E", "SE", "S", "SW", "W", "NW"][Math.round(az / 45) % 8];
+
+function sunEcliptic(d) {
+  const w = 282.9404 + 4.70935e-5 * d;
+  const e = 0.016709 - 1.151e-9 * d;
+  const M = norm360(356.0470 + 0.9856002585 * d);
+  const E = M + DEG * e * Math.sin(M * RAD) * (1 + e * Math.cos(M * RAD));
+  const xv = Math.cos(E * RAD) - e;
+  const yv = Math.sin(E * RAD) * Math.sqrt(1 - e * e);
+  const v = Math.atan2(yv, xv) * DEG;
+  const r = Math.hypot(xv, yv);
+  const lon = norm360(v + w);
+  const oblecl = 23.4393 - 3.563e-7 * d;
+  const xs = r * Math.cos(lon * RAD), ys = r * Math.sin(lon * RAD);
+  const ra = norm360(Math.atan2(ys * Math.cos(oblecl * RAD), xs) * DEG);
+  const dec = Math.asin(Math.sin(oblecl * RAD) * Math.sin(lon * RAD)) * DEG;
+  return { lon, r, xs, ys, ra, dec, oblecl, L: norm360(w + M) };
+}
+
+function planetEq(el, d, sun) {
+  const N = el.N[0] + el.N[1] * d;
+  const i = el.i[0] + el.i[1] * d;
+  const w = el.w[0] + el.w[1] * d;
+  const e = el.e[0] + el.e[1] * d;
+  const M = norm360(el.M[0] + el.M[1] * d);
+  let E = M + DEG * e * Math.sin(M * RAD) * (1 + e * Math.cos(M * RAD));
+  for (let k = 0; k < 4; k++) E = E - (E - DEG * e * Math.sin(E * RAD) - M) / (1 - e * Math.cos(E * RAD));
+  const xv = el.a * (Math.cos(E * RAD) - e);
+  const yv = el.a * Math.sqrt(1 - e * e) * Math.sin(E * RAD);
+  const v = Math.atan2(yv, xv) * DEG;
+  const r = Math.hypot(xv, yv);
+  const vw = (v + w) * RAD, Nr = N * RAD, ir = i * RAD;
+  const xh = r * (Math.cos(Nr) * Math.cos(vw) - Math.sin(Nr) * Math.sin(vw) * Math.cos(ir));
+  const yh = r * (Math.sin(Nr) * Math.cos(vw) + Math.cos(Nr) * Math.sin(vw) * Math.cos(ir));
+  const zh = r * (Math.sin(vw) * Math.sin(ir));
+  const xg = xh + sun.xs, yg = yh + sun.ys, zg = zh;
+  const ob = sun.oblecl * RAD;
+  const xe = xg;
+  const ye = yg * Math.cos(ob) - zg * Math.sin(ob);
+  const ze = yg * Math.sin(ob) + zg * Math.cos(ob);
+  const ra = norm360(Math.atan2(ye, xe) * DEG);
+  const dec = Math.atan2(ze, Math.hypot(xe, ye)) * DEG;
+  const lon = norm360(Math.atan2(yg, xg) * DEG);
+  let elong = Math.abs(norm360(lon - sun.lon));
+  if (elong > 180) elong = 360 - elong;
+  return { ra, dec, elong };
+}
+
+function moonEq(d, sun) {
+  const N = norm360(125.1228 - 0.0529538083 * d);
+  const i = 5.1454;
+  const w = norm360(318.0634 + 0.1643573223 * d);
+  const a = 60.2666, e = 0.0549;
+  const M = norm360(115.3654 + 13.0649929509 * d);
+  const E = M + DEG * e * Math.sin(M * RAD) * (1 + e * Math.cos(M * RAD));
+  const xv = a * (Math.cos(E * RAD) - e);
+  const yv = a * Math.sqrt(1 - e * e) * Math.sin(E * RAD);
+  const v = Math.atan2(yv, xv) * DEG, r = Math.hypot(xv, yv);
+  const vw = (v + w) * RAD, Nr = N * RAD, ir = i * RAD;
+  const xh = r * (Math.cos(Nr) * Math.cos(vw) - Math.sin(Nr) * Math.sin(vw) * Math.cos(ir));
+  const yh = r * (Math.sin(Nr) * Math.cos(vw) + Math.cos(Nr) * Math.sin(vw) * Math.cos(ir));
+  const zh = r * (Math.sin(vw) * Math.sin(ir));
+  const ob = sun.oblecl * RAD;
+  const xe = xh, ye = yh * Math.cos(ob) - zh * Math.sin(ob), ze = yh * Math.sin(ob) + zh * Math.cos(ob);
+  const ra = norm360(Math.atan2(ye, xe) * DEG);
+  const dec = Math.atan2(ze, Math.hypot(xe, ye)) * DEG;
+  const lon = norm360(Math.atan2(yh, xh) * DEG);
+  const phaseAng = norm360(lon - sun.lon);
+  const illum = Math.round(((1 - Math.cos(phaseAng * RAD)) / 2) * 100);
+  return { ra, dec, illum, phaseAng };
+}
+
+function eqToAltAz(raDeg, decDeg, date, lat, lon) {
+  const d = daysJ2000(date);
+  const gmst = norm360(280.46061837 + 360.98564736629 * d);
+  const lst = norm360(gmst + lon);
+  const ha = (lst - raDeg) * RAD;
+  const dec = decDeg * RAD, la = lat * RAD;
+  const sinAlt = Math.sin(dec) * Math.sin(la) + Math.cos(dec) * Math.cos(la) * Math.cos(ha);
+  const alt = Math.asin(Math.max(-1, Math.min(1, sinAlt))) * DEG;
+  const cosAz = (Math.sin(dec) - Math.sin(alt * RAD) * Math.sin(la)) / (Math.cos(alt * RAD) * Math.cos(la) || 1e-9);
+  let az = Math.acos(Math.max(-1, Math.min(1, cosAz))) * DEG;
+  if (Math.sin(ha) > 0) az = 360 - az;
+  return { alt, az };
+}
+
+function targetDate() {
+  const mode = $("timeSel").value;
+  const now = new Date();
+  if (mode === "now") return now;
+  const hr = Number(mode);
+  const d = new Date(now);
+  if (hr < 6 && now.getHours() >= 6) d.setDate(d.getDate() + 1);
+  d.setHours(hr, 0, 0, 0);
+  return d;
+}
+
+function activeObserver() {
+  const l = Suite.location.get();
+  if (l) return l;
+  return { lat: 40.0, lon: -98.0, label: "US Center (set ZIP above)" };
+}
+
+function svgEl(tag, attrs, text) {
+  const n = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs || {})) n.setAttribute(k, String(v));
+  if (text != null) n.textContent = String(text);
+  return n;
+}
+
+function renderEphemeris() {
+  const loc = activeObserver();
+  const dt = targetDate();
+  const d = daysJ2000(dt);
+  const bortle = Number($("bortleSel").value) || 5;
+  const nelm = BORTLE_NELM[bortle];
+  $("locLabel").textContent = loc.label + " · " + dt.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+
+  const sun = sunEcliptic(d);
+  const sunPos = eqToAltAz(sun.ra, sun.dec, dt, loc.lat, loc.lon);
+  const moon = moonEq(d, sun);
+  const moonPos = eqToAltAz(moon.ra, moon.dec, dt, loc.lat, loc.lon);
+
+  let skyState = "Daylight";
+  if (sunPos.alt <= -18) skyState = "Astronomical Dark";
+  else if (sunPos.alt <= -12) skyState = "Nautical Twilight";
+  else if (sunPos.alt <= -6) skyState = "Civil Twilight";
+  else if (sunPos.alt <= 0) skyState = "Sunset / Sunrise";
+
+  const planets = PLANETS.map(p => {
+    const eq = planetEq(p, d, sun);
+    const hz = eqToAltAz(eq.ra, eq.dec, dt, loc.lat, loc.lon);
+    return { name: p.name, alt: hz.alt, az: hz.az, elong: eq.elong };
+  });
+  const dsos = DSO_LIST.map(([name, type, mag, raH, dec]) => {
+    const hz = eqToAltAz(raH * 15, dec, dt, loc.lat, loc.lon);
+    return { name, type, mag, alt: hz.alt, az: hz.az };
+  }).sort((a, b) => b.alt - a.alt);
+
+  const upPlanets = planets.filter(p => p.alt > 5).length;
+  const highDso = dsos.filter(o => o.alt >= 30).length;
+
+  const kpis = [
+    ["Sky Darkness", skyState, "Sun alt " + sunPos.alt.toFixed(1) + "°"],
+    ["Moon Glare", moon.illum + "% lit", moonPos.alt > 0 ? "Up at " + Math.round(moonPos.alt) + "° " + compass(moonPos.az) : "Below horizon (ideal)"],
+    ["Bortle Class " + bortle, "NELM " + nelm.toFixed(1), "Naked-eye faintest mag"],
+    ["Targets Up", upPlanets + " planets · " + highDso + " DSOs", "DSOs above 30° altitude"]
+  ];
+  const kGrid = $("kpiGrid");
+  kGrid.replaceChildren();
+  for (const [l, v, s] of kpis) {
+    const box = document.createElement("div"); box.className = "kpi";
+    const sm = document.createElement("small"); sm.textContent = l;
+    const b = document.createElement("b"); b.textContent = v;
+    const sp = document.createElement("span"); sp.textContent = s;
+    box.append(sm, b, sp);
+    kGrid.append(box);
+  }
+
+  /* Planets table */
+  const pBody = $("planetBody");
+  pBody.replaceChildren();
+  const allBodies = [{ name: "Moon (" + moon.illum + "%)", alt: moonPos.alt, az: moonPos.az, elong: moon.phaseAng > 180 ? 360 - moon.phaseAng : moon.phaseAng }, ...planets];
+  for (const p of allBodies) {
+    const tr = document.createElement("tr");
+    let st = "Below horizon", cls = "vis-down";
+    if (p.elong < 12 && !p.name.startsWith("Moon")) { st = "Lost in solar glare"; cls = "vis-down"; }
+    else if (p.alt >= 20) { st = "High & Visible"; cls = "vis-up"; }
+    else if (p.alt > 2) { st = "Low on horizon"; cls = "vis-low"; }
+    [p.name, p.alt.toFixed(1) + "°", Math.round(p.az) + "° " + compass(p.az), Math.round(p.elong) + "°"].forEach((t, i) => {
+      const td = document.createElement("td"); td.textContent = t; if (i === 0) td.style.fontWeight = "700"; tr.append(td);
+    });
+    const tdS = document.createElement("td");
+    const sp = document.createElement("span"); sp.className = "vis-pill " + cls; sp.textContent = st;
+    tdS.append(sp); tr.append(tdS);
+    pBody.append(tr);
+  }
+
+  /* DSO table */
+  const dBody = $("dsoBody");
+  dBody.replaceChildren();
+  for (const o of dsos) {
+    const tr = document.createElement("tr");
+    let rec = "Below horizon", cls = "vis-down";
+    if (o.alt >= 30) {
+      if (o.mag <= nelm - 0.5) { rec = "Naked-eye / Binoculars"; cls = "vis-up"; }
+      else if (o.mag <= nelm + 2.2) { rec = "Binoculars / Small Scope"; cls = "vis-up"; }
+      else { rec = "Telescope (bright sky)"; cls = "vis-low"; }
+    } else if (o.alt > 0) {
+      rec = "Low (" + Math.round(o.alt) + "°)"; cls = "vis-low";
+    }
+    [o.name, o.type, o.mag.toFixed(1), o.alt.toFixed(0) + "°", Math.round(o.az) + "° " + compass(o.az)].forEach((t, i) => {
+      const td = document.createElement("td"); td.textContent = t; if (i === 0) td.style.fontWeight = "700"; tr.append(td);
+    });
+    const tdS = document.createElement("td");
+    const sp = document.createElement("span"); sp.className = "vis-pill " + cls; sp.textContent = rec;
+    tdS.append(sp); tr.append(tdS);
+    dBody.append(tr);
+  }
+
+  /* All-Sky Polar SVG Radar */
+  const svg = $("skySvg");
+  svg.replaceChildren();
+  const cx = 160, cy = 160, R = 136;
+  [1, 2/3, 1/3].forEach((f, idx) => {
+    svg.append(svgEl("circle", { cx, cy, r: R * f, fill: "none", stroke: "#1d6f82", "stroke-width": idx === 0 ? 1.6 : 1, "stroke-dasharray": idx === 0 ? "" : "3 3" }));
+  });
+  svg.append(svgEl("line", { x1: cx, y1: cy - R, x2: cx, y2: cy + R, stroke: "#1d6f82", opacity: 0.4 }));
+  svg.append(svgEl("line", { x1: cx - R, y1: cy, x2: cx + R, y2: cy, stroke: "#1d6f82", opacity: 0.4 }));
+  [["N", cx, cy - R - 7], ["S", cx, cy + R + 13], ["E", cx - R - 10, cy + 4], ["W", cx + R + 10, cy + 4]].forEach(([lbl, x, y]) => {
+    svg.append(svgEl("text", { x, y, fill: "#00f5d4", "font-size": 11, "font-family": "monospace", "text-anchor": "middle", "font-weight": "700" }, lbl));
+  });
+  const plotPoint = (alt, az, col, lbl, rad) => {
+    if (alt < 0) return;
+    const r = ((90 - alt) / 90) * R;
+    /* East on left for looking UP at the sky chart */
+    const ang = az * RAD;
+    const x = cx - r * Math.sin(ang);
+    const y = cy - r * Math.cos(ang);
+    svg.append(svgEl("circle", { cx: x.toFixed(1), cy: y.toFixed(1), r: rad, fill: col }));
+    svg.append(svgEl("text", { x: (x + 6).toFixed(1), y: (y + 3).toFixed(1), fill: col, "font-size": 9.5, "font-family": "monospace" }, lbl));
+  };
+  dsos.filter(o => o.alt >= 30).slice(0, 8).forEach(o => plotPoint(o.alt, o.az, "#00f5d4", o.name.split(" ")[0], 3));
+  planets.forEach(p => plotPoint(p.alt, p.az, "#ffbe0b", p.name, 4.5));
+  if (moonPos.alt >= 0) plotPoint(moonPos.alt, moonPos.az, "#ebffff", "Moon", 5.5);
+}
+
+async function loadSeeing(force = false) {
+  const loc = Suite.location.get();
+  if (!loc) {
+    Suite.ui.state($("seeingSlot"), {
+      kind: "info",
+      title: "Set a ZIP code above for live cloud cover & dew-point spread",
+      message: "Planetary ephemeris, all-sky chart, and all 20 Messier targets above are computed 100% offline right now."
+    });
+    return;
+  }
+  Suite.ui.state($("seeingSlot"), { kind: "loading", title: "Checking cloud cover & transparency…", message: "Querying Open-Meteo hourly clouds, humidity, and dew-point spread…" });
+  const url = "https://api.open-meteo.com/v1/forecast?latitude=" + encodeURIComponent(loc.lat.toFixed(4)) +
+    "&longitude=" + encodeURIComponent(loc.lon.toFixed(4)) +
+    "&hourly=cloud_cover,temperature_2m,dew_point_2m,wind_speed_10m&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto&forecast_days=2";
+  const cacheKey = "stargaze." + loc.lat.toFixed(2) + "_" + loc.lon.toFixed(2);
+  try {
+    const res = await Suite.fetchJSON(url, { cacheKey, ttl: force ? 0 : 30 * 60 * 1000, timeout: 12000, fallbackToCache: true });
+    Suite.ui.freshness($("freshSlot"), res);
+    const h = res.v && res.v.hourly ? res.v.hourly : {};
+    const times = h.time || [];
+    const nowIso = new Date().toISOString().slice(0, 13);
+    let start = times.findIndex(t => t >= nowIso);
+    if (start < 0) start = 0;
+
+    const wrap = document.createElement("div");
+    wrap.className = "seeing-bars";
+    for (let i = start; i < Math.min(times.length, start + 12); i++) {
+      const cld = Number(h.cloud_cover[i]) || 0;
+      const spread = (Number(h.temperature_2m[i]) || 60) - (Number(h.dew_point_2m[i]) || 50);
+      const wind = Number(h.wind_speed_10m[i]) || 0;
+      const score = Math.max(0, Math.min(100, Math.round((100 - cld) * 0.72 + Math.min(18, spread * 1.8) + Math.max(0, 10 - wind * 0.5))));
+      const col = score >= 75 ? "var(--ok)" : (score >= 45 ? "var(--warn)" : "var(--danger)");
+
+      const card = document.createElement("div"); card.className = "sbar";
+      const hr = document.createElement("div"); hr.textContent = times[i].slice(11, 16);
+      const meter = document.createElement("div"); meter.className = "sbar-meter";
+      const fill = document.createElement("div"); fill.className = "sbar-fill";
+      fill.style.height = Math.max(4, Math.round(score * 0.46)) + "px";
+      fill.style.background = col;
+      meter.append(fill);
+      const sc = document.createElement("strong"); sc.style.color = col; sc.textContent = score + "/100";
+      const det = document.createElement("div"); det.style.color = "var(--muted)"; det.textContent = cld + "% cld";
+      card.append(hr, meter, sc, det);
+      wrap.append(card);
+    }
+    $("seeingSlot").replaceChildren(wrap);
+  } catch (e) {
+    Suite.ui.freshness($("freshSlot"), { error: true, label: "OFFLINE EPHEMERIS" });
+    Suite.ui.state($("seeingSlot"), {
+      kind: "offline",
+      title: "Cloud forecast unreachable",
+      message: "Open-Meteo did not respond (" + (e && e.message ? e.message : "network error") + "). Planetary positions and Messier targets above remain 100% live offline."
+    });
+  }
+}
+
+$("bortleSel").value = String(Suite.store.get(BORTLE_KEY, 5));
+$("bortleSel").addEventListener("change", e => { Suite.store.set(BORTLE_KEY, Number(e.target.value)); renderEphemeris(); });
+$("timeSel").addEventListener("change", renderEphemeris);
+$("refreshSeeingBtn").addEventListener("click", () => loadSeeing(true));
+$("zipForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const z = $("zipInput").value.trim();
+  if (!/^\d{5}$/.test(z)) { Suite.ui.toast("Enter a 5-digit US ZIP code", { kind: "warn" }); return; }
+  try {
+    const res = await Suite.fetchJSON("https://api.zippopotam.us/us/" + z, { timeout: 8000 });
+    const p = res.v && res.v.places && res.v.places[0];
+    if (!p) throw new Error("ZIP not found");
+    Suite.location.set({ lat: +p.latitude, lon: +p.longitude, label: p["place name"] + ", " + p["state abbreviation"] });
+    $("zipInput").value = "";
+    renderEphemeris();
+    loadSeeing(true);
+  } catch (err) {
+    Suite.ui.toast("Could not look up ZIP " + z, { kind: "err" });
+  }
+});
+
+renderEphemeris();
+loadSeeing(false);
+</script>
+</body>
+</html>

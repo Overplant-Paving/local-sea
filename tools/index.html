@@ -947,16 +947,16 @@ const TOOL_ICONS = {
   "today": "🌅", "solar": "☀️",
   "weather": "⛅", "alerts": "⚠️", "radar": "📡", "air": "🌬️", "tides": "🌊", "marine": "⚓",
   "almanac": "🌗", "normals": "🌡️", "weatherhistory": "🗓️", "tropical": "🌀", "discussion": "📋", "spaceweather": "⚡",
-  "quakes": "📉", "volcano": "🌋", "wildfire": "🔥", "drought": "🏜️", "flood": "🌊", "elevation": "⛰️", "rivers": "🏞️", "snow": "❄️", "wildlife": "🦅",
-  "apod": "🔭", "iss": "🛰️", "asteroids": "☄️", "launches": "🚀", "passes": "📡", "skyevents": "🌌", "nasaimages": "🪐",
+  "quakes": "📉", "volcano": "🌋", "wildfire": "🔥", "drought": "🏜️", "flood": "🌊", "elevation": "⛰️", "rivers": "🏞️", "snow": "❄️", "wildlife": "🦅", "soil": "🌱", "climate": "🌡️", "waterquality": "💧", "hazards": "🌍",
+  "apod": "🔭", "iss": "🛰️", "asteroids": "☄️", "launches": "🚀", "passes": "📡", "skyevents": "🌌", "nasaimages": "🪐", "stargaze": "✨",
   "parks": "🌲", "flight": "🛫", "airport": "✈️", "transit": "🚇", "overhead": "🛩️", "tripcost": "🚗", "geo": "📍", "nearby": "🧭", "fuellog": "⛽", "vin": "🚘",
-  "currency": "💱", "markets": "📊", "inflation": "🏷️", "treasury": "🏛️", "jobs": "👷", "yields": "📈", "loan": "🏦", "savings": "🪙", "budget": "🧾", "gas": "⛽", "debt": "💳",
-  "nutrition": "🍎", "foodscan": "🏷️", "recalls": "🚨", "foodrecalls": "🥫", "medicine": "💊", "illness": "🩺", "emergency": "🚑", "fieldguide": "⛺", "body": "⚖️", "healthlog": "📓",
-  "congress": "🏛️", "fedregister": "📜", "voting": "🗳️", "spending": "💰", "consumercheck": "🏦", "zip": "📮", "holidays": "📅", "factbook": "🌐", "worldbank": "🌍",
-  "resources": "🧭", "cheatsheets": "📐", "wiki": "📖", "dictionary": "🔤", "books": "📚", "word": "🧩", "typing": "⌨️", "periodic": "⚛️", "rhymes": "🪶", "cite": "📑", "flashcards": "🗂️",
-  "notes": "📝", "markdown": "📄", "calc": "🧮", "convert": "⇄", "kitchenref": "🍳", "diy": "🔨", "random": "🎲", "checklists": "✅", "recipes": "🍲",
+  "currency": "💱", "markets": "📊", "inflation": "🏷️", "treasury": "🏛️", "jobs": "👷", "yields": "📈", "loan": "🏦", "savings": "🪙", "budget": "🧾", "gas": "⛽", "debt": "💳", "networth": "💼", "taxest": "🧮", "subscriptions": "🔁",
+  "nutrition": "🍎", "foodscan": "🏷️", "recalls": "🚨", "foodrecalls": "🥫", "medicine": "💊", "illness": "🩺", "emergency": "🚑", "fieldguide": "⛺", "body": "⚖️", "healthlog": "📓", "medschedule": "🩺", "homechem": "🧪",
+  "congress": "🏛️", "fedregister": "📜", "voting": "🗳️", "spending": "💰", "consumercheck": "🏦", "civicrights": "⚖️", "zip": "📮", "holidays": "📅", "factbook": "🌐", "worldbank": "🌍",
+  "resources": "🧭", "cheatsheets": "📐", "wiki": "📖", "dictionary": "🔤", "books": "📚", "gutenberg": "📖", "papers": "🎓", "word": "🧩", "typing": "⌨️", "periodic": "⚛️", "rhymes": "🪶", "cite": "📑", "flashcards": "🗂️",
+  "notes": "📝", "markdown": "📄", "calc": "🧮", "convert": "⇄", "kitchenref": "🍳", "diy": "🔨", "homeguide": "🏡", "random": "🎲", "checklists": "✅", "recipes": "🍲",
   "focus": "🍅", "worldclock": "🕒", "dates": "📆", "daylight": "☀️", "timers": "⏱️", "ics": "📅", "printables": "🖨️",
-  "metronome": "🎵", "sound": "🌊", "color": "🎨", "art": "🖼️", "paper": "📄", "image": "📷", "pdfkit": "📑",
+  "metronome": "🎵", "sound": "🌊", "tuner": "🎸", "synth99": "🎹", "color": "🎨", "art": "🖼️", "paper": "📄", "image": "📷", "pdfkit": "📑",
   "settings": "⚙️", "vault": "🔐", "exif": "🔍", "qr": "▣", "password": "🔑", "hash": "#️⃣", "text": "✍️", "dataviewer": "{}", "dns": "🧭", "network": "🌐", "wayback": "🕰️", "optical": "📲",
   "arcade": "🕹️", "puzzles": "🧩", "audio": "🔊", "chromalink": "🌈", "optical-beta": "📲", "optical-beta-test-1": "⚡"
 };
@@ -1090,6 +1090,12 @@ function renderTicker() {
   }
   if (sums.solar && summaryMatchesActiveLoc(sums.solar, loc) && sumText(sums.solar)) {
     items.push(["SOLAR", String(sumText(sums.solar)).toUpperCase()]);
+  }
+  if (sums.rivers && summaryMatchesActiveLoc(sums.rivers, loc) && sumText(sums.rivers)) {
+    items.push(["RIVERS", String(sumText(sums.rivers)).toUpperCase()]);
+  }
+  if (sums.networth && sumText(sums.networth)) {
+    items.push(["RUNWAY", String(sumText(sums.networth)).toUpperCase()]);
   }
   items.push(
     ["FAVS", `${favCount} PINNED TOOL${favCount === 1 ? "" : "S"}`],

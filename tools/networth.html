@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Net Worth &amp; Emergency Runway · Local Sea</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  .app-bar { background: var(--bar-money) 0 0 / 100% 4px no-repeat, var(--chrome-bg); padding-top: calc(var(--space-3) + 4px); }
+  :root[data-calm="on"] .app-bar { background: var(--chrome-bg); padding-top: var(--space-3); }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(185px, 100%), 1fr)); gap: 0.65rem; margin-bottom: var(--space-4); }
+  .kpi {
+    background: var(--card); border: 2px outset var(--bevel-mid); border-radius: var(--radius-sm);
+    padding: 0.75rem 0.9rem; box-shadow: var(--shadow-sm);
+  }
+  .kpi small { display: block; font-family: var(--font-mono); font-size: 0.68rem; text-transform: uppercase; color: var(--muted); }
+  .kpi b { display: block; font-family: var(--font-display); font-size: 1.45rem; color: var(--accent); margin-top: 0.12rem; font-variant-numeric: tabular-nums; }
+  .kpi b.ok { color: var(--ok); }
+  .kpi b.warn { color: var(--warn); }
+  .kpi b.danger { color: var(--danger); }
+  .kpi span { display: block; font-size: var(--text-xs); color: var(--ink-2); margin-top: 0.12rem; }
+
+  .card {
+    background: var(--card); border: 3px outset var(--bevel-mid); border-radius: var(--radius-md);
+    padding: var(--space-4); box-shadow: var(--shadow); margin-bottom: var(--space-4);
+  }
+  .card h2 { font-family: var(--font-display); font-size: var(--text-lg); margin: 0 0 0.65rem; color: var(--ink); display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+
+  .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: var(--space-4); }
+  .form-row { display: flex; flex-wrap: wrap; gap: 0.55rem; align-items: flex-end; margin-bottom: 0.75rem; }
+  .field { flex: 1 1 130px; }
+  .field label { display: block; font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: var(--muted); margin-bottom: 0.2rem; }
+  .field input, .field select {
+    width: 100%; padding: 0.45rem 0.6rem; background: var(--well-bg); color: var(--ink);
+    border: 2px inset var(--bevel-mid); border-radius: var(--radius-xs);
+    font-family: var(--font-mono); font-size: var(--text-sm);
+  }
+
+  .data-table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: var(--text-xs); }
+  .data-table th, .data-table td { padding: 0.42rem 0.45rem; border-bottom: 1px solid var(--bevel-mid); text-align: left; font-variant-numeric: tabular-nums; }
+  .data-table th { color: var(--muted); text-transform: uppercase; }
+  .data-table td.num, .data-table th.num { text-align: right; }
+
+  .alloc-bar { display: flex; height: 22px; border-radius: var(--radius-xs); overflow: hidden; border: 1px solid var(--bevel-mid); background: var(--well-bg); margin: 0.5rem 0; }
+  .alloc-legend { display: flex; flex-wrap: wrap; gap: 0.75rem; font-family: var(--font-mono); font-size: var(--text-xs); color: var(--ink-2); }
+  .dot-sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 0.3rem; vertical-align: -1px; }
+
+  .chart-svg { width: 100%; max-height: 220px; display: block; }
+  :root[data-calm="on"] .card, :root[data-calm="on"] .kpi { border: 1px solid var(--border); box-shadow: none; }
+</style>
+</head>
+<body>
+<div class="tool-shell tool-shell--wide wrap">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← Local Sea</a>
+      <div class="app-bar-title">
+        <h1>Net Worth &amp; Emergency Runway</h1>
+      </div>
+      <div class="app-bar-actions">
+        <button type="button" class="btn btn-sm btn-primary" id="snapBtn">📸 Log Monthly Snapshot</button>
+        <button type="button" class="btn btn-sm" id="csvBtn">Export CSV</button>
+        <button type="button" class="theme-btn icon-btn" id="themeBtn" title="Toggle Abyssal dark / Sunlit Reef light theme" aria-label="Toggle Abyssal dark / Sunlit Reef light theme">◐</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag">Track assets, liabilities, monthly net-worth snapshots, and emergency-fund runway in months — 100% private on your device, zero bank logins.</p>
+      <span class="badge badge-ok"><span class="dot ok" aria-hidden="true"></span>100% offline</span>
+    </div>
+  </header>
+
+  <div class="kpi-grid" id="kpiGrid" aria-live="polite"></div>
+
+  <section class="card" aria-label="Essential expenses and allocation">
+    <div class="form-row">
+      <div class="field" style="max-width:260px">
+        <label for="monthlyNeed">Monthly Essential Expenses ($)</label>
+        <input id="monthlyNeed" type="number" min="100" step="50" value="3500">
+      </div>
+      <div class="field" style="max-width:190px">
+        <label for="snapDate">Snapshot Month</label>
+        <input id="snapDate" type="month">
+      </div>
+      <button type="button" class="btn btn-sm" id="loadSampleBtn">Load Example Sheet</button>
+    </div>
+    <div class="alloc-bar" id="allocBar" aria-label="Asset allocation bar"></div>
+    <div class="alloc-legend" id="allocLegend"></div>
+  </section>
+
+  <div class="two-col">
+    <section class="card" aria-label="Add account or balance">
+      <h2>Add Asset or Liability</h2>
+      <form id="itemForm" class="form-row">
+        <div class="field" style="flex:1.5 1 150px">
+          <label for="itName">Account / Item</label>
+          <input id="itName" type="text" placeholder="e.g. High-Yield Savings" required>
+        </div>
+        <div class="field">
+          <label for="itCat">Category</label>
+          <select id="itCat">
+            <option value="cash">Liquid Cash (Runway)</option>
+            <option value="invest">Investments / Retirement</option>
+            <option value="property">Home / Property / Auto</option>
+            <option value="debt">Liability / Debt (-)</option>
+          </select>
+        </div>
+        <div class="field" style="flex:0.9 1 110px">
+          <label for="itAmt">Balance ($)</label>
+          <input id="itAmt" type="number" min="0" step="10" placeholder="15000" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm">+ Add</button>
+      </form>
+      <div style="overflow-x:auto">
+        <table class="data-table">
+          <thead><tr><th>Account</th><th>Type</th><th class="num">Balance</th><th></th></tr></thead>
+          <tbody id="itemsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" aria-label="Monthly net worth history">
+      <h2>Snapshot History</h2>
+      <svg id="chartSvg" class="chart-svg" viewBox="0 0 540 190" role="img" aria-label="Net worth trend over time"></svg>
+      <div style="overflow-x:auto;margin-top:0.65rem">
+        <table class="data-table">
+          <thead><tr><th>Month</th><th class="num">Assets</th><th class="num">Debt</th><th class="num">Net Worth</th><th></th></tr></thead>
+          <tbody id="snapsBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <footer>100% offline — balances and snapshots stored only in <code>suite.networth.v1</code>. Included in Local Sea Settings backups.</footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+Suite.theme.init();
+
+const KEY = "suite.networth.v1";
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+const CAT_META = {
+  cash: { label: "Liquid Cash", color: "var(--ok)" },
+  invest: { label: "Investments", color: "var(--accent)" },
+  property: { label: "Property", color: "#9d4edd" },
+  debt: { label: "Liability", color: "var(--danger)" }
+};
+
+function el(tag, attrs, ...children) {
+  const n = document.createElement(tag);
+  if (attrs) {
+    for (const [k, v] of Object.entries(attrs)) {
+      if (v == null || v === false) continue;
+      if (k === "class") n.className = v;
+      else if (k === "text") n.textContent = v;
+      else if (k.startsWith("on") && typeof v === "function") n.addEventListener(k.slice(2), v);
+      else n.setAttribute(k, String(v));
+    }
+  }
+  for (const c of children) {
+    if (c == null || c === false) continue;
+    n.append(typeof c === "string" ? document.createTextNode(c) : c);
+  }
+  return n;
+}
+function svgEl(tag, attrs, text) {
+  const n = document.createElementNS(SVG_NS, tag);
+  if (attrs) for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
+  if (text != null) n.textContent = String(text);
+  return n;
+}
+function fmtMoney(n) {
+  const sign = n < 0 ? "-" : "";
+  return sign + "$" + Math.round(Math.abs(n)).toLocaleString();
+}
+
+function loadState() {
+  const v = Suite.store.get(KEY, null);
+  if (v && typeof v === "object" && Array.isArray(v.items)) {
+    return {
+      monthlyNeed: Number(v.monthlyNeed) > 0 ? Number(v.monthlyNeed) : 3500,
+      items: v.items,
+      snapshots: Array.isArray(v.snapshots) ? v.snapshots : []
+    };
+  }
+  return {
+    monthlyNeed: 3500,
+    items: [
+      { id: "c1", name: "Checking & Emergency HYSA", cat: "cash", amount: 18500 },
+      { id: "i1", name: "401(k) / Index Funds", cat: "invest", amount: 64000 },
+      { id: "d1", name: "Auto Loan", cat: "debt", amount: 9200 }
+    ],
+    snapshots: [
+      { month: "2026-08", assets: 76000, debt: 10800, nw: 65200 },
+      { month: "2026-09", assets: 78500, debt: 10200, nw: 68300 },
+      { month: "2026-10", assets: 80400, debt: 9700, nw: 70700 },
+      { month: "2026-11", assets: 82500, debt: 9200, nw: 73300 }
+    ]
+  };
+}
+let state = loadState();
+function saveState() { Suite.store.set(KEY, state); }
+
+function totals() {
+  let cash = 0, invest = 0, property = 0, debt = 0;
+  for (const it of state.items) {
+    const a = Math.max(0, Number(it.amount) || 0);
+    if (it.cat === "cash") cash += a;
+    else if (it.cat === "invest") invest += a;
+    else if (it.cat === "property") property += a;
+    else if (it.cat === "debt") debt += a;
+  }
+  const assets = cash + invest + property;
+  const nw = assets - debt;
+  const need = Math.max(1, Number(state.monthlyNeed) || 3500);
+  const runway = cash / need;
+  return { cash, invest, property, assets, debt, nw, runway };
+}
+
+function renderChart() {
+  const svg = document.getElementById("chartSvg");
+  svg.replaceChildren();
+  const snaps = state.snapshots.slice().sort((a, b) => a.month.localeCompare(b.month));
+  if (snaps.length < 2) {
+    svg.append(svgEl("text", { x: 270, y: 95, "text-anchor": "middle", fill: "currentColor", "font-family": "monospace", "font-size": "12", opacity: "0.7" }, "Log 2+ monthly snapshots to plot net worth trend."));
+    return;
+  }
+  const W = 540, H = 190, pL = 56, pR = 16, pT = 16, pB = 28;
+  const vals = snaps.map(s => s.nw);
+  const minV = Math.min(...vals), maxV = Math.max(...vals);
+  const span = Math.max(1000, maxV - minV);
+  const lo = minV - span * 0.1, hi = maxV + span * 0.1;
+  const xAt = i => pL + (i / (snaps.length - 1)) * (W - pL - pR);
+  const yAt = v => pT + (1 - (v - lo) / (hi - lo)) * (H - pT - pB);
+
+  for (let i = 0; i <= 3; i++) {
+    const y = pT + (i / 3) * (H - pT - pB);
+    const v = hi - (i / 3) * (hi - lo);
+    svg.append(svgEl("line", { x1: pL, y1: y, x2: W - pR, y2: y, stroke: "currentColor", "stroke-opacity": "0.18", "stroke-dasharray": "3 3" }));
+    svg.append(svgEl("text", { x: pL - 6, y: y + 4, "text-anchor": "end", fill: "currentColor", "font-family": "monospace", "font-size": "10", opacity: "0.75" }, fmtMoney(v)));
+  }
+  const pts = snaps.map((s, i) => xAt(i).toFixed(1) + "," + yAt(s.nw).toFixed(1)).join(" ");
+  svg.append(svgEl("polyline", { points: pts, fill: "none", stroke: "var(--accent)", "stroke-width": "3", "stroke-linejoin": "round" }));
+  snaps.forEach((s, i) => {
+    const x = xAt(i), y = yAt(s.nw);
+    svg.append(svgEl("circle", { cx: x.toFixed(1), cy: y.toFixed(1), r: "4", fill: "var(--ok)" }));
+    if (snaps.length <= 8 || i === 0 || i === snaps.length - 1 || i % Math.ceil(snaps.length / 6) === 0) {
+      svg.append(svgEl("text", { x: x.toFixed(1), y: H - 8, "text-anchor": "middle", fill: "currentColor", "font-family": "monospace", "font-size": "10", opacity: "0.8" }, s.month));
+    }
+  });
+}
+
+function render() {
+  const t = totals();
+  const runCls = t.runway >= 6 ? "ok" : t.runway >= 3 ? "warn" : "danger";
+  document.getElementById("kpiGrid").replaceChildren(
+    el("div", { class: "kpi" }, el("small", { text: "Total Net Worth" }), el("b", { class: t.nw >= 0 ? "ok" : "danger", text: fmtMoney(t.nw) }), el("span", { text: "Assets − Liabilities" })),
+    el("div", { class: "kpi" }, el("small", { text: "Emergency Runway" }), el("b", { class: runCls, text: t.runway.toFixed(1) + " mos" }), el("span", { text: fmtMoney(t.cash) + " liquid cash ÷ " + fmtMoney(state.monthlyNeed) + "/mo" })),
+    el("div", { class: "kpi" }, el("small", { text: "Total Assets" }), el("b", { text: fmtMoney(t.assets) }), el("span", { text: "Cash + Invest + Property" })),
+    el("div", { class: "kpi" }, el("small", { text: "Total Liabilities" }), el("b", { class: t.debt > 0 ? "warn" : "ok", text: fmtMoney(t.debt) }), el("span", { text: t.assets ? "Debt-to-Asset: " + Math.round((t.debt / t.assets) * 100) + "%" : "—" }))
+  );
+
+  // Allocation bar
+  const bar = document.getElementById("allocBar");
+  const leg = document.getElementById("allocLegend");
+  bar.replaceChildren(); leg.replaceChildren();
+  const slices = [["cash", t.cash], ["invest", t.invest], ["property", t.property]].filter(([, v]) => v > 0);
+  const sumA = t.assets || 1;
+  for (const [k, v] of slices) {
+    const pct = (v / sumA) * 100;
+    bar.append(el("div", { style: `width:${pct.toFixed(2)}%;background:${CAT_META[k].color}`, title: `${CAT_META[k].label}: ${fmtMoney(v)} (${pct.toFixed(1)}%)` }));
+    leg.append(el("span", null, el("span", { class: "dot-sw", style: `background:${CAT_META[k].color}` }), `${CAT_META[k].label} ${pct.toFixed(0)}% (${fmtMoney(v)})`));
+  }
+
+  // Items table
+  const ib = document.getElementById("itemsBody");
+  ib.replaceChildren();
+  for (const it of state.items) {
+    const amtInput = el("input", { type: "number", min: "0", step: "10", value: String(it.amount), "aria-label": "Balance for " + it.name, style: "width:105px;padding:0.25rem 0.4rem;text-align:right;background:var(--well-bg);color:var(--ink);border:1px inset var(--bevel-mid);border-radius:var(--radius-xs);font-family:var(--font-mono)" });
+    amtInput.addEventListener("change", () => { it.amount = Math.max(0, Number(amtInput.value) || 0); saveState(); render(); });
+    ib.append(el("tr", null,
+      el("td", { text: it.name }),
+      el("td", { style: "color:" + (CAT_META[it.cat] ? CAT_META[it.cat].color : "var(--muted)"), text: CAT_META[it.cat] ? CAT_META[it.cat].label : it.cat }),
+      el("td", { class: "num" }, amtInput),
+      el("td", null, el("button", { type: "button", class: "btn btn-sm", text: "✕", "aria-label": "Remove " + it.name, onclick: () => { state.items = state.items.filter(x => x.id !== it.id); saveState(); render(); } }))
+    ));
+  }
+
+  // Snapshots table
+  const sb = document.getElementById("snapsBody");
+  sb.replaceChildren();
+  for (const s of state.snapshots.slice().sort((a, b) => b.month.localeCompare(a.month))) {
+    sb.append(el("tr", null,
+      el("td", { text: s.month }),
+      el("td", { class: "num", text: fmtMoney(s.assets) }),
+      el("td", { class: "num", text: fmtMoney(s.debt) }),
+      el("td", { class: "num", style: "font-weight:700;color:var(--accent)", text: fmtMoney(s.nw) }),
+      el("td", null, el("button", { type: "button", class: "btn btn-sm", text: "✕", "aria-label": "Delete snapshot " + s.month, onclick: () => { state.snapshots = state.snapshots.filter(x => x.month !== s.month); saveState(); render(); } }))
+    ));
+  }
+
+  renderChart();
+  Suite.summary.write("networth", {
+    title: "Runway",
+    headline: t.runway.toFixed(1) + " mos runway",
+    value: t.runway.toFixed(1) + " mos",
+    detail: "Liquid cash buffer",
+    status: t.runway >= 6 ? "ok" : "warn"
+  });
+}
+
+document.getElementById("monthlyNeed").value = state.monthlyNeed;
+document.getElementById("snapDate").value = new Date().toISOString().slice(0, 7);
+
+document.getElementById("monthlyNeed").addEventListener("input", e => {
+  state.monthlyNeed = Math.max(100, Number(e.target.value) || 3500);
+  saveState(); render();
+});
+document.getElementById("itemForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const name = document.getElementById("itName").value.trim();
+  const cat = document.getElementById("itCat").value;
+  const amount = Math.max(0, Number(document.getElementById("itAmt").value) || 0);
+  if (!name) return;
+  state.items.push({ id: "i" + Date.now(), name, cat, amount });
+  document.getElementById("itName").value = "";
+  document.getElementById("itAmt").value = "";
+  saveState(); render();
+});
+document.getElementById("snapBtn").addEventListener("click", () => {
+  const month = document.getElementById("snapDate").value || new Date().toISOString().slice(0, 7);
+  const t = totals();
+  state.snapshots = state.snapshots.filter(s => s.month !== month);
+  state.snapshots.push({ month, assets: Math.round(t.assets), debt: Math.round(t.debt), nw: Math.round(t.nw) });
+  saveState(); render();
+  Suite.ui.toast("Logged snapshot for " + month);
+});
+document.getElementById("csvBtn").addEventListener("click", () => {
+  const lines = ["Section,Name/Month,Category/Assets,Amount/Debt,NetWorth"];
+  for (const it of state.items) lines.push(`Account,"${it.name.replace(/"/g, '""')}",${it.cat},${it.amount},`);
+  for (const s of state.snapshots) lines.push(`Snapshot,${s.month},${s.assets},${s.debt},${s.nw}`);
+  Suite.downloadText("net-worth-local-sea.csv", lines.join("\n"), "text/csv;charset=utf-8");
+  Suite.ui.toast("Exported net-worth-local-sea.csv");
+});
+document.getElementById("loadSampleBtn").addEventListener("click", () => {
+  Suite.store.remove(KEY);
+  state = loadState();
+  document.getElementById("monthlyNeed").value = state.monthlyNeed;
+  saveState(); render();
+  Suite.ui.toast("Loaded example balance sheet");
+});
+
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,714 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seapunk Wave Synth 99 · Local Sea</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  .app-bar { background: var(--bar-media) 0 0 / 100% 4px no-repeat, var(--chrome-bg); padding-top: calc(var(--space-3) + 4px); }
+  :root[data-calm="on"] .app-bar { background: var(--chrome-bg); padding-top: var(--space-3); }
+
+  .card {
+    background: var(--card); border: 3px outset var(--bevel-mid); border-radius: var(--radius-md);
+    padding: var(--space-4); box-shadow: var(--shadow); margin-bottom: var(--space-4);
+  }
+  .card h2 { font-family: var(--font-display); font-size: var(--text-lg); margin: 0 0 0.65rem; color: var(--ink); display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+
+  .transport-bar {
+    display: flex; flex-wrap: wrap; gap: 0.55rem; align-items: center; margin-bottom: 0.85rem;
+    padding: 0.65rem 0.75rem; background: var(--well-bg); border: 2px inset var(--bevel-mid); border-radius: var(--radius-sm);
+  }
+  .knob-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.65rem; margin-bottom: 0.75rem; }
+  .knob {
+    background: var(--card-2); border: 2px inset var(--bevel-mid); border-radius: var(--radius-xs);
+    padding: 0.55rem 0.65rem;
+  }
+  .knob label {
+    display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 0.7rem;
+    font-weight: 700; text-transform: uppercase; color: var(--muted); margin-bottom: 0.25rem;
+  }
+  .knob label span { color: var(--accent); }
+  .knob input[type="range"], .knob select {
+    width: 100%; font-family: var(--font-mono); font-size: var(--text-xs);
+    background: var(--well-bg); color: var(--ink); border: 1px solid var(--bevel-mid); border-radius: var(--radius-xs);
+  }
+  .knob select { padding: 0.32rem 0.45rem; }
+
+  .preset-row { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 0.85rem; }
+
+  .seq-scroll { overflow-x: auto; padding-bottom: 0.35rem; }
+  .seq-grid { display: grid; grid-template-columns: 74px repeat(16, minmax(26px, 1fr)); gap: 4px; min-width: 560px; align-items: center; }
+  .seq-lbl { font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700; color: var(--ink-2); text-transform: uppercase; }
+  .step-hdr { font-family: var(--font-mono); font-size: 0.66rem; text-align: center; color: var(--muted); }
+  .step-hdr.beat { color: var(--accent); font-weight: 700; }
+  .step-btn {
+    height: 30px; border: 1px solid var(--bevel-mid); border-radius: 3px; cursor: pointer;
+    background: var(--well-bg); color: var(--muted); font-family: var(--font-mono); font-size: 0.64rem;
+    padding: 0; transition: background 60ms linear;
+  }
+  .step-btn.beat-start { border-left: 2px solid var(--bevel-light); }
+  .step-btn.on { background: var(--accent); color: var(--on-accent); font-weight: 700; border-color: var(--bevel-light); }
+  .step-btn.track-bass.on { background: var(--info); color: #011017; }
+  .step-btn.track-kick.on { background: var(--vapor-pink); color: #ffffff; }
+  .step-btn.track-snare.on { background: var(--warn); color: #011017; }
+  .step-btn.track-hat.on { background: var(--ok); color: #011017; }
+  .step-btn.playing { outline: 2px solid #ffffff; outline-offset: -2px; }
+
+  .keys-wrap { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 0.5rem; }
+  .key-btn {
+    flex: 1 1 42px; min-height: 54px; border: 2px outset var(--bevel-mid); border-radius: var(--radius-xs);
+    background: var(--card-2); color: var(--ink); font-family: var(--font-mono); font-size: 0.72rem;
+    display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding-bottom: 0.35rem;
+    cursor: pointer;
+  }
+  .key-btn.sharp { background: var(--well-bg); color: var(--accent); border-color: var(--accent); }
+  .key-btn:active, .key-btn.lit { background: var(--accent); color: var(--on-accent); }
+
+  .bank-row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: flex-end; margin-top: 0.6rem; }
+  .bank-field { flex: 1 1 180px; }
+  .bank-field label { display: block; font-family: var(--font-mono); font-size: 0.7rem; text-transform: uppercase; color: var(--muted); margin-bottom: 0.2rem; }
+  .bank-field input {
+    width: 100%; padding: 0.42rem 0.55rem; background: var(--well-bg); color: var(--ink);
+    border: 2px inset var(--bevel-mid); border-radius: var(--radius-xs); font-family: var(--font-mono); font-size: var(--text-sm);
+  }
+  .saved-banks { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.65rem; }
+  .bank-chip {
+    display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.32rem 0.55rem;
+    background: var(--card-2); border: 1px solid var(--bevel-mid); border-radius: var(--radius-xs);
+    font-family: var(--font-mono); font-size: var(--text-xs);
+  }
+  .status-line { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--muted); margin-top: 0.45rem; }
+  :root[data-calm="on"] .card { border: 1px solid var(--border); box-shadow: none; }
+</style>
+</head>
+<body>
+<div class="tool-shell tool-shell--wide wrap">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← Local Sea</a>
+      <div class="app-bar-title">
+        <h1>Seapunk Wave Synth 99</h1>
+      </div>
+      <div class="app-bar-actions">
+        <button type="button" class="btn btn-sm btn-primary" id="playBtn" aria-pressed="false">▶ Play Loop</button>
+        <button type="button" class="btn btn-sm" id="wavBtn">⬇ Render .WAV</button>
+        <button type="button" class="theme-btn icon-btn" id="themeBtn" title="Toggle Abyssal dark / Sunlit Reef light theme" aria-label="Toggle Abyssal dark / Sunlit Reef light theme">◐</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag">Pure-WebAudio 16-step synthesizer, drum groovebox, resonant filter, stereo echo, local banks, and true offline 16-bit PCM .WAV export.</p>
+      <span class="badge badge-ok"><span class="dot ok" aria-hidden="true"></span>100% offline · WebAudio</span>
+    </div>
+  </header>
+
+  <section class="card" aria-label="Presets and synth parameters">
+    <h2>Synth Patch &amp; Presets</h2>
+    <div class="preset-row" id="presetRow">
+      <button type="button" class="btn btn-sm" data-preset="abyssal">🌊 Abyssal Pad</button>
+      <button type="button" class="btn btn-sm" data-preset="dolphin">🐬 Dolphin Arp</button>
+      <button type="button" class="btn btn-sm" data-preset="reef">🪸 Reef Bass</button>
+      <button type="button" class="btn btn-sm" data-preset="crt">🖥 CRT Chime</button>
+      <button type="button" class="btn btn-sm btn-ghost" id="randBtn">🎲 Randomize Riff</button>
+      <button type="button" class="btn btn-sm btn-ghost" id="clearBtn">Clear Grid</button>
+    </div>
+
+    <div class="knob-grid">
+      <div class="knob">
+        <label for="waveSel">Oscillator</label>
+        <select id="waveSel">
+          <option value="sawtooth">Sawtooth 99</option>
+          <option value="square">Square Pulse</option>
+          <option value="triangle">Triangle Wave</option>
+          <option value="sine">Sub Sine</option>
+        </select>
+      </div>
+      <div class="knob">
+        <label for="bpmRange">Tempo <span id="bpmVal">118 BPM</span></label>
+        <input id="bpmRange" type="range" min="70" max="170" step="1" value="118">
+      </div>
+      <div class="knob">
+        <label for="cutoffRange">LPF Cutoff <span id="cutoffVal">2400 Hz</span></label>
+        <input id="cutoffRange" type="range" min="180" max="9000" step="20" value="2400">
+      </div>
+      <div class="knob">
+        <label for="resRange">Resonance Q <span id="resVal">5.5</span></label>
+        <input id="resRange" type="range" min="0.5" max="16" step="0.5" value="5.5">
+      </div>
+      <div class="knob">
+        <label for="decayRange">Env Decay <span id="decayVal">0.28 s</span></label>
+        <input id="decayRange" type="range" min="0.06" max="0.90" step="0.02" value="0.28">
+      </div>
+      <div class="knob">
+        <label for="delayRange">Echo Delay <span id="delayVal">35%</span></label>
+        <input id="delayRange" type="range" min="0" max="75" step="5" value="35">
+      </div>
+      <div class="knob">
+        <label for="lfoRange">Chorus Wobble <span id="lfoVal">18%</span></label>
+        <input id="lfoRange" type="range" min="0" max="100" step="5" value="18">
+      </div>
+      <div class="knob">
+        <label for="volRange">Master Vol <span id="volVal">75%</span></label>
+        <input id="volRange" type="range" min="10" max="100" step="5" value="75">
+      </div>
+    </div>
+    <div class="status-line" id="synthStatus" aria-live="polite">Loaded preset: Dolphin Arp. Press Play Loop, click keyboard keys (or QWERTY A–K), or Render .WAV.</div>
+  </section>
+
+  <section class="card" aria-label="16-step sequencer">
+    <h2>16-Step Sequencer <small style="font-size:var(--text-xs);color:var(--muted);font-family:var(--font-mono)">Click cells to toggle · Right-click Lead/Bass cell to cycle pitch</small></h2>
+    <div class="seq-scroll">
+      <div class="seq-grid" id="seqGrid"></div>
+    </div>
+  </section>
+
+  <section class="card" aria-label="Mini keyboard and local banks">
+    <h2>Live Mini-Keyboard (C3–E4 · Keys A W S E D F T G Y H U J K)</h2>
+    <div class="keys-wrap" id="keysWrap"></div>
+
+    <div class="bank-row">
+      <div class="bank-field">
+        <label for="bankName">Save Current Patch &amp; Pattern Locally</label>
+        <input id="bankName" type="text" placeholder="e.g. Midnight Coral Groove" maxlength="40">
+      </div>
+      <button type="button" class="btn btn-sm btn-primary" id="saveBankBtn">💾 Save Bank</button>
+    </div>
+    <div class="saved-banks" id="savedBanks"></div>
+  </section>
+
+  <footer class="suite-footer">
+    <span>Local Sea · Seapunk Wave Synth 99 · Offline WebAudio + 16-bit PCM .WAV export.</span>
+    <span><a href="tuner.html">Chromatic Tuner</a> · <a href="metronome.html">Metronome</a> · <a href="index.html">Hub</a></span>
+  </footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+Suite.theme.init();
+
+const $ = id => document.getElementById(id);
+const BANKS_KEY = "suite.synth99.banks";
+const SCALE_NOTES = [
+  { name: "C4", midi: 60 }, { name: "D4", midi: 62 }, { name: "E♭4", midi: 63 },
+  { name: "F4", midi: 65 }, { name: "G4", midi: 67 }, { name: "A♭4", midi: 68 },
+  { name: "B♭4", midi: 70 }, { name: "C5", midi: 72 }
+];
+const BASS_NOTES = [
+  { name: "C2", midi: 36 }, { name: "E♭2", midi: 39 }, { name: "F2", midi: 41 },
+  { name: "G2", midi: 43 }, { name: "B♭2", midi: 46 }
+];
+
+const PRESETS = {
+  dolphin: {
+    name: "Dolphin Arp", wave: "sawtooth", bpm: 122, cutoff: 2800, res: 6, decay: 0.24, delay: 40, lfo: 20, vol: 75,
+    lead:  [1,0,1,0,1,0,1,1, 1,0,1,0,1,0,0,1],
+    leadP: [0,0,2,0,4,0,6,7, 4,0,2,0,3,0,0,4],
+    bass:  [1,0,0,0,1,0,0,1, 1,0,0,0,1,0,1,0],
+    bassP: [0,0,0,0,0,0,0,1, 2,0,0,0,3,0,4,0],
+    hat:   [1,0,1,0,1,0,1,1, 1,0,1,0,1,0,1,1],
+    snare: [0,0,0,0,1,0,0,0, 0,0,0,0,1,0,0,0],
+    kick:  [1,0,0,0,0,0,1,0, 1,0,0,1,0,0,0,0]
+  },
+  abyssal: {
+    name: "Abyssal Pad", wave: "triangle", bpm: 94, cutoff: 1400, res: 3.5, decay: 0.68, delay: 55, lfo: 45, vol: 75,
+    lead:  [1,0,0,0,0,0,1,0, 0,0,1,0,0,0,0,0],
+    leadP: [0,0,0,0,0,0,4,0, 0,0,6,0,0,0,0,0],
+    bass:  [1,0,0,0,0,0,0,0, 1,0,0,0,0,0,0,0],
+    bassP: [0,0,0,0,0,0,0,0, 2,0,0,0,0,0,0,0],
+    hat:   [0,0,1,0,0,0,1,0, 0,0,1,0,0,0,1,0],
+    snare: [0,0,0,0,0,0,0,0, 1,0,0,0,0,0,0,0],
+    kick:  [1,0,0,0,0,0,0,0, 0,0,1,0,0,0,0,0]
+  },
+  reef: {
+    name: "Reef Bass", wave: "square", bpm: 128, cutoff: 1850, res: 10.5, decay: 0.18, delay: 25, lfo: 10, vol: 80,
+    lead:  [0,0,1,0,0,1,0,0, 0,0,1,0,1,0,0,1],
+    leadP: [0,0,4,0,0,2,0,0, 0,0,6,0,4,0,0,2],
+    bass:  [1,1,0,1,1,0,1,0, 1,0,1,1,0,1,0,1],
+    bassP: [0,0,0,1,0,0,3,0, 2,0,2,3,0,4,0,3],
+    hat:   [1,1,1,1,1,1,1,1, 1,1,1,1,1,1,1,1],
+    snare: [0,0,0,0,1,0,0,0, 0,0,0,0,1,0,0,1],
+    kick:  [1,0,0,0,1,0,0,0, 1,0,0,0,1,0,0,0]
+  },
+  crt: {
+    name: "CRT Chime", wave: "sine", bpm: 108, cutoff: 5200, res: 2, decay: 0.42, delay: 60, lfo: 30, vol: 70,
+    lead:  [1,0,0,1,0,0,1,0, 1,0,1,0,0,1,0,0],
+    leadP: [7,0,0,4,0,0,2,0, 6,0,4,0,0,0,0,0],
+    bass:  [1,0,0,0,0,0,1,0, 0,0,0,0,1,0,0,0],
+    bassP: [0,0,0,0,0,0,1,0, 0,0,0,0,3,0,0,0],
+    hat:   [1,0,0,0,1,0,0,0, 1,0,0,0,1,0,1,0],
+    snare: [0,0,0,0,0,0,0,0, 0,0,0,0,1,0,0,0],
+    kick:  [1,0,0,0,0,0,0,0, 1,0,0,0,0,0,0,0]
+  }
+};
+
+let state = JSON.parse(JSON.stringify(PRESETS.dolphin));
+let audioCtx = null;
+let masterGain = null;
+let delayNode = null;
+let delayFeedback = null;
+let delayWet = null;
+let timer = null;
+let curStep = -1;
+
+const midiHz = m => 440 * Math.pow(2, (m - 69) / 12);
+
+function buildAudioGraph(ctx) {
+  const master = ctx.createGain();
+  master.gain.value = (state.vol / 100) * 0.72;
+  const delay = ctx.createDelay(1.0);
+  delay.delayTime.value = (60 / state.bpm) * 0.75;
+  const fb = ctx.createGain();
+  fb.gain.value = Math.min(0.62, (state.delay / 100) * 0.72);
+  const wet = ctx.createGain();
+  wet.gain.value = state.delay / 100;
+
+  delay.connect(fb);
+  fb.connect(delay);
+  delay.connect(wet);
+  wet.connect(master);
+  master.connect(ctx.destination);
+  return { master, delay, fb, wet };
+}
+
+function ensureLiveAudio() {
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    audioCtx = new AC();
+    const g = buildAudioGraph(audioCtx);
+    masterGain = g.master; delayNode = g.delay; delayFeedback = g.fb; delayWet = g.wet;
+  }
+  if (audioCtx.state === "suspended") audioCtx.resume();
+  syncLiveFx();
+  return { ctx: audioCtx, master: masterGain, delay: delayNode };
+}
+
+function syncLiveFx() {
+  if (!audioCtx) return;
+  const t = audioCtx.currentTime;
+  masterGain.gain.setTargetAtTime((state.vol / 100) * 0.72, t, 0.02);
+  delayNode.delayTime.setTargetAtTime((60 / state.bpm) * 0.75, t, 0.03);
+  delayFeedback.gain.setTargetAtTime(Math.min(0.62, (state.delay / 100) * 0.72), t, 0.03);
+  delayWet.gain.setTargetAtTime(state.delay / 100, t, 0.03);
+}
+
+function trigSynth(ctx, outMaster, outDelay, freq, time, isBass) {
+  const osc = ctx.createOscillator();
+  const filter = ctx.createBiquadFilter();
+  const amp = ctx.createGain();
+  osc.type = isBass ? (state.wave === "sine" ? "sine" : "sawtooth") : state.wave;
+  osc.frequency.setValueAtTime(freq, time);
+
+  if (state.lfo > 0) {
+    const lfo = ctx.createOscillator();
+    const lfoGain = ctx.createGain();
+    lfo.frequency.setValueAtTime(isBass ? 3.5 : 5.2, time);
+    lfoGain.gain.setValueAtTime((state.lfo / 100) * (isBass ? 4 : 11), time);
+    lfo.connect(lfoGain);
+    lfoGain.connect(osc.detune);
+    lfo.start(time);
+    lfo.stop(time + state.decay + 0.12);
+  }
+
+  filter.type = "lowpass";
+  const baseCut = isBass ? Math.min(state.cutoff, 1200) : state.cutoff;
+  filter.frequency.setValueAtTime(Math.min(12000, baseCut * 1.9), time);
+  filter.frequency.exponentialRampToValueAtTime(Math.max(120, baseCut * 0.55), time + state.decay);
+  filter.Q.setValueAtTime(state.res, time);
+
+  const peak = isBass ? 0.34 : 0.24;
+  amp.gain.setValueAtTime(0.0001, time);
+  amp.gain.linearRampToValueAtTime(peak, time + 0.008);
+  amp.gain.exponentialRampToValueAtTime(0.0008, time + state.decay + 0.05);
+
+  osc.connect(filter);
+  filter.connect(amp);
+  amp.connect(outMaster);
+  if (!isBass && outDelay) amp.connect(outDelay);
+
+  osc.start(time);
+  osc.stop(time + state.decay + 0.09);
+}
+
+function trigKick(ctx, outMaster, time) {
+  const osc = ctx.createOscillator();
+  const amp = ctx.createGain();
+  osc.type = "sine";
+  osc.frequency.setValueAtTime(145, time);
+  osc.frequency.exponentialRampToValueAtTime(42, time + 0.12);
+  amp.gain.setValueAtTime(0.58, time);
+  amp.gain.exponentialRampToValueAtTime(0.001, time + 0.24);
+  osc.connect(amp);
+  amp.connect(outMaster);
+  osc.start(time);
+  osc.stop(time + 0.26);
+}
+
+function makeNoiseBuf(ctx, sec) {
+  const len = Math.floor(ctx.sampleRate * sec);
+  const b = ctx.createBuffer(1, len, ctx.sampleRate);
+  const d = b.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  return b;
+}
+
+function trigSnare(ctx, outMaster, time) {
+  const noise = ctx.createBufferSource();
+  noise.buffer = makeNoiseBuf(ctx, 0.16);
+  const hp = ctx.createBiquadFilter();
+  hp.type = "highpass";
+  hp.frequency.setValueAtTime(900, time);
+  const nAmp = ctx.createGain();
+  nAmp.gain.setValueAtTime(0.28, time);
+  nAmp.gain.exponentialRampToValueAtTime(0.001, time + 0.15);
+  noise.connect(hp); hp.connect(nAmp); nAmp.connect(outMaster);
+  noise.start(time); noise.stop(time + 0.16);
+
+  const tone = ctx.createOscillator();
+  const tAmp = ctx.createGain();
+  tone.type = "triangle";
+  tone.frequency.setValueAtTime(210, time);
+  tone.frequency.exponentialRampToValueAtTime(110, time + 0.08);
+  tAmp.gain.setValueAtTime(0.22, time);
+  tAmp.gain.exponentialRampToValueAtTime(0.001, time + 0.1);
+  tone.connect(tAmp); tAmp.connect(outMaster);
+  tone.start(time); tone.stop(time + 0.11);
+}
+
+function trigHat(ctx, outMaster, time) {
+  const noise = ctx.createBufferSource();
+  noise.buffer = makeNoiseBuf(ctx, 0.055);
+  const hp = ctx.createBiquadFilter();
+  hp.type = "highpass";
+  hp.frequency.setValueAtTime(6500, time);
+  const amp = ctx.createGain();
+  amp.gain.setValueAtTime(0.16, time);
+  amp.gain.exponentialRampToValueAtTime(0.001, time + 0.05);
+  noise.connect(hp); hp.connect(amp); amp.connect(outMaster);
+  noise.start(time); noise.stop(time + 0.055);
+}
+
+function scheduleStep(ctx, master, delay, stepIdx, time) {
+  if (state.lead[stepIdx]) {
+    const p = SCALE_NOTES[state.leadP[stepIdx] % SCALE_NOTES.length];
+    trigSynth(ctx, master, delay, midiHz(p.midi), time, false);
+  }
+  if (state.bass[stepIdx]) {
+    const p = BASS_NOTES[state.bassP[stepIdx] % BASS_NOTES.length];
+    trigSynth(ctx, master, null, midiHz(p.midi), time, true);
+  }
+  if (state.hat[stepIdx]) trigHat(ctx, master, time);
+  if (state.snare[stepIdx]) trigSnare(ctx, master, time);
+  if (state.kick[stepIdx]) trigKick(ctx, master, time);
+}
+
+function highlightPlayhead(step) {
+  const calm = document.documentElement.dataset.calm === "on";
+  document.querySelectorAll(".step-btn.playing").forEach(b => b.classList.remove("playing"));
+  if (calm || step < 0) return;
+  document.querySelectorAll('.step-btn[data-step="' + step + '"]').forEach(b => b.classList.add("playing"));
+}
+
+function stopLoop() {
+  if (timer) { clearInterval(timer); timer = null; }
+  curStep = -1;
+  highlightPlayhead(-1);
+  $("playBtn").textContent = "▶ Play Loop";
+  $("playBtn").setAttribute("aria-pressed", "false");
+}
+
+function startLoop() {
+  if (timer) { stopLoop(); $("synthStatus").textContent = "Sequencer stopped."; return; }
+  const { ctx, master, delay } = ensureLiveAudio();
+  const stepMs = () => (60000 / state.bpm) / 4;
+  $("playBtn").textContent = "⏹ Stop Loop";
+  $("playBtn").setAttribute("aria-pressed", "true");
+  $("synthStatus").textContent = "Playing 16-step groove at " + state.bpm + " BPM.";
+  const tick = () => {
+    curStep = (curStep + 1) % 16;
+    scheduleStep(ctx, master, delay, curStep, ctx.currentTime + 0.015);
+    highlightPlayhead(curStep);
+  };
+  tick();
+  timer = setInterval(tick, stepMs());
+}
+
+function restartIfPlaying() {
+  if (!timer) return;
+  stopLoop();
+  startLoop();
+}
+
+/* Encode AudioBuffer to standard 16-bit PCM RIFF/WAVE Blob */
+function encodeWav(buffer) {
+  const numCh = buffer.numberOfChannels;
+  const sr = buffer.sampleRate;
+  const frames = buffer.length;
+  const bytesPerSample = 2;
+  const blockAlign = numCh * bytesPerSample;
+  const dataBytes = frames * blockAlign;
+  const ab = new ArrayBuffer(44 + dataBytes);
+  const v = new DataView(ab);
+  const str = (off, s) => { for (let i = 0; i < s.length; i++) v.setUint8(off + i, s.charCodeAt(i)); };
+
+  str(0, "RIFF");
+  v.setUint32(4, 36 + dataBytes, true);
+  str(8, "WAVE");
+  str(12, "fmt ");
+  v.setUint32(16, 16, true);
+  v.setUint16(20, 1, true);
+  v.setUint16(22, numCh, true);
+  v.setUint32(24, sr, true);
+  v.setUint32(28, sr * blockAlign, true);
+  v.setUint16(32, blockAlign, true);
+  v.setUint16(34, 16, true);
+  str(36, "data");
+  v.setUint32(40, dataBytes, true);
+
+  const chs = [];
+  for (let c = 0; c < numCh; c++) chs.push(buffer.getChannelData(c));
+  let pos = 44;
+  for (let i = 0; i < frames; i++) {
+    for (let c = 0; c < numCh; c++) {
+      const s = Math.max(-1, Math.min(1, chs[c][i]));
+      v.setInt16(pos, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+      pos += 2;
+    }
+  }
+  return new Blob([ab], { type: "audio/wav" });
+}
+
+async function renderWavExport() {
+  const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  if (!OAC) { Suite.ui.toast("OfflineAudioContext unsupported", { kind: "err" }); return; }
+  $("wavBtn").disabled = true;
+  $("synthStatus").textContent = "Rendering 2-bar stereo 16-bit PCM .WAV offline…";
+  try {
+    const sr = 44100;
+    const stepSec = (60 / state.bpm) / 4;
+    const totalSec = stepSec * 32 + 1.0;
+    const off = new OAC(2, Math.ceil(sr * totalSec), sr);
+    const { master, delay } = buildAudioGraph(off);
+    for (let i = 0; i < 32; i++) {
+      scheduleStep(off, master, delay, i % 16, i * stepSec + 0.02);
+    }
+    const rendered = await off.startRendering();
+    const blob = encodeWav(rendered);
+    const slug = (state.name || "synth99-loop").toLowerCase().replace(/[^a-z0-9]+/g, "-");
+    Suite.downloadBlob(slug + "-" + state.bpm + "bpm.wav", blob);
+    $("synthStatus").textContent = "Exported " + (blob.size / 1024).toFixed(0) + " KB 16-bit PCM .WAV (" + totalSec.toFixed(1) + " s, 44.1 kHz stereo).";
+    Suite.ui.toast("Downloaded .WAV loop");
+  } catch (e) {
+    $("synthStatus").textContent = "WAV render failed: " + (e && e.message ? e.message : "error");
+  } finally {
+    $("wavBtn").disabled = false;
+  }
+}
+
+function syncKnobsUI() {
+  $("waveSel").value = state.wave;
+  $("bpmRange").value = state.bpm; $("bpmVal").textContent = state.bpm + " BPM";
+  $("cutoffRange").value = state.cutoff; $("cutoffVal").textContent = state.cutoff + " Hz";
+  $("resRange").value = state.res; $("resVal").textContent = String(state.res);
+  $("decayRange").value = state.decay; $("decayVal").textContent = Number(state.decay).toFixed(2) + " s";
+  $("delayRange").value = state.delay; $("delayVal").textContent = state.delay + "%";
+  $("lfoRange").value = state.lfo; $("lfoVal").textContent = state.lfo + "%";
+  $("volRange").value = state.vol; $("volVal").textContent = state.vol + "%";
+}
+
+function renderGrid() {
+  const grid = $("seqGrid");
+  grid.replaceChildren();
+  const corner = document.createElement("div");
+  corner.className = "seq-lbl";
+  corner.textContent = "TRACK";
+  grid.append(corner);
+  for (let i = 0; i < 16; i++) {
+    const h = document.createElement("div");
+    h.className = "step-hdr" + (i % 4 === 0 ? " beat" : "");
+    h.textContent = String(i + 1);
+    grid.append(h);
+  }
+  const rows = [
+    ["lead", "Lead", true],
+    ["bass", "Bass", true],
+    ["hat", "Hi-Hat", false],
+    ["snare", "Snare", false],
+    ["kick", "Kick", false]
+  ];
+  for (const [key, label, pitched] of rows) {
+    const lbl = document.createElement("div");
+    lbl.className = "seq-lbl";
+    lbl.textContent = label;
+    grid.append(lbl);
+    for (let i = 0; i < 16; i++) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      const on = !!state[key][i];
+      btn.className = "step-btn track-" + key + (i % 4 === 0 ? " beat-start" : "") + (on ? " on" : "");
+      btn.dataset.step = String(i);
+      btn.setAttribute("aria-pressed", String(on));
+      btn.setAttribute("aria-label", label + " step " + (i + 1));
+      if (pitched && on) {
+        const tbl = key === "lead" ? SCALE_NOTES : BASS_NOTES;
+        const pIdx = state[key + "P"][i] % tbl.length;
+        btn.textContent = tbl[pIdx].name.replace(/\d/, "");
+      }
+      btn.addEventListener("click", () => {
+        state[key][i] = state[key][i] ? 0 : 1;
+        renderGrid();
+      });
+      if (pitched) {
+        btn.addEventListener("contextmenu", e => {
+          e.preventDefault();
+          const tbl = key === "lead" ? SCALE_NOTES : BASS_NOTES;
+          state[key][i] = 1;
+          state[key + "P"][i] = (state[key + "P"][i] + 1) % tbl.length;
+          renderGrid();
+        });
+      }
+      grid.append(btn);
+    }
+  }
+}
+
+const MINI_KEYS = [
+  ["C3", 48, "a", false], ["C♯3", 49, "w", true], ["D3", 50, "s", false], ["E♭3", 51, "e", true],
+  ["E3", 52, "d", false], ["F3", 53, "f", false], ["F♯3", 54, "t", true], ["G3", 55, "g", false],
+  ["A♭3", 56, "y", true], ["A3", 57, "h", false], ["B♭3", 58, "u", true], ["B3", 59, "j", false],
+  ["C4", 60, "k", false], ["D4", 62, "l", false], ["E4", 64, ";", false]
+];
+
+function playKeyMidi(midi, btn) {
+  const { ctx, master, delay } = ensureLiveAudio();
+  trigSynth(ctx, master, delay, midiHz(midi), ctx.currentTime, false);
+  if (btn) {
+    btn.classList.add("lit");
+    setTimeout(() => btn.classList.remove("lit"), 140);
+  }
+}
+
+function renderKeyboard() {
+  const wrap = $("keysWrap");
+  wrap.replaceChildren();
+  MINI_KEYS.forEach(([name, midi, k, sharp]) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "key-btn" + (sharp ? " sharp" : "");
+    b.dataset.key = k;
+    const n = document.createElement("strong"); n.textContent = name;
+    const s = document.createElement("span"); s.textContent = k.toUpperCase();
+    b.append(n, s);
+    b.addEventListener("click", () => playKeyMidi(midi, b));
+    wrap.append(b);
+  });
+}
+
+function renderBanks() {
+  const banks = Suite.store.get(BANKS_KEY, []);
+  const wrap = $("savedBanks");
+  wrap.replaceChildren();
+  if (!Array.isArray(banks) || !banks.length) {
+    const empty = document.createElement("span");
+    empty.className = "status-line";
+    empty.textContent = "No custom local banks saved yet.";
+    wrap.append(empty);
+    return;
+  }
+  banks.forEach((b, idx) => {
+    const chip = document.createElement("div");
+    chip.className = "bank-chip";
+    const loadBtn = document.createElement("button");
+    loadBtn.type = "button"; loadBtn.className = "btn btn-sm";
+    loadBtn.textContent = b.name;
+    loadBtn.addEventListener("click", () => {
+      state = JSON.parse(JSON.stringify(b.data));
+      syncKnobsUI(); renderGrid(); syncLiveFx(); restartIfPlaying();
+      $("synthStatus").textContent = "Loaded local bank: " + b.name;
+    });
+    const delBtn = document.createElement("button");
+    delBtn.type = "button"; delBtn.className = "btn btn-sm btn-ghost";
+    delBtn.textContent = "×";
+    delBtn.setAttribute("aria-label", "Delete bank " + b.name);
+    delBtn.addEventListener("click", () => {
+      const next = banks.filter((_, j) => j !== idx);
+      Suite.store.set(BANKS_KEY, next);
+      renderBanks();
+    });
+    chip.append(loadBtn, delBtn);
+    wrap.append(chip);
+  });
+}
+
+$("presetRow").addEventListener("click", e => {
+  const b = e.target.closest("button[data-preset]");
+  if (!b) return;
+  const p = PRESETS[b.dataset.preset];
+  if (!p) return;
+  state = JSON.parse(JSON.stringify(p));
+  syncKnobsUI(); renderGrid(); syncLiveFx(); restartIfPlaying();
+  $("synthStatus").textContent = "Loaded preset: " + p.name;
+});
+
+$("randBtn").addEventListener("click", () => {
+  state.name = "Seapunk Riff";
+  for (let i = 0; i < 16; i++) {
+    state.lead[i] = Math.random() < 0.45 ? 1 : 0;
+    state.leadP[i] = Math.floor(Math.random() * SCALE_NOTES.length);
+    state.bass[i] = (i % 4 === 0 || Math.random() < 0.28) ? 1 : 0;
+    state.bassP[i] = Math.floor(Math.random() * BASS_NOTES.length);
+    state.hat[i] = (i % 2 === 0 || Math.random() < 0.25) ? 1 : 0;
+    state.snare[i] = (i === 4 || i === 12) ? 1 : 0;
+    state.kick[i] = (i === 0 || i === 8 || Math.random() < 0.14) ? 1 : 0;
+  }
+  renderGrid();
+  $("synthStatus").textContent = "Generated fresh randomized C-minor seapunk pattern.";
+});
+
+$("clearBtn").addEventListener("click", () => {
+  ["lead", "bass", "hat", "snare", "kick"].forEach(k => { state[k] = new Array(16).fill(0); });
+  renderGrid();
+  $("synthStatus").textContent = "Cleared all 16 sequencer steps.";
+});
+
+$("waveSel").addEventListener("change", e => { state.wave = e.target.value; });
+$("bpmRange").addEventListener("input", e => { state.bpm = Number(e.target.value); syncKnobsUI(); syncLiveFx(); restartIfPlaying(); });
+$("cutoffRange").addEventListener("input", e => { state.cutoff = Number(e.target.value); syncKnobsUI(); });
+$("resRange").addEventListener("input", e => { state.res = Number(e.target.value); syncKnobsUI(); });
+$("decayRange").addEventListener("input", e => { state.decay = Number(e.target.value); syncKnobsUI(); });
+$("delayRange").addEventListener("input", e => { state.delay = Number(e.target.value); syncKnobsUI(); syncLiveFx(); });
+$("lfoRange").addEventListener("input", e => { state.lfo = Number(e.target.value); syncKnobsUI(); });
+$("volRange").addEventListener("input", e => { state.vol = Number(e.target.value); syncKnobsUI(); syncLiveFx(); });
+
+$("playBtn").addEventListener("click", startLoop);
+$("wavBtn").addEventListener("click", renderWavExport);
+$("saveBankBtn").addEventListener("click", () => {
+  const name = $("bankName").value.trim() || ("Patch " + (Suite.store.get(BANKS_KEY, []).length + 1));
+  const banks = Suite.store.get(BANKS_KEY, []);
+  const copy = JSON.parse(JSON.stringify(state));
+  copy.name = name;
+  banks.unshift({ name, data: copy });
+  Suite.store.set(BANKS_KEY, banks.slice(0, 12));
+  $("bankName").value = "";
+  renderBanks();
+  Suite.ui.toast("Saved bank: " + name);
+});
+
+window.addEventListener("keydown", e => {
+  if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.target && e.target.matches("input, select, textarea")) return;
+  const hit = MINI_KEYS.find(x => x[2] === e.key.toLowerCase());
+  if (hit) {
+    const btn = document.querySelector('.key-btn[data-key="' + hit[2] + '"]');
+    playKeyMidi(hit[1], btn);
+  }
+});
+
+window.addEventListener("pagehide", stopLoop);
+syncKnobsUI();
+renderGrid();
+renderKeyboard();
+renderBanks();
+</script>
+</body>
+</html>

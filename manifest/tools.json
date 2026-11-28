@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "version": "1.1.0",
+  "version": "1.2.0",
   "categories": [
     {
       "id": "sky",
@@ -789,11 +789,12 @@
       "name": "River & Streamflow Gauges",
       "cat": "earth",
       "cx": "M",
-      "desc": "Gauge height and flow for your rivers, with flood-stage context.",
+      "desc": "Gauge height and discharge from USGS joined with live NOAA NWPS flood-stage categories (Action / Minor / Moderate / Major).",
       "network": "cors-open",
       "key": null,
       "endpoints": [
         "https://api.waterdata.usgs.gov",
+        "https://api.water.noaa.gov",
         "https://api.zippopotam.us"
       ],
       "storage": [
@@ -802,6 +803,7 @@
         "suite.location.auto",
         "suite.location.autoDenied",
         "suite.rivers.favs",
+        "suite.summary.rivers",
         "suite.cache.rivers.*"
       ],
       "cacheTtlMin": 15,
@@ -3108,6 +3110,533 @@
         "deposits",
         "finance",
         "credit union"
+      ]
+    },
+    {
+      "id": "homeguide",
+      "file": "homeguide.html",
+      "name": "Home, Auto & Laundry Care Guide",
+      "cat": "work",
+      "cx": "M",
+      "desc": "Offline seasonal home checklists (1-click send to Checklists), tire sidewall & DOT age decoder, vehicle mileage intervals, stain matrix, and 12 SVG ISO laundry symbols.",
+      "network": "offline",
+      "key": null,
+      "endpoints": [],
+      "storage": [
+        "suite.theme",
+        "suite.homeguide.v1",
+        "suite.checklists.v1"
+      ],
+      "cacheTtlMin": null,
+      "since": "v1.2",
+      "flags": [
+        "resource",
+        "print-css",
+        "embedded-data"
+      ],
+      "keywords": [
+        "maintenance",
+        "home",
+        "tire",
+        "dot",
+        "car",
+        "auto",
+        "laundry",
+        "symbols",
+        "stain",
+        "seasonal",
+        "checklist"
+      ]
+    },
+    {
+      "id": "civicrights",
+      "file": "civicrights.html",
+      "name": "Consumer Rights & Paperwork Playbook",
+      "cat": "civic",
+      "cx": "M",
+      "desc": "Offline consumer playbooks (5-bureau credit freeze tracker, medical bills, DOT airline refunds, tenant & FCBA disputes) plus 4 printable letter builders (FOIA, FDCPA, deposit, Congress).",
+      "network": "offline",
+      "key": null,
+      "endpoints": [],
+      "storage": [
+        "suite.theme",
+        "suite.civicrights.v1"
+      ],
+      "cacheTtlMin": null,
+      "since": "v1.2",
+      "flags": [
+        "resource",
+        "print-css",
+        "embedded-data"
+      ],
+      "keywords": [
+        "foia",
+        "fdcpa",
+        "credit freeze",
+        "debt validation",
+        "tenant",
+        "deposit",
+        "airline",
+        "chargeback",
+        "medical bill",
+        "rights",
+        "letter"
+      ]
+    },
+    {
+      "id": "networth",
+      "file": "networth.html",
+      "name": "Net Worth & Emergency Runway",
+      "cat": "money",
+      "cx": "M",
+      "desc": "Private balance sheet for liquid cash, investments, property, and liabilities — with emergency-fund runway in months, monthly snapshot SVG trend, and CSV export.",
+      "network": "offline",
+      "key": null,
+      "endpoints": [],
+      "storage": [
+        "suite.theme",
+        "suite.networth.v1",
+        "suite.summary.networth"
+      ],
+      "cacheTtlMin": null,
+      "since": "v1.2",
+      "flags": [],
+      "keywords": [
+        "net worth",
+        "assets",
+        "liabilities",
+        "runway",
+        "emergency fund",
+        "savings",
+        "wealth",
+        "balance sheet"
+      ]
+    },
+    {
+      "id": "taxest",
+      "file": "taxest.html",
+      "name": "Paycheck & 1099 Tax Estimator",
+      "cat": "money",
+      "cx": "M",
+      "desc": "2026 Federal W-2 paycheck & 1099 self-employed quarterly estimated tax calculator with Single/MFJ/HoH brackets, FICA/SE tax, QBI deduction, and effective-rate ladder.",
+      "network": "offline",
+      "key": null,
+      "endpoints": [],
+      "storage": [
+        "suite.theme",
+        "suite.taxest.v1"
+      ],
+      "cacheTtlMin": null,
+      "since": "v1.2",
+      "flags": [],
+      "keywords": [
+        "tax",
+        "1099",
+        "w2",
+        "quarterly",
+        "irs",
+        "brackets",
+        "fica",
+        "paycheck",
+        "self employed",
+        "qbi"
+      ]
+    },
+    {
+      "id": "subscriptions",
+      "file": "subscriptions.html",
+      "name": "Recurring Bill & Subscription Audit",
+      "cat": "money",
+      "cx": "S",
+      "desc": "Audit every monthly and annual bill with true monthly/yearly/daily burn KPIs, 30-day renewal strip, Keep/Review/Cancel flags, CSV export, and 1-click .ics calendar links.",
+      "network": "offline",
+      "key": null,
+      "endpoints": [],
+      "storage": [
+        "suite.theme",
+        "suite.subscriptions.v1"
+      ],
+      "cacheTtlMin": null,
+      "since": "v1.2",
+      "flags": [],
+      "keywords": [
+        "bills",
+        "subscriptions",
+        "recurring",
+        "renewal",
+        "cancel",
+        "budget",
+        "monthly",
+        "audit"
+      ]
+    },
+    {
+      "id": "medschedule",
+      "file": "medschedule.html",
+      "name": "Medication & Symptom Log",
+      "cat": "health",
+      "cx": "M",
+      "desc": "Private on-device medication schedule with daily taken checkboxes, refill countdown alerts, symptom & trigger journal, CSV export, and a printable wallet medication card.",
+      "network": "offline",
+      "key": null,
+      "endpoints": [],
+      "storage": [
+        "suite.theme",
+        "suite.medschedule.v1"
+      ],
+      "cacheTtlMin": null,
+      "since": "v1.2",
+      "flags": [
+        "print-css"
+      ],
+      "keywords": [
+        "medication",
+        "pills",
+        "dosage",
+        "refill",
+        "symptom",
+        "journal",
+        "health",
+        "wallet card",
+        "prescription"
+      ]
+    },
+    {
+      "id": "tuner",
+      "file": "tuner.html",
+      "name": "Chromatic Tuner & Pitch Pipe",
+      "cat": "media",
+      "cx": "M",
+      "desc": "Real-time YIN microphone pitch tuner with SVG cents needle plus a 100% offline A4-calibrated WebAudio reference pitch pipe, 8 instrument tunings, and interactive scales.",
+      "network": "offline",
+      "key": null,
+      "endpoints": [],
+      "storage": [
+        "suite.theme",
+        "suite.tuner.prefs"
+      ],
+      "cacheTtlMin": null,
+      "since": "v1.2",
+      "flags": [
+        "microphone-secure-context"
+      ],
+      "cspExtra": {
+        "mediaSrc": [
+          "mediastream:"
+        ]
+      },
+      "keywords": [
+        "guitar",
+        "ukulele",
+        "violin",
+        "bass",
+        "pitch",
+        "frequency",
+        "music",
+        "a440",
+        "scales",
+        "microphone"
+      ]
+    },
+    {
+      "id": "synth99",
+      "file": "synth99.html",
+      "name": "Seapunk Wave Synth 99",
+      "cat": "media",
+      "cx": "L",
+      "desc": "Zero-dependency WebAudio 16-step synthesizer & drum groovebox with resonant LPF, stereo echo, 4 Seapunk presets, mini-keyboard, local banks, and true offline 16-bit PCM .WAV export.",
+      "network": "offline",
+      "key": null,
+      "endpoints": [],
+      "storage": [
+        "suite.theme",
+        "suite.synth99.banks"
+      ],
+      "cacheTtlMin": null,
+      "since": "v1.2",
+      "flags": [],
+      "keywords": [
+        "synth",
+        "sequencer",
+        "beats",
+        "drums",
+        "webaudio",
+        "wav",
+        "music",
+        "seapunk",
+        "groovebox",
+        "keyboard"
+      ]
+    },
+    {
+      "id": "soil",
+      "file": "soil.html",
+      "name": "Soil, Frost & Garden Planner",
+      "cat": "earth",
+      "cx": "M",
+      "desc": "Live Open-Meteo multi-depth soil temps, 7-day frost alerts & ET0 watering guidance — paired with a 100% offline 24-crop seed germination matrix, USDA zones, and GDD bed tracker.",
+      "network": "cors-open",
+      "key": null,
+      "endpoints": [
+        "https://api.open-meteo.com",
+        "https://api.zippopotam.us"
+      ],
+      "storage": [
+        "suite.theme",
+        "suite.location",
+        "suite.soil.crops",
+        "suite.cache.soil.*"
+      ],
+      "cacheTtlMin": 30,
+      "since": "v1.2",
+      "flags": [],
+      "keywords": [
+        "garden",
+        "frost",
+        "soil",
+        "seeds",
+        "germination",
+        "usda",
+        "hardiness",
+        "gdd",
+        "watering",
+        "planting"
+      ]
+    },
+    {
+      "id": "climate",
+      "file": "climate.html",
+      "name": "Local Climate Normals & 2050",
+      "cat": "earth",
+      "cx": "M",
+      "desc": "Compare your saved location's 1971–2000 baseline against CMIP6 EC-Earth3P-HR 2035s & 2050s projections: extreme heat days, frost days, summer highs, and annual rain.",
+      "network": "cors-open",
+      "key": null,
+      "endpoints": [
+        "https://climate-api.open-meteo.com",
+        "https://api.zippopotam.us"
+      ],
+      "storage": [
+        "suite.theme",
+        "suite.location",
+        "suite.cache.climate.*"
+      ],
+      "cacheTtlMin": 10080,
+      "since": "v1.2",
+      "flags": [],
+      "keywords": [
+        "climate",
+        "cmip6",
+        "2050",
+        "warming",
+        "heat",
+        "frost",
+        "projections",
+        "normals",
+        "rain"
+      ]
+    },
+    {
+      "id": "stargaze",
+      "file": "stargaze.html",
+      "name": "Stargazing & Tonight's Planets",
+      "cat": "space",
+      "cx": "M",
+      "desc": "100% offline Meeus planetary ephemeris, all-sky polar radar, Bortle dark-sky filter & 20 bright Messier targets — enhanced with live Open-Meteo cloud cover and transparency.",
+      "network": "cors-open",
+      "key": null,
+      "endpoints": [
+        "https://api.open-meteo.com",
+        "https://api.zippopotam.us"
+      ],
+      "storage": [
+        "suite.theme",
+        "suite.location",
+        "suite.stargaze.bortle",
+        "suite.cache.stargaze.*"
+      ],
+      "cacheTtlMin": 30,
+      "since": "v1.2",
+      "flags": [],
+      "keywords": [
+        "astronomy",
+        "planets",
+        "jupiter",
+        "saturn",
+        "mars",
+        "venus",
+        "messier",
+        "bortle",
+        "telescope",
+        "night sky",
+        "seeing"
+      ]
+    },
+    {
+      "id": "hazards",
+      "file": "hazards.html",
+      "name": "Global Natural Events (NASA EONET)",
+      "cat": "earth",
+      "cx": "M",
+      "desc": "Live global wildfires, severe storms, volcanoes, sea/lake ice, floods & dust storms from NASA Earth Observatory (EONET v3) plotted on an inline SVG world map.",
+      "network": "cors-open",
+      "key": null,
+      "endpoints": [
+        "https://eonet.gsfc.nasa.gov"
+      ],
+      "storage": [
+        "suite.theme",
+        "suite.location",
+        "suite.cache.hazards.eonet"
+      ],
+      "cacheTtlMin": 30,
+      "since": "v1.2",
+      "flags": [],
+      "keywords": [
+        "nasa",
+        "eonet",
+        "hazards",
+        "volcano",
+        "cyclone",
+        "wildfire",
+        "flood",
+        "iceberg",
+        "global",
+        "disasters"
+      ]
+    },
+    {
+      "id": "waterquality",
+      "file": "waterquality.html",
+      "name": "Local Water Quality & Watershed",
+      "cat": "earth",
+      "cx": "M",
+      "desc": "Explore nearby USGS/EPA Water Quality Portal stations, field chemistry samples (pH, DO, nitrates), and EPA ECHO Clean Water Act permitted dischargers — plus offline parameter benchmarks.",
+      "network": "cors-open",
+      "key": null,
+      "endpoints": [
+        "https://www.waterqualitydata.us",
+        "https://echodata.epa.gov",
+        "https://api.zippopotam.us"
+      ],
+      "storage": [
+        "suite.theme",
+        "suite.location",
+        "suite.cache.waterquality.*"
+      ],
+      "cacheTtlMin": 1440,
+      "since": "v1.2",
+      "flags": [],
+      "keywords": [
+        "water",
+        "watershed",
+        "epa",
+        "echo",
+        "wqp",
+        "stream",
+        "pollution",
+        "ph",
+        "nitrates",
+        "drinking water"
+      ]
+    },
+    {
+      "id": "papers",
+      "file": "papers.html",
+      "name": "Academic Paper Finder (OpenAlex)",
+      "cat": "ref",
+      "cx": "M",
+      "desc": "Search 250M+ scholarly papers by keyword, author, or DOI via OpenAlex with Open-Access PDF filtering, abstract reconstruction, 1-click APA/BibTeX copy, and an offline reading queue.",
+      "network": "cors-open",
+      "key": null,
+      "endpoints": [
+        "https://api.openalex.org"
+      ],
+      "storage": [
+        "suite.theme",
+        "suite.papers.saved",
+        "suite.cache.papers.*"
+      ],
+      "cacheTtlMin": 1440,
+      "since": "v1.2",
+      "flags": [],
+      "keywords": [
+        "research",
+        "scholar",
+        "papers",
+        "doi",
+        "openalex",
+        "bibtex",
+        "apa",
+        "citations",
+        "open access",
+        "science"
+      ]
+    },
+    {
+      "id": "homechem",
+      "file": "homechem.html",
+      "name": "Household Chemical Safety & PubChem",
+      "cat": "health",
+      "cx": "M",
+      "desc": "Offline 'Never Mix' cleaner danger matrix, all 9 SVG GHS hazard pictograms, interactive NFPA 704 Fire Diamond decoder, and live keyless NIH PubChem compound safety lookup.",
+      "network": "cors-open",
+      "key": null,
+      "endpoints": [
+        "https://pubchem.ncbi.nlm.nih.gov"
+      ],
+      "storage": [
+        "suite.theme",
+        "suite.cache.homechem.*"
+      ],
+      "cacheTtlMin": 10080,
+      "since": "v1.2",
+      "flags": [],
+      "keywords": [
+        "bleach",
+        "ammonia",
+        "vinegar",
+        "chemical",
+        "ghs",
+        "nfpa",
+        "hazmat",
+        "pubchem",
+        "poison",
+        "cleaning",
+        "safety"
+      ]
+    },
+    {
+      "id": "gutenberg",
+      "file": "gutenberg.html",
+      "name": "Classic Books & Gutenberg Library",
+      "cat": "ref",
+      "cx": "S",
+      "desc": "Browse 30 curated public-domain classics offline or search 70,000+ free Project Gutenberg & Open Library books with direct EPUB/HTML/Archive links and a local reading shelf.",
+      "network": "cors-open",
+      "key": null,
+      "endpoints": [
+        "https://archive.org",
+        "https://openlibrary.org"
+      ],
+      "storage": [
+        "suite.theme",
+        "suite.gutenberg.shelf",
+        "suite.cache.gutenberg.*"
+      ],
+      "cacheTtlMin": 1440,
+      "since": "v1.2",
+      "flags": [],
+      "keywords": [
+        "books",
+        "ebooks",
+        "gutenberg",
+        "public domain",
+        "classics",
+        "epub",
+        "reading",
+        "literature",
+        "archive"
       ]
     }
   ]

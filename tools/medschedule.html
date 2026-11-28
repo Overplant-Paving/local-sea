@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Medication &amp; Symptom Log · Local Sea</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  .app-bar { background: var(--bar-health) 0 0 / 100% 4px no-repeat, var(--chrome-bg); padding-top: calc(var(--space-3) + 4px); }
+  :root[data-calm="on"] .app-bar { background: var(--chrome-bg); padding-top: var(--space-3); }
+
+  .card {
+    background: var(--card); border: 3px outset var(--bevel-mid); border-radius: var(--radius-md);
+    padding: var(--space-4); box-shadow: var(--shadow); margin-bottom: var(--space-4);
+  }
+  .card h2 { font-family: var(--font-display); font-size: var(--text-lg); margin: 0 0 0.65rem; color: var(--ink); display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+
+  .form-row { display: flex; flex-wrap: wrap; gap: 0.55rem; align-items: flex-end; margin-bottom: 0.75rem; }
+  .field { flex: 1 1 135px; }
+  .field label { display: block; font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: var(--muted); margin-bottom: 0.2rem; }
+  .field input, .field select {
+    width: 100%; padding: 0.45rem 0.6rem; background: var(--well-bg); color: var(--ink);
+    border: 2px inset var(--bevel-mid); border-radius: var(--radius-xs);
+    font-family: var(--font-mono); font-size: var(--text-sm);
+  }
+
+  .med-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 0.7rem; }
+  .med-card {
+    background: var(--surface-2); border: 1px solid var(--bevel-mid); border-left: 4px solid var(--accent);
+    border-radius: var(--radius-sm); padding: 0.75rem; display: flex; flex-direction: column; gap: 0.35rem;
+  }
+  .med-card.taken { border-left-color: var(--ok); }
+  .med-card.refill-soon { border-color: var(--warn); }
+  .med-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.4rem; }
+  .med-head strong { font-size: var(--text-base); color: var(--ink); }
+  .med-meta { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--muted); }
+  .pill { display: inline-block; padding: 0.12rem 0.45rem; border-radius: var(--radius-xs); font-family: var(--font-mono); font-size: 0.68rem; font-weight: 700; background: var(--well-bg); border: 1px solid var(--bevel-mid); color: var(--accent); }
+  .pill.warn { background: var(--warn-soft); color: var(--warn); border-color: var(--warn-border); }
+
+  .data-table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+  .data-table th, .data-table td { padding: 0.42rem 0.5rem; border-bottom: 1px solid var(--bevel-mid); text-align: left; vertical-align: top; }
+  .data-table th { font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; color: var(--muted); }
+
+  .wallet-sheet { display: none; }
+  :root[data-calm="on"] .card { border: 1px solid var(--border); box-shadow: none; }
+
+  @media print {
+    body { background: #fff !important; color: #000 !important; }
+    .app-bar, .no-print, footer { display: none !important; }
+    .wallet-sheet { display: block !important; border: 2px solid #000; padding: 0.8rem 1rem; font-family: Arial, sans-serif; font-size: 10.5pt; color: #000; }
+    .wallet-sheet h2 { margin: 0 0 0.4rem; font-size: 13pt; border-bottom: 1px solid #000; padding-bottom: 0.2rem; }
+  }
+</style>
+</head>
+<body>
+<div class="tool-shell tool-shell--wide wrap">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← Local Sea</a>
+      <div class="app-bar-title">
+        <h1>Medication &amp; Symptom Log</h1>
+      </div>
+      <div class="app-bar-actions">
+        <button type="button" class="btn btn-sm btn-primary no-print" id="printWalletBtn">🖨 Print Med Card</button>
+        <a class="btn btn-sm no-print" href="medicine.html">FDA Drug Labels</a>
+        <button type="button" class="theme-btn icon-btn" id="themeBtn" title="Toggle Abyssal dark / Sunlit Reef light theme" aria-label="Toggle Abyssal dark / Sunlit Reef light theme">◐</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag">Private on-device medication schedule, daily dose check-off, refill countdowns, symptom &amp; trigger journal, and printable wallet card for doctor or ER visits.</p>
+      <span class="badge badge-ok"><span class="dot ok" aria-hidden="true"></span>Private · 100% offline</span>
+    </div>
+  </header>
+
+  <section class="card no-print" aria-label="Medication list">
+    <h2>Active Medications <span id="todayLabel" style="font-family:var(--font-mono);font-size:var(--text-xs);color:var(--muted);margin-left:auto"></span></h2>
+    <form id="medForm" class="form-row">
+      <div class="field" style="flex:1.4 1 150px">
+        <label for="mName">Medication / Supplement</label>
+        <input id="mName" type="text" placeholder="e.g. Lisinopril" required>
+      </div>
+      <div class="field">
+        <label for="mDose">Dosage</label>
+        <input id="mDose" type="text" placeholder="10 mg" required>
+      </div>
+      <div class="field">
+        <label for="mSched">Schedule</label>
+        <select id="mSched">
+          <option value="Morning">Morning</option>
+          <option value="Evening / Bedtime">Evening / Bedtime</option>
+          <option value="Morning + Evening (BID)">Morning + Evening (BID)</option>
+          <option value="With Meals">With Meals</option>
+          <option value="As Needed (PRN)">As Needed (PRN)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="mRefill">Next Refill Date</label>
+        <input id="mRefill" type="date">
+      </div>
+      <div class="field">
+        <label for="mPresc">Prescriber / Notes</label>
+        <input id="mPresc" type="text" placeholder="Dr. Patel · Pharmacy">
+      </div>
+      <button type="submit" class="btn btn-primary btn-sm">+ Add Med</button>
+    </form>
+    <div id="medGrid" class="med-grid" aria-live="polite"></div>
+  </section>
+
+  <section class="card no-print" aria-label="Symptom and trigger journal">
+    <h2>Symptom &amp; Trigger Journal <button type="button" class="btn btn-sm" id="csvBtn" style="margin-left:auto">Export CSV</button></h2>
+    <form id="symForm" class="form-row">
+      <div class="field" style="flex:1.3 1 150px">
+        <label for="symName">Symptom</label>
+        <input id="symName" type="text" placeholder="e.g. Migraine, Seasonal Allergy" required>
+      </div>
+      <div class="field" style="flex:0.7 1 100px">
+        <label for="symSev">Severity (1–5)</label>
+        <select id="symSev">
+          <option value="1">1 — Mild</option>
+          <option value="2">2 — Noticeable</option>
+          <option value="3" selected>3 — Moderate</option>
+          <option value="4">4 — Severe</option>
+          <option value="5">5 — Debilitating</option>
+        </select>
+      </div>
+      <div class="field" style="flex:1.4 1 160px">
+        <label for="symTrig">Suspected Trigger / Relief Note</label>
+        <input id="symTrig" type="text" placeholder="e.g. High pollen, poor sleep; helped by rest">
+      </div>
+      <button type="submit" class="btn btn-primary btn-sm">+ Log Entry</button>
+    </form>
+    <div style="overflow-x:auto">
+      <table class="data-table">
+        <thead><tr><th>Date/Time</th><th>Symptom</th><th>Severity</th><th>Trigger / Notes</th><th></th></tr></thead>
+        <tbody id="symBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="wallet-sheet" id="walletSheet" aria-label="Printable wallet medication list"></section>
+
+  <footer>100% offline — personal health records stay exclusively on this device in <code>suite.medschedule.v1</code>. Not medical advice; confirm dosages with your pharmacist or clinician.</footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+Suite.theme.init();
+
+const KEY = "suite.medschedule.v1";
+const todayKey = new Date().toISOString().slice(0, 10);
+document.getElementById("todayLabel").textContent = "Today: " + todayKey;
+
+function el(tag, attrs, ...children) {
+  const n = document.createElement(tag);
+  if (attrs) {
+    for (const [k, v] of Object.entries(attrs)) {
+      if (v == null || v === false) continue;
+      if (k === "class") n.className = v;
+      else if (k === "text") n.textContent = v;
+      else if (k.startsWith("on") && typeof v === "function") n.addEventListener(k.slice(2), v);
+      else n.setAttribute(k, String(v));
+    }
+  }
+  for (const c of children) {
+    if (c == null || c === false) continue;
+    n.append(typeof c === "string" ? document.createTextNode(c) : c);
+  }
+  return n;
+}
+
+function loadState() {
+  const v = Suite.store.get(KEY, null);
+  if (v && typeof v === "object" && Array.isArray(v.meds)) return v;
+  return { meds: [], symptoms: [], taken: {} };
+}
+let state = loadState();
+function saveState() { Suite.store.set(KEY, state); }
+
+function daysUntil(ymd) {
+  if (!ymd) return null;
+  const d = new Date(ymd + "T00:00:00");
+  const t = new Date(); t.setHours(0, 0, 0, 0);
+  return Math.round((d - t) / 86400000);
+}
+
+function renderWallet() {
+  const ws = document.getElementById("walletSheet");
+  ws.replaceChildren(
+    el("h2", { text: "CURRENT MEDICATION LIST (Printed " + todayKey + ")" }),
+    state.meds.length
+      ? el("ul", { style: "margin:0.4rem 0;padding-left:1.2rem;line-height:1.5" },
+          ...state.meds.map(m => el("li", { text: `${m.name} — ${m.dose} (${m.sched})${m.presc ? " · " + m.presc : ""}` }))
+        )
+      : el("p", { text: "No active medications recorded." })
+  );
+}
+
+function render() {
+  const grid = document.getElementById("medGrid");
+  grid.replaceChildren();
+  if (!state.meds.length) {
+    grid.append(el("p", { style: "color:var(--muted);font-size:var(--text-sm);margin:0", text: "No medications added yet. Add prescriptions or daily supplements above to track doses and print a clean clinician wallet card." }));
+  }
+  const takenToday = (state.taken && state.taken[todayKey]) || {};
+  for (const m of state.meds) {
+    const isTaken = !!takenToday[m.id];
+    const du = daysUntil(m.refill);
+    const soon = du != null && du <= 7;
+    grid.append(el("article", { class: "med-card" + (isTaken ? " taken" : "") + (soon ? " refill-soon" : "") },
+      el("div", { class: "med-head" },
+        el("strong", { text: m.name + " · " + m.dose }),
+        el("span", { class: "pill" + (soon ? " warn" : ""), text: du != null ? (du <= 0 ? "Refill DUE" : "Refill " + du + "d") : m.sched })
+      ),
+      el("div", { class: "med-meta", text: m.sched + (m.presc ? " · " + m.presc : "") }),
+      el("div", { style: "display:flex;gap:0.4rem;flex-wrap:wrap;margin-top:0.25rem" },
+        el("button", {
+          type: "button",
+          class: "btn btn-sm " + (isTaken ? "" : "btn-primary"),
+          text: isTaken ? "✓ Taken Today" : "Mark Taken Today",
+          onclick: () => {
+            state.taken = state.taken || {};
+            state.taken[todayKey] = state.taken[todayKey] || {};
+            state.taken[todayKey][m.id] = !isTaken;
+            saveState(); render();
+          }
+        }),
+        el("a", { class: "btn btn-sm", href: "medicine.html", title: "Look up official FDA drug label", text: "FDA Label →" }),
+        el("button", { type: "button", class: "btn btn-sm", text: "✕", "aria-label": "Remove " + m.name, onclick: () => { state.meds = state.meds.filter(x => x.id !== m.id); saveState(); render(); } })
+      )
+    ));
+  }
+
+  const sb = document.getElementById("symBody");
+  sb.replaceChildren();
+  if (!state.symptoms.length) {
+    sb.append(el("tr", null, el("td", { colspan: "5", style: "color:var(--muted)", text: "No symptom entries logged yet." })));
+  } else {
+    for (const s of state.symptoms.slice(0, 60)) {
+      sb.append(el("tr", null,
+        el("td", { style: "font-family:var(--font-mono);white-space:nowrap", text: s.at }),
+        el("td", { style: "font-weight:700", text: s.name }),
+        el("td", { style: "font-family:var(--font-mono)", text: s.sev + " / 5" }),
+        el("td", { text: s.trig || "—" }),
+        el("td", null, el("button", { type: "button", class: "btn btn-sm", text: "✕", "aria-label": "Delete symptom entry", onclick: () => { state.symptoms = state.symptoms.filter(x => x.id !== s.id); saveState(); render(); } }))
+      ));
+    }
+  }
+  renderWallet();
+}
+
+document.getElementById("medForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const name = document.getElementById("mName").value.trim();
+  const dose = document.getElementById("mDose").value.trim();
+  if (!name || !dose) return;
+  state.meds.push({
+    id: "m" + Date.now(),
+    name,
+    dose,
+    sched: document.getElementById("mSched").value,
+    refill: document.getElementById("mRefill").value,
+    presc: document.getElementById("mPresc").value.trim()
+  });
+  document.getElementById("mName").value = "";
+  document.getElementById("mDose").value = "";
+  document.getElementById("mPresc").value = "";
+  saveState(); render();
+});
+document.getElementById("symForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const name = document.getElementById("symName").value.trim();
+  if (!name) return;
+  const now = new Date();
+  const at = now.toISOString().slice(0, 10) + " " + now.toTimeString().slice(0, 5);
+  state.symptoms.unshift({
+    id: "s" + Date.now(),
+    at,
+    name,
+    sev: document.getElementById("symSev").value,
+    trig: document.getElementById("symTrig").value.trim()
+  });
+  document.getElementById("symName").value = "";
+  document.getElementById("symTrig").value = "";
+  saveState(); render();
+});
+document.getElementById("printWalletBtn").addEventListener("click", () => { renderWallet(); window.print(); });
+document.getElementById("csvBtn").addEventListener("click", () => {
+  const lines = ["Type,Date/Schedule,Name,Dose/Severity,Notes/Trigger"];
+  for (const m of state.meds) lines.push(`Medication,"${m.sched}","${m.name.replace(/"/g, '""')}","${m.dose.replace(/"/g, '""')}","${(m.presc || "").replace(/"/g, '""')}"`);
+  for (const s of state.symptoms) lines.push(`Symptom,"${s.at}","${s.name.replace(/"/g, '""')}","${s.sev}/5","${(s.trig || "").replace(/"/g, '""')}"`);
+  Suite.downloadText("medication-symptom-log.csv", lines.join("\n"), "text/csv;charset=utf-8");
+  Suite.ui.toast("Exported CSV");
+});
+
+render();
+</script>
+</body>
+</html>

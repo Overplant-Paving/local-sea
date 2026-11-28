@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chromatic Tuner &amp; Pitch Pipe · Local Sea</title>
+<link rel="stylesheet" href="../core/suite.css" data-suite-inline>
+<style>
+  .app-bar { background: var(--bar-media) 0 0 / 100% 4px no-repeat, var(--chrome-bg); padding-top: calc(var(--space-3) + 4px); }
+  :root[data-calm="on"] .app-bar { background: var(--chrome-bg); padding-top: var(--space-3); }
+
+  .card {
+    background: var(--card); border: 3px outset var(--bevel-mid); border-radius: var(--radius-md);
+    padding: var(--space-4); box-shadow: var(--shadow); margin-bottom: var(--space-4);
+  }
+  .card h2 { font-family: var(--font-display); font-size: var(--text-lg); margin: 0 0 0.65rem; color: var(--ink); display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+
+  .tuner-stage {
+    display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: var(--space-4); align-items: center;
+  }
+  @media (max-width: 740px) { .tuner-stage { grid-template-columns: 1fr; } }
+
+  .gauge-wrap {
+    background: var(--well-bg); border: 2px inset var(--bevel-mid); border-radius: var(--radius-sm);
+    padding: 0.85rem; text-align: center;
+  }
+  .gauge-svg { width: 100%; max-width: 360px; height: auto; display: block; margin: 0 auto; }
+
+  .readout-box {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: var(--card-2); border: 2px inset var(--bevel-mid); border-radius: var(--radius-sm);
+    padding: 1rem; text-align: center; gap: 0.35rem;
+  }
+  .note-big {
+    font-family: var(--font-display); font-size: clamp(2.6rem, 7vw, 4.2rem); line-height: 1;
+    color: var(--accent); letter-spacing: 0.02em; font-variant-numeric: tabular-nums;
+  }
+  .note-big.in-tune { color: var(--ok); }
+  .note-big.off-tune { color: var(--warn); }
+  .hz-line { font-family: var(--font-mono); font-size: var(--text-md); color: var(--ink); font-variant-numeric: tabular-nums; }
+  .cents-line { font-family: var(--font-mono); font-size: var(--text-sm); color: var(--muted); font-variant-numeric: tabular-nums; }
+
+  .controls-row { display: flex; flex-wrap: wrap; gap: 0.65rem; align-items: flex-end; margin-bottom: 0.85rem; }
+  .field { flex: 1 1 150px; min-width: 0; }
+  .field label { display: block; font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--muted); margin-bottom: 0.22rem; }
+  .field select, .field input[type="number"], .field input[type="range"] {
+    width: 100%; padding: 0.44rem 0.55rem; background: var(--well-bg); color: var(--ink);
+    border: 2px inset var(--bevel-mid); border-radius: var(--radius-xs);
+    font-family: var(--font-mono); font-size: var(--text-sm);
+  }
+  .field input[type="range"] { padding: 0.35rem 0; border: 0; background: transparent; }
+
+  .pegs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 0.55rem; margin-top: 0.5rem; }
+  .peg-btn {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.15rem;
+    padding: 0.7rem 0.5rem; background: var(--card-2); color: var(--ink);
+    border: 2px outset var(--bevel-mid); border-radius: var(--radius-sm); cursor: pointer;
+    font-family: var(--font-mono); transition: transform 80ms ease;
+  }
+  .peg-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .peg-btn.active { background: var(--accent-soft); border: 2px solid var(--accent); color: var(--accent); }
+  .peg-btn strong { font-family: var(--font-display); font-size: 1.25rem; }
+  .peg-btn small { font-size: 0.72rem; color: var(--muted); }
+
+  .scale-strip { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.65rem; }
+  .note-chip {
+    display: inline-flex; flex-direction: column; align-items: center; min-width: 60px;
+    padding: 0.48rem 0.65rem; background: var(--card-2); color: var(--ink);
+    border: 2px outset var(--bevel-mid); border-radius: var(--radius-xs); cursor: pointer;
+    font-family: var(--font-mono);
+  }
+  .note-chip:hover { border-color: var(--accent); color: var(--accent); }
+  .note-chip b { font-size: 1rem; }
+  .note-chip span { font-size: 0.68rem; color: var(--muted); }
+
+  .mic-note {
+    font-size: var(--text-xs); color: var(--ink-2); background: var(--well-bg);
+    border-left: 3px solid var(--info); padding: 0.55rem 0.75rem; border-radius: var(--radius-xs);
+    margin-top: 0.75rem; line-height: 1.45;
+  }
+  .meter-bar { height: 8px; background: var(--well-bg); border: 1px solid var(--bevel-mid); border-radius: 4px; overflow: hidden; margin-top: 0.45rem; width: 100%; }
+  .meter-fill { height: 100%; width: 0%; background: var(--accent); transition: width 70ms linear; }
+  :root[data-calm="on"] .card { border: 1px solid var(--border); box-shadow: none; }
+</style>
+</head>
+<body>
+<div class="tool-shell tool-shell--wide wrap">
+  <header class="app-bar topbar">
+    <div class="app-bar-top">
+      <a class="back" href="index.html">← Local Sea</a>
+      <div class="app-bar-title">
+        <h1>Chromatic Tuner &amp; Pitch Pipe</h1>
+      </div>
+      <div class="app-bar-actions">
+        <button type="button" class="btn btn-sm btn-primary" id="micBtn" aria-pressed="false">🎙 Start Mic Tuner</button>
+        <button type="button" class="btn btn-sm" id="stopToneBtn">Mute Tone</button>
+        <button type="button" class="theme-btn icon-btn" id="themeBtn" title="Toggle Abyssal dark / Sunlit Reef light theme" aria-label="Toggle Abyssal dark / Sunlit Reef light theme">◐</button>
+      </div>
+    </div>
+    <div class="app-bar-meta">
+      <p class="tag">Real-time microphone pitch detection (YIN autocorrelation) plus a 100% offline WebAudio reference pitch pipe, instrument tunings, and scale tones.</p>
+      <span class="badge badge-ok"><span class="dot ok" aria-hidden="true"></span>100% offline · WebAudio</span>
+    </div>
+  </header>
+
+  <section class="card" aria-label="Live chromatic tuner readout">
+    <h2>Chromatic Meter <span class="badge badge-info" id="tunerModeBadge">Pitch Pipe Ready</span></h2>
+    <div class="tuner-stage">
+      <div class="gauge-wrap">
+        <svg class="gauge-svg" viewBox="0 0 320 185" role="img" aria-label="Cents deviation gauge from -50 flat to +50 sharp">
+          <defs>
+            <linearGradient id="tunerArc" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#ff6b8b"/>
+              <stop offset="35%" stop-color="#ffbe0b"/>
+              <stop offset="50%" stop-color="#b5ff00"/>
+              <stop offset="65%" stop-color="#ffbe0b"/>
+              <stop offset="100%" stop-color="#ff6b8b"/>
+            </linearGradient>
+          </defs>
+          <path d="M 30 158 A 130 130 0 0 1 290 158" fill="none" stroke="url(#tunerArc)" stroke-width="10" stroke-linecap="round"/>
+          <path d="M 142 29 A 130 130 0 0 1 178 29" fill="none" stroke="#b5ff00" stroke-width="14" stroke-linecap="round" opacity="0.35"/>
+          <g font-family="ui-monospace, monospace" font-size="11" fill="currentColor" opacity="0.85" text-anchor="middle">
+            <text x="34" y="177">-50¢ ♭</text>
+            <text x="84" y="80">-25¢</text>
+            <text x="160" y="14">0¢</text>
+            <text x="236" y="80">+25¢</text>
+            <text x="286" y="177">+50¢ ♯</text>
+          </g>
+          <line id="needleLine" x1="160" y1="158" x2="160" y2="42" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="160" cy="158" r="8" fill="var(--accent)"/>
+        </svg>
+      </div>
+
+      <div class="readout-box" aria-live="polite">
+        <div class="note-big" id="noteReadout">A4</div>
+        <div class="hz-line" id="hzReadout">440.00 Hz</div>
+        <div class="cents-line" id="centsReadout">Target reference · 0.0 cents</div>
+        <div class="meter-bar" aria-hidden="true"><div class="meter-fill" id="levelFill"></div></div>
+        <div class="cents-line" id="micStatus">Click a string below for a tone, or start the microphone tuner.</div>
+      </div>
+    </div>
+
+    <div class="mic-note" id="secureNote">
+      <strong>Microphone &amp; File Mode Note:</strong> All pitch-pipe tones, A4 calibration, and scale notes work 100% offline even when opened directly from <code>file://</code>. Live microphone capture requires browser mic permission (on mobile browsers, open Local Sea from a hosted HTTPS/localhost origin if <code>file://</code> restricts <code>getUserMedia</code>). Audio never leaves your device.
+    </div>
+  </section>
+
+  <section class="card" aria-label="Reference pitch pipe and instrument tunings">
+    <h2>Reference Pitch Pipe &amp; Instrument Tunings</h2>
+    <div class="controls-row">
+      <div class="field">
+        <label for="instSel">Instrument &amp; Tuning</label>
+        <select id="instSel">
+          <option value="guitar-std">Guitar — Standard (E A D G B E)</option>
+          <option value="guitar-dropd">Guitar — Drop D (D A D G B E)</option>
+          <option value="guitar-dadgad">Guitar — DADGAD (D A D G A D)</option>
+          <option value="ukulele">Ukulele — Standard (G C E A)</option>
+          <option value="bass">Bass 4-String (E A D G)</option>
+          <option value="violin">Violin (G D A E)</option>
+          <option value="mandolin">Mandolin (G D A E)</option>
+          <option value="cello">Cello (C G D A)</option>
+        </select>
+      </div>
+      <div class="field" style="max-width:165px">
+        <label for="a4Input">Concert A4 (Hz)</label>
+        <input id="a4Input" type="number" min="415" max="466" step="0.5" value="440">
+      </div>
+      <div class="field" style="max-width:170px">
+        <label for="waveSel">Tone Voice</label>
+        <select id="waveSel">
+          <option value="triangle">Warm Triangle</option>
+          <option value="sine">Pure Sine</option>
+          <option value="sawtooth">Bright Reed (Filtered)</option>
+        </select>
+      </div>
+      <div class="field" style="max-width:170px">
+        <label for="sustainSel">Playback Mode</label>
+        <select id="sustainSel">
+          <option value="chime">2.5 s Pluck / Chime</option>
+          <option value="drone">Continuous Drone</option>
+        </select>
+      </div>
+    </div>
+    <div class="pegs-grid" id="pegsGrid"></div>
+  </section>
+
+  <section class="card" aria-label="Interactive scale and interval reference">
+    <h2>Scale &amp; Interval Reference</h2>
+    <div class="controls-row">
+      <div class="field" style="max-width:160px">
+        <label for="rootSel">Root Note</label>
+        <select id="rootSel">
+          <option value="0">C</option><option value="1">C♯ / D♭</option><option value="2">D</option>
+          <option value="3">D♯ / E♭</option><option value="4">E</option><option value="5">F</option>
+          <option value="6">F♯ / G♭</option><option value="7">G</option><option value="8">G♯ / A♭</option>
+          <option value="9">A</option><option value="10">A♯ / B♭</option><option value="11">B</option>
+        </select>
+      </div>
+      <div class="field" style="max-width:240px">
+        <label for="scaleSel">Scale / Mode</label>
+        <select id="scaleSel">
+          <option value="major">Major (Ionian)</option>
+          <option value="minor">Natural Minor (Aeolian)</option>
+          <option value="pent-maj">Major Pentatonic</option>
+          <option value="pent-min">Minor Pentatonic</option>
+          <option value="blues">Blues Hexatonic</option>
+          <option value="dorian">Dorian</option>
+          <option value="mixolydian">Mixolydian</option>
+          <option value="harm-min">Harmonic Minor</option>
+        </select>
+      </div>
+      <button type="button" class="btn btn-sm" id="playScaleBtn">▶ Play Scale Arpeggio</button>
+    </div>
+    <div class="scale-strip" id="scaleStrip"></div>
+  </section>
+
+  <footer class="suite-footer">
+    <span>Local Sea · Chromatic Tuner &amp; Pitch Pipe · Zero network, microphone stays 100% on-device.</span>
+    <span><a href="synth99.html">Wave Synth 99</a> · <a href="metronome.html">Metronome</a> · <a href="index.html">Hub</a></span>
+  </footer>
+</div>
+
+<script src="../core/suite.js" data-suite-inline></script>
+<script>
+"use strict";
+Suite.theme.init();
+
+const $ = id => document.getElementById(id);
+const PREFS_KEY = "suite.tuner.prefs";
+const NOTE_NAMES = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
+
+const TUNINGS = {
+  "guitar-std":    [["E2", 40], ["A2", 45], ["D3", 50], ["G3", 55], ["B3", 59], ["E4", 64]],
+  "guitar-dropd":  [["D2", 38], ["A2", 45], ["D3", 50], ["G3", 55], ["B3", 59], ["E4", 64]],
+  "guitar-dadgad": [["D2", 38], ["A2", 45], ["D3", 50], ["G3", 55], ["A3", 57], ["D4", 62]],
+  "ukulele":       [["G4", 67], ["C4", 60], ["E4", 64], ["A4", 69]],
+  "bass":          [["E1", 28], ["A1", 33], ["D2", 38], ["G2", 43]],
+  "violin":        [["G3", 55], ["D4", 62], ["A4", 69], ["E5", 76]],
+  "mandolin":      [["G3", 55], ["D4", 62], ["A4", 69], ["E5", 76]],
+  "cello":         [["C2", 36], ["G2", 43], ["D3", 50], ["A3", 57]]
+};
+
+const SCALES = {
+  major:      { intervals: [0, 2, 4, 5, 7, 9, 11, 12], degrees: ["1", "2", "3", "4", "5", "6", "7", "8"] },
+  minor:      { intervals: [0, 2, 3, 5, 7, 8, 10, 12], degrees: ["1", "2", "♭3", "4", "5", "♭6", "♭7", "8"] },
+  "pent-maj": { intervals: [0, 2, 4, 7, 9, 12],        degrees: ["1", "2", "3", "5", "6", "8"] },
+  "pent-min": { intervals: [0, 3, 5, 7, 10, 12],       degrees: ["1", "♭3", "4", "5", "♭7", "8"] },
+  blues:      { intervals: [0, 3, 5, 6, 7, 10, 12],    degrees: ["1", "♭3", "4", "♭5", "5", "♭7", "8"] },
+  dorian:     { intervals: [0, 2, 3, 5, 7, 9, 10, 12], degrees: ["1", "2", "♭3", "4", "5", "6", "♭7", "8"] },
+  mixolydian: { intervals: [0, 2, 4, 5, 7, 9, 10, 12], degrees: ["1", "2", "3", "4", "5", "6", "♭7", "8"] },
+  "harm-min": { intervals: [0, 2, 3, 5, 7, 8, 11, 12], degrees: ["1", "2", "♭3", "4", "5", "♭6", "7", "8"] }
+};
+
+let prefs = Object.assign({ a4: 440, inst: "guitar-std", wave: "triangle", sustain: "chime", root: 0, scale: "major" },
+  Suite.store.get(PREFS_KEY, {}));
+
+let audioCtx = null;
+let activeDrone = null;
+let micStream = null;
+let micAnalyser = null;
+let micRaf = null;
+let micBuf = null;
+let activePegMidi = null;
+
+function savePrefs() { Suite.store.set(PREFS_KEY, prefs); }
+function getA4() {
+  const n = Number(prefs.a4);
+  return isFinite(n) ? Math.min(466, Math.max(415, n)) : 440;
+}
+function midiToFreq(midi) { return getA4() * Math.pow(2, (midi - 69) / 12); }
+function freqToPitch(freq) {
+  const a4 = getA4();
+  const midiFloat = 69 + 12 * Math.log2(freq / a4);
+  const midi = Math.round(midiFloat);
+  const cents = (midiFloat - midi) * 100;
+  const note = NOTE_NAMES[((midi % 12) + 12) % 12] + (Math.floor(midi / 12) - 1);
+  return { midi, note, cents, targetHz: midiToFreq(midi) };
+}
+
+function ensureAudio() {
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) throw new Error("WebAudio unavailable in this browser.");
+    audioCtx = new AC();
+  }
+  if (audioCtx.state === "suspended") audioCtx.resume();
+  return audioCtx;
+}
+
+function setNeedle(cents) {
+  const clamped = Math.max(-50, Math.min(50, cents));
+  const deg = (clamped / 50) * 68;
+  const rad = (deg - 90) * Math.PI / 180;
+  const x2 = 160 + Math.cos(rad) * 116;
+  const y2 = 158 + Math.sin(rad) * 116;
+  $("needleLine").setAttribute("x2", x2.toFixed(1));
+  $("needleLine").setAttribute("y2", y2.toFixed(1));
+  const col = Math.abs(cents) <= 5 ? "var(--ok)" : (Math.abs(cents) <= 18 ? "var(--warn)" : "var(--danger)");
+  $("needleLine").setAttribute("stroke", col);
+}
+
+function updateDisplay(note, hz, cents, label) {
+  const nr = $("noteReadout");
+  nr.textContent = note;
+  nr.classList.toggle("in-tune", Math.abs(cents) <= 5);
+  nr.classList.toggle("off-tune", Math.abs(cents) > 5);
+  $("hzReadout").textContent = hz.toFixed(2) + " Hz";
+  const sign = cents > 0.05 ? "+" : "";
+  $("centsReadout").textContent = label + " · " + sign + cents.toFixed(1) + " cents";
+  setNeedle(cents);
+}
+
+function stopTone() {
+  if (activeDrone) {
+    try {
+      activeDrone.gain.gain.cancelScheduledValues(audioCtx.currentTime);
+      activeDrone.gain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.03);
+      activeDrone.osc.stop(audioCtx.currentTime + 0.12);
+    } catch (e) {}
+    activeDrone = null;
+  }
+  activePegMidi = null;
+  document.querySelectorAll(".peg-btn.active").forEach(b => b.classList.remove("active"));
+}
+
+function playReference(midi, durationOverride) {
+  const ctx = ensureAudio();
+  const freq = midiToFreq(midi);
+  const p = freqToPitch(freq);
+  const isDrone = !durationOverride && prefs.sustain === "drone";
+
+  if (isDrone && activeDrone && activePegMidi === midi) {
+    stopTone();
+    $("micStatus").textContent = "Reference drone muted.";
+    return;
+  }
+  stopTone();
+
+  const osc = ctx.createOscillator();
+  const filter = ctx.createBiquadFilter();
+  const gain = ctx.createGain();
+  osc.type = prefs.wave || "triangle";
+  osc.frequency.setValueAtTime(freq, ctx.currentTime);
+
+  filter.type = "lowpass";
+  filter.frequency.setValueAtTime(prefs.wave === "sawtooth" ? Math.min(3200, freq * 5) : 6000, ctx.currentTime);
+
+  gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+  gain.gain.linearRampToValueAtTime(0.24, ctx.currentTime + 0.025);
+
+  osc.connect(filter);
+  filter.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start();
+
+  if (isDrone) {
+    activeDrone = { osc, gain };
+    activePegMidi = midi;
+    $("micStatus").textContent = "Continuous reference drone playing (" + p.note + "). Click peg again or Mute Tone to stop.";
+  } else {
+    const dur = durationOverride || 2.4;
+    gain.gain.exponentialRampToValueAtTime(0.0008, ctx.currentTime + dur);
+    osc.stop(ctx.currentTime + dur + 0.05);
+    $("micStatus").textContent = "Playing reference tone " + p.note + " (" + freq.toFixed(2) + " Hz).";
+  }
+  updateDisplay(p.note, freq, 0, "Reference pitch");
+}
+
+/* YIN pitch detector (fast, clean, handles low bass strings without octave errors) */
+function detectPitchYIN(buf, sampleRate) {
+  const n = buf.length;
+  let rms = 0;
+  for (let i = 0; i < n; i++) rms += buf[i] * buf[i];
+  rms = Math.sqrt(rms / n);
+  $("levelFill").style.width = Math.min(100, Math.round(rms * 420)) + "%";
+  if (rms < 0.012) return null;
+
+  const half = n >> 1;
+  const minLag = Math.floor(sampleRate / 1200);
+  const maxLag = Math.min(half - 1, Math.floor(sampleRate / 55));
+  const diff = new Float32Array(maxLag + 1);
+  for (let tau = 1; tau <= maxLag; tau++) {
+    let sum = 0;
+    for (let i = 0; i < half; i++) {
+      const d = buf[i] - buf[i + tau];
+      sum += d * d;
+    }
+    diff[tau] = sum;
+  }
+
+  const cmndf = new Float32Array(maxLag + 1);
+  cmndf[0] = 1;
+  let running = 0;
+  let bestTau = -1;
+  const threshold = 0.14;
+  for (let tau = 1; tau <= maxLag; tau++) {
+    running += diff[tau];
+    cmndf[tau] = running ? (diff[tau] * tau) / running : 1;
+    if (tau >= minLag && cmndf[tau] < threshold) {
+      while (tau + 1 <= maxLag && cmndf[tau + 1] < cmndf[tau]) tau++;
+      bestTau = tau;
+      break;
+    }
+  }
+  if (bestTau < 0) return null;
+
+  /* Parabolic interpolation for sub-sample precision */
+  let refined = bestTau;
+  if (bestTau > 1 && bestTau < maxLag) {
+    const s0 = cmndf[bestTau - 1], s1 = cmndf[bestTau], s2 = cmndf[bestTau + 1];
+    const denom = 2 * (2 * s1 - s2 - s0);
+    if (denom !== 0) refined = bestTau + (s2 - s0) / denom;
+  }
+  const freq = sampleRate / refined;
+  return (freq >= 55 && freq <= 1200) ? freq : null;
+}
+
+function stopMic() {
+  if (micRaf) { cancelAnimationFrame(micRaf); micRaf = null; }
+  if (micStream) {
+    micStream.getTracks().forEach(t => t.stop());
+    micStream = null;
+  }
+  micAnalyser = null;
+  $("micBtn").textContent = "🎙 Start Mic Tuner";
+  $("micBtn").setAttribute("aria-pressed", "false");
+  $("tunerModeBadge").textContent = "Pitch Pipe Ready";
+  $("levelFill").style.width = "0%";
+}
+
+async function startMic() {
+  if (micStream) { stopMic(); $("micStatus").textContent = "Microphone stopped."; return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    $("micStatus").textContent = "Microphone API unavailable here — use the offline Reference Pitch Pipe below, or open Local Sea over HTTPS/localhost.";
+    Suite.ui.toast("Microphone unavailable in this context", { kind: "warn" });
+    return;
+  }
+  stopTone();
+  try {
+    const ctx = ensureAudio();
+    micStream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+    });
+    const src = ctx.createMediaStreamSource(micStream);
+    micAnalyser = ctx.createAnalyser();
+    micAnalyser.fftSize = 4096;
+    src.connect(micAnalyser);
+    micBuf = new Float32Array(micAnalyser.fftSize);
+    $("micBtn").textContent = "⏹ Stop Mic";
+    $("micBtn").setAttribute("aria-pressed", "true");
+    $("tunerModeBadge").textContent = "LIVE MIC ACTIVE";
+    $("micStatus").textContent = "Listening… play a single sustained note.";
+    const tick = () => {
+      if (!micAnalyser) return;
+      micAnalyser.getFloatTimeDomainData(micBuf);
+      const hz = detectPitchYIN(micBuf, ctx.sampleRate);
+      if (hz) {
+        const p = freqToPitch(hz);
+        const dir = Math.abs(p.cents) <= 5 ? "IN TUNE ✓" : (p.cents < 0 ? "FLAT ♭ — tune up" : "SHARP ♯ — tune down");
+        updateDisplay(p.note, hz, p.cents, dir);
+      }
+      micRaf = requestAnimationFrame(tick);
+    };
+    tick();
+  } catch (e) {
+    stopMic();
+    $("micStatus").textContent = "Microphone permission blocked or unavailable (" + (e && e.message ? e.message : "denied") + "). Reference pitch pipe stays 100% active.";
+  }
+}
+
+function renderPegs() {
+  const list = TUNINGS[prefs.inst] || TUNINGS["guitar-std"];
+  const grid = $("pegsGrid");
+  grid.replaceChildren();
+  list.forEach(([label, midi], idx) => {
+    const hz = midiToFreq(midi);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "peg-btn" + (activePegMidi === midi ? " active" : "");
+    btn.dataset.midi = String(midi);
+    const s = document.createElement("strong");
+    s.textContent = label;
+    const f = document.createElement("small");
+    f.textContent = "Str " + (list.length - idx) + " · " + hz.toFixed(1) + " Hz";
+    btn.append(s, f);
+    btn.addEventListener("click", () => {
+      playReference(midi);
+      document.querySelectorAll(".peg-btn").forEach(x => x.classList.toggle("active", activePegMidi === Number(x.dataset.midi)));
+    });
+    grid.append(btn);
+  });
+}
+
+function renderScale() {
+  const root = Number(prefs.root) || 0;
+  const sc = SCALES[prefs.scale] || SCALES.major;
+  const strip = $("scaleStrip");
+  strip.replaceChildren();
+  sc.intervals.forEach((semi, idx) => {
+    const midi = 60 + root + semi;
+    const hz = midiToFreq(midi);
+    const name = NOTE_NAMES[(root + semi) % 12] + (Math.floor(midi / 12) - 1);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "note-chip";
+    const b = document.createElement("b");
+    b.textContent = name;
+    const sp = document.createElement("span");
+    sp.textContent = sc.degrees[idx] + " · " + Math.round(hz) + "Hz";
+    btn.append(b, sp);
+    btn.addEventListener("click", () => playReference(midi, 0.9));
+    strip.append(btn);
+  });
+}
+
+$("instSel").value = prefs.inst;
+$("a4Input").value = getA4();
+$("waveSel").value = prefs.wave;
+$("sustainSel").value = prefs.sustain;
+$("rootSel").value = String(prefs.root);
+$("scaleSel").value = prefs.scale;
+
+$("instSel").addEventListener("change", e => { prefs.inst = e.target.value; savePrefs(); renderPegs(); });
+$("a4Input").addEventListener("input", e => {
+  const v = Number(e.target.value);
+  if (isFinite(v) && v >= 415 && v <= 466) {
+    prefs.a4 = v; savePrefs(); renderPegs(); renderScale();
+    updateDisplay("A4", v, 0, "Calibrated A4");
+  }
+});
+$("waveSel").addEventListener("change", e => { prefs.wave = e.target.value; savePrefs(); });
+$("sustainSel").addEventListener("change", e => { prefs.sustain = e.target.value; savePrefs(); stopTone(); });
+$("rootSel").addEventListener("change", e => { prefs.root = Number(e.target.value); savePrefs(); renderScale(); });
+$("scaleSel").addEventListener("change", e => { prefs.scale = e.target.value; savePrefs(); renderScale(); });
+
+$("micBtn").addEventListener("click", startMic);
+$("stopToneBtn").addEventListener("click", () => { stopTone(); $("micStatus").textContent = "Tone muted."; });
+$("playScaleBtn").addEventListener("click", () => {
+  const root = Number(prefs.root) || 0;
+  const sc = SCALES[prefs.scale] || SCALES.major;
+  sc.intervals.forEach((semi, idx) => {
+    setTimeout(() => playReference(60 + root + semi, 0.36), idx * 240);
+  });
+});
+
+window.addEventListener("pagehide", () => { stopTone(); stopMic(); });
+renderPegs();
+renderScale();
+updateDisplay("A4", getA4(), 0, "Calibrated reference");
+</script>
+</body>
+</html>
