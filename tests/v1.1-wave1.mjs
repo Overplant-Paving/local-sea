@@ -9,7 +9,13 @@ import { resolve, join } from "node:path";
 const ROOT = resolve(import.meta.dirname, "..");
 const DIST = join(ROOT, "dist");
 const EV = join(ROOT, "tests", "evidence", "local-sea-v1.1");
-mkdirSync(EV, { recursive: true });
+const SAVE_SHOTS = process.env.UPDATE_SHOTS === "1";
+if (SAVE_SHOTS) mkdirSync(EV, { recursive: true });
+const MANIFEST = JSON.parse(readFileSync(join(ROOT, "manifest", "tools.json"), "utf-8"));
+const EXPECTED_TOOLS = MANIFEST.tools.length;
+const EXPECTED_GUIDES = MANIFEST.tools.filter(t => Array.isArray(t.flags) && t.flags.includes("resource")).length;
+const maybeShot = (page, name, opts = {}) =>
+  SAVE_SHOTS ? page.screenshot(Object.assign({ path: join(EV, name), fullPage: false }, opts)) : Promise.resolve();
 
 let browser;
 try { browser = await chromium.launch({ channel: "chrome" }); }
@@ -50,8 +56,8 @@ async function freshPage(opts = {}) {
   await page.waitForTimeout(350);
 
   const countText = await page.textContent("#summary");
-  check("Hub: renders 122 tools, 8 guides, and #todayLink visible",
-    countText.includes("122") && countText.includes("8") && await page.locator("#todayLink").isVisible(),
+  check(`Hub: renders ${EXPECTED_TOOLS} tools, ${EXPECTED_GUIDES} guides, and #todayLink visible`,
+    countText.includes(String(EXPECTED_TOOLS)) && countText.includes(String(EXPECTED_GUIDES)) && await page.locator("#todayLink").isVisible(),
     `summary="${countText}", todayVisible=${await page.locator("#todayLink").isVisible()}`);
 
   const tickerTxt = await page.textContent(".ticker-bar");
@@ -62,8 +68,8 @@ async function freshPage(opts = {}) {
   await page.waitForTimeout(150);
   const guideCards = await page.locator("#cats article.card:visible").count();
   const guideBadges = await page.locator("#cats article.card:visible .badge-resource").count();
-  check("Hub Option C: Guides & Resources filter shows 8 curated guides with GUIDE badge",
-    guideCards === 8 && guideBadges === 8, `cards=${guideCards}, badges=${guideBadges}`);
+  check(`Hub Option C: Guides & Resources filter shows ${EXPECTED_GUIDES} curated guides with GUIDE badge`,
+    guideCards === EXPECTED_GUIDES && guideBadges === EXPECTED_GUIDES, `cards=${guideCards}, badges=${guideBadges}`);
   await page.click("#fltResource"); // toggle off
   await page.waitForTimeout(100);
 
@@ -80,20 +86,20 @@ async function freshPage(opts = {}) {
 
   const csp = await page.evaluate(() => window.__csp);
   check("Hub: zero pageerrors & CSP violations", errs.length === 0 && csp.length === 0, JSON.stringify({ errs, csp }));
-  await page.screenshot({ path: join(EV, "hub-v1.1-desktop-abyssal.png"), fullPage: false });
+  await maybeShot(page, "hub-v1.1-desktop-abyssal.png");
   await page.locator("#themeBtn").click();
   await page.waitForTimeout(150);
-  await page.screenshot({ path: join(EV, "hub-v1.1-desktop-sunlit.png"), fullPage: false });
+  await maybeShot(page, "hub-v1.1-desktop-sunlit.png");
   await page.locator("#calmBtn").click();
   await page.waitForTimeout(150);
-  await page.screenshot({ path: join(EV, "hub-v1.1-desktop-calm.png"), fullPage: false });
+  await maybeShot(page, "hub-v1.1-desktop-calm.png");
   await page.locator("#calmBtn").click();
   await page.locator("#themeBtn").click();
   await page.setViewportSize({ width: 390, height: 844 });
   await page.waitForTimeout(150);
   const mobOv = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   check("Hub: mobile 390px zero horizontal overflow", mobOv <= 1, `delta=${mobOv}`);
-  await page.screenshot({ path: join(EV, "hub-v1.1-mobile-abyssal.png"), fullPage: false });
+  await maybeShot(page, "hub-v1.1-mobile-abyssal.png");
   await ctx.close();
 }
 
@@ -180,7 +186,7 @@ async function freshPage(opts = {}) {
   check("today.html: renders Denver weather (64°F), AQI (28), offline sun/moon",
     body.includes("Denver, CO") && body.includes("64") && body.includes("28") && errs.length === 0,
     JSON.stringify({ errs }));
-  await page.screenshot({ path: join(EV, "today-desktop-abyssal.png"), fullPage: false });
+  await maybeShot(page, "today-desktop-abyssal.png");
   await ctx.close();
 }
 
@@ -197,7 +203,7 @@ async function freshPage(opts = {}) {
     guidesCount >= 8 && filteredTxt.toLowerCase().includes("poison") && errs.length === 0,
     `localLinks=${guidesCount}, errs=${errs.length}`);
   await page.fill("#resSearch", "");
-  await page.screenshot({ path: join(EV, "resources-desktop-abyssal.png"), fullPage: false });
+  await maybeShot(page, "resources-desktop-abyssal.png");
   await ctx.close();
 }
 
@@ -256,7 +262,7 @@ async function freshPage(opts = {}) {
   check("pdfkit.html: generates real binary PDF 1.4 (%PDF-1.4 ... %%EOF) offline",
     head.startsWith("%PDF-1.4") && tail.includes("%%EOF") && pdfBuf.length > 500 && errs.length === 0,
     `head=${head}, len=${pdfBuf.length}, errs=${errs.length}`);
-  await page.screenshot({ path: join(EV, "pdfkit-desktop-abyssal.png"), fullPage: false });
+  await maybeShot(page, "pdfkit-desktop-abyssal.png");
   await ctx.close();
 }
 
@@ -349,7 +355,7 @@ async function freshPage(opts = {}) {
   const cells = await page.locator("#msBoard button").count();
   check("puzzles.html: Minesweeper/Lights Out/Nonograms/Sudoku render interactively",
     cells >= 64 && errs.length === 0, `cells=${cells}, errs=${errs.length}`);
-  await page.screenshot({ path: join(EV, "puzzles-desktop-abyssal.png"), fullPage: false });
+  await maybeShot(page, "puzzles-desktop-abyssal.png");
   await ctx.close();
 }
 
@@ -375,7 +381,7 @@ async function freshPage(opts = {}) {
   check("vin.html: ISO 3779 check-digit valid + decodes vPIC specs, recalls & 5-Star rating",
     txt.includes("Check Digit Valid") && txt.includes("2003 HONDA Accord") && txt.includes("5 / 5") && errs.length === 0,
     `errs=${errs.length}`);
-  await page.screenshot({ path: join(EV, "vin-desktop-abyssal.png"), fullPage: false });
+  await maybeShot(page, "vin-desktop-abyssal.png");
   await ctx.close();
 }
 

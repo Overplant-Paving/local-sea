@@ -9,7 +9,13 @@ import { resolve, join } from "node:path";
 const ROOT = resolve(import.meta.dirname, "..");
 const DIST = join(ROOT, "dist");
 const EV = join(ROOT, "tests", "evidence", "local-sea-v1.2");
-mkdirSync(EV, { recursive: true });
+const SAVE_SHOTS = process.env.UPDATE_SHOTS === "1";
+if (SAVE_SHOTS) mkdirSync(EV, { recursive: true });
+const MANIFEST = JSON.parse(readFileSync(join(ROOT, "manifest", "tools.json"), "utf-8"));
+const EXPECTED_TOOLS = MANIFEST.tools.length;
+const EXPECTED_GUIDES = MANIFEST.tools.filter(t => Array.isArray(t.flags) && t.flags.includes("resource")).length;
+const maybeShot = (page, name, opts = {}) =>
+  SAVE_SHOTS ? page.screenshot(Object.assign({ path: join(EV, name), fullPage: false }, opts)) : Promise.resolve();
 
 let browser;
 try { browser = await chromium.launch({ channel: "chrome" }); }
@@ -70,7 +76,8 @@ async function checkCleanPage(page, errs, label) {
   await page.waitForTimeout(350);
 
   const countText = await page.textContent("#summary");
-  check("Hub: renders 138 tools and 10 guides", countText.includes("138") && countText.includes("10"), `summary="${countText}"`);
+  check(`Hub: renders ${EXPECTED_TOOLS} tools and ${EXPECTED_GUIDES} guides`,
+    countText.includes(String(EXPECTED_TOOLS)) && countText.includes(String(EXPECTED_GUIDES)), `summary="${countText}"`);
 
   const tickerTxt = (await page.textContent(".ticker-bar")).toUpperCase();
   check("Hub: Wave 2 RIVERS & RUNWAY summary items appear in ticker",
@@ -79,7 +86,8 @@ async function checkCleanPage(page, errs, label) {
   await page.click("#fltResource");
   await page.waitForTimeout(150);
   const guideCards = await page.locator("#cats article.card:visible").count();
-  check("Hub Option C: Guides & Resources filter shows 10 built-in guides", guideCards === 10, `cards=${guideCards}`);
+  check(`Hub Option C: Guides & Resources filter shows ${EXPECTED_GUIDES} built-in guides`,
+    guideCards === EXPECTED_GUIDES, `cards=${guideCards}`);
   await page.click("#fltResource");
 
   await page.keyboard.press("Control+k");
@@ -95,19 +103,19 @@ async function checkCleanPage(page, errs, label) {
   await page.keyboard.press("Escape");
 
   await checkCleanPage(page, errs, "Hub v1.2");
-  await page.screenshot({ path: join(EV, "hub-v1.2-desktop-abyssal.png"), fullPage: false });
+  await maybeShot(page, "hub-v1.2-desktop-abyssal.png");
   await page.locator("#themeBtn").click();
   await page.waitForTimeout(150);
-  await page.screenshot({ path: join(EV, "hub-v1.2-desktop-sunlit.png"), fullPage: false });
+  await maybeShot(page, "hub-v1.2-desktop-sunlit.png");
   await page.locator("#calmBtn").click();
   await page.waitForTimeout(150);
-  await page.screenshot({ path: join(EV, "hub-v1.2-desktop-calm.png"), fullPage: false });
+  await maybeShot(page, "hub-v1.2-desktop-calm.png");
   await page.locator("#calmBtn").click();
   await page.locator("#themeBtn").click();
   await checkMobileOverflow(page, "Hub v1.2");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.waitForTimeout(120);
-  await page.screenshot({ path: join(EV, "hub-v1.2-mobile-abyssal.png"), fullPage: false });
+  await maybeShot(page, "hub-v1.2-mobile-abyssal.png");
   await ctx.close();
 }
 
@@ -153,7 +161,7 @@ async function checkCleanPage(page, errs, label) {
 
   await checkCleanPage(page, errs, "homeguide.html");
   await page.click("#tabAuto");
-  await page.screenshot({ path: join(EV, "homeguide-desktop.png"), fullPage: false });
+  await maybeShot(page, "homeguide-desktop.png");
   await checkMobileOverflow(page, "homeguide.html");
   await ctx.close();
 }
@@ -179,7 +187,7 @@ async function checkCleanPage(page, errs, label) {
     saved.length > 5 && preview.includes("Jordan Avery") && preview.includes("5 U.S.C."),
     `saved=${saved.slice(0, 60)}, preview=${preview.slice(0, 120)}`);
   await checkCleanPage(page, errs, "civicrights.html");
-  await page.screenshot({ path: join(EV, "civicrights-desktop.png"), fullPage: false });
+  await maybeShot(page, "civicrights-desktop.png");
   await checkMobileOverflow(page, "civicrights.html");
   await ctx.close();
 }
@@ -212,7 +220,7 @@ async function checkCleanPage(page, errs, label) {
     kpi.includes("20,000") && kpi.includes("8.0") && sum && String(sum.value).includes("8.0"),
     JSON.stringify({ kpi: kpi.slice(0, 120), sum }));
   await checkCleanPage(page, errs, "networth.html");
-  await page.screenshot({ path: join(EV, "networth-desktop.png"), fullPage: false });
+  await maybeShot(page, "networth-desktop.png");
   await checkMobileOverflow(page, "networth.html");
   await ctx.close();
 }
@@ -290,7 +298,7 @@ async function checkCleanPage(page, errs, label) {
   check("tuner.html: A4=432 calibration updates Hz, 6 guitar pegs render & trigger reference pitch",
     hz.includes("432") && pegs === 6 && note.includes("E2"), `hz=${hz}, pegs=${pegs}, note=${note}`);
   await checkCleanPage(page, errs, "tuner.html");
-  await page.screenshot({ path: join(EV, "tuner-desktop.png"), fullPage: false });
+  await maybeShot(page, "tuner-desktop.png");
   await checkMobileOverflow(page, "tuner.html");
   await ctx.close();
 }
@@ -317,7 +325,7 @@ async function checkCleanPage(page, errs, label) {
     banks.includes("Verify Groove") && dl.suggestedFilename().endsWith(".wav") && isRiffWave && buf.length > 40000,
     `file=${dl.suggestedFilename()}, bytes=${buf.length}, riff=${isRiffWave}`);
   await checkCleanPage(page, errs, "synth99.html");
-  await page.screenshot({ path: join(EV, "synth99-desktop.png"), fullPage: false });
+  await maybeShot(page, "synth99-desktop.png");
   await checkMobileOverflow(page, "synth99.html");
   await ctx.close();
 }
@@ -388,7 +396,7 @@ async function checkCleanPage(page, errs, label) {
   check("climate.html: renders CMIP6 decadal summary table & both SVG charts",
     bars >= 6 && paths === 2, `bars=${bars}, paths=${paths}`);
   await checkCleanPage(page, errs, "climate.html");
-  await page.screenshot({ path: join(EV, "climate-desktop.png"), fullPage: false });
+  await maybeShot(page, "climate-desktop.png");
   await checkMobileOverflow(page, "climate.html");
   await ctx.close();
 }
@@ -421,7 +429,7 @@ async function checkCleanPage(page, errs, label) {
   check("stargaze.html: Meeus planets (6 bodies), 20 Messier targets, polar radar & seeing bars",
     pRows === 6 && dRows === 20 && skyDots >= 3, `planets=${pRows}, dsos=${dRows}, circles=${skyDots}`);
   await checkCleanPage(page, errs, "stargaze.html");
-  await page.screenshot({ path: join(EV, "stargaze-desktop.png"), fullPage: false });
+  await maybeShot(page, "stargaze-desktop.png");
   await checkMobileOverflow(page, "stargaze.html");
   await ctx.close();
 }
@@ -451,7 +459,7 @@ async function checkCleanPage(page, errs, label) {
   check("hazards.html: plots NASA EONET events on inline SVG world map & cards",
     cards === 2 && mapDots >= 2, `cards=${cards}, dots=${mapDots}`);
   await checkCleanPage(page, errs, "hazards.html");
-  await page.screenshot({ path: join(EV, "hazards-desktop.png"), fullPage: false });
+  await maybeShot(page, "hazards-desktop.png");
   await checkMobileOverflow(page, "hazards.html");
   await ctx.close();
 }
@@ -548,7 +556,7 @@ async function checkCleanPage(page, errs, label) {
   check("homechem.html: 9 SVG GHS pictograms, live NFPA 704 diamond & PubChem lookup",
     ghsCount === 9 && nfpaF === "4" && pubTxt.includes("ClNaO"), `ghs=${ghsCount}, nfpaF=${nfpaF}`);
   await checkCleanPage(page, errs, "homechem.html");
-  await page.screenshot({ path: join(EV, "homechem-desktop.png"), fullPage: false });
+  await maybeShot(page, "homechem-desktop.png");
   await checkMobileOverflow(page, "homechem.html");
   await ctx.close();
 }
